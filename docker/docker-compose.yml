@@ -1,0 +1,108 @@
+version: '3.9'
+
+networks:
+  app-network:
+    driver: bridge     # Tất cả service trong cùng mạng, gọi nhau bằng tên service
+
+volumes:
+  postgres_data:       # Persist DB data qua các lần restart
+  model_weights:       # Persist model files (.pth, .onnx) qua các lần restart
+
+services:
+
+  # ── PostgreSQL ─────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: pawspath-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5432:5432"    # Expose để dùng tool như DBeaver, TablePlus trong dev
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+# ── AI Module (FastAPI) ────────────────────────────────────────────────────
+  ai-module:
+    profiles: ["ai", "full"]          # ← Đúng vị trí: ngang cấp với build, không nằm trong build
+    build:
+      context: ../ai-module
+      dockerfile: Dockerfile
+    container_name: pawspath-ai
+    restart: unless-stopped
+    environment:
+      MODEL_DIR: /app/models
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - model_weights:/app/models
+      - ../ai-module/core:/app/core
+      - ../ai-module/features:/app/features
+    ports:
+      - "8000:8000"
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+
+  # ── Backend (Spring Boot) ──────────────────────────────────────────────────
+  backend:
+    build:
+      context: ../backend-service
+      dockerfile: Dockerfile
+    container_name: pawspath-backend
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      AI_MODULE_URL: http://ai-module:8000   # Gọi bằng tên service, không phải localhost
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+    ports:
+      - "8080:8080"
+    networks:
+      - app-network
+    depends_on:
+      postgres:
+        condition: service_healthy     # Chỉ start khi Postgres sẵn sàng
+      ai-module:
+        condition: service_healthy     # Chỉ start khi AI module sẵn sàng
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 40s    # Spring Boot cần thời gian khởi động
+
+  # ── Frontend (React + Nginx) ───────────────────────────────────────────────
+  frontend:
+    build:
+      context: ../frontend-app
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8080/api}
+    container_name: pawspath-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    networks:
+      - app-network
+    depends_on:
+      backend:
+        condition: service_healthy

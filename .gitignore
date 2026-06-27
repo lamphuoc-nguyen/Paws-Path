@@ -1,0 +1,110 @@
+# =========================================================================
+# .GITIGNORE CHO MONOREPO (React TS + Spring Boot + Python AI)
+# =========================================================================
+
+# -------------------------------------------------------------------------
+# 1. Hệ điều hành & IDE (OS & Editors)
+# -------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.iml
+
+# -------------------------------------------------------------------------
+# 2. Biến môi trường & Thông tin nhạy cảm (Environment & Secrets)
+# -------------------------------------------------------------------------
+# Chỉ ignore các file chứa dữ liệu thật, giữ lại file .env.example
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+*.pem
+credentials.json
+
+# -------------------------------------------------------------------------
+# 3. Frontend App (React / TypeScript / Node.js)
+# -------------------------------------------------------------------------
+frontend-app/node_modules/
+frontend-app/dist/
+frontend-app/build/
+frontend-app/.eslintcache
+frontend-app/.env.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# -------------------------------------------------------------------------
+# 4. Backend Service (Spring Boot / Java / Maven)
+# -------------------------------------------------------------------------
+backend-service/target/
+backend-service/.env
+backend-service/*.jar
+*.class
+*.log
+*.jar
+*.war
+*.ear
+
+# Ignore cấu hình dự án của IDE (Eclipse, VSCode, IntelliJ)
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated
+.apt_generated_tests/
+.springBeans
+
+!.mvn/wrapper/maven-wrapper.jar
+
+# -------------------------------------------------------------------------
+# 5. AI Module & Python (FastAPI / Pytest / Jupyter)
+# -------------------------------------------------------------------------
+ai-module/data/
+ai-module/models/
+ai-module/__pycache__/
+ai-module/.env
+ai-module/models/*.pth
+ai-module/models/*.onnx
+ai-module/.venv/
+*.pth
+*.pt
+*.onnx
+*.h5
+*.pkl
+*.csv
+*.tsv
+*.dat
+
+# Python Cache & Môi trường ảo
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+.env/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Pytest & Jupyter Notebooks
+.pytest_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+profile_default/
+ipython_config.py
+
+# -------------------------------------------------------------------------
+# 6. Docker & Cơ sở dữ liệu nội bộ (Infrastructure)
+# -------------------------------------------------------------------------
+docker/postgres/data/
+docker/.env
+pgdata/
