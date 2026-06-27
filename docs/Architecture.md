@@ -37,12 +37,12 @@ Browser (Client)
 | `postgres` | PostgreSQL 16 | 5432 | Lưu trữ dữ liệu |
 
 ## Nguyên tắc thiết kế
-
+- Thiết kế theo kiến trúc Feature.
 - **Frontend** chỉ giao tiếp với **Backend** (không gọi thẳng AI module hay DB).
 - **Backend** là trung tâm xử lý — nhận request, query DB, gọi AI khi cần, trả kết quả.
 - **AI module** là service thuần inference — nhận input, trả prediction, không kết nối DB.
 - Mỗi service có `Dockerfile` riêng, build multi-stage để tối ưu image size.
-
+- **Lưu ý:** Setup chưa có db và backend nên tạm thời chạy local, chưa thực hiện chạy docker.
 ## Cấu trúc thư mục
 
 ```
