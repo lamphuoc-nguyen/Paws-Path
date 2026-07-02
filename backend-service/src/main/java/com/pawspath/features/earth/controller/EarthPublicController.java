@@ -1,0 +1,91 @@
+package com.pawspath.features.earth.controller;
+
+import com.pawspath.common.dto.ApiResponse;
+import com.pawspath.features.earth.entity.*;
+import com.pawspath.features.earth.service.EarthGeoDataService;
+import com.pawspath.features.earth.service.EarthGeographyService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import com.pawspath.features.earth.dto.GeoTargetDto;
+
+@RestController
+@RequestMapping("/api/earth")
+@Tag(name = "Earth Public", description = "Public APIs for Earth 3D Map")
+@RequiredArgsConstructor
+public class EarthPublicController {
+
+    private final EarthGeographyService geographyService;
+    private final EarthGeoDataService geoDataService;
+
+    // ── Navigation ─────────────────────────────────────────────────────────────
+
+    @Operation(summary = "Lấy danh sách các châu lục")
+    @GetMapping("/continents")
+    public ResponseEntity<ApiResponse<List<Continent>>> getContinents() {
+        return ResponseEntity.ok(ApiResponse.ok("Thành công", geographyService.getAllContinents()));
+    }
+
+    @Operation(summary = "Lấy danh sách quốc gia trong một châu lục")
+    @GetMapping("/continents/{slug}/countries")
+    public ResponseEntity<ApiResponse<List<Country>>> getCountries(@PathVariable String slug) {
+        return ResponseEntity.ok(ApiResponse.ok("Thành công", geographyService.getCountriesByContinentSlug(slug)));
+    }
+
+    @Operation(summary = "Lấy danh sách tỉnh/bang trong một quốc gia")
+    @GetMapping("/countries/{slug}/provinces")
+    public ResponseEntity<ApiResponse<List<Province>>> getProvinces(@PathVariable String slug) {
+        return ResponseEntity.ok(ApiResponse.ok("Thành công", geographyService.getProvincesByCountrySlug(slug)));
+    }
+
+    // ── Geo-Data Lazy Loading ──────────────────────────────────────────────────
+
+    @Operation(summary = "Tìm kiếm vùng địa lý theo khoáng sản và khí hậu")
+    @GetMapping("/search")
+    public ResponseEntity<ApiResponse<Set<GeoTargetDto>>> searchTargets(
+            @RequestParam(required = false) List<String> minerals,
+            @RequestParam(required = false) List<String> climates) {
+        return ResponseEntity.ok(ApiResponse.ok("Thành công", geoDataService.searchTargetsByNames(minerals, climates)));
+    }
+
+    @Operation(summary = "Lấy dữ liệu khí hậu của một vùng")
+    @GetMapping("/entities/{targetType}/{slug}/climates")
+    public ResponseEntity<ApiResponse<List<GeoClimate>>> getClimates(
+            @PathVariable TargetType targetType, @PathVariable String slug) {
+        UUID targetId = geoDataService.resolveTargetId(targetType, slug);
+        return ResponseEntity.ok(ApiResponse.ok("Thành công", geoDataService.getClimates(targetType, targetId)));
+    }
+
+    @Operation(summary = "Lấy dữ liệu khoáng sản của một vùng")
+    @GetMapping("/entities/{targetType}/{slug}/minerals")
+    public ResponseEntity<ApiResponse<List<GeoMineral>>> getMinerals(
+            @PathVariable TargetType targetType, @PathVariable String slug) {
+        UUID targetId = geoDataService.resolveTargetId(targetType, slug);
+        return ResponseEntity.ok(ApiResponse.ok("Thành công", geoDataService.getMinerals(targetType, targetId)));
+    }
+
+    @Operation(summary = "Lấy dữ liệu động/thực vật của một vùng")
+    @GetMapping("/entities/{targetType}/{slug}/species")
+    public ResponseEntity<ApiResponse<List<GeoSpecies>>> getSpecies(
+            @PathVariable TargetType targetType, @PathVariable String slug) {
+        UUID targetId = geoDataService.resolveTargetId(targetType, slug);
+        return ResponseEntity.ok(ApiResponse.ok("Thành công", geoDataService.getSpecies(targetType, targetId)));
+    }
+
+    @Operation(summary = "Lấy dữ liệu thống kê lịch sử của một vùng")
+    @GetMapping("/entities/{targetType}/{slug}/statistics")
+    public ResponseEntity<ApiResponse<List<GeoStatistic>>> getStatistics(
+            @PathVariable TargetType targetType, 
+            @PathVariable String slug,
+            @RequestParam(required = false) Integer startYear,
+            @RequestParam(required = false) Integer endYear) {
+        UUID targetId = geoDataService.resolveTargetId(targetType, slug);
+        return ResponseEntity.ok(ApiResponse.ok("Thành công", geoDataService.getStatistics(targetType, targetId, startYear, endYear)));
+    }
+}

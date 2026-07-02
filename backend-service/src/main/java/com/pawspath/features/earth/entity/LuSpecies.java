@@ -1,0 +1,35 @@
+package com.pawspath.features.earth.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.UUID;
+
+@Entity
+@Table(name = "lu_species")
+@Getter
+@Setter
+public class LuSpecies {
+
+    public enum SpeciesType {
+        FLORA, FAUNA
+    }
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 50)
+    private SpeciesType type;
+
+    @Column(name = "icon_url", length = 500)
+    private String iconUrl;
+
+    @Column(columnDefinition = "TEXT")
+    private String description;
+}

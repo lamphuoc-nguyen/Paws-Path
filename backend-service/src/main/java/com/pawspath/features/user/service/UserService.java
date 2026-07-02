@@ -1,0 +1,213 @@
+package com.pawspath.features.user.service;
+
+import com.pawspath.common.dto.ApiResponse;
+import com.pawspath.common.exception.AppException;
+import com.pawspath.features.auth.entity.User;
+import com.pawspath.features.auth.repository.UserRepository;
+import com.pawspath.features.user.dto.LinkParentRequest;
+import com.pawspath.features.user.dto.StudentCreateRequest;
+import com.pawspath.features.user.dto.StudentResponse;
+import com.pawspath.features.user.entity.ParentStudentLink;
+import com.pawspath.features.user.entity.StudentProfile;
+import com.pawspath.features.user.repository.ParentStudentLinkRepository;
+import com.pawspath.features.user.repository.StudentProfileRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.time.Year;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class UserService {
+
+    private final UserRepository userRepository;
+    private final StudentProfileRepository studentProfileRepository;
+    private final ParentStudentLinkRepository parentStudentLinkRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    /** Số con tối đa một Parent được quản lý. */
+    private static final int MAX_CHILDREN_PER_PARENT = 5;
+
+    // ── Tạo học sinh ──────────────────────────────────────────────────────────
+
+    /**
+     * Tạo tài khoản Student.
+     * - Nếu người tạo là PARENT: link ACTIVE ngay, không cần mã xác nhận.
+     * - Nếu người tạo là SCHOOL: link sẽ do Parent kích hoạt sau bằng verificationCode.
+     * - Áp dụng giới hạn MAX_CHILDREN_PER_PARENT = 5 với Parent.
+     */
+    @Transactional
+    public StudentResponse createStudent(StudentCreateRequest req, String createdByIdentifier) {
+        // Generate username từ họ tên (loại bỏ dấu tiếng Việt)
+        String base = req.getFullName().toLowerCase()
+                .replaceAll("[àáạảãâầấậẩẫăằắặẳẵ]", "a")
+                .replaceAll("[èéẹẻẽêềếệểễ]", "e")
+                .replaceAll("[ìíịỉĩ]", "i")
+                .replaceAll("[òóọỏõôồốộổỗơờớợởỡ]", "o")
+                .replaceAll("[ùúụủũưừứựửữ]", "u")
+                .replaceAll("[ỳýỵỷỹ]", "y")
+                .replaceAll("[đ]", "d")
+                .replaceAll("\\s+", ".");
+        String username    = base + "." + (int) (Math.random() * 9000 + 1000);
+        String tempPassword = "Tmp@" + (int) (Math.random() * 90000 + 10000);
+
+        User student = new User();
+        student.setEmail(null);
+        student.setUsername(username);
+        student.setPassword(passwordEncoder.encode(tempPassword));
+        student.setRole(User.Role.STUDENT);
+        student.setMustChangePassword(true);
+        student.setActive(true);
+
+        // Xác định người tạo
+        final UUID[] creatorId       = {null};
+        final boolean[] isParent     = {false};
+
+        if (createdByIdentifier != null && !createdByIdentifier.isBlank()) {
+            userRepository.findByEmail(createdByIdentifier)
+                    .or(() -> userRepository.findByUsername(createdByIdentifier))
+                    .ifPresent(creator -> {
+                        boolean parentCreating = creator.getRole() == User.Role.PARENT;
+                        student.setManagedByType(parentCreating ? "PARENT" : "SCHOOL");
+                        student.setManagedById(creator.getId());
+                        student.setConsentGivenBy(creator.getId());
+                        student.setConsentGivenAt(LocalDateTime.now());
+                        creatorId[0]   = creator.getId();
+                        isParent[0]    = parentCreating;
+                    });
+        }
+
+        // Kiểm tra giới hạn số con (chỉ với Parent)
+        if (isParent[0] && creatorId[0] != null) {
+            long activeCount = parentStudentLinkRepository.countByParentIdAndStatus(creatorId[0], "ACTIVE");
+            if (activeCount >= MAX_CHILDREN_PER_PARENT) {
+                throw new AppException(
+                        HttpStatus.BAD_REQUEST,
+                        "MAX_CHILDREN_EXCEEDED",
+                        "Bạn đã đạt giới hạn " + MAX_CHILDREN_PER_PARENT + " học sinh. Không thể tạo thêm."
+                );
+            }
+        }
+
+        userRepository.save(student);
+
+        // Tạo StudentProfile
+        int age = Year.now().getValue() - req.getBirthYear();
+        StudentProfile profile = new StudentProfile();
+        profile.setUserId(student.getId());
+        profile.setFullName(req.getFullName());
+        profile.setBirthYear(req.getBirthYear());
+        profile.setAgeBracket(age <= 12 ? "11-12" : "13-14");
+        studentProfileRepository.save(profile);
+
+        // Parent tự tạo → link ACTIVE ngay (không cần mã xác nhận)
+        if (isParent[0] && creatorId[0] != null) {
+            ParentStudentLink link = new ParentStudentLink();
+            link.setParentId(creatorId[0]);
+            link.setStudentId(student.getId());
+            link.setStatus("ACTIVE");
+            link.setVerificationCode(null);
+            link.setCreatedAt(LocalDateTime.now());
+            parentStudentLinkRepository.save(link);
+        }
+
+        StudentResponse r = new StudentResponse();
+        r.setId(student.getId());
+        r.setUsername(username);
+        r.setFullName(req.getFullName());
+        r.setBirthYear(req.getBirthYear());
+        r.setTemporaryPassword(tempPassword);
+        return r;
+    }
+
+    // ── Link Parent với con do Trường tạo ─────────────────────────────────────
+
+    /**
+     * Parent nhập verificationCode do Trường cấp để liên kết với học sinh.
+     * Link sẽ ACTIVE ngay — không cần Student xác nhận thêm.
+     */
+    @Transactional
+    public ApiResponse<String> linkParent(LinkParentRequest req, UUID parentId) {
+        if (parentId == null) {
+            return ApiResponse.fail("Không xác định được Parent");
+        }
+
+        User student = userRepository.findByUsername(req.getUsername()).orElse(null);
+        if (student == null || student.getRole() != User.Role.STUDENT) {
+            return ApiResponse.fail("Không tìm thấy học sinh với username: " + req.getUsername());
+        }
+
+        if (parentStudentLinkRepository.existsByStudentIdAndStatus(student.getId(), "ACTIVE")) {
+            return ApiResponse.fail("Học sinh này đã có phụ huynh đang theo dõi");
+        }
+
+        long parentLinkCount = parentStudentLinkRepository.countByParentIdAndStatus(parentId, "ACTIVE");
+        if (parentLinkCount >= MAX_CHILDREN_PER_PARENT) {
+            return ApiResponse.fail("Bạn đã đạt giới hạn " + MAX_CHILDREN_PER_PARENT + " học sinh theo dõi");
+        }
+
+        if (req.getVerificationCode() == null || req.getVerificationCode().isBlank()) {
+            return ApiResponse.fail("Cần nhập mã xác nhận do Trường cấp để liên kết với học sinh do Trường tạo");
+        }
+
+        ParentStudentLink existing = parentStudentLinkRepository
+                .findByStudentIdAndVerificationCode(student.getId(), req.getVerificationCode())
+                .orElse(null);
+        if (existing == null) {
+            return ApiResponse.fail("Mã xác nhận không đúng hoặc đã hết hạn");
+        }
+
+        existing.setParentId(parentId);
+        existing.setStatus("ACTIVE");
+        parentStudentLinkRepository.save(existing);
+
+        return ApiResponse.ok("Liên kết với học sinh thành công", "ACTIVE");
+    }
+
+    // ── Đặt lại mật khẩu học sinh ─────────────────────────────────────────────
+
+    @Transactional
+    public ApiResponse<String> resetStudentPassword(UUID studentId, String newPassword, UUID operatorId) {
+        if (operatorId == null) {
+            return ApiResponse.fail("Không xác định được người thực hiện");
+        }
+        if (newPassword == null || newPassword.length() < 8) {
+            return ApiResponse.fail("Mật khẩu mới phải ít nhất 8 ký tự");
+        }
+
+        User student = userRepository.findById(studentId).orElse(null);
+        if (student == null || student.getRole() != User.Role.STUDENT) {
+            return ApiResponse.fail("Không tìm thấy học sinh");
+        }
+
+        User operator = userRepository.findById(operatorId).orElse(null);
+        if (operator == null) {
+            return ApiResponse.fail("Không xác định được người thực hiện");
+        }
+
+        boolean hasPermission = switch (operator.getRole()) {
+            case ADMIN -> true;
+            case PARENT -> parentStudentLinkRepository
+                    .existsByParentIdAndStudentIdAndStatus(operatorId, studentId, "ACTIVE");
+            case SCHOOL_ADMIN ->
+                // TODO: kiểm tra học sinh thuộc trường của School Admin khi có module School
+                    false;
+            default -> false;
+        };
+
+        if (!hasPermission) {
+            return ApiResponse.fail("Bạn không có quyền đặt lại mật khẩu cho học sinh này");
+        }
+
+        student.setPassword(passwordEncoder.encode(newPassword));
+        student.setMustChangePassword(false);
+        userRepository.save(student);
+
+        return ApiResponse.ok("Đặt lại mật khẩu thành công", "OK");
+    }
+}
