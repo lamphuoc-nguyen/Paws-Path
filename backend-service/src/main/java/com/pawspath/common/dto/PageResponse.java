@@ -1,13 +1,9 @@
 package com.pawspath.common.dto;
 
-import lombok.Builder;
-import lombok.Getter;
 import org.springframework.data.domain.Page;
 
 import java.util.List;
 
-@Getter
-@Builder
 public class PageResponse<T> {
 
     private final List<T> content;
@@ -17,14 +13,23 @@ public class PageResponse<T> {
     private final int totalPages;
     private final boolean last;
 
+    public PageResponse(List<T> content, int page, int size, long totalElements, int totalPages, boolean last) {
+        this.content = content;
+        this.page = page;
+        this.size = size;
+        this.totalElements = totalElements;
+        this.totalPages = totalPages;
+        this.last = last;
+    }
+
+    public List<T> getContent() { return content; }
+    public int getPage() { return page; }
+    public int getSize() { return size; }
+    public long getTotalElements() { return totalElements; }
+    public int getTotalPages() { return totalPages; }
+    public boolean isLast() { return last; }
+
     public static <T> PageResponse<T> of(Page<T> page) {
-        return PageResponse.<T>builder()
-                .content(page.getContent())
-                .page(page.getNumber())
-                .size(page.getSize())
-                .totalElements(page.getTotalElements())
-                .totalPages(page.getTotalPages())
-                .last(page.isLast())
-                .build();
+        return new PageResponse<>(page.getContent(), page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages(), page.isLast());
     }
 }

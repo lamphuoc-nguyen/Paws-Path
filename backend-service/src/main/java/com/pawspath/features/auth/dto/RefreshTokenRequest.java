@@ -1,19 +1,23 @@
-package com.pawspath.features.auth;
+package com.pawspath.features.auth.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-@Getter
-@NoArgsConstructor
-@AllArgsConstructor
+@Setter
 @Schema(description = "Request refresh token")
 public class RefreshTokenRequest {
 
     @Schema(description = "Refresh token", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotBlank(message = "Refresh token không được để trống")
     private String refreshToken;
+
+    public RefreshTokenRequest() {}
+
+    public RefreshTokenRequest(String refreshToken) {
+        this.refreshToken = refreshToken;
+    }
+
+    public String getRefreshToken() { return refreshToken; }
 }
 

@@ -1,9 +1,7 @@
 package com.pawspath.common.exception;
 
-import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
-@Getter
 public class AppException extends RuntimeException {
 
     private final HttpStatus status;
@@ -14,6 +12,9 @@ public class AppException extends RuntimeException {
         this.status = status;
         this.code = code;
     }
+
+    public HttpStatus getStatus() { return status; }
+    public String getCode() { return code; }
 
     // Factory methods hay dùng
     public static AppException notFound(String message) {

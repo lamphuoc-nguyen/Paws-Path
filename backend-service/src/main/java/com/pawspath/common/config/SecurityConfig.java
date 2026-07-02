@@ -26,23 +26,20 @@ import java.util.List;
 
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity
+@EnableMethodSecurity   // Cho phép @PreAuthorize tại Controller — đây là nguồn sự thật RBAC
 @RequiredArgsConstructor
 public class SecurityConfig {
 
     private final JwtAuthFilter jwtAuthFilter;
     private final UserDetailsService userDetailsService;
 
-    // ── Paths không cần auth ─────────────────────────────────────────────────
+    // ── Paths công khai, không cần JWT ─────────────────────────────────────────
     private static final String[] PUBLIC_PATHS = {
-            // Auth endpoints
             "/api/auth/**",
-            // Swagger UI
             "/swagger-ui/**",
             "/swagger-ui.html",
             "/v3/api-docs/**",
             "/v3/api-docs.yaml",
-            // Actuator health
             "/actuator/health",
             "/actuator/info"
     };
@@ -55,6 +52,8 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(PUBLIC_PATHS).permitAll()
+                        // Các rule RBAC chi tiết được đặt ở @PreAuthorize tại Controller.
+                        // Chỉ yêu cầu "đã đăng nhập" ở đây — không duplicate rule role.
                         .anyRequest().authenticated()
                 )
                 .authenticationProvider(authenticationProvider())

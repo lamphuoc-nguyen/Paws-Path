@@ -1,16 +1,14 @@
-package com.pawspath.features.auth;
+package com.pawspath.features.auth.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+@Setter
 @Getter
-@NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "Request đăng ký tài khoản")
 public class RegisterRequest {
 
@@ -24,9 +22,22 @@ public class RegisterRequest {
     @Email(message = "Email không đúng định dạng")
     private String email;
 
-    @Schema(description = "Mật khẩu tối thiểu 8 ký tự", example = "P@ssword123", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Mật khẩu tối thiểu 8 ký tự, ít nhất 1 chữ hoa", example = "Password123", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotBlank(message = "Mật khẩu không được để trống")
-    @Size(min = 8, message = "Mật khẩu tối thiểu 8 ký tự")
+    @jakarta.validation.constraints.Pattern(regexp = "^(?=.*[A-Z]).{8,}$", message = "Mật khẩu phải chứa ít nhất 1 chữ cái in hoa và dài từ 8 ký tự trở lên")
     private String password;
+
+    @Schema(description = "Mối quan hệ với học sinh (PARENT, GRANDPARENT, LEGAL_GUARDIAN, OTHER)", example = "PARENT", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotBlank(message = "Loại quan hệ không được để trống")
+    private String relationshipType;
+
+    public RegisterRequest() {}
+
+    public RegisterRequest(String fullName, String email, String password) {
+        this.fullName = fullName;
+        this.email = email;
+        this.password = password;
+    }
+
 }
 
