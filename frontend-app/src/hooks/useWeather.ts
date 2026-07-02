@@ -1,0 +1,394 @@
+import { useRef, useState, useEffect } from 'react';
+import { type Map as MaptilerMap } from '@maptiler/sdk';
+import {
+  TemperatureLayer,
+  PrecipitationLayer,
+  RadarLayer,
+  WindLayer,
+  ColorRamp,
+} from '@maptiler/weather';
+import { useCityTemperatures, type CityLabelCollection, EMPTY_LABELS } from './useCityTemperatures';
+
+// ─── Shared types (re-exported so HUD components can import from here) ─────────
+export type GraphicsTier = 'low' | 'medium' | 'high';
+export type WeatherLayer = 'none' | 'clouds' | 'precipitation' | 'temp' | 'wind';
+export type WeatherStatus = 'idle' | 'loading' | 'ok' | 'error';
+
+// ─── Custom Color Ramps ────────────────────────────────────────────────────────
+const windyStyleRamp = new ColorRamp({
+  stops: [
+    { value: -20, color: [49, 54, 149, 255] },
+    { value: -10, color: [69, 117, 180, 255] },
+    { value: 0, color: [116, 173, 209, 255] },
+    { value: 10, color: [171, 217, 233, 255] },
+    { value: 20, color: [253, 174, 97, 255] },
+    { value: 28, color: [244, 109, 67, 255] },
+    { value: 35, color: [215, 48, 39, 255] },
+    { value: 45, color: [165, 0, 38, 255] }
+  ]
+});
+
+const whiteParticlesRamp = new ColorRamp({
+  stops: [
+    { value: 0, color: [255, 255, 255, 70] },   // Lowered alpha for softer particles
+    { value: 100, color: [255, 255, 255, 70] }
+  ]
+});
+
+const MT_LAYER_ID_BASE = 'mt-weather-base';
+const MT_LAYER_ID_WIND = 'mt-weather-wind';
+
+function toggleMapClutter(mlMap: any, isWeatherActive: boolean, weatherLayer: string) {
+  const styleLayers = mlMap.getStyle()?.layers ?? [];
+
+  for (const layer of styleLayers) {
+    if (layer.id.toLowerCase().includes('water') || layer.id.toLowerCase().includes('ocean')) {
+      try {
+        mlMap.setPaintProperty(layer.id, 'fill-opacity', isWeatherActive ? 0 : 1);
+      } catch (e) {
+        console.warn('[Weather] Could not toggle water transparency', e);
+      }
+    }
+
+    const lowerId = layer.id.toLowerCase();
+    const isMacro = lowerId.includes('country') || lowerId.includes('continent') ||
+      lowerId.includes('state') || lowerId.includes('province');
+    const isCity = lowerId.includes('city') || lowerId.includes('town') ||
+      lowerId.includes('village') || lowerId.includes('suburb');
+
+    if (layer.type === 'symbol' && layer.id !== 'city-weather-labels') {
+      if (isMacro) {
+        try {
+          mlMap.setLayoutProperty(layer.id, 'visibility', 'visible');
+          mlMap.setPaintProperty(layer.id, 'text-opacity', 1);
+        } catch (e) { }
+      } else if (isCity) {
+        try {
+          mlMap.setLayoutProperty(layer.id, 'visibility', 'visible');
+          mlMap.setPaintProperty(layer.id, 'text-opacity', weatherLayer === 'temp' ? 0 : 1);
+        } catch (e) { }
+      } else {
+        try {
+          mlMap.setLayoutProperty(layer.id, 'visibility', isWeatherActive ? 'none' : 'visible');
+        } catch (e) { }
+      }
+    }
+  }
+}
+
+export function useWeather(
+  sdkMapRef: React.RefObject<MaptilerMap | null>,
+  weatherLayer: WeatherLayer,
+  showWindOverlay: boolean,
+  graphicsTier: GraphicsTier,
+  legendCanvasRef: React.RefObject<HTMLDivElement | null>,
+): { weatherStatus: WeatherStatus; cityWeatherLabels: CityLabelCollection } {
+  const [weatherStatus, setWeatherStatus] = useState<WeatherStatus>('idle');
+  const { cityWeatherLabels, setCityWeatherLabels, sampleCityTemperatures } = useCityTemperatures();
+
+  const activeBaseLayerId = useRef<string | null>(null);
+  const activeWindLayerId = useRef<string | null>(null);
+  const attachTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onMoveEndRef = useRef<(() => void) | null>(null);
+  const manageWindVisibilityRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    const sdkMap = sdkMapRef.current;
+    if (!sdkMap) return;
+
+    const mlMap = sdkMap as unknown as {
+      isStyleLoaded(): boolean;
+      getLayer(id: string): unknown;
+      addLayer(layer: unknown, beforeId?: string): void;
+      removeLayer(id: string): void;
+      moveLayer(id: string, beforeId?: string): void;
+      getStyle(): { layers: Array<{ id: string; type: string; layout?: Record<string, unknown> }> };
+      setPaintProperty(layerId: string, name: string, value: unknown): void;
+      setLayoutProperty(layerId: string, name: string, value: unknown): void;
+      getZoom(): number;
+      queryRenderedFeatures(geometry?: unknown, options?: { layers?: string[] }): Array<{
+        geometry: { type: string; coordinates: number[] };
+        properties: Record<string, unknown> | null;
+      }>;
+      on(event: string, fn: (e?: any) => void): void;
+      off(event: string, fn: (e?: any) => void): void;
+    };
+
+    const renderWeather = () => {
+      const isOverlay = weatherLayer === 'temp' || weatherLayer === 'precipitation';
+
+      const manageWindVisibility = () => {
+        if (!activeWindLayerId.current || !mlMap.getLayer(activeWindLayerId.current)) return;
+
+        // CRITICAL FIX: Only hide on zoom-out if it's the particle overlay.
+        // If it's the standalone Wind map, keep the colors and map visible globally!
+        if (!isOverlay) {
+          mlMap.setLayoutProperty(activeWindLayerId.current, 'visibility', 'visible');
+          return;
+        }
+
+        const currentZoom = mlMap.getZoom();
+        // Adjust this threshold (e.g., 4.5) to match exactly when you want particles to appear
+        const visibility = currentZoom >= 4.5 ? 'visible' : 'none';
+
+        try {
+          mlMap.setLayoutProperty(activeWindLayerId.current, 'visibility', visibility);
+        } catch (e) {
+          console.warn('[Weather] Failed to update wind visibility:', e);
+        }
+      };
+      manageWindVisibilityRef.current = manageWindVisibility;
+
+      if (!mlMap.isStyleLoaded()) {
+        if (attachTimeoutRef.current) return;
+        let pollAttempts = 0;
+        const poll = () => {
+          pollAttempts++;
+          if (mlMap.isStyleLoaded()) {
+            attachTimeoutRef.current = null;
+            renderWeather();
+          } else if (pollAttempts < 30) {
+            attachTimeoutRef.current = setTimeout(poll, 100);
+          } else {
+            attachTimeoutRef.current = null;
+            console.warn('[Weather] Timed out waiting for style to load.');
+          }
+        };
+        attachTimeoutRef.current = setTimeout(poll, 100);
+        return;
+      }
+
+      const isWeatherActive = weatherLayer !== 'none';
+      toggleMapClutter(mlMap, isWeatherActive, weatherLayer);
+
+      if (attachTimeoutRef.current) {
+        clearTimeout(attachTimeoutRef.current);
+        attachTimeoutRef.current = null;
+      }
+
+      const attemptAttach = () => {
+        // Infinite loop guard: if our managed layers exist, styledata just fired from our own addLayer
+        if (mlMap.getLayer(MT_LAYER_ID_BASE) || mlMap.getLayer(MT_LAYER_ID_WIND)) return;
+
+        // Tear down any previous layers still lingering
+        if (activeBaseLayerId.current) {
+          try {
+            if (mlMap.getLayer(activeBaseLayerId.current)) {
+              mlMap.removeLayer(activeBaseLayerId.current);
+            }
+          } catch (e) {
+            console.warn('[Weather] removeLayer failed:', e);
+          }
+          activeBaseLayerId.current = null;
+        }
+
+        if (manageWindVisibilityRef.current) {
+          mlMap.off('zoom', manageWindVisibilityRef.current);
+        }
+
+        if (activeWindLayerId.current) {
+          try {
+            if (mlMap.getLayer(activeWindLayerId.current)) {
+              mlMap.removeLayer(activeWindLayerId.current);
+            }
+          } catch (e) {
+            console.warn('[Weather] removeLayer failed:', e);
+          }
+          activeWindLayerId.current = null;
+        }
+
+        if (weatherLayer === 'none') {
+          setWeatherStatus('idle');
+          return;
+        }
+
+        if (graphicsTier === 'low' && weatherLayer === 'clouds') {
+          setWeatherStatus('idle');
+          return;
+        }
+
+        setWeatherStatus('loading');
+
+        try {
+          const styleLayers = mlMap.getStyle()?.layers ?? [];
+          const firstSymbolLayer = styleLayers.find((l: any) => l.type === 'symbol');
+          const beforeId = firstSymbolLayer ? firstSymbolLayer.id : undefined;
+
+          let baseLayerInstance: TemperatureLayer | PrecipitationLayer | RadarLayer | undefined;
+          let windLayerInstance: WindLayer | undefined;
+
+          // 1. Base Layer
+          if (weatherLayer === 'temp' || weatherLayer === 'precipitation' || weatherLayer === 'clouds') {
+            if (weatherLayer === 'temp') {
+              baseLayerInstance = new TemperatureLayer({
+                id: MT_LAYER_ID_BASE,
+                colorramp: windyStyleRamp,
+                opacity: 0.95,
+              });
+            } else if (weatherLayer === 'precipitation') {
+              baseLayerInstance = new PrecipitationLayer({
+                id: MT_LAYER_ID_BASE,
+                opacity: 0.8,
+              });
+            } else {
+              baseLayerInstance = new RadarLayer({
+                id: MT_LAYER_ID_BASE,
+                colorramp: ColorRamp.builtin.RADAR_CLOUD,
+                opacity: 0.7,
+              });
+            }
+            mlMap.addLayer(baseLayerInstance, beforeId);
+            activeBaseLayerId.current = MT_LAYER_ID_BASE;
+          }
+
+          // 2. Wind Overlay
+          const shouldRenderWind = weatherLayer === 'wind' || (isOverlay && showWindOverlay);
+
+          if (shouldRenderWind) {
+            windLayerInstance = new WindLayer({
+              id: MT_LAYER_ID_WIND,
+              opacity: isOverlay ? 0.6 : 0.8,
+              colorramp: isOverlay ? whiteParticlesRamp : undefined,
+
+              // Only apply native zoom-hiding if it's the white particle overlay
+              minzoom: isOverlay ? 4.5 : 0,
+              // Note: density can be adjusted between 0.1 and 2.0 depending on desired visual sparsity.
+              // maxAmount must remain a power of 2 (e.g., 32, 64, 128) to prevent WebGL compilation errors.
+              density: 0.5,     // Thins out the number of visible particles per 1000 sq pixels
+              maxAmount: 64,    // Lowers the total allocated particles in the WebGL shader
+            });
+
+            mlMap.addLayer(windLayerInstance, beforeId);
+            activeWindLayerId.current = MT_LAYER_ID_WIND;
+
+            // Enforce zoom-based visibility
+            manageWindVisibility();
+            mlMap.on('zoom', manageWindVisibility);
+          }
+
+          // 3. Optional Hillshade promotion
+          const hillshadeLayer = styleLayers.find((l: any) => l.type === 'hillshade');
+          if (hillshadeLayer && beforeId) {
+            try {
+              mlMap.moveLayer(hillshadeLayer.id, beforeId);
+            } catch (e) {
+              console.warn('[Weather] Could not promote hillshade layer', e);
+            }
+          }
+
+          // 4. Hook up sampling
+          const doSample = () => {
+            if (weatherLayer === 'temp' && baseLayerInstance) {
+              sampleCityTemperatures(mlMap, weatherLayer, baseLayerInstance);
+            }
+          };
+
+          const onSourceData = (e: any) => {
+            if ((e.sourceId === MT_LAYER_ID_BASE || e.sourceId === MT_LAYER_ID_WIND) && e.isSourceLoaded) {
+              console.log('[Weather] Tiles fully loaded from MapTiler SDK.');
+              mlMap.off('sourcedata', onSourceData);
+              doSample();
+            }
+          };
+
+          const onError = (e: any) => {
+            if (
+              e.sourceId === MT_LAYER_ID_BASE ||
+              e.sourceId === MT_LAYER_ID_WIND ||
+              (e.source && (e.source.id === MT_LAYER_ID_BASE || e.source.id === MT_LAYER_ID_WIND))
+            ) {
+              console.error('[Weather] Source/Tile network error:', e.error || e);
+            }
+          };
+
+          mlMap.on('moveend', doSample);
+          mlMap.on('zoomend', doSample);
+          onMoveEndRef.current = doSample;
+
+          mlMap.on('sourcedata', onSourceData);
+          mlMap.on('error', onError);
+
+          // 5. High tier animation
+          if (graphicsTier === 'high') {
+            if (baseLayerInstance) (baseLayerInstance as any).animateByFactor(3600);
+            if (windLayerInstance) (windLayerInstance as any).animateByFactor(3600);
+          }
+
+          setWeatherStatus('ok');
+        } catch (e) {
+          const msg = e instanceof Error ? e.message : String(e);
+          console.error('[Weather] addLayer failed to attach:', msg);
+          setWeatherStatus('error');
+          activeBaseLayerId.current = null;
+          activeWindLayerId.current = null;
+        }
+      };
+
+      attemptAttach();
+    };
+
+    mlMap.on('styledata', renderWeather);
+    renderWeather();
+
+    return () => {
+      mlMap.off('styledata', renderWeather);
+      if (onMoveEndRef.current) {
+        mlMap.off('moveend', onMoveEndRef.current);
+        mlMap.off('zoomend', onMoveEndRef.current);
+        onMoveEndRef.current = null;
+      }
+      if (attachTimeoutRef.current) {
+        clearTimeout(attachTimeoutRef.current);
+        attachTimeoutRef.current = null;
+      }
+      if (activeBaseLayerId.current) {
+        try {
+          if (mlMap.getLayer(activeBaseLayerId.current)) {
+            mlMap.removeLayer(activeBaseLayerId.current);
+          }
+        } catch { }
+        activeBaseLayerId.current = null;
+      }
+      if (manageWindVisibilityRef.current) {
+        mlMap.off('zoom', manageWindVisibilityRef.current);
+        manageWindVisibilityRef.current = null;
+      }
+      if (activeWindLayerId.current) {
+        try {
+          if (mlMap.getLayer(activeWindLayerId.current)) {
+            mlMap.removeLayer(activeWindLayerId.current);
+          }
+        } catch { }
+        activeWindLayerId.current = null;
+      }
+      setCityWeatherLabels(EMPTY_LABELS);
+    };
+  }, [weatherLayer, showWindOverlay, graphicsTier, sampleCityTemperatures, setCityWeatherLabels]);
+
+  useEffect(() => {
+    if (!legendCanvasRef.current) return;
+    legendCanvasRef.current.innerHTML = '';
+
+    if (weatherLayer === 'temp') {
+      const canvas = windyStyleRamp.getCanvasStrip();
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+      canvas.style.borderRadius = '4px';
+      legendCanvasRef.current.appendChild(canvas);
+    } else if (weatherLayer === 'precipitation') {
+      const canvas = ColorRamp.builtin.PRECIPITATION.getCanvasStrip();
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+      canvas.style.borderRadius = '4px';
+      legendCanvasRef.current.appendChild(canvas);
+    }
+  }, [weatherLayer, legendCanvasRef]);
+
+  useEffect(() => {
+    if (weatherLayer !== 'temp') {
+      setCityWeatherLabels(EMPTY_LABELS);
+    }
+  }, [weatherLayer, setCityWeatherLabels]);
+
+  return { weatherStatus, cityWeatherLabels };
+}

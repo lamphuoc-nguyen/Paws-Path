@@ -1,0 +1,17 @@
+import { VIETNAM_DATA } from '../data/countryData';
+import type { MapVariant } from '../components/HUD/StyleSwitcher';
+
+export const MAP_STYLES: Record<MapVariant, string> = {
+  satellite: 'https://api.maptiler.com/maps/hybrid-v4/style.json',
+  streets: 'https://api.maptiler.com/maps/streets-v4/style.json',
+  dark: 'https://api.maptiler.com/maps/topo-v2-dark/style.json',
+};
+
+export const GLOBE_VIEW = { longitude: 105.8, latitude: 14.0, zoom: 2, pitch: 20, bearing: 0 };
+export const FLY_DURATION = 2000;
+export const CROSS_SECTION_ZOOM_THRESHOLD = 5;
+export const ZOOMED_IN_ZOOM = 6;
+
+export const INTERACTIVE_COUNTRIES: Record<string, { name: string; coordinates: [number, number] }> = {
+  VN: { name: 'Vietnam', coordinates: VIETNAM_DATA.coordinates },
+};
