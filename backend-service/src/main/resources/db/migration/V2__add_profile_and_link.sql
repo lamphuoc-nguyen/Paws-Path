@@ -5,7 +5,7 @@
 CREATE TABLE IF NOT EXISTS student_profiles (
                                                 user_id     UUID         PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     full_name   VARCHAR(100) NOT NULL,
-    birth_year  SMALLINT     NOT NULL,
+    birth_year  INTEGER      NOT NULL,
     -- Chỉ lưu năm sinh, không lưu ngày tháng đầy đủ (data minimization)
     age_bracket VARCHAR(10),
     -- Computed/cached: '11-12' hoặc '13-14' — dùng để filter nội dung

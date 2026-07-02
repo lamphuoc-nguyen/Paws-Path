@@ -18,6 +18,9 @@ CREATE TABLE IF NOT EXISTS users (
     managed_by_id       UUID,                                  -- FK tới parent user.id hoặc school.id
     consent_given_by    UUID,                                  -- user_id của người tạo account Student
     consent_given_at    TIMESTAMP,
+    refresh_token           VARCHAR(512),                      -- lưu hashed refresh token hiện tại
+    refresh_token_expiry    TIMESTAMP,                         -- thời điểm hết hạn
+    is_refresh_token_revoked BOOLEAN     NOT NULL DEFAULT FALSE, -- đã bị thu hồi chưa
     created_at          TIMESTAMP    NOT NULL DEFAULT NOW(),
     updated_at          TIMESTAMP    NOT NULL DEFAULT NOW(),
 

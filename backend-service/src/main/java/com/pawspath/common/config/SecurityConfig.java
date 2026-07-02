@@ -36,6 +36,7 @@ public class SecurityConfig {
     // ── Paths công khai, không cần JWT ─────────────────────────────────────────
     private static final String[] PUBLIC_PATHS = {
             "/api/auth/**",
+            "/api/earth/**",        // Map public APIs — không yêu cầu JWT
             "/swagger-ui/**",
             "/swagger-ui.html",
             "/v3/api-docs/**",
