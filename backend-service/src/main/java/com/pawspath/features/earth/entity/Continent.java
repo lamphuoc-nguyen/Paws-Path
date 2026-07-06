@@ -1,6 +1,7 @@
 package com.pawspath.features.earth.entity;
 
 import jakarta.persistence.*;
+import org.locationtech.jts.geom.MultiPolygon;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -36,4 +37,7 @@ public class Continent {
 
     @Column(name = "map_layer_id")
     private String mapLayerId;
+
+    @Column(name = "geom")
+    private MultiPolygon geom;
 }

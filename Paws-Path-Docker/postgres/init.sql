@@ -6,6 +6,7 @@
 -- ── Extensions ───────────────────────────────────────────────────────────────
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";   -- Hỗ trợ uuid_generate_v4()
 CREATE EXTENSION IF NOT EXISTS "pg_trgm";     -- Hỗ trợ full-text search
+CREATE EXTENSION IF NOT EXISTS postgis;       -- <-- THÊM DÒNG NÀY CHO MAP DATA
 
 -- ── Bảng users ───────────────────────────────────────────────────────────────
 -- Lưu ý: Flyway sẽ tạo bảng này khi Spring Boot khởi động

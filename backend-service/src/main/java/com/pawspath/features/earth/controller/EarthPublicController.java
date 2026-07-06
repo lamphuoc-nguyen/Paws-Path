@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import com.pawspath.features.earth.dto.GeoTargetDto;
+import com.pawspath.features.earth.dto.ProvinceDto;
 
 @RestController
 @RequestMapping("/api/earth")
@@ -32,16 +33,22 @@ public class EarthPublicController {
         return ResponseEntity.ok(ApiResponse.ok("Thành công", geographyService.getAllContinents()));
     }
 
-    @Operation(summary = "Lấy danh sách quốc gia trong một châu lục")
-    @GetMapping("/continents/{slug}/countries")
-    public ResponseEntity<ApiResponse<List<Country>>> getCountries(@PathVariable String slug) {
-        return ResponseEntity.ok(ApiResponse.ok("Thành công", geographyService.getCountriesByContinentSlug(slug)));
+    @Operation(summary = "Lấy dữ liệu GeoJSON của các quốc gia trong một châu lục")
+    @GetMapping(value = "/continents/{slug}/countries/geojson", produces = "application/json")
+    public ResponseEntity<String> getCountriesGeoJsonByContinent(@PathVariable String slug) {
+        return ResponseEntity.ok(geographyService.getCountriesGeoJsonByContinentSlug(slug));
     }
 
     @Operation(summary = "Lấy danh sách tỉnh/bang trong một quốc gia")
     @GetMapping("/countries/{slug}/provinces")
-    public ResponseEntity<ApiResponse<List<Province>>> getProvinces(@PathVariable String slug) {
+    public ResponseEntity<ApiResponse<List<ProvinceDto>>> getProvinces(@PathVariable String slug) {
         return ResponseEntity.ok(ApiResponse.ok("Thành công", geographyService.getProvincesByCountrySlug(slug)));
+    }
+
+    @Operation(summary = "Lấy dữ liệu GeoJSON của các tỉnh/bang trong một quốc gia")
+    @GetMapping(value = "/countries/{slug}/provinces/geojson", produces = "application/json")
+    public ResponseEntity<String> getProvincesGeoJson(@PathVariable String slug) {
+        return ResponseEntity.ok(geographyService.getProvincesGeoJsonByCountrySlug(slug));
     }
 
     // ── Geo-Data Lazy Loading ──────────────────────────────────────────────────
@@ -81,11 +88,12 @@ public class EarthPublicController {
     @Operation(summary = "Lấy dữ liệu thống kê lịch sử của một vùng")
     @GetMapping("/entities/{targetType}/{slug}/statistics")
     public ResponseEntity<ApiResponse<List<GeoStatistic>>> getStatistics(
-            @PathVariable TargetType targetType, 
+            @PathVariable TargetType targetType,
             @PathVariable String slug,
             @RequestParam(required = false) Integer startYear,
             @RequestParam(required = false) Integer endYear) {
         UUID targetId = geoDataService.resolveTargetId(targetType, slug);
-        return ResponseEntity.ok(ApiResponse.ok("Thành công", geoDataService.getStatistics(targetType, targetId, startYear, endYear)));
+        return ResponseEntity.ok(
+                ApiResponse.ok("Thành công", geoDataService.getStatistics(targetType, targetId, startYear, endYear)));
     }
 }

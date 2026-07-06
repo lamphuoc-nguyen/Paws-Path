@@ -23,7 +23,6 @@ export function useCityTemperatures() {
 
     sampleTimeoutRef.current = setTimeout(() => {
       sampleTimeoutRef.current = null;
-      const currentZoom = mlMap.getZoom();
       const styleLayers = mlMap.getStyle()?.layers ?? [];
       const placeLayerIds = styleLayers
         .filter((l: any) => {

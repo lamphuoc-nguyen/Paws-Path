@@ -1,5 +1,6 @@
 package com.pawspath.features.earth.service;
 
+import com.pawspath.features.earth.dto.ProvinceDto;
 import com.pawspath.features.earth.entity.Continent;
 import com.pawspath.features.earth.entity.Country;
 import com.pawspath.features.earth.entity.Province;
@@ -31,9 +32,31 @@ public class EarthGeographyService {
                 .orElse(List.of());
     }
 
-    public List<Province> getProvincesByCountrySlug(String countrySlug) {
+    // ── UPDATED TO MAP TO DTO ──
+    public List<ProvinceDto> getProvincesByCountrySlug(String countrySlug) {
         return countryRepository.findBySlug(countrySlug)
-                .map(country -> provinceRepository.findByCountryId(country.getId()))
+                .map(country -> provinceRepository.findByCountryId(country.getId()).stream()
+                        .map(province -> ProvinceDto.builder()
+                                .id(province.getId())
+                                .code(province.getCode())
+                                .name(province.getName())
+                                .slug(province.getSlug())
+                                .centerLat(province.getCenterLat())
+                                .centerLng(province.getCenterLng())
+                                .boundingBox(province.getBoundingBox())
+                                .mapLayerId(province.getMapLayerId())
+                                .build())
+                        .toList())
                 .orElse(List.of());
+    }
+
+    public String getProvincesGeoJsonByCountrySlug(String countrySlug) {
+        return provinceRepository.getProvincesGeoJsonByCountrySlug(countrySlug);
+    }
+
+    public String getCountriesGeoJsonByContinentSlug(String continentSlug) {
+        return continentRepository.findBySlug(continentSlug)
+                .map(continent -> countryRepository.getCountriesGeoJsonByContinentId(continent.getId()))
+                .orElse("{\"type\": \"FeatureCollection\", \"features\": []}");
     }
 }

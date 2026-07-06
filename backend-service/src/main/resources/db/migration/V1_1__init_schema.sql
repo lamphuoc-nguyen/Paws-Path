@@ -3,6 +3,7 @@
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE EXTENSION IF NOT EXISTS "pg_trgm";
+CREATE EXTENSION IF NOT EXISTS "postgis"; 
 
 CREATE TABLE IF NOT EXISTS users (
                                      id                  UUID         NOT NULL DEFAULT uuid_generate_v4(),

@@ -9,9 +9,11 @@ volumes:
 
 services:
 
-  # ── PostgreSQL ─────────────────────────────────────────────────────────────
+# ── PostgreSQL ─────────────────────────────────────────────────────────────
   postgres:
-    image: postgres:16-alpine
+    build:
+      context: ./postgres
+      dockerfile: Dockerfile
     container_name: pawspath-db
     restart: unless-stopped
     environment:
@@ -20,18 +22,16 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./postgres:/docker-entrypoint-initdb.d:ro
     ports:
-      - "5432:5432"    # Expose để dùng tool như DBeaver, TablePlus trong dev
+      - "5432:5432"
     networks:
       - app-network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-      interval: 10s
+      interval: 5s
       timeout: 5s
       retries: 5
-      start_period: 10s
-
 # ── AI Module (FastAPI) ────────────────────────────────────────────────────
   ai-module:
     profiles: ["ai", "full"]          # ← Đúng vị trí: ngang cấp với build, không nằm trong build
@@ -75,6 +75,8 @@ services:
       AI_MODULE_URL: http://ai-module:8000   # Gọi bằng tên service, không phải localhost
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+      SPRING_FLYWAY_CONNECT_RETRIES: 60
+      SPRING_FLYWAY_CONNECT_RETRIES_INTERVAL: 2s
     ports:
       - "8080:8080"
     networks:
@@ -91,7 +93,6 @@ services:
 
   # ── Frontend (React + Nginx) ───────────────────────────────────────────────
   frontend:
-    profiles: ["frontend"]
     build:
       context: ../frontend-app
       dockerfile: Dockerfile

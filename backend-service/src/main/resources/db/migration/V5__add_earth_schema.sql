@@ -12,8 +12,10 @@ CREATE TABLE continents (
     center_lat DOUBLE PRECISION,
     center_lng DOUBLE PRECISION,
     bounding_box TEXT,
-    map_layer_id VARCHAR(255)
+    map_layer_id VARCHAR(255),
+    geom geometry(MultiPolygon, 4326)
 );
+CREATE INDEX idx_continents_geom ON continents USING GIST (geom);
 
 CREATE TABLE countries (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -25,8 +27,10 @@ CREATE TABLE countries (
     center_lat DOUBLE PRECISION,
     center_lng DOUBLE PRECISION,
     bounding_box TEXT,
-    map_layer_id VARCHAR(255)
+    map_layer_id VARCHAR(255),
+    geom geometry(MultiPolygon, 4326) -- <--- ADD SPATIAL DATA RIGHT INTO CORE
 );
+CREATE INDEX idx_countries_geom ON countries USING GIST (geom);
 
 CREATE TABLE provinces (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -37,8 +41,10 @@ CREATE TABLE provinces (
     center_lat DOUBLE PRECISION,
     center_lng DOUBLE PRECISION,
     bounding_box TEXT,
-    map_layer_id VARCHAR(255)
+    map_layer_id VARCHAR(255),
+    geom geometry(MultiPolygon, 4326) -- <--- ADD SPATIAL DATA RIGHT INTO CORE
 );
+CREATE INDEX idx_provinces_geom ON provinces USING GIST (geom);
 
 -- ── Nhánh 2: Advanced Geo-Data DBML (Từ điển gốc & Đa hình) ────────────────
 

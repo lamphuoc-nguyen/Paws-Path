@@ -1,4 +1,3 @@
-import { VIETNAM_DATA } from '../data/countryData';
 import type { MapVariant } from '../components/HUD/StyleSwitcher';
 
 export const MAP_STYLES: Record<MapVariant, string> = {
@@ -12,6 +11,7 @@ export const FLY_DURATION = 2000;
 export const CROSS_SECTION_ZOOM_THRESHOLD = 5;
 export const ZOOMED_IN_ZOOM = 6;
 
-export const INTERACTIVE_COUNTRIES: Record<string, { name: string; coordinates: [number, number] }> = {
-  VN: { name: 'Vietnam', coordinates: VIETNAM_DATA.coordinates },
+export const INTERACTIVE_COUNTRIES: Record<string, { name: string; slug: string; coordinates: [number, number] }> = {
+  VN: { name: 'Vietnam', slug: 'viet-nam', coordinates: [108.2772, 14.0583] },
+  JP: { name: 'Japan', slug: 'japan', coordinates: [138.2529, 36.2048] }
 };

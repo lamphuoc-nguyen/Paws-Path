@@ -1,6 +1,7 @@
 package com.pawspath.features.earth.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.locationtech.jts.geom.MultiPolygon;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -42,4 +43,7 @@ public class Province {
 
     @Column(name = "map_layer_id")
     private String mapLayerId;
+
+    @Column(name = "geom")
+    private MultiPolygon geom;
 }
