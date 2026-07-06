@@ -8,7 +8,8 @@ export function useMapInteractions(
   viewMode: ViewMode,
   isTransitioning: boolean,
   setIsTransitioning: (val: boolean) => void,
-  initialZoom: number
+  initialZoom: number,
+  setSelectedProvince: (val: string | null) => void
 ) {
   const [hoveredCountry, setHoveredCountry] = useState<{
     featureId: number | string | undefined;
@@ -19,6 +20,7 @@ export function useMapInteractions(
   const [currentZoom, setCurrentZoom] = useState(initialZoom);
 
   const hoveredFeatureId = useRef<number | string | undefined>(undefined);
+  const hoveredProvinceId = useRef<number | string | undefined>(undefined);
   const zoomRef = useRef(initialZoom);
   const throttleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -45,8 +47,8 @@ export function useMapInteractions(
   }, [mapRef, initialZoom]);
 
   const handleMouseMove = useCallback((evt: MapLayerMouseEvent) => {
-    if (isTransitioning || viewMode !== 'GLOBE' || zoomRef.current >= CROSS_SECTION_ZOOM_THRESHOLD) return;
-    
+    if (isTransitioning || viewMode !== 'GLOBE') return;
+
     if (throttleTimeoutRef.current) return;
     throttleTimeoutRef.current = setTimeout(() => {
       throttleTimeoutRef.current = null;
@@ -55,6 +57,44 @@ export function useMapInteractions(
     const map = mapRef.current;
     if (!map) return;
 
+    if (zoomRef.current >= CROSS_SECTION_ZOOM_THRESHOLD - 2 && selectedCountry) {
+      if (map.getLayer('provinces-fill')) {
+        try {
+          const provinceFeatures = map.queryRenderedFeatures(evt.point, { layers: ['provinces-fill'] });
+
+          if (provinceFeatures.length > 0) {
+            const featureId = provinceFeatures[0].id; // Grabs the auto-generated numeric ID
+
+            if (featureId !== undefined) {
+              if (hoveredProvinceId.current !== undefined && hoveredProvinceId.current !== featureId) {
+                map.setFeatureState(
+                  { source: 'provinces', id: hoveredProvinceId.current },
+                  { hover: false }
+                );
+              }
+
+              hoveredProvinceId.current = featureId;
+              map.setFeatureState(
+                { source: 'provinces', id: featureId },
+                { hover: true }
+              );
+              
+              map.getCanvas().style.cursor = 'pointer';
+              return;
+            }
+          } else {
+            if (hoveredProvinceId.current !== undefined) {
+              map.setFeatureState(
+                { source: 'provinces', id: hoveredProvinceId.current },
+                { hover: false }
+              );
+              hoveredProvinceId.current = undefined;
+            }
+          }
+        } catch (e) { console.error("Province hover error:", e); }
+      }
+    }
+
     let features: maplibregl.MapGeoJSONFeature[] = [];
     try {
       if (map.getLayer('countries-hover-fill')) {
@@ -62,7 +102,7 @@ export function useMapInteractions(
           layers: ['countries-hover-fill'],
         });
       }
-    } catch {}
+    } catch { }
 
     if (hoveredFeatureId.current !== undefined) {
       map.setFeatureState(
@@ -89,11 +129,20 @@ export function useMapInteractions(
     } else {
       map.getCanvas().style.cursor = '';
     }
-  }, [isTransitioning, viewMode, mapRef]);
+  }, [isTransitioning, viewMode, mapRef, selectedCountry]);
 
   const handleMouseLeave = useCallback(() => {
     const map = mapRef.current;
     if (!map) return;
+
+    if (hoveredProvinceId.current !== undefined) {
+      map.setFeatureState(
+        { source: 'provinces', id: hoveredProvinceId.current },
+        { hover: false }
+      );
+      hoveredProvinceId.current = undefined;
+    }
+
     if (hoveredFeatureId.current !== undefined) {
       map.setFeatureState(
         { source: 'natural-earth', id: hoveredFeatureId.current },
@@ -110,6 +159,36 @@ export function useMapInteractions(
     const map = mapRef.current;
     if (!map) return;
 
+    // Check for province clicks first if zoomed in
+    if (zoomRef.current >= CROSS_SECTION_ZOOM_THRESHOLD - 2) {
+      if (map.getLayer('provinces-fill')) {
+        try {
+          const provinceFeatures = map.queryRenderedFeatures(evt.point, { layers: ['provinces-fill'] });
+          if (provinceFeatures.length > 0) {
+            const feature = provinceFeatures[0];
+            const rawName = feature.properties?.NAME_1 || feature.properties?.name;
+            if (rawName) {
+              const slug = rawName.toLowerCase().replace(/\s+/g, '-');
+              setSelectedProvince(slug);
+
+              // Fly to the clicked point (acts as a proxy for centroid on vector tiles)
+              map.flyTo({
+                center: evt.lngLat,
+                zoom: 7,
+                pitch: 0,
+                bearing: 0,
+                duration: FLY_DURATION,
+                essential: true,
+              });
+            }
+            return;
+          }
+        } catch (err) {
+          // layer might not exist yet
+        }
+      }
+    }
+
     let features: maplibregl.MapGeoJSONFeature[] = [];
     try {
       if (map.getLayer('countries-hover-fill')) {
@@ -117,7 +196,7 @@ export function useMapInteractions(
           layers: ['countries-hover-fill'],
         });
       }
-    } catch {}
+    } catch { }
 
     if (features.length === 0) return;
     const iso = (features[0].properties?.ISO_A2 as string) ?? '';
@@ -139,7 +218,7 @@ export function useMapInteractions(
     setTimeout(() => {
       setIsTransitioning(false);
     }, FLY_DURATION + 200);
-  }, [isTransitioning, viewMode, mapRef, setIsTransitioning]);
+  }, [isTransitioning, viewMode, mapRef, setIsTransitioning, setSelectedProvince]);
 
   return {
     hoveredCountry,

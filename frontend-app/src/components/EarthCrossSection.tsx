@@ -1,10 +1,13 @@
-import React from 'react';
-import type { CountryData, LayerItem } from '../data/countryData';
+import React, { useMemo } from 'react';
+import type { RegionData } from '../types/geography';
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 
 interface EarthCrossSectionProps {
-  data: CountryData;
+  data: RegionData | null;
+  loading: boolean;
+  entityName: string;
+  entityFlag: string;
   onBackToGlobe: () => void;
 }
 
@@ -89,6 +92,13 @@ interface ZoneSectionProps {
   onBackToGlobe?: () => void;
 }
 
+export interface LayerItem {
+  name: string;
+  type: string;
+  icon: string;
+  description: string;
+}
+
 function ZoneSection({
   id, bgClass, decorations, emoji, title, subtitle, items,
   headerTitleClass, headerSubtitleClass, headerBadgeClass,
@@ -144,7 +154,40 @@ function ZoneSection({
 
 // ─── EarthCrossSection ────────────────────────────────────────────────────────
 
-export default function EarthCrossSection({ data, onBackToGlobe }: EarthCrossSectionProps) {
+export default function EarthCrossSection({ data, loading, entityName, entityFlag, onBackToGlobe }: EarthCrossSectionProps) {
+  const mappedLayers = useMemo(() => {
+    if (!data) return { surface: [], soil: [], bedrock: [] };
+
+    const surface: LayerItem[] = data.species?.map(s => ({
+      name: s.species.name,
+      type: s.species.type.toLowerCase(),
+      icon: s.species.icon || (s.species.type === 'FLORA' ? '🌸' : '🐘'),
+      description: s.species.description || `${s.species.name} is a ${s.species.type.toLowerCase()} species.`,
+    })) || [];
+
+    const soil: LayerItem[] = data.climates?.map(c => ({
+      name: c.climate.name,
+      type: 'climate',
+      icon: c.climate.icon || '⛅',
+      description: c.climate.description || `Climate zone characterized by ${c.climate.name}.`,
+    })) || [];
+
+    const bedrock: LayerItem[] = data.statistics?.map(stat => {
+      const yearStr = stat.year ? ` in ${stat.year}` : '';
+      const popStr = stat.population ? `Population: ${stat.population.toLocaleString()}` : '';
+      const gdpStr = stat.gdp ? `GDP: $${stat.gdp.toLocaleString()}` : '';
+      const parts = [popStr, gdpStr].filter(Boolean).join(' | ');
+      return {
+        name: `Statistics${yearStr}`,
+        type: 'statistic',
+        icon: '📊',
+        description: parts || 'No statistics available.',
+      };
+    }) || [];
+
+    return { surface, soil, bedrock };
+  }, [data]);
+
   const ZONES: ZoneSectionProps[] = [
     {
       id: 'zone-surface',
@@ -158,7 +201,7 @@ export default function EarthCrossSection({ data, onBackToGlobe }: EarthCrossSec
       emoji: '🌿',
       title: 'Surface',
       subtitle: 'Delicacies & Flora at ground level',
-      items: data.layers.surface,
+      items: mappedLayers.surface,
       headerTitleClass: 'text-white drop-shadow',
       headerSubtitleClass: 'text-white/75',
       headerBadgeClass: 'bg-white/20 text-white border border-white/30',
@@ -183,7 +226,7 @@ export default function EarthCrossSection({ data, onBackToGlobe }: EarthCrossSec
       emoji: '🌱',
       title: 'Soil',
       subtitle: 'Agricultural crops & farming heritage',
-      items: data.layers.soil,
+      items: mappedLayers.soil,
       headerTitleClass: 'text-amber-100 drop-shadow',
       headerSubtitleClass: 'text-amber-200/80',
       headerBadgeClass: 'bg-amber-600/50 text-amber-100 border border-amber-400/40',
@@ -209,7 +252,7 @@ export default function EarthCrossSection({ data, onBackToGlobe }: EarthCrossSec
       emoji: '🪨',
       title: 'Bedrock',
       subtitle: 'Minerals, ores & geological formations',
-      items: data.layers.bedrock,
+      items: mappedLayers.bedrock,
       headerTitleClass: 'text-slate-100 drop-shadow',
       headerSubtitleClass: 'text-slate-400',
       headerBadgeClass: 'bg-slate-600/60 text-slate-300 border border-slate-500/40',
@@ -219,6 +262,17 @@ export default function EarthCrossSection({ data, onBackToGlobe }: EarthCrossSec
       onBackToGlobe,
     }
   ];
+
+  if (loading) {
+    return (
+      <div id="earth-cross-section-loading" className="absolute inset-0 z-20 flex items-center justify-center bg-gray-900 animate-fade-slide-in">
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-16 h-16 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+          <p className="text-emerald-400 font-semibold tracking-wide">Drilling down...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -236,8 +290,8 @@ export default function EarthCrossSection({ data, onBackToGlobe }: EarthCrossSec
 
       <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none">
         <div className="flex items-center gap-2 bg-gray-900/80 backdrop-blur-md border border-white/15 rounded-full px-5 py-2 shadow-xl">
-          <span className="text-xl">{data.flag}</span>
-          <span className="text-white font-bold text-sm tracking-wide">{data.name}</span>
+          <span className="text-xl">{entityFlag}</span>
+          <span className="text-white font-bold text-sm tracking-wide">{entityName}</span>
           <span className="text-gray-400 text-xs font-medium border-l border-white/20 pl-2 ml-1">Cross-Section</span>
         </div>
       </div>

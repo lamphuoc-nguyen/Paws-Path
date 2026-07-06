@@ -5,8 +5,8 @@ spring:
 
   datasource:
     url: jdbc:postgresql://${DB_HOST:postgres}:${DB_PORT:5432}/${POSTGRES_DB:pawspath_db}
-    username: ${POSTGRES_USER:pawspath_user}
-    password: ${POSTGRES_PASSWORD:pawspath}
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:123}
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 10

@@ -92,7 +92,7 @@ const MapOverlays = React.memo(function MapOverlays({
       {/* ── Drill-into-Earth button ── */}
       {canDrillIn && (
         <div
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 animate-drill-btn-in"
+          className="absolute bottom-6 left-[40%] -translate-x-1/2 z-10 animate-drill-btn-in"
         >
           <button
             id="btn-drill-into-earth"

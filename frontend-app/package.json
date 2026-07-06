@@ -12,9 +12,12 @@
   "dependencies": {
     "@maptiler/sdk": "^4.0.2",
     "@maptiler/weather": "^3.1.1",
+    "axios": "^1.18.1",
+    "leaflet": "^1.9.4",
     "maplibre-gl": "^5.24.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
+    "react-leaflet": "^5.0.0",
     "react-map-gl": "^8.1.1"
   },
   "devDependencies": {

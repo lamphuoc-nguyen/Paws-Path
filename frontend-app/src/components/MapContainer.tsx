@@ -10,9 +10,10 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import * as maptilersdk from '@maptiler/sdk';
 import { config, Map as MaptilerMap } from '@maptiler/sdk';
 import '@maptiler/sdk/style.css';
-import { VIETNAM_DATA } from '../data/countryData';
 import type { ViewMode } from '../types';
 import EarthCrossSection from './EarthCrossSection';
+import { useGeography } from '../hooks/useGeography';
+import ProvinceDetailsPanel from './HUD/ProvinceDetailsPanel';
 import { useWeather, type GraphicsTier, type WeatherLayer } from '../hooks/useWeather';
 import { useMapInteractions } from '../hooks/useMapInteractions';
 import { MAP_STYLES, GLOBE_VIEW, CROSS_SECTION_ZOOM_THRESHOLD, INTERACTIVE_COUNTRIES } from '../config/mapConfig';
@@ -20,6 +21,7 @@ import GraphicsToggle from './HUD/GraphicsToggle';
 import WeatherPanel from './HUD/WeatherPanel';
 import StyleSwitcher, { type MapVariant } from './HUD/StyleSwitcher';
 import MapOverlays from './HUD/MapOverlays';
+import { earthService } from '../services/earthService';
 
 // ─── MapTiler API Key ──────────────────────────────────────────────────────────
 // Must be set before any SDK map is instantiated.
@@ -116,9 +118,76 @@ const cityWeatherLabelLayer: LayerProps = {
     'text-halo-blur': 0.5,
   },
 };
+// ─── Custom Regional Labels ───────────────────────────────────────────────────
+
+const customLabelsGeoJSON: GeoJSON.FeatureCollection = {
+  type: 'FeatureCollection',
+  features: [
+    {
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [114.0, 14.5] },
+      properties: { name: 'Biển Đông (East Sea)', type: 'sea' }
+    },
+    {
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [112.0, 16.5] },
+      properties: { name: 'Hoàng Sa', type: 'island' }
+    },
+    {
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [114.0, 10.0] },
+      properties: { name: 'Trường Sa', type: 'island' }
+    }
+  ]
+};
+
+const seaLabelLayer: LayerProps = {
+  id: 'custom-sea-labels',
+  type: 'symbol',
+  filter: ['==', 'type', 'sea'],
+  layout: {
+    'text-field': ['get', 'name'],
+    'text-font': ['Open Sans Italic', 'Arial Unicode MS Regular'], 
+    'text-size': ['interpolate', ['linear'], ['zoom'], 2, 11, 5, 16],
+    'text-letter-spacing': 0.15,
+    'text-allow-overlap': true,
+    'text-ignore-placement': true,
+  },
+  paint: {
+    'text-color': '#1e3a8a', 
+    'text-halo-color': '#ffffff', 
+    'text-halo-width': 2,
+    'text-halo-blur': 1,
+    'text-opacity': ['step', ['zoom'], 0, 3.5, 1],
+  }
+};
+
+const islandLabelLayer: LayerProps = {
+  id: 'custom-island-labels',
+  type: 'symbol',
+  filter: ['==', 'type', 'island'],
+  layout: {
+    'text-field': ['get', 'name'],
+    'text-font': ['Open Sans Regular', 'Arial Unicode MS Regular'],
+    'text-size': 14,
+    'text-allow-overlap': false,
+    'text-ignore-placement': false,
+  },
+  paint: {
+    'text-color': '#334155', 
+    'text-halo-color': '#ffffff',
+    'text-halo-width': 1.5,
+    'text-opacity': ['step', ['zoom'], 0, 5.0, 1],
+  }
+};
 
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
+
+function getFlagEmoji(isoCode: string) {
+  if (!isoCode) return '🌍';
+  return isoCode.toUpperCase().replace(/./g, char => String.fromCodePoint(char.charCodeAt(0) + 127397));
+}
 
 /**
  * Returns the persisted graphics tier from localStorage, falling back to an
@@ -142,6 +211,74 @@ export default function MapContainer() {
   const [mapVariant, setMapVariant] = useState<MapVariant>('satellite');
   const [weatherLayer, setWeatherLayer] = useState<WeatherLayer>('none');
   const [showWindOverlay, setShowWindOverlay] = useState<boolean>(true);
+  const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
+  const [provincesGeoJson, setProvincesGeoJson] = useState<any>(null);
+  const [customMapStyle, setCustomMapStyle] = useState<any>(null);
+
+  // ── Pre-compile Map Style ───────────────────────────────────────────────────
+  useEffect(() => {
+    let active = true;
+    fetch(`${MAP_STYLES[mapVariant]}?key=${config.apiKey}`)
+      .then(res => res.json())
+      .then(style => {
+        if (!active || !style || !style.layers) return;
+        
+        const forbiddenWords = ['south china sea', 'sansha', 'nansha', 'paracel', 'spratly'];
+        const textProperties = ['name:en', 'name', 'name:latin', 'name_en', 'name_int', 'name:nonlatin'];
+
+        style.layers.forEach((layer: any) => {
+          if (layer.id && layer.id.startsWith('custom-')) {
+            return;
+          }
+
+          const layerIdLower = layer.id ? layer.id.toLowerCase() : '';
+          const isTargetLayer = layer.type === 'symbol' || 
+            ['water', 'place', 'settlement', 'label', 'ocean', 'marine', 'sea'].some(k => layerIdLower.includes(k));
+
+          if (isTargetLayer) {
+            const existingFilter = layer.filter;
+            const filterStr = JSON.stringify(existingFilter || []);
+            
+            if (filterStr.includes('south china sea')) {
+              return;
+            }
+            
+            const conditions: any[] = [];
+            
+            forbiddenWords.forEach(word => {
+              textProperties.forEach(prop => {
+                conditions.push([
+                  '==', 
+                  ['index-of', word, ['downcase', ['to-string', ['coalesce', ['get', prop], '']]]], 
+                  -1
+                ]);
+              });
+            });
+
+            let newFilter: any[];
+            
+            if (existingFilter && Array.isArray(existingFilter)) {
+              if (existingFilter[0] === 'all') {
+                newFilter = [...existingFilter, ...conditions];
+              } else {
+                newFilter = ['all', existingFilter, ...conditions];
+              }
+            } else if (existingFilter) {
+              newFilter = ['all', existingFilter, ...conditions];
+            } else {
+              newFilter = ['all', ...conditions];
+            }
+
+            layer.filter = newFilter;
+          }
+        });
+        
+        setCustomMapStyle(style);
+      })
+      .catch(err => console.error('Failed to pre-compile map style:', err));
+      
+    return () => { active = false; };
+  }, [mapVariant]);
 
   // Ref mirror so applyGlobe callbacks read the live weatherLayer value
   const weatherLayerRef = useRef<WeatherLayer>('none');
@@ -189,13 +326,31 @@ export default function MapContainer() {
     viewMode,
     isTransitioning,
     setIsTransitioning,
-    GLOBE_VIEW.zoom
+    GLOBE_VIEW.zoom,
+    setSelectedProvince
   );
 
   // ── Weather hook ────────────────────────────────────────────────────────────
   // Owns the entire MapTiler weather layer lifecycle + legend canvas rendering.
   const { weatherStatus, cityWeatherLabels } = useWeather(sdkMapRef, weatherLayer, showWindOverlay, graphicsTier, legendCanvasRef);
 
+  // ── Geography Hook ──────────────────────────────────────────────────────────
+  const activeCountryName = selectedCountry ? INTERACTIVE_COUNTRIES[selectedCountry]?.name || selectedCountry : '';
+
+  // IT MUST LOOK EXACTLY LIKE THIS:
+  const activeSlug = selectedCountry ? INTERACTIVE_COUNTRIES[selectedCountry]?.slug : null;
+  const { data: regionData, loading: regionLoading } = useGeography('COUNTRY', activeSlug);
+  const activeFlag = selectedCountry ? getFlagEmoji(selectedCountry) : '🌍';
+
+  useEffect(() => {
+    if (selectedCountry && currentZoom >= CROSS_SECTION_ZOOM_THRESHOLD - 2 && activeSlug) {
+      earthService.getProvincesGeoJson(activeSlug)
+        .then(data => setProvincesGeoJson(data))
+        .catch(err => console.error("Failed to fetch provinces GeoJSON", err));
+    } else {
+      setProvincesGeoJson(null);
+    }
+  }, [selectedCountry, currentZoom, activeSlug]);
 
   // ── Map init ────────────────────────────────────────────────────────────────
   const handleMapLoad = (evt: MapEvent) => {
@@ -240,7 +395,23 @@ export default function MapContainer() {
     };
 
     applyGlobe(); // first load
-    map.on('styledata', applyGlobe);
+    map.on('styledata', () => {
+      applyGlobe();
+    });
+
+    // Native debug click listener to bypass React-Map-GL's interactiveLayerIds filter
+    map.on('click', (e: any) => {
+      console.log('\n--- 🛑 NATIVE MAP CLICK DEBUG ---');
+      const features = map.queryRenderedFeatures(e.point);
+      if (features.length === 0) {
+        console.log('No features found at this point.');
+      } else {
+        features.forEach((f: any) => {
+          console.log(`Layer: ${f.layer.id} (Type: ${f.layer.type})`);
+          console.log('Props:', f.properties);
+        });
+      }
+    });
   };
 
   // ── Drill into Earth ─────────────────────────────────────────────────────────
@@ -252,6 +423,7 @@ export default function MapContainer() {
   const handleBackToGlobe = useCallback(() => {
     setViewMode('GLOBE');
     setSelectedCountry(null);
+    setSelectedProvince(null);
     setTimeout(() => {
       mapRef.current?.flyTo({
         center: [GLOBE_VIEW.longitude, GLOBE_VIEW.latitude],
@@ -356,26 +528,30 @@ export default function MapContainer() {
             : 'opacity-100 duration-500',
         ].join(' ')}
       >
-        <Map
-          mapLib={maptilersdk as any}
-          ref={mapRef}
-          id="globe-map"
-          initialViewState={{
-            longitude: GLOBE_VIEW.longitude,
-            latitude: GLOBE_VIEW.latitude,
-            zoom: GLOBE_VIEW.zoom,
-            pitch: GLOBE_VIEW.pitch,
-            bearing: GLOBE_VIEW.bearing,
-          }}
-          mapStyle={MAP_STYLES[mapVariant]}
-          style={{ width: '100%', height: '100%', backgroundColor: 'transparent' }}
+        {customMapStyle && (
+          <Map
+            mapLib={maptilersdk as any}
+            ref={mapRef}
+            id="globe-map"
+            initialViewState={{
+              longitude: GLOBE_VIEW.longitude,
+              latitude: GLOBE_VIEW.latitude,
+              zoom: GLOBE_VIEW.zoom,
+              pitch: GLOBE_VIEW.pitch,
+              bearing: GLOBE_VIEW.bearing,
+            }}
+            mapStyle={customMapStyle}
+            style={{ width: '100%', height: '100%', backgroundColor: 'transparent' }}
           onLoad={handleMapLoad}
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
           onClick={handleMapClick}
           onZoom={handleZoom}
           attributionControl={false}
-          interactiveLayerIds={['countries-hover-fill']}
+          interactiveLayerIds={[
+            'countries-hover-fill',
+            ...(selectedCountry && currentZoom >= CROSS_SECTION_ZOOM_THRESHOLD - 2 ? ['provinces-fill'] : [])
+          ]}
           minZoom={0}
           maxPitch={85}
         >
@@ -401,13 +577,78 @@ export default function MapContainer() {
               <Layer {...cityWeatherLabelLayer} />
             </Source>
           )}
+
+          {/* Render province outlines only when a country is selected and zoomed in */}
+          {selectedCountry && currentZoom >= CROSS_SECTION_ZOOM_THRESHOLD - 2 && provincesGeoJson && (
+            <Source
+              id="provinces"
+              type="geojson"
+              data={provincesGeoJson}
+              generateId={true}
+            >
+              {/* Filter the GeoJSON features so only provinces matching the selected country ISO code render */}
+              <Layer
+                id="provinces-fill"
+                type="fill"
+                source="provinces"
+                paint={{
+                  'fill-color': '#34d399',
+                  'fill-opacity': [
+                    'case',
+                    ['boolean', ['feature-state', 'hover'], false],
+                    0.4, // Bright green when hovered
+                    0.01 // Nearly invisible, but ensures hit-testing works
+                  ],
+                }}
+              />
+
+              <Layer
+                id="provinces-border"
+                type="line"
+                source="provinces"
+                paint={{
+                  'line-color': '#34d399',
+                  'line-width': [
+                    'case',
+                    ['boolean', ['feature-state', 'hover'], false],
+                    3, // Thick border when hovered
+                    0.5  // Faint border when not hovered
+                  ],
+                  'line-opacity': [
+                    'case',
+                    ['boolean', ['feature-state', 'hover'], false],
+                    1.0,
+                    0.2
+                  ]
+                }}
+              />
+            </Source>
+          )}
+
+          {/* Custom Regional Labels */}
+          <Source id="custom-labels" type="geojson" data={customLabelsGeoJSON}>
+            <Layer {...seaLabelLayer} />
+            <Layer {...islandLabelLayer} />
+          </Source>
         </Map>
+        )}
       </div>
+
+      {/* Render the details panel conditionally */}
+      {viewMode === 'GLOBE' && selectedProvince && (
+        <ProvinceDetailsPanel
+          provinceSlug={selectedProvince}
+          onClose={() => setSelectedProvince(null)}
+        />
+      )}
 
       {/* ── EarthCrossSection ── */}
       {viewMode === 'CROSS_SECTION' && (
         <EarthCrossSection
-          data={VIETNAM_DATA}
+          data={regionData}
+          loading={regionLoading}
+          entityName={activeCountryName}
+          entityFlag={activeFlag}
           onBackToGlobe={handleBackToGlobe}
         />
       )}

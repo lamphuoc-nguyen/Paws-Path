@@ -16,7 +16,7 @@ import com.pawspath.features.earth.dto.GeoTargetDto;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class EarthGeoDataService {
-    
+
     private final GeoClimateRepository geoClimateRepository;
     private final GeoMineralRepository geoMineralRepository;
     private final GeoSpeciesRepository geoSpeciesRepository;
@@ -28,20 +28,20 @@ public class EarthGeoDataService {
     private final LuClimateRepository luClimateRepository;
 
     public UUID resolveTargetId(TargetType targetType, String slug) {
-        if (targetType == TargetType.CONTINENT) {
-            return continentRepository.findBySlug(slug)
+        return switch (targetType) {
+            case CONTINENT -> continentRepository.findBySlug(slug)
                     .map(Continent::getId)
-                    .orElseThrow(() -> com.pawspath.common.exception.AppException.notFound("Không tìm thấy châu lục với slug: " + slug));
-        } else if (targetType == TargetType.COUNTRY) {
-            return countryRepository.findBySlug(slug)
+                    .orElseThrow(() -> com.pawspath.common.exception.AppException
+                            .notFound("Không tìm thấy châu lục với slug: " + slug));
+            case COUNTRY -> countryRepository.findBySlug(slug)
                     .map(Country::getId)
-                    .orElseThrow(() -> com.pawspath.common.exception.AppException.notFound("Không tìm thấy quốc gia với slug: " + slug));
-        } else if (targetType == TargetType.PROVINCE) {
-            return provinceRepository.findBySlug(slug)
+                    .orElseThrow(() -> com.pawspath.common.exception.AppException
+                            .notFound("Không tìm thấy quốc gia với slug: " + slug));
+            case PROVINCE -> provinceRepository.findBySlug(slug)
                     .map(Province::getId)
-                    .orElseThrow(() -> com.pawspath.common.exception.AppException.notFound("Không tìm thấy tỉnh/bang với slug: " + slug));
-        }
-        throw com.pawspath.common.exception.AppException.badRequest("Target type không hợp lệ");
+                    .orElseThrow(() -> com.pawspath.common.exception.AppException
+                            .notFound("Không tìm thấy tỉnh/bang với slug: " + slug));
+        };
     }
 
     public Set<GeoTargetDto> searchTargetsByNames(List<String> mineralNames, List<String> climateNames) {
@@ -50,13 +50,22 @@ public class EarthGeoDataService {
             mineralIds = luMineralRepository.findByNameIn(mineralNames).stream()
                     .map(LuMineral::getId)
                     .toList();
+            // FIX: If names were provided but no IDs were found, the search must fail
+            // immediately
+            if (mineralIds.isEmpty())
+                return new HashSet<>();
         }
+
         List<UUID> climateIds = null;
         if (climateNames != null && !climateNames.isEmpty()) {
             climateIds = luClimateRepository.findByNameIn(climateNames).stream()
                     .map(LuClimate::getId)
                     .toList();
+            // FIX: Fast-fail for climates as well
+            if (climateIds.isEmpty())
+                return new HashSet<>();
         }
+
         return searchTargets(mineralIds, climateIds);
     }
 
@@ -74,7 +83,8 @@ public class EarthGeoDataService {
 
     public List<GeoStatistic> getStatistics(TargetType targetType, UUID targetId, Integer startYear, Integer endYear) {
         if (startYear != null && endYear != null) {
-            return geoStatisticRepository.findByTargetTypeAndTargetIdAndYearBetweenOrderByYearAsc(targetType, targetId, startYear, endYear);
+            return geoStatisticRepository.findByTargetTypeAndTargetIdAndYearBetweenOrderByYearAsc(targetType, targetId,
+                    startYear, endYear);
         }
         return geoStatisticRepository.findByTargetTypeAndTargetIdOrderByYearAsc(targetType, targetId);
     }
@@ -99,7 +109,7 @@ public class EarthGeoDataService {
         }
 
         if (hasMinerals && hasClimates) {
-            mineralTargets.retainAll(climateTargets);
+            mineralTargets.retainAll(climateTargets); // This intersection logic is excellent!
             return mineralTargets;
         } else if (hasMinerals) {
             return mineralTargets;

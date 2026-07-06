@@ -4,8 +4,9 @@ WORKDIR /app
 
 # Copy package files trước để tận dụng Docker layer cache
 # Chỉ re-install khi package.json thay đổi, không phải mỗi lần sửa code
+COPY public/data/ /app/public/data/
 COPY package*.json ./
-RUN npm ci --frozen-lockfile
+RUN npm install
 
 # Truyền API URL vào lúc build (Vite cần biết lúc compile)
 ARG VITE_API_BASE_URL=http://localhost:8080/api

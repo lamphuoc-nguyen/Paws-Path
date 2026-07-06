@@ -250,8 +250,6 @@ export function useWeather(
               opacity: isOverlay ? 0.6 : 0.8,
               colorramp: isOverlay ? whiteParticlesRamp : undefined,
 
-              // Only apply native zoom-hiding if it's the white particle overlay
-              minzoom: isOverlay ? 4.5 : 0,
               // Note: density can be adjusted between 0.1 and 2.0 depending on desired visual sparsity.
               // maxAmount must remain a power of 2 (e.g., 32, 64, 128) to prevent WebGL compilation errors.
               density: 0.5,     // Thins out the number of visible particles per 1000 sq pixels
