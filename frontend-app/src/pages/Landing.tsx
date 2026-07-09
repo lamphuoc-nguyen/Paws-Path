@@ -1,24 +1,34 @@
+import type { ElementType, ReactNode } from "react";
 import { Link } from "react-router-dom";
+import {
+  GraduationCap,
+  UsersRound,
+  School,
+  ChartNoAxesCombined,
+  Bot,
+  Download,
+  BookOpenCheck,
+  LayoutDashboard,
+} from "lucide-react";
+
 import MainLayout from "../layouts/MainLayout";
-import Logo from "../assets/LOGO.svg";
-import Group5 from "../assets/Group5.svg";
-import Earth from "../assets/earth.svg";
+import Erth from "../assets/Erth.svg";
 
 const roleCards = [
   {
     title: "STUDENTS",
     color: "from-[#FB50DA] to-[#A558FC]",
-    icon: "🎓",
+    Icon: GraduationCap,
   },
   {
     title: "PARENTS",
     color: "from-[#C2FE47] to-[#94C334]",
-    icon: "👪",
+    Icon: UsersRound,
   },
   {
     title: "SCHOOL",
     color: "from-[#3EA7FE] to-[#1456E2]",
-    icon: "🏫",
+    Icon: School,
   },
 ];
 
@@ -26,6 +36,7 @@ const pricing = [
   {
     title: "Free Trial",
     price: "0 đ",
+    period: "",
     desc: "Basic progress tracking\nFor Parent accounts",
     button: "Free Trial",
     popular: false,
@@ -33,6 +44,7 @@ const pricing = [
   {
     title: "Premium Monthly",
     price: "149.000 đ",
+    period: "/ month",
     desc: "AI Report\nExport reports\nAdvanced features",
     button: "Upgrade",
     popular: true,
@@ -41,6 +53,7 @@ const pricing = [
   {
     title: "Premium Yearly",
     price: "1.490.000 đ",
+    period: "/ year",
     desc: "Save around 2 months\nFull Premium features",
     button: "Upgrade",
     popular: false,
@@ -48,6 +61,7 @@ const pricing = [
   {
     title: "School",
     price: "50.000.000 đ",
+    period: "/ year",
     desc: "Unlimited students\nClassroom management\nSchool dashboard",
     button: "Upgrade",
     popular: false,
@@ -133,18 +147,10 @@ export default function Landing() {
           </div>
 
           <div className="relative hidden h-[470px] flex-1 items-center justify-center lg:flex">
-            <div className="absolute h-[330px] w-[520px] rounded-[72px] bg-gradient-to-br from-[#161616] via-[#232825] to-[#0136B3]" />
-
             <img
-              src={Earth}
-              alt="Earth"
-              className="relative z-10 w-[300px] drop-shadow-[0_0_40px_rgba(255,80,218,0.65)]"
-            />
-
-            <img
-              src={Group5}
-              alt="Hero decoration"
-              className="absolute bottom-5 left-8 z-20 w-[220px]"
+              src={Erth}
+              alt="Geography visual illustration"
+              className="w-[560px] max-w-none object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.35)]"
             />
           </div>
         </div>
@@ -162,22 +168,22 @@ export default function Landing() {
           />
 
           <div className="mt-14 grid gap-5 md:grid-cols-3">
-            {roleCards.map((card) => (
+            {roleCards.map(({ title, color, Icon }) => (
               <div
-                key={card.title}
-                className={`relative h-[208px] overflow-hidden rounded-[24px] bg-gradient-to-br ${card.color} p-6 shadow-[0_5px_7.3px_rgba(0,0,0,0.25)]`}
+                key={title}
+                className={`relative h-[208px] overflow-hidden rounded-[24px] bg-gradient-to-br ${color} p-6 shadow-[0_5px_7.3px_rgba(0,0,0,0.25)]`}
               >
                 <h3 className="text-[24px] font-extrabold uppercase leading-[40px] text-white">
-                  {card.title}
+                  {title}
                 </h3>
 
-                <div className="absolute bottom-6 left-6 flex h-[125px] w-[165px] items-center justify-center rounded-[22px] bg-white/25 text-[64px]">
-                  {card.icon}
+                <div className="absolute bottom-6 left-6 flex h-[125px] w-[165px] items-center justify-center rounded-[22px] bg-white/25">
+                  <Icon size={72} strokeWidth={2.2} className="text-white" />
                 </div>
 
                 <Link
                   to="/register"
-                  className="absolute bottom-10 right-6 rounded-full bg-white/25 px-8 py-5 text-[20px] font-semibold text-white"
+                  className="absolute bottom-10 right-6 rounded-full bg-white/25 px-8 py-5 text-[20px] font-semibold text-white transition hover:bg-white/35"
                 >
                   Get started
                 </Link>
@@ -197,13 +203,36 @@ export default function Landing() {
           />
 
           <div className="mt-14 grid gap-6 lg:grid-cols-[400px_1fr]">
-            <FeatureCard big title="Progress Overview" icon="📈" />
+            <FeatureCard
+              big
+              title="Progress Overview"
+              Icon={ChartNoAxesCombined}
+            />
 
             <div className="grid gap-6 md:grid-cols-2">
-              <FeatureCard title="AI Report" icon="🤖" tag="Premium" />
-              <FeatureCard title="Export Data" icon="⬇" tag="Premium" />
-              <FeatureCard title="Learning Plan" icon="📘" tag="Miễn Phí" />
-              <FeatureCard title="School Dashboard" icon="🏫" tag="Miễn Phí" />
+              <FeatureCard
+                title="AI Report"
+                Icon={Bot}
+                tag="Premium"
+              />
+
+              <FeatureCard
+                title="Export Data"
+                Icon={Download}
+                tag="Premium"
+              />
+
+              <FeatureCard
+                title="Learning Plan"
+                Icon={BookOpenCheck}
+                tag="Miễn Phí"
+              />
+
+              <FeatureCard
+                title="School Dashboard"
+                Icon={LayoutDashboard}
+                tag="Miễn Phí"
+              />
             </div>
           </div>
         </div>
@@ -224,7 +253,7 @@ export default function Landing() {
             }
           />
 
-          <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-14 grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-4">
             {pricing.map((item) => (
               <PricingCard key={item.title} {...item} />
             ))}
@@ -345,7 +374,7 @@ function SectionTitle({
 }: {
   eyebrow: string;
   title: string;
-  desc?: React.ReactNode;
+  desc?: ReactNode;
 }) {
   return (
     <div>
@@ -367,12 +396,12 @@ function SectionTitle({
 }
 
 function FeatureCard({
-  icon,
+  Icon,
   title,
   tag,
   big,
 }: {
-  icon: string;
+  Icon: ElementType;
   title: string;
   tag?: string;
   big?: boolean;
@@ -382,8 +411,8 @@ function FeatureCard({
       className={`relative rounded-[24px] bg-white p-7 shadow-[2px_3px_4.5px_rgba(0,0,0,0.25)] ${big ? "min-h-[461px] border border-[#1455E2]" : "min-h-[208px]"
         }`}
     >
-      <div className="flex h-[77px] w-[81px] items-center justify-center rounded-[13px] bg-gradient-to-b from-[#FB50DA] to-[#AA65F8] text-[34px] shadow">
-        {icon}
+      <div className="flex h-[77px] w-[81px] items-center justify-center rounded-[13px] bg-gradient-to-b from-[#FB50DA] to-[#AA65F8] shadow">
+        <Icon size={38} strokeWidth={2.4} className="text-white" />
       </div>
 
       {tag && (
@@ -402,6 +431,7 @@ function FeatureCard({
 function PricingCard({
   title,
   price,
+  period,
   desc,
   button,
   popular,
@@ -409,36 +439,47 @@ function PricingCard({
 }: {
   title: string;
   price: string;
+  period: string;
   desc: string;
   button: string;
   popular?: boolean;
   gradient?: boolean;
 }) {
   return (
-    <div className="relative">
+    <div className="relative h-full">
       {popular && (
-        <div className="absolute -top-4 left-8 rounded-full bg-[#C2FE47] px-5 py-2 text-[16px] font-medium text-black">
+        <div className="absolute -top-5 left-8 z-10 rounded-full bg-[#C2FE47] px-6 py-2 text-[16px] font-medium text-black shadow-md">
           Phổ biến
         </div>
       )}
 
       <div
-        className={`h-[290px] rounded-[24px] p-7 shadow ${gradient
+        className={`flex h-full min-h-[330px] flex-col rounded-[24px] p-7 shadow-[0_4px_8px_rgba(0,0,0,0.22)] ${gradient
             ? "bg-[linear-gradient(180deg,#010119_4%,#002DAC_42%,#00A0FE_72%,rgba(255,255,255,0.27)_100%)]"
             : "bg-[#000843]"
           }`}
       >
-        <h3 className="text-[24px] font-normal text-[#C2FE47]">{title}</h3>
+        <h3 className="text-[24px] font-normal text-[#C2FE47]">
+          {title}
+        </h3>
 
-        <div className="mt-3 text-[36px] font-extrabold text-[#FB50DA]">
-          {price}
+        <div className="mt-4 flex flex-wrap items-end gap-2">
+          <span className="whitespace-nowrap text-[32px] font-extrabold leading-none text-[#FB50DA] xl:text-[34px]">
+            {price}
+          </span>
+
+          {period && (
+            <span className="pb-1 text-[14px] font-medium text-white">
+              {period}
+            </span>
+          )}
         </div>
 
-        <p className="mt-3 whitespace-pre-line text-[14px] font-medium leading-6 text-white">
+        <p className="mt-6 whitespace-pre-line text-[14px] font-medium leading-6 text-white">
           {desc}
         </p>
 
-        <button className="mt-5 rounded-full bg-[#C2FE47] px-8 py-4 text-[20px] font-semibold text-black">
+        <button className="mt-auto w-fit rounded-full bg-[#C2FE47] px-10 py-4 text-[20px] font-semibold text-black transition hover:scale-[1.04] hover:shadow-lg">
           {button}
         </button>
       </div>
