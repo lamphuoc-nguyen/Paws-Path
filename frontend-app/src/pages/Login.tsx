@@ -1,149 +1,99 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Globe } from 'lucide-react';
+import { Link } from "react-router-dom";
+import Logo from "../assets/LOGO.svg";
+import Rocket from "../assets/May_Bay.svg";
 
 export default function Login() {
-  const navigate = useNavigate();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [role, setRole] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-
-    if (!email || !password || !role) {
-      setError('Please fill in all fields');
-      return;
-    }
-
-    setLoading(true);
-    try {
-      // TODO: Replace with actual API call
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, role })
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        // Store token and redirect based on role
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('role', role);
-        navigate(`/dashboard-${role}`);
-      } else {
-        setError('Invalid email or password');
-      }
-    } catch (err) {
-      setError('An error occurred. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-900 via-blue-800 to-blue-600 flex items-center justify-center p-4">
-      {/* Top Navigation */}
-      <div className="absolute top-0 left-0 right-0 px-8 py-4 flex justify-between items-center bg-blue-950 bg-opacity-50">
-        <div className="flex items-center gap-2">
-          <Globe className="w-8 h-8 text-yellow-400" />
-          <span className="text-xl font-bold text-white">PAWS&PATHS</span>
+    <div className="relative min-h-screen overflow-hidden bg-[linear-gradient(180deg,#010119_4%,#002DAC_42%,#00A0FE_72%,rgba(255,255,255,0.27)_100%)] text-white">
+      {/* HEADER */}
+      <header className="h-[111px] bg-[#000843]">
+        <div className="mx-auto flex h-full max-w-[1240px] items-center justify-between">
+          <Link to="/" className="flex items-center gap-4">
+            <img src={Logo} alt="Paw & Paths" className="h-[48px]" />
+          </Link>
+
+          <Link
+            to="/register"
+            className="text-[16px] font-medium hover:text-[#C2FE47]"
+          >
+            Sign up
+          </Link>
         </div>
-      </div>
+      </header>
 
-      {/* Login Form Container */}
-      <div className="w-full max-w-md">
-        <div className="text-center mb-12 mt-16">
-          <div className="flex justify-center mb-4">
-            <Globe className="w-16 h-16 text-yellow-400 animate-pulse" />
-          </div>
-          <h1 className="text-3xl font-bold text-white mb-2">PAWS&PATHS</h1>
-          <h2 className="text-2xl font-semibold text-white mb-4">Log in</h2>
-          <p className="text-blue-100">
-            Enter your account information to continue your learning journey
-          </p>
-        </div>
+      {/* ROCKET */}
+      <img
+        src={Rocket}
+        alt="Rocket"
+        className="pointer-events-none absolute right-[80px] top-[165px] hidden w-[310px] lg:block"
+      />
 
-        <form onSubmit={handleLogin} className="space-y-6">
-          {error && (
-            <div className="bg-red-500 bg-opacity-80 text-white px-4 py-3 rounded-lg text-sm">
-              {error}
-            </div>
-          )}
+      {/* CONTENT */}
+      <main className="relative z-10 mx-auto flex max-w-[900px] flex-col items-center px-6 pt-[62px]">
+        {/* TOP LOGO */}
+        <img src={Logo} alt="Paw & Paths" className="h-[48px]" />
 
-          {/* Email Field */}
+        <h1 className="mt-2 text-[36px] font-extrabold leading-none">
+          Log in
+        </h1>
+
+        <p className="mt-8 text-center text-[24px] font-normal">
+          Enter your account information to continue your learning journey.
+        </p>
+
+        {/* FORM CARD */}
+        <form className="mt-12 w-full rounded-[36px] border border-white/15 bg-white/10 px-[56px] py-[46px] shadow-[0_25px_80px_rgba(0,0,0,0.22)] backdrop-blur-xl">
+          {/* EMAIL */}
           <div>
-            <label className="block text-white font-semibold mb-2">Email</label>
+            <label className="mb-2 block text-[24px] font-normal">
+              Email
+            </label>
+
             <input
               type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="nguyen.van@pawspaths.com"
-              className="w-full px-4 py-3 rounded-lg bg-blue-800 bg-opacity-60 text-white placeholder-blue-300 border border-blue-600 focus:outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400"
+              placeholder="nguyenvana@paw&paths.com"
+              className="h-[104px] w-full rounded-[20px] border border-white/10 bg-[rgba(217,217,217,0.20)] px-[65px] text-[24px] text-white outline-none placeholder:text-[#A6A6A6] focus:border-white/35"
             />
           </div>
 
-          {/* Password Field */}
-          <div>
-            <label className="block text-white font-semibold mb-2">Password</label>
+          {/* PASSWORD */}
+          <div className="mt-8">
+            <label className="mb-2 block text-[24px] font-normal">
+              Password
+            </label>
+
             <input
               type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full px-4 py-3 rounded-lg bg-blue-800 bg-opacity-60 text-white placeholder-blue-300 border border-blue-600 focus:outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400"
+              placeholder="••••••"
+              className="h-[104px] w-full rounded-[20px] border border-white/10 bg-[rgba(217,217,217,0.20)] px-[65px] text-[24px] text-white outline-none placeholder:text-[#A6A6A6] focus:border-white/35"
             />
           </div>
 
-          {/* Role Selection */}
-          <div>
-            <label className="block text-white font-semibold mb-2">Role</label>
-            <select
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-              className="w-full px-4 py-3 rounded-lg bg-blue-800 bg-opacity-60 text-white border border-blue-600 focus:outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400 appearance-none cursor-pointer"
-            >
-              <option value="" className="bg-blue-900">Select role</option>
-              <option value="student" className="bg-blue-900">Student</option>
-              <option value="parent" className="bg-blue-900">Parent</option>
-              <option value="teacher" className="bg-blue-900">Teacher</option>
-              <option value="school" className="bg-blue-900">School Admin</option>
-            </select>
-          </div>
+          {/* FORGOT */}
+          <button
+            type="button"
+            className="mt-8 block text-left text-[24px] font-semibold hover:underline"
+          >
+            Forgot password?
+          </button>
 
-          {/* Forgot Password */}
-          <div className="text-right">
-            <a href="#" className="text-yellow-400 hover:text-yellow-300 text-sm font-semibold">
-              Forgot password?
-            </a>
-          </div>
-
-          {/* Login Button */}
+          {/* BUTTON */}
           <button
             type="submit"
-            disabled={loading}
-            className="w-full py-3 bg-gradient-to-r from-blue-400 to-blue-500 text-white font-semibold rounded-lg hover:from-blue-500 hover:to-blue-600 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="mt-8 h-[104px] w-full rounded-[100px] bg-[rgba(217,217,217,0.20)] text-[36px] font-extrabold transition hover:bg-[rgba(217,217,217,0.28)]"
           >
-            {loading ? 'Logging in...' : 'Log in'}
+            Log in
           </button>
-        </form>
 
-        {/* Sign Up Link */}
-        <div className="text-center mt-8">
-          <p className="text-blue-100">
-            Don't have an account?{' '}
-            <button
-              onClick={() => navigate('/register-parent')}
-              className="text-yellow-400 hover:text-yellow-300 font-semibold transition"
-            >
+          {/* SIGN UP */}
+          <p className="mt-7 text-center text-[24px] font-normal">
+            Don&apos;t have an account?{" "}
+            <Link to="/register" className="font-semibold hover:underline">
               Sign up
-            </button>
+            </Link>
           </p>
-        </div>
-      </div>
+        </form>
+      </main>
     </div>
   );
 }
