@@ -39,4 +39,7 @@ public interface UserRepository extends JpaRepository<User, UUID> {
               AND (u.isRefreshTokenRevoked = true OR u.refreshTokenExpiry < :cutoffDate)
             """)
     int cleanupTokens(@Param("cutoffDate") LocalDateTime cutoffDate);
+
+    /** Returns all User records managed by the given parent/guardian. */
+    java.util.List<User> findByManagedByIdAndManagedByType(UUID managedById, String managedByType);
 }
