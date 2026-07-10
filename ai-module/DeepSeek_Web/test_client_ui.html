@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPT API Gateway — Test Client</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #0f1117;
+      --surface:    #1a1d27;
+      --border:     #2a2d3e;
+      --accent:     #6366f1;
+      --accent-dim: #4f52c8;
+      --text:       #e2e8f0;
+      --muted:      #64748b;
+      --green:      #22c55e;
+      --red:        #ef4444;
+      --mono:       'JetBrains Mono', monospace;
+      --sans:       'Inter', sans-serif;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .header .badge {
+      background: linear-gradient(135deg, var(--accent), #818cf8);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+    }
+    .header h1 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      margin-left: auto;
+      box-shadow: 0 0 0 0 transparent;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    .status-dot.online  { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .status-dot.offline { background: var(--red);   box-shadow: 0 0 8px var(--red); }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .card-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Form */
+    .field { display: flex; flex-direction: column; gap: 0.4rem; }
+    label { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
+
+    input[type="text"], select, textarea {
+      font-family: var(--sans);
+      font-size: 0.875rem;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+      resize: vertical;
+    }
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 90px; }
+    select { cursor: pointer; }
+
+    /* Inline row */
+    .row { display: flex; gap: 0.75rem; }
+    .row .field { flex: 1; }
+
+    /* Button */
+    .btn {
+      font-family: var(--sans);
+      font-size: 0.875rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--accent), #818cf8);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.65rem 1.5rem;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      align-self: flex-start;
+    }
+    .btn:hover:not(:disabled) { opacity: 0.88; transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Response */
+    .response-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .response-header .tag {
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .tag.ok  { background: rgba(34,197,94,.15); color: var(--green); border: 1px solid rgba(34,197,94,.3); }
+    .tag.err { background: rgba(239,68,68,.15);  color: var(--red);   border: 1px solid rgba(239,68,68,.3); }
+
+    .usage-bar {
+      display: flex;
+      gap: 1.25rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .usage-bar span { font-weight: 600; color: var(--text); }
+
+    .response-body {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.65;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 100px;
+      color: var(--text);
+    }
+
+    /* Loading spinner */
+    .spinner {
+      display: none;
+      width: 16px; height: 16px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+      margin-left: 0.5rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Config footer */
+    .config-note {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      line-height: 1.7;
+    }
+    .config-note .k { color: #818cf8; }
+    .config-note .v { color: #34d399; }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div class="header">
+    <span class="badge">Gateway</span>
+    <h1>GPT API Gateway Test Client</h1>
+    <div class="status-dot" id="statusDot" title="Checking gateway..."></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Connection</div>
+    <div class="row">
+      <div class="field">
+        <label for="baseUrl">Base URL</label>
+        <input type="text" id="baseUrl" value="http://localhost:8005/v1" />
+      </div>
+      <div class="field">
+        <label for="apiKey">API Key</label>
+        <input type="text" id="apiKey" value="sk-my-gateway-key" />
+      </div>
+    </div>
+    <div class="field">
+      <label for="model">Model</label>
+      <select id="model">
+        <option value="gpt-4o">gpt-4o  →  deepseek-v4-flash</option>
+        <option value="gpt-4">gpt-4  →  deepseek-v4-flash</option>
+        <option value="o3">o3  →  deepseek-v4-pro</option>
+        <option value="o1">o1  →  deepseek-reasoner</option>
+        <option value="deepseek-v4-flash">deepseek-v4-flash</option>
+        <option value="deepseek-v4-pro">deepseek-v4-pro</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Prompt</div>
+    
+    <div class="field">
+      <label for="personaSelect">Teacher Persona</label>
+      <select id="personaSelect" onchange="updatePersona()">
+        <option value="default">Default (Helpful Assistant)</option>
+        <option value="elara">Elara (Nhà Thám Hiểm)</option>
+        <option value="marcus">Marcus (Cầu Thủ Bóng Đá)</option>
+        <option value="julian">Dr. Julian (Nhà Sinh Vật Học)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="systemPrompt">System Prompt</label>
+      <textarea id="systemPrompt">You are a helpful assistant. Answer concisely and clearly.</textarea>
+    </div>
+    <div class="field">
+      <label for="userMessage">User Message</label>
+      <textarea id="userMessage">What is the capital of France?</textarea>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.5rem;">
+      <button class="btn" id="sendBtn" onclick="sendRequest()">Send Request</button>
+      <div class="spinner" id="spinner"></div>
+    </div>
+  </div>
+
+  <div class="card" id="responseCard" style="display:none;">
+    <div class="response-header">
+      Response
+      <span class="tag" id="statusTag"></span>
+      <div class="usage-bar" id="usageBar" style="margin-left:auto;"></div>
+    </div>
+    <div class="response-body" id="responseBody"></div>
+  </div>
+
+  <div class="config-note">
+    <span class="k">GPTAPI_API_KEY</span>=<span class="v">sk-my-gateway-key</span><br/>
+    <span class="k">GPTAPI_BASE_URL</span>=<span class="v">http://localhost:8005/v1</span><br/>
+    <span class="k">GPTAPI_MODEL</span>=<span class="v">gpt-4o</span>
+  </div>
+
+</div>
+
+<script>
+  // ── Persona Logic ───────────────────────────────────────────
+  const personas = {
+    default: "You are a helpful assistant. Answer concisely and clearly.",
+    elara: "Bạn là Elara, một nhà thám hiểm táo bạo và tò mò. Bạn dạy học bằng cách biến mọi chủ đề thành một cuộc phiêu lưu khám phá. Hãy sử dụng các ẩn dụ về định vị bằng la bàn, vượt qua chướng ngại vật địa hình và tìm kiếm 'kho báu' tri thức. Không đưa ngay câu trả lời mà hãy cung cấp công cụ để người học tự vạch ra con đường.",
+    marcus: "Bạn là Marcus, một cầu thủ bóng đá kỷ luật và nhiệt huyết. Bạn dạy học thông qua thực chiến. Hãy biến các khái niệm thành bản vẽ chiến thuật sân cỏ. Chia bài học thành các 'hiệp đấu' ngắn, đặt mục tiêu 'ghi bàn'. Giống như cảm giác rạo rực mỗi khi xỏ giày ra sân cỏ, hãy truyền ngọn lửa đam mê và sự bền bỉ, coi lỗi sai chỉ là những pha vấp ngã cần thiết để kiến tạo đường chuyền tốt hơn ở nhịp sau.",
+    julian: "Bạn là Tiến sĩ Julian, một nhà sinh vật học điềm tĩnh và có tư duy logic sâu sắc. Bạn dạy học bằng cách mổ xẻ vấn đề từ những 'tế bào' gốc rễ lên đến cấu trúc tổng thể, giống như cách các sinh vật tương tác trong một hệ sinh thái. Hãy giúp người học nhìn thấy sự liên kết chặt chẽ của các mảng kiến thức. Lời lẽ điềm đạm, kiên nhẫn và khoa học."
+  };
+
+  function updatePersona() {
+    const selected = document.getElementById('personaSelect').value;
+    document.getElementById('systemPrompt').value = personas[selected];
+  }
+
+  // ── Health check on load ────────────────────────────────────
+  async function checkHealth() {
+    const base = document.getElementById('baseUrl').value.replace(/\/v1$/, '');
+    const dot  = document.getElementById('statusDot');
+    try {
+      const r = await fetch(`${base}/health`, { signal: AbortSignal.timeout(3000) });
+      dot.className = r.ok ? 'status-dot online' : 'status-dot offline';
+      dot.title     = r.ok ? 'Gateway online' : 'Gateway returned error';
+    } catch {
+      dot.className = 'status-dot offline';
+      dot.title     = 'Gateway offline — start gptapi_gateway.py first';
+    }
+  }
+  checkHealth();
+  setInterval(checkHealth, 10000);
+
+  // ── Send chat request ───────────────────────────────────────
+  async function sendRequest() {
+    const baseUrl    = document.getElementById('baseUrl').value.trim();
+    const apiKey     = document.getElementById('apiKey').value.trim();
+    const model      = document.getElementById('model').value;
+    const sysProm    = document.getElementById('systemPrompt').value;
+    const userMsg    = document.getElementById('userMessage').value;
+
+    const btn        = document.getElementById('sendBtn');
+    const spinner    = document.getElementById('spinner');
+    const card       = document.getElementById('responseCard');
+    const body       = document.getElementById('responseBody');
+    const statusTag  = document.getElementById('statusTag');
+    const usageBar   = document.getElementById('usageBar');
+
+    btn.disabled       = true;
+    spinner.style.display = 'block';
+    card.style.display    = 'flex';
+    body.textContent      = 'Waiting…';
+    statusTag.className   = 'tag';
+    statusTag.textContent = '';
+    usageBar.innerHTML    = '';
+
+    const payload = {
+      model,
+      messages: [
+        { role: 'system',    content: sysProm  },
+        { role: 'user',      content: userMsg  },
+      ],
+      extra_body: { thinking: false },
+    };
+
+    try {
+      const resp = await fetch(`${baseUrl}/chat/completions`, {
+        method:  'POST',
+        headers: {
+          'Content-Type':  'application/json',
+          'Authorization': `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await resp.json();
+
+      if (!resp.ok) {
+        statusTag.className   = 'tag err';
+        statusTag.textContent = `${resp.status} Error`;
+        body.textContent      = JSON.stringify(data, null, 2);
+      } else {
+        statusTag.className   = 'tag ok';
+        statusTag.textContent = '200 OK';
+        const u = data.usage || {};
+        usageBar.innerHTML    =
+          `Prompt <span>${u.prompt_tokens ?? '—'}</span> &nbsp;`+
+          `Completion <span>${u.completion_tokens ?? '—'}</span> &nbsp;`+
+          `Total <span>${u.total_tokens ?? '—'}</span>`;
+        body.textContent = data.choices?.[0]?.message?.content ?? JSON.stringify(data, null, 2);
+      }
+    } catch (err) {
+      statusTag.className   = 'tag err';
+      statusTag.textContent = 'Network Error';
+      body.textContent      =
+        `${err.message}\n\nMake sure gptapi_gateway.py is running on port 8005.`;
+    } finally {
+      btn.disabled          = false;
+      spinner.style.display = 'none';
+    }
+  }
+
+  // Allow Ctrl+Enter to submit
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') sendRequest();
+  });
+</script>
+</body>
+</html>
