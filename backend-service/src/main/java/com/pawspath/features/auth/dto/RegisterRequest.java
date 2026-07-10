@@ -27,8 +27,10 @@ public class RegisterRequest {
     @jakarta.validation.constraints.Pattern(regexp = "^(?=.*[A-Z]).{8,}$", message = "Mật khẩu phải chứa ít nhất 1 chữ cái in hoa và dài từ 8 ký tự trở lên")
     private String password;
 
-    @Schema(description = "Mối quan hệ với học sinh (PARENT, GRANDPARENT, LEGAL_GUARDIAN, OTHER)", example = "PARENT", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(message = "Loại quan hệ không được để trống")
+    @Schema(description = "Vai trò đăng ký (PARENT, TEACHER, SCHOOL_ADMIN)", example = "PARENT")
+    private String role;
+
+    @Schema(description = "Mối quan hệ với học sinh (PARENT, GRANDPARENT, LEGAL_GUARDIAN, OTHER). Bắt buộc với PARENT.", example = "PARENT")
     private String relationshipType;
 
     public RegisterRequest() {}

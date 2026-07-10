@@ -1,0 +1,2981 @@
+{
+    "info": {
+        "_postman_id": "paws-path-complete-v2",
+        "name": "Paws & Path API (Complete v2)",
+        "description": "Bo suu tap Postman day du va chinh xac cho toan bo backend Paws & Path.\n\n=== HUONG DAN SU DUNG ===\n1. Import collection nay vao Postman\n2. Chay \"Login\" de tu dong luu jwt_token va refresh_token\n3. Dung bien {{baseUrl}}, {{jwt_token}} cho cac request can auth\n\n=== ROLES ===\nPARENT: Phu huynh - dang ky qua /api/auth/register\nSTUDENT: Hoc sinh - tao boi Parent hoac School Admin\nTEACHER: Giao vien - tao boi Admin\nSCHOOL_ADMIN: Quan tri truong - tao boi Admin\nADMIN: Quan tri he thong\n\n=== BASE URL ===\nhttp://localhost:8080\n\n=== SWAGGER UI ===\nhttp://localhost:8080/swagger-ui.html\n\n=== WEBSOCKET ===\nws://localhost:8080/ws (STOMP)",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:8080/api",
+            "type": "string"
+        },
+        {
+            "key": "jwt_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "refresh_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "studentId",
+            "value": "00000000-0000-0000-0000-000000000001",
+            "type": "string"
+        },
+        {
+            "key": "classId",
+            "value": "00000000-0000-0000-0000-000000000001",
+            "type": "string"
+        },
+        {
+            "key": "homeworkId",
+            "value": "00000000-0000-0000-0000-000000000001",
+            "type": "string"
+        },
+        {
+            "key": "childId",
+            "value": "00000000-0000-0000-0000-000000000001",
+            "type": "string"
+        },
+        {
+            "key": "continentSlug",
+            "value": "asia",
+            "type": "string"
+        },
+        {
+            "key": "countrySlug",
+            "value": "vietnam",
+            "type": "string"
+        },
+        {
+            "key": "targetType",
+            "value": "COUNTRY",
+            "type": "string"
+        },
+        {
+            "key": "targetSlug",
+            "value": "vietnam",
+            "type": "string"
+        }
+    ],
+    "item": [
+        {
+            "name": "1. Auth APIs",
+            "item": [
+                {
+                    "name": "POST /auth/register - Dang ky Parent moi",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/register",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "register"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"fullName\": \"Nguyen Van A\",\n    \"email\": \"parent@pawspath.com\",\n    \"password\": \"Password123\",\n    \"relationshipType\": \"PARENT\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Dang ky tai khoan Parent moi.\n\nFields:\n- fullName (string, 2-255 ky tu, bat buoc)\n- email (string, bat buoc, unique)\n- password (string, >= 8 ky tu, co chu hoa, bat buoc)\n- relationshipType: PARENT | GRANDPARENT | LEGAL_GUARDIAN | OTHER\n\nResponse 201: AuthResponse\nResponse 400: Du lieu khong hop le\nResponse 409: Email da ton tai"
+                    },
+                    "response": [
+                        {
+                            "name": "Register 201",
+                            "status": "Created",
+                            "code": 201,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"success\": true,\n    \"message\": \"Thanh cong\",\n    \"data\": {\n        \"accessToken\": \"eyJhbGciOiJIUzI1NiJ9...\",\n        \"refreshToken\": \"refresh_token_here...\",\n        \"user\": {\n            \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n            \"email\": \"user@pawspath.com\",\n            \"fullName\": \"Nguyen Van A\",\n            \"role\": \"PARENT\"\n        }\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "POST /auth/register - Dang ky Teacher (Mock)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/register",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "register"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"fullName\": \"Tran Van Teacher\",\n    \"email\": \"teacher@pawspath.com\",\n    \"password\": \"Password123\",\n    \"role\": \"TEACHER\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Dang ky tai khoan Teacher.\n\nLuu y: Hien tai backend /auth/register dang hardcode role PARENT. De su dung duoc endpoint nay cho TEACHER, can cap nhat code backend de nhan field role hoac co API rieng do Admin tao."
+                    }
+                },
+                {
+                    "name": "POST /auth/register - Dang ky School Admin (Mock)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/register",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "register"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"fullName\": \"Le Thi School Admin\",\n    \"email\": \"admin@school.com\",\n    \"password\": \"Password123\",\n    \"role\": \"SCHOOL_ADMIN\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Dang ky tai khoan School Admin.\n\nLuu y: Hien tai backend /auth/register dang hardcode role PARENT. De su dung duoc endpoint nay cho SCHOOL_ADMIN, can cap nhat code backend."
+                    }
+                },
+                {
+                    "name": "POST /auth/login - Dang nhap",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/login",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"identifier\": \"parent@pawspath.com\",\n    \"password\": \"Password123\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Dang nhap bang email (Parent/Teacher/Admin) hoac username (Student).\n\nFields:\n- identifier (string, bat buoc): Email hoac username\n- password (string, bat buoc)\n\nTest Script: Tu dong luu accessToken, refreshToken vao bien collection.\n\nResponse 200: AuthResponse\nResponse 401: Sai email/username hoac mat khau"
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var d = pm.response.json().data;",
+                                    "if (d && d.accessToken) { pm.collectionVariables.set('jwt_token', d.accessToken); }",
+                                    "if (d && d.refreshToken) { pm.collectionVariables.set('refresh_token', d.refreshToken); }"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "response": [
+                        {
+                            "name": "Login 200",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"success\": true,\n    \"message\": \"Thanh cong\",\n    \"data\": {\n        \"accessToken\": \"eyJhbGciOiJIUzI1NiJ9...\",\n        \"refreshToken\": \"refresh_token_here...\",\n        \"user\": {\n            \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n            \"email\": \"user@pawspath.com\",\n            \"fullName\": \"Nguyen Van A\",\n            \"role\": \"PARENT\"\n        }\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "POST /auth/refresh - Lam moi access token",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/refresh",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "refresh"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"refreshToken\": \"{{refresh_token}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Lam moi access token bang refresh token.\n\nFields:\n- refreshToken (string, bat buoc)\n\nResponse 200: AuthResponse moi\nResponse 401: Refresh token het han hoac bi thu hoi"
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "var d = pm.response.json().data;",
+                                    "if (d && d.accessToken) { pm.collectionVariables.set('jwt_token', d.accessToken); }",
+                                    "if (d && d.refreshToken) { pm.collectionVariables.set('refresh_token', d.refreshToken); }"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "response": [
+                        {
+                            "name": "Refresh 200",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"success\": true,\n    \"message\": \"Thanh cong\",\n    \"data\": {\n        \"accessToken\": \"eyJhbGciOiJIUzI1NiJ9...\",\n        \"refreshToken\": \"refresh_token_here...\",\n        \"user\": {\n            \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n            \"email\": \"user@pawspath.com\",\n            \"fullName\": \"Nguyen Van A\",\n            \"role\": \"PARENT\"\n        }\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "POST /auth/logout - Dang xuat",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/logout",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "logout"
+                            ]
+                        },
+                        "description": "Dang xuat - Revoke refresh token tren server. Client tu xoa token.\n\nRequires: Bearer JWT (moi role)\n\nResponse 200: Thanh cong\nResponse 401: Chua xac thuc"
+                    },
+                    "response": [
+                        {
+                            "name": "Logout 200",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"success\": true,\n    \"message\": \"Dang xuat thanh cong\",\n    \"data\": null\n}"
+                        }
+                    ]
+                }
+            ],
+            "description": "Dang ky, dang nhap, refresh token, dang xuat.\nBase path: /api/auth\nKhong yeu cau JWT (tru /auth/logout)."
+        },
+        {
+            "name": "2. User APIs",
+            "item": [
+                {
+                    "name": "GET /users/me - Xem profile ban than",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/users/me",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "me"
+                            ]
+                        },
+                        "description": "Lay thong tin profile cua user dang dang nhap. Moi role deu dung duoc.\n\nRequires: Bearer JWT\n\nResponse 200: UserProfileResponse"
+                    },
+                    "response": [
+                        {
+                            "name": "Get Me 200",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"success\": true,\n    \"message\": \"Thanh cong\",\n    \"data\": {\n        \"id\": \"550e8400-e29b-41d4-a716-446655440000\",\n        \"fullName\": \"Nguyen Van A\",\n        \"email\": \"parent@pawspath.com\",\n        \"username\": null,\n        \"role\": \"PARENT\"\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "POST /users/students - Tao hoc sinh (Parent/Admin)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/users/students",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "students"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"fullName\": \"Tran Thi B\",\n    \"birthYear\": 2015\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Parent tao tai khoan cho con. Link Parent-Student ACTIVE ngay. Gioi han 5 con/Parent.\n\nRequires: Bearer JWT (Role: PARENT hoac SCHOOL_ADMIN)\n\nFields:\n- fullName (string, bat buoc, khong rong)\n- birthYear (integer, bat buoc)\n\nResponse 201: StudentResponse\nResponse 400: Du lieu khong hop le"
+                    },
+                    "response": [
+                        {
+                            "name": "Create Student 201",
+                            "status": "Created",
+                            "code": 201,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"success\": true,\n    \"message\": \"Tao tai khoan hoc sinh thanh cong\",\n    \"data\": {\n        \"id\": \"550e8400-e29b-41d4-a716-446655440002\",\n        \"fullName\": \"Tran Thi B\",\n        \"username\": \"pth.hs2841\",\n        \"birthYear\": 2015,\n        \"role\": \"STUDENT\"\n    }\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "GET /users/students - Danh sach hoc sinh cua Parent",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/users/students",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "students"
+                            ]
+                        },
+                        "description": "Lay danh sach hoc sinh dang lien ket voi Parent hien tai.\n\nRequires: Bearer JWT (Role: PARENT)\n\nResponse 200: List<StudentResponse>"
+                    },
+                    "response": [
+                        {
+                            "name": "Get Students 200",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"success\": true,\n    \"message\": \"Thanh cong\",\n    \"data\": [\n        {\n            \"id\": \"550e8400-e29b-41d4-a716-446655440002\",\n            \"fullName\": \"Tran Thi B\",\n            \"username\": \"pth.hs2841\",\n            \"birthYear\": 2015,\n            \"role\": \"STUDENT\"\n        }\n    ]\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "GET /users/students/{studentId} - Chi tiet 1 hoc sinh",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/users/students/{{studentId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "students",
+                                "{{studentId}}"
+                            ]
+                        },
+                        "description": "Lay chi tiet 1 hoc sinh. Chi PARENT co link ACTIVE voi hoc sinh moi duoc.\n\nRequires: Bearer JWT (Role: PARENT)\nPath param: studentId (UUID)\n\nResponse 200: StudentResponse\nResponse 403: Khong co quyen\nResponse 404: Khong ton tai"
+                    }
+                },
+                {
+                    "name": "POST /users/links - Lien ket Parent voi hoc sinh Truong",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/users/links",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "links"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"username\": \"pth.hs2841\",\n    \"verificationCode\": \"ABC123\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Parent lien ket voi hoc sinh do Truong tao bang ma xac nhan. Link ACTIVE ngay sau khi dung ma dung.\n\nRequires: Bearer JWT (Role: PARENT)\n\nFields:\n- username (string, bat buoc): Username hoc sinh do Truong cap\n- verificationCode (string, bat buoc): Ma xac nhan do Truong cap cho phu huynh\n\nResponse 200: String thong bao\nResponse 400: Ma sai hoac het han\nResponse 404: Hoc sinh khong ton tai"
+                    },
+                    "response": [
+                        {
+                            "name": "Link 200",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"success\": true,\n    \"message\": \"Lien ket thanh cong\",\n    \"data\": \"Lien ket thanh cong voi hoc sinh pth.hs2841\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "POST /users/students/{studentId}/reset-password - Reset mat khau hoc sinh",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "\"NewPassword123\"",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/users/students/{{studentId}}/reset-password",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "students",
+                                "{{studentId}}",
+                                "reset-password"
+                            ]
+                        },
+                        "description": "Dat lai mat khau hoc sinh. Parent hoac School Admin thuc hien.\n\nRequires: Bearer JWT (Role: PARENT | SCHOOL_ADMIN | ADMIN)\nPath param: studentId (UUID)\nBody: Plain JSON string - mat khau moi (vi du: \"NewPassword123\")\n\nResponse 200: ApiResponse<String>"
+                    }
+                }
+            ],
+            "description": "Quan ly thong tin user, hoc sinh va lien ket phu huynh.\nBase path: /api/users\nYeu cau Bearer JWT cho tat ca endpoints."
+        },
+        {
+            "name": "3. School Admin APIs",
+            "item": [
+                {
+                    "name": "GET /school-admin/school - Xem thong tin truong",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/school-admin/school",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "school-admin",
+                                "school"
+                            ]
+                        },
+                        "description": "Lay thong tin truong ma School Admin dang quan ly.\n\nRequires: Bearer JWT (Role: SCHOOL_ADMIN)\n\nResponse 200: School entity"
+                    },
+                    "response": [
+                        {
+                            "name": "Get School 200",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"id\": \"550e8400-e29b-41d4-a716-446655440010\",\n    \"name\": \"Truong THCS Paws Path\",\n    \"address\": \"123 Duong ABC, Quan 1, TP.HCM\",\n    \"adminId\": \"550e8400-e29b-41d4-a716-446655440000\"\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "GET /school-admin/classes - Danh sach lop hoc",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/school-admin/classes",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "school-admin",
+                                "classes"
+                            ]
+                        },
+                        "description": "Lay danh sach tat ca lop hoc trong truong.\n\nRequires: Bearer JWT (Role: SCHOOL_ADMIN)\n\nResponse 200: List<ClassSummaryDto>"
+                    },
+                    "response": [
+                        {
+                            "name": "Get Classes 200",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "[\n    {\n        \"id\": \"550e8400-e29b-41d4-a716-446655440020\",\n        \"name\": \"Lop 5A\",\n        \"grade\": \"5\",\n        \"academicYear\": \"2024-2025\",\n        \"studentCount\": 30\n    }\n]"
+                        }
+                    ]
+                },
+                {
+                    "name": "POST /school-admin/classes - Tao lop hoc moi",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/school-admin/classes",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "school-admin",
+                                "classes"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Lop 5A\",\n    \"grade\": \"5\",\n    \"academicYear\": \"2024-2025\",\n    \"teacherId\": \"00000000-0000-0000-0000-000000000001\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Tao lop hoc moi trong truong.\n\nRequires: Bearer JWT (Role: SCHOOL_ADMIN)\n\nFields:\n- name (string, bat buoc)\n- grade (string, bat buoc)\n- academicYear (string, bat buoc, vi du: 2024-2025)\n- teacherId (UUID, bat buoc)\n\nResponse 200: SchoolClass entity"
+                    }
+                },
+                {
+                    "name": "PUT /school-admin/classes/{classId} - Cap nhat lop hoc",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/school-admin/classes/{{classId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "school-admin",
+                                "classes",
+                                "{{classId}}"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Lop 5A Cap nhat\",\n    \"grade\": \"5\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Cap nhat thong tin lop hoc (ten, khoi lop). Tat ca fields optional.\n\nRequires: Bearer JWT (Role: SCHOOL_ADMIN)\nPath param: classId (UUID)\n\nFields (optional):\n- name: Ten lop moi\n- grade: Khoi lop moi\n\nResponse 200: SchoolClass entity da cap nhat"
+                    }
+                },
+                {
+                    "name": "DELETE /school-admin/classes/{classId} - Xoa lop hoc",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/school-admin/classes/{{classId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "school-admin",
+                                "classes",
+                                "{{classId}}"
+                            ]
+                        },
+                        "description": "Xoa lop hoc.\n\nRequires: Bearer JWT (Role: SCHOOL_ADMIN)\nPath param: classId (UUID)\n\nResponse 204: No Content"
+                    }
+                },
+                {
+                    "name": "GET /school-admin/classes/{classId}/students - Hoc sinh trong lop",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/school-admin/classes/{{classId}}/students",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "school-admin",
+                                "classes",
+                                "{{classId}}",
+                                "students"
+                            ]
+                        },
+                        "description": "Lay danh sach hoc sinh trong mot lop cu the.\n\nRequires: Bearer JWT (Role: SCHOOL_ADMIN)\nPath param: classId (UUID)\n\nResponse 200: List<SchoolStudent>"
+                    }
+                },
+                {
+                    "name": "POST /school-admin/students/enrol - Them hoc sinh vao lop",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/school-admin/students/enrol",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "school-admin",
+                                "students",
+                                "enrol"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"studentId\": \"00000000-0000-0000-0000-000000000001\",\n    \"classId\": \"00000000-0000-0000-0000-000000000002\",\n    \"academicYear\": \"2024-2025\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Them hoc sinh vao lop hoc (enrol).\n\nRequires: Bearer JWT (Role: SCHOOL_ADMIN)\n\nFields:\n- studentId (UUID, bat buoc)\n- classId (UUID, bat buoc)\n- academicYear (string, bat buoc, vi du: 2024-2025)\n\nResponse 200: SchoolStudent entity"
+                    }
+                },
+                {
+                    "name": "DELETE /school-admin/students/{studentId} - Xoa hoc sinh",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/school-admin/students/{{studentId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "school-admin",
+                                "students",
+                                "{{studentId}}"
+                            ]
+                        },
+                        "description": "Xoa hoc sinh khoi he thong truong.\n\nRequires: Bearer JWT (Role: SCHOOL_ADMIN)\nPath param: studentId (UUID)\n\nResponse 204: No Content"
+                    }
+                },
+                {
+                    "name": "GET /school-admin/reports/attendance - Bao cao diem danh",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/school-admin/reports/attendance",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "school-admin",
+                                "reports",
+                                "attendance"
+                            ],
+                            "query": [
+                                {
+                                    "key": "classId",
+                                    "value": "{{classId}}"
+                                },
+                                {
+                                    "key": "from",
+                                    "value": "2024-09-01"
+                                },
+                                {
+                                    "key": "to",
+                                    "value": "2024-09-30"
+                                }
+                            ]
+                        },
+                        "description": "Bao cao diem danh cua mot lop trong khoang thoi gian.\n\nRequires: Bearer JWT (Role: SCHOOL_ADMIN)\nQuery params:\n- classId (UUID, bat buoc)\n- from (yyyy-MM-dd, bat buoc)\n- to (yyyy-MM-dd, bat buoc)\n\nResponse 200: List<AttendanceReportDto>"
+                    }
+                },
+                {
+                    "name": "GET /school-admin/reports/homework - Bao cao bai tap",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/school-admin/reports/homework",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "school-admin",
+                                "reports",
+                                "homework"
+                            ],
+                            "query": [
+                                {
+                                    "key": "classId",
+                                    "value": "{{classId}}"
+                                }
+                            ]
+                        },
+                        "description": "Bao cao tinh hinh nop bai tap cua mot lop.\n\nRequires: Bearer JWT (Role: SCHOOL_ADMIN)\nQuery params:\n- classId (UUID, bat buoc)\n\nResponse 200: Map<String, Object>"
+                    }
+                }
+            ],
+            "description": "Quan tri truong hoc: classes, students, reports.\nBase path: /api/school-admin\nRole: SCHOOL_ADMIN"
+        },
+        {
+            "name": "4. Teacher APIs",
+            "item": [
+                {
+                    "name": "GET /teacher/classes - Lop hoc cua giao vien",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/teacher/classes",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "teacher",
+                                "classes"
+                            ]
+                        },
+                        "description": "Lay danh sach lop hoc giao vien dang phu trach.\n\nRequires: Bearer JWT (Role: TEACHER)\n\nResponse 200: List<SchoolClass>"
+                    }
+                },
+                {
+                    "name": "GET /teacher/classes/{classId}/students - Hoc sinh trong lop (Teacher)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/teacher/classes/{{classId}}/students",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "teacher",
+                                "classes",
+                                "{{classId}}",
+                                "students"
+                            ]
+                        },
+                        "description": "Giao vien xem danh sach hoc sinh trong lop cua minh.\n\nRequires: Bearer JWT (Role: TEACHER)\nPath param: classId (UUID)\n\nResponse 200: List<SchoolStudent>"
+                    }
+                },
+                {
+                    "name": "POST /teacher/classes/{classId}/sessions/start - Bat dau buoi hoc live",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/teacher/classes/{{classId}}/sessions/start",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "teacher",
+                                "classes",
+                                "{{classId}}",
+                                "sessions",
+                                "start"
+                            ]
+                        },
+                        "description": "Giao vien bat dau buoi hoc live. Kich hoat che do trinh chieu ban do Earth.\n\nRequires: Bearer JWT (Role: TEACHER, phai la teacher cua lop nay)\nPath param: classId (UUID)\n\nResponse 200: ClassSessionDto\n- id (UUID): ID session\n- classId (UUID)\n- status: ACTIVE\n- isPresentationMode: true\n- startedAt: LocalDateTime\n- endedAt: null"
+                    },
+                    "response": [
+                        {
+                            "name": "Start Session 200",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"id\": \"550e8400-e29b-41d4-a716-446655440030\",\n    \"classId\": \"550e8400-e29b-41d4-a716-446655440020\",\n    \"status\": \"ACTIVE\",\n    \"isPresentationMode\": true,\n    \"startedAt\": \"2024-09-15T08:00:00\",\n    \"endedAt\": null\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "POST /teacher/classes/{classId}/sessions/end - Ket thuc buoi hoc live",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/teacher/classes/{{classId}}/sessions/end",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "teacher",
+                                "classes",
+                                "{{classId}}",
+                                "sessions",
+                                "end"
+                            ]
+                        },
+                        "description": "Giao vien ket thuc buoi hoc live.\n\nRequires: Bearer JWT (Role: TEACHER)\nPath param: classId (UUID)\n\nResponse 200: Void\nNote: WebSocket disconnect cung tu dong ket thuc session qua handleTeacherDisconnect()"
+                    }
+                },
+                {
+                    "name": "POST /teacher/classes/{classId}/attendances - Nop diem danh",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/teacher/classes/{{classId}}/attendances",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "teacher",
+                                "classes",
+                                "{{classId}}",
+                                "attendances"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"date\": \"2024-09-15\",\n    \"students\": [\n        {\n            \"studentId\": \"00000000-0000-0000-0000-000000000001\",\n            \"status\": \"PRESENT\"\n        },\n        {\n            \"studentId\": \"00000000-0000-0000-0000-000000000002\",\n            \"status\": \"ABSENT_EXCUSED\"\n        },\n        {\n            \"studentId\": \"00000000-0000-0000-0000-000000000003\",\n            \"status\": \"ABSENT_UNEXCUSED\"\n        }\n    ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Giao vien nop diem danh cho buoi hoc.\n\nRequires: Bearer JWT (Role: TEACHER)\nPath param: classId (UUID)\n\nFields:\n- date (LocalDate, yyyy-MM-dd, bat buoc)\n- students (List, bat buoc):\n  - studentId (UUID)\n  - status: PRESENT | ABSENT_EXCUSED | ABSENT_UNEXCUSED\n\nResponse 200: Void"
+                    }
+                },
+                {
+                    "name": "GET /teacher/classes/{classId}/homeworks - Danh sach bai tap trong lop",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/teacher/classes/{{classId}}/homeworks",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "teacher",
+                                "classes",
+                                "{{classId}}",
+                                "homeworks"
+                            ]
+                        },
+                        "description": "Giao vien xem danh sach bai tap da giao trong lop.\n\nRequires: Bearer JWT (Role: TEACHER)\nPath param: classId (UUID)\n\nResponse 200: List<Homework>"
+                    }
+                },
+                {
+                    "name": "POST /teacher/classes/{classId}/homeworks - Giao bai tap",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/teacher/classes/{{classId}}/homeworks",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "teacher",
+                                "classes",
+                                "{{classId}}",
+                                "homeworks"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"title\": \"Kham pha Chau A\",\n    \"description\": \"Tim hieu ve cac quoc gia Chau A trong ban do 3D Earth\",\n    \"type\": \"EXPLORE\",\n    \"dueDate\": \"2024-09-22T23:59:00\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Giao vien giao bai tap moi cho lop.\n\nRequires: Bearer JWT (Role: TEACHER)\nPath param: classId (UUID)\n\nFields:\n- title (string)\n- description (string)\n- type: QUIZ | EXPLORE\n- dueDate (LocalDateTime, yyyy-MM-ddTHH:mm:ss)\n\nResponse 200: Homework entity"
+                    }
+                },
+                {
+                    "name": "GET /teacher/classes/{classId}/homeworks/{homeworkId}/submissions - Bai nop",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/teacher/classes/{{classId}}/homeworks/{{homeworkId}}/submissions",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "teacher",
+                                "classes",
+                                "{{classId}}",
+                                "homeworks",
+                                "{{homeworkId}}",
+                                "submissions"
+                            ]
+                        },
+                        "description": "Giao vien xem danh sach bai nop cho mot bai tap.\n\nRequires: Bearer JWT (Role: TEACHER)\nPath params: classId (UUID), homeworkId (UUID)\n\nResponse 200: List<HomeworkSubmission>"
+                    }
+                },
+                {
+                    "name": "POST /teacher/students/{studentId}/feedbacks - Gui nhan xet",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/teacher/students/{{studentId}}/feedbacks",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "teacher",
+                                "students",
+                                "{{studentId}}",
+                                "feedbacks"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"type\": \"KUDOS\",\n    \"message\": \"Em hoc rat cham chi va co tien bo ro ret trong tuan nay!\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Giao vien gui nhan xet cho hoc sinh.\n\nRequires: Bearer JWT (Role: TEACHER)\nPath param: studentId (UUID)\n\nFields:\n- type: KUDOS | REMINDER\n- message (string): Noi dung nhan xet\n\nResponse 200: TeacherFeedback entity"
+                    }
+                }
+            ],
+            "description": "Giao vien: lop hoc, live session, diem danh, bai tap, feedback.\nBase path: /api/teacher\nRole: TEACHER"
+        },
+        {
+            "name": "5. Parent APIs",
+            "item": [
+                {
+                    "name": "GET /parent/children/{childId}/attendance - Diem danh cua con",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/parent/children/{{childId}}/attendance",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "parent",
+                                "children",
+                                "{{childId}}",
+                                "attendance"
+                            ]
+                        },
+                        "description": "Phu huynh xem lich su diem danh cua con.\n\nRequires: Bearer JWT (Role: PARENT)\nPath param: childId (UUID)\n\nResponse 200: List<AttendanceSummaryDto>"
+                    }
+                },
+                {
+                    "name": "GET /parent/children/{childId}/homeworks - Bai tap cua con",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/parent/children/{{childId}}/homeworks",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "parent",
+                                "children",
+                                "{{childId}}",
+                                "homeworks"
+                            ]
+                        },
+                        "description": "Phu huynh xem danh sach bai tap va trang thai nop bai cua con.\n\nRequires: Bearer JWT (Role: PARENT)\nPath param: childId (UUID)\n\nResponse 200: List<HomeworkStatusDto>"
+                    }
+                },
+                {
+                    "name": "GET /parent/children/{childId}/feedbacks - Nhan xet giao vien ve con",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/parent/children/{{childId}}/feedbacks",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "parent",
+                                "children",
+                                "{{childId}}",
+                                "feedbacks"
+                            ]
+                        },
+                        "description": "Phu huynh xem nhan xet cua giao vien ve con.\n\nRequires: Bearer JWT (Role: PARENT)\nPath param: childId (UUID)\n\nResponse 200: List<TeacherFeedback>"
+                    }
+                },
+                {
+                    "name": "GET /parent/children/{childId}/activities - Hoat dong Earth cua con",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/parent/children/{{childId}}/activities",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "parent",
+                                "children",
+                                "{{childId}}",
+                                "activities"
+                            ]
+                        },
+                        "description": "Phu huynh xem log hoat dong kham pha ban do Earth cua con.\n\nRequires: Bearer JWT (Role: PARENT)\nPath param: childId (UUID)\n\nResponse 200: List<StudentEarthActivity>"
+                    }
+                }
+            ],
+            "description": "Phu huynh theo doi tien do con cai.\nBase path: /api/parent\nRole: PARENT"
+        },
+        {
+            "name": "6. Student APIs",
+            "item": [
+                {
+                    "name": "POST /student/homeworks/{homeworkId}/submit - Nop bai tap",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/student/homeworks/{{homeworkId}}/submit",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "student",
+                                "homeworks",
+                                "{{homeworkId}}",
+                                "submit"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"score\": 8.5\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Hoc sinh nop bai tap.\n\nRequires: Bearer JWT (Role: STUDENT)\nPath param: homeworkId (UUID)\n\nFields:\n- score (Double): Diem so (trong thuc te co the do backend tinh cho quiz)\n\nResponse 200: Void"
+                    }
+                },
+                {
+                    "name": "GET /student/homeworks - Bai tap cua toi",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/student/homeworks",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "student",
+                                "homeworks"
+                            ]
+                        },
+                        "description": "Hoc sinh xem danh sach bai tap duoc giao va trang thai nop.\n\nRequires: Bearer JWT (Role: STUDENT)\n\nResponse 200: List<HomeworkStatusDto>"
+                    }
+                },
+                {
+                    "name": "GET /student/attendance - Diem danh cua toi",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/student/attendance",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "student",
+                                "attendance"
+                            ]
+                        },
+                        "description": "Hoc sinh xem lich su diem danh cua minh.\n\nRequires: Bearer JWT (Role: STUDENT)\n\nResponse 200: List<AttendanceSummaryDto>"
+                    }
+                },
+                {
+                    "name": "GET /student/feedbacks - Nhan xet tu giao vien",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/student/feedbacks",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "student",
+                                "feedbacks"
+                            ]
+                        },
+                        "description": "Hoc sinh xem nhan xet ma giao vien da gui cho minh.\n\nRequires: Bearer JWT (Role: STUDENT)\n\nResponse 200: List<TeacherFeedback>"
+                    }
+                },
+                {
+                    "name": "GET /student/class - Thong tin lop hoc cua toi",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/student/class",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "student",
+                                "class"
+                            ]
+                        },
+                        "description": "Hoc sinh xem thong tin lop hoc minh dang theo hoc.\n\nRequires: Bearer JWT (Role: STUDENT)\n\nResponse 200: SchoolStudent"
+                    }
+                }
+            ],
+            "description": "Hoc sinh: nop bai, xem bai tap, diem danh, feedback, lop hoc.\nBase path: /api/student\nRole: STUDENT"
+        },
+        {
+            "name": "7. Earth Map APIs (Public - Khong can JWT)",
+            "item": [
+                {
+                    "name": "GET /earth/continents - Danh sach chau luc",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/earth/continents",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "earth",
+                                "continents"
+                            ]
+                        },
+                        "description": "Lay danh sach tat ca cac chau luc.\n\nAuth: Khong can JWT\n\nResponse 200: ApiResponse<List<Continent>>"
+                    },
+                    "response": [
+                        {
+                            "name": "Get Continents 200",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"success\": true,\n    \"message\": \"Thanh cong\",\n    \"data\": [\n        {\n            \"id\": \"1\",\n            \"name\": \"Chau A\",\n            \"slug\": \"asia\"\n        },\n        {\n            \"id\": \"2\",\n            \"name\": \"Chau Au\",\n            \"slug\": \"europe\"\n        },\n        {\n            \"id\": \"3\",\n            \"name\": \"Chau Phi\",\n            \"slug\": \"africa\"\n        },\n        {\n            \"id\": \"4\",\n            \"name\": \"Chau My\",\n            \"slug\": \"americas\"\n        },\n        {\n            \"id\": \"5\",\n            \"name\": \"Chau Dai Duong\",\n            \"slug\": \"oceania\"\n        }\n    ]\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "GET /earth/continents/{slug}/countries/geojson - GeoJSON quoc gia theo chau luc",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/earth/continents/{{continentSlug}}/countries/geojson",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "earth",
+                                "continents",
+                                "{{continentSlug}}",
+                                "countries",
+                                "geojson"
+                            ]
+                        },
+                        "description": "Lay du lieu GeoJSON cua tat ca quoc gia trong mot chau luc.\n\nAuth: Khong can JWT\nPath param: continentSlug (string) - slug chau luc: asia, europe, africa, americas, oceania\nProduces: application/json (raw GeoJSON string)\n\nResponse 200: GeoJSON FeatureCollection"
+                    }
+                },
+                {
+                    "name": "GET /earth/countries/{slug}/provinces - Tinh/bang trong quoc gia",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/earth/countries/{{countrySlug}}/provinces",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "earth",
+                                "countries",
+                                "{{countrySlug}}",
+                                "provinces"
+                            ]
+                        },
+                        "description": "Lay danh sach tinh/bang trong mot quoc gia.\n\nAuth: Khong can JWT\nPath param: countrySlug (string) - slug quoc gia: vietnam, japan, china, ...\n\nResponse 200: ApiResponse<List<ProvinceDto>>"
+                    },
+                    "response": [
+                        {
+                            "name": "Get Provinces 200",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"success\": true,\n    \"message\": \"Thanh cong\",\n    \"data\": [\n        {\n            \"id\": \"1\",\n            \"name\": \"Ha Noi\",\n            \"slug\": \"ha-noi\"\n        },\n        {\n            \"id\": \"2\",\n            \"name\": \"TP Ho Chi Minh\",\n            \"slug\": \"ho-chi-minh\"\n        }\n    ]\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "GET /earth/countries/{slug}/provinces/geojson - GeoJSON tinh/bang",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/earth/countries/{{countrySlug}}/provinces/geojson",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "earth",
+                                "countries",
+                                "{{countrySlug}}",
+                                "provinces",
+                                "geojson"
+                            ]
+                        },
+                        "description": "Lay du lieu GeoJSON cua cac tinh/bang trong mot quoc gia.\n\nAuth: Khong can JWT\nPath param: countrySlug (string)\nProduces: application/json (raw GeoJSON string)\n\nResponse 200: GeoJSON FeatureCollection"
+                    }
+                },
+                {
+                    "name": "GET /earth/search - Tim kiem theo khoang san / khi hau",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/earth/search",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "earth",
+                                "search"
+                            ],
+                            "query": [
+                                {
+                                    "key": "minerals",
+                                    "value": "gold,coal"
+                                },
+                                {
+                                    "key": "climates",
+                                    "value": "tropical,desert"
+                                }
+                            ]
+                        },
+                        "description": "Tim kiem vung dia ly theo khoang san va/hoac khi hau.\n\nAuth: Khong can JWT\nQuery params (tat ca optional):\n- minerals (List<String>): Ten khoang san (vi du: gold, coal, iron, copper)\n- climates (List<String>): Ten khi hau (vi du: tropical, desert, temperate)\n\nResponse 200: ApiResponse<Set<GeoTargetDto>>\nGeoTargetDto: { targetType, slug, name }"
+                    },
+                    "response": [
+                        {
+                            "name": "Search 200",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n    \"success\": true,\n    \"message\": \"Thanh cong\",\n    \"data\": [\n        {\n            \"targetType\": \"COUNTRY\",\n            \"slug\": \"vietnam\",\n            \"name\": \"Vietnam\"\n        },\n        {\n            \"targetType\": \"PROVINCE\",\n            \"slug\": \"ha-noi\",\n            \"name\": \"Ha Noi\"\n        }\n    ]\n}"
+                        }
+                    ]
+                },
+                {
+                    "name": "GET /earth/entities/{targetType}/{slug}/climates - Khi hau cua vung",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/earth/entities/{{targetType}}/{{targetSlug}}/climates",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "earth",
+                                "entities",
+                                "{{targetType}}",
+                                "{{targetSlug}}",
+                                "climates"
+                            ]
+                        },
+                        "description": "Lay du lieu khi hau cua mot vung dia ly.\n\nAuth: Khong can JWT\nPath params:\n- targetType (TargetType enum): CONTINENT | COUNTRY | PROVINCE\n- slug (string): Slug cua vung dia ly\n\nResponse 200: ApiResponse<List<GeoClimate>>"
+                    }
+                },
+                {
+                    "name": "GET /earth/entities/{targetType}/{slug}/minerals - Khoang san cua vung",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/earth/entities/{{targetType}}/{{targetSlug}}/minerals",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "earth",
+                                "entities",
+                                "{{targetType}}",
+                                "{{targetSlug}}",
+                                "minerals"
+                            ]
+                        },
+                        "description": "Lay du lieu khoang san cua mot vung dia ly.\n\nAuth: Khong can JWT\nPath params:\n- targetType: CONTINENT | COUNTRY | PROVINCE\n- slug: Slug cua vung\n\nResponse 200: ApiResponse<List<GeoMineral>>"
+                    }
+                },
+                {
+                    "name": "GET /earth/entities/{targetType}/{slug}/species - Dong thuc vat cua vung",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/earth/entities/{{targetType}}/{{targetSlug}}/species",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "earth",
+                                "entities",
+                                "{{targetType}}",
+                                "{{targetSlug}}",
+                                "species"
+                            ]
+                        },
+                        "description": "Lay du lieu dong vat va thuc vat cua mot vung dia ly.\n\nAuth: Khong can JWT\nPath params:\n- targetType: CONTINENT | COUNTRY | PROVINCE\n- slug: Slug cua vung\n\nResponse 200: ApiResponse<List<GeoSpecies>>"
+                    }
+                },
+                {
+                    "name": "GET /earth/entities/{targetType}/{slug}/statistics - Thong ke lich su cua vung",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/earth/entities/{{targetType}}/{{targetSlug}}/statistics",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "earth",
+                                "entities",
+                                "{{targetType}}",
+                                "{{targetSlug}}",
+                                "statistics"
+                            ],
+                            "query": [
+                                {
+                                    "key": "startYear",
+                                    "value": "1900"
+                                },
+                                {
+                                    "key": "endYear",
+                                    "value": "2024"
+                                }
+                            ]
+                        },
+                        "description": "Lay du lieu thong ke lich su (dan so, GDP...) cua mot vung dia ly.\n\nAuth: Khong can JWT\nPath params:\n- targetType: CONTINENT | COUNTRY | PROVINCE\n- slug: Slug cua vung\nQuery params (optional):\n- startYear (Integer): Nam bat dau loc\n- endYear (Integer): Nam ket thuc loc\n\nResponse 200: ApiResponse<List<GeoStatistic>>"
+                    }
+                }
+            ],
+            "description": "Du lieu ban do 3D Earth - public, khong can xac thuc.\nBase path: /api/earth"
+        },
+        {
+            "name": "8. Earth Admin APIs (Role: ADMIN)",
+            "item": [
+                {
+                    "name": "GET /admin/earth/ping - Kiem tra ket noi Admin Earth API",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/admin/earth/ping",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "earth",
+                                "ping"
+                            ]
+                        },
+                        "description": "Kiem tra ket noi den Earth Admin API.\n\nRequires: Bearer JWT (Role: ADMIN)\n\nResponse 200: String (text/plain)\n\nNote: Cac CRUD endpoints cho LuClimates, LuMinerals, LuSpecies\nva PUT endpoints cho GeoClimates, GeoMinerals, GeoSpecies\ndang duoc phat trien (TODO trong code source)."
+                    },
+                    "response": [
+                        {
+                            "name": "Admin Ping 200",
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "text/plain"
+                                }
+                            ],
+                            "body": "Earth Admin API is ready for implementation."
+                        }
+                    ]
+                }
+            ],
+            "description": "Quan tri du lieu ban do Earth.\nBase path: /api/admin/earth\nRole: ADMIN"
+        },
+        {
+            "name": "9. WebSocket - Live Session (STOMP)",
+            "item": [
+                {
+                    "name": "[REST] POST /teacher/classes/{classId}/sessions/start",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/teacher/classes/{{classId}}/sessions/start",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "teacher",
+                                "classes",
+                                "{{classId}}",
+                                "sessions",
+                                "start"
+                            ]
+                        },
+                        "description": "Bat dau buoi hoc live qua REST API truoc khi ket noi WebSocket STOMP.\n\nResponse 200: ClassSessionDto"
+                    }
+                },
+                {
+                    "name": "[REST] POST /teacher/classes/{classId}/sessions/end",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/teacher/classes/{{classId}}/sessions/end",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "teacher",
+                                "classes",
+                                "{{classId}}",
+                                "sessions",
+                                "end"
+                            ]
+                        },
+                        "description": "Ket thuc buoi hoc live qua REST API.\n\nResponse 200: Void\n\nNote: Giao vien disconnect WebSocket cung tu dong goi handleTeacherDisconnect()"
+                    }
+                },
+                {
+                    "name": "[WS STOMP] /app/classes/{classId}/sessions/sync - Teacher Sync (REFERENCE)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{jwt_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/teacher/classes/{{classId}}/sessions/sync",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "teacher",
+                                "classes",
+                                "{{classId}}",
+                                "sessions",
+                                "sync"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"sessionId\": \"00000000-0000-0000-0000-000000000001\",\n    \"action\": \"CAMERA_MOVE\",\n    \"cameraPosition\": {\n        \"lat\": 21.0285,\n        \"lng\": 105.8542,\n        \"altitude\": 1000000.0,\n        \"pitch\": 0.0,\n        \"heading\": 0.0\n    },\n    \"targetType\": null,\n    \"targetSlug\": null,\n    \"timestamp\": 1726387200000\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "WebSocket STOMP endpoint - Khong test truc tiep trong Postman HTTP tab.\n\n=== Cau hinh WebSocket ===\nConnection URL: ws://localhost:8080/ws\nProtocol: STOMP over WebSocket\nAuth: Gui JWT trong header khi STOMP CONNECT\n\n=== STOMP Destinations ===\nTeacher GUI (send): /app/classes/{classId}/sessions/sync\nNhan broadcast (subscribe): /topic/classes/{classId}/presentation\nLate Joiner (subscribe + nhan state hien tai ngay): /app/classes/{classId}/presentation\n\n=== EarthSyncMessage Schema ===\n{\n  \"sessionId\": UUID,\n  \"action\": \"CAMERA_MOVE\" | \"TARGET_CLICK\" | \"PANEL_OPEN\",\n  \"cameraPosition\": {\n    \"lat\": double,\n    \"lng\": double,\n    \"altitude\": double (met),\n    \"pitch\": double,\n    \"heading\": double\n  },\n  \"targetType\": string | null (vi du: \"animal\", \"mineral\"),\n  \"targetSlug\": string | null,\n  \"timestamp\": long (Unix ms - dung cho LERP jitter handling)\n}\n\n=== Security ===\nChi TEACHER la owner cua lop moi duoc gui sync messages.\nMoi message duoc kiem tra role va quyen so huu lop."
+                    }
+                }
+            ],
+            "description": "WebSocket STOMP endpoints cho buoi hoc truc tiep (Earth Presentation Mode).\n\nKet noi: ws://localhost:8080/ws\nProtocol: STOMP over WebSocket\n\nLuong hoat dong:\n1. Teacher goi REST POST /teacher/classes/{classId}/sessions/start\n2. Teacher ket noi WS va subscribe /topic/classes/{classId}/presentation\n3. Teacher gui sync: /app/classes/{classId}/sessions/sync\n4. Student/Projector subscribe /topic/classes/{classId}/presentation\n5. Late joiner subscribe /app/classes/{classId}/presentation (nhan state hien tai ngay)\n6. Teacher disconnect -> WS handleTeacherDisconnect() tu dong goi"
+        },
+        {
+            "name": "10. Test Flows - End to End",
+            "description": "Cac luong test tich hop hoan chinh. Chay theo thu tu de test end-to-end.",
+            "item": [
+                {
+                    "name": "Flow 1: Parent Register Login Create Child",
+                    "item": [
+                        {
+                            "name": "Step 1: Register Parent",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/auth/register",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "auth",
+                                        "register"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"fullName\": \"Phu Huynh Test\",\n    \"email\": \"test.parent@pawspath.com\",\n    \"password\": \"Password123\",\n    \"relationshipType\": \"PARENT\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 2: Login Parent",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/auth/login",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "auth",
+                                        "login"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"identifier\": \"test.parent@pawspath.com\",\n    \"password\": \"Password123\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "exec": [
+                                            "var d = pm.response.json().data;",
+                                            "if (d && d.accessToken) { pm.collectionVariables.set('jwt_token', d.accessToken); }",
+                                            "if (d && d.refreshToken) { pm.collectionVariables.set('refresh_token', d.refreshToken); }"
+                                        ],
+                                        "type": "text/javascript"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Step 3: Create Student (Child)",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/users/students",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "users",
+                                        "students"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"fullName\": \"Con Cua Test\",\n    \"birthYear\": 2015\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "exec": [
+                                            "var d = pm.response.json().data;",
+                                            "if (d && d.id) { pm.collectionVariables.set('studentId', d.id); pm.collectionVariables.set('childId', d.id); console.log('studentId saved:', d.id); }"
+                                        ],
+                                        "type": "text/javascript"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Step 4: Get My Profile (Parent)",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/users/me",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "users",
+                                        "me"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 6: Get My Students (Users API)",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/users/students",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "users",
+                                        "students"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 7: Get Student Detail",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/users/students/{{studentId}}",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "users",
+                                        "students",
+                                        "{{studentId}}"
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "description": "Luong: Parent dang ky -> dang nhap -> tao tai khoan cho con -> xem danh sach con"
+                },
+                {
+                    "name": "Flow 2: Teacher Session Attendance Homework",
+                    "item": [
+                        {
+                            "name": "Step 1: Login Teacher",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/auth/login",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "auth",
+                                        "login"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"identifier\": \"teacher@school.com\",\n    \"password\": \"Password123\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "exec": [
+                                            "var d = pm.response.json().data;",
+                                            "if (d && d.accessToken) { pm.collectionVariables.set('jwt_token', d.accessToken); }",
+                                            "if (d && d.refreshToken) { pm.collectionVariables.set('refresh_token', d.refreshToken); }"
+                                        ],
+                                        "type": "text/javascript"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Step 2: Get My Classes",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/teacher/classes",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "teacher",
+                                        "classes"
+                                    ]
+                                }
+                            },
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "exec": [
+                                            "var d = pm.response.json(); var arr = d.data || d; if(arr && arr.length > 0 && arr[0].id) { pm.collectionVariables.set('classId', arr[0].id); console.log('Set classId:', arr[0].id); }"
+                                        ],
+                                        "type": "text/javascript"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Step 3: Start Live Session",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/teacher/classes/{{classId}}/sessions/start",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "teacher",
+                                        "classes",
+                                        "{{classId}}",
+                                        "sessions",
+                                        "start"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 4: Get Students in Class",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/teacher/classes/{{classId}}/students",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "teacher",
+                                        "classes",
+                                        "{{classId}}",
+                                        "students"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 5: Submit Attendance",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/teacher/classes/{{classId}}/attendances",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "teacher",
+                                        "classes",
+                                        "{{classId}}",
+                                        "attendances"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"date\": \"2024-09-15\",\n    \"students\": [\n        {\n            \"studentId\": \"{{studentId}}\",\n            \"status\": \"PRESENT\"\n        }\n    ]\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 6: Create Homework",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/teacher/classes/{{classId}}/homeworks",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "teacher",
+                                        "classes",
+                                        "{{classId}}",
+                                        "homeworks"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"title\": \"Kham pha Chau A\",\n    \"description\": \"Tim hieu cac quoc gia Chau A\",\n    \"type\": \"EXPLORE\",\n    \"dueDate\": \"2024-09-22T23:59:00\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "exec": [
+                                            "var d = pm.response.json(); if(d && d.id) { pm.collectionVariables.set('homeworkId', d.id); }"
+                                        ],
+                                        "type": "text/javascript"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Step 7: View Homework Submissions",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/teacher/classes/{{classId}}/homeworks/{{homeworkId}}/submissions",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "teacher",
+                                        "classes",
+                                        "{{classId}}",
+                                        "homeworks",
+                                        "{{homeworkId}}",
+                                        "submissions"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 8: Send Feedback to Student",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/teacher/students/{{studentId}}/feedbacks",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "teacher",
+                                        "students",
+                                        "{{studentId}}",
+                                        "feedbacks"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"type\": \"KUDOS\",\n    \"message\": \"Em hoc rat tot!\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 9: End Live Session",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/teacher/classes/{{classId}}/sessions/end",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "teacher",
+                                        "classes",
+                                        "{{classId}}",
+                                        "sessions",
+                                        "end"
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "description": "Luong: Teacher dang nhap -> bat dau buoi hoc -> nop diem danh -> giao bai tap -> gui nhan xet -> ket thuc"
+                },
+                {
+                    "name": "Flow 3: Student Login Submit Homework",
+                    "item": [
+                        {
+                            "name": "Step 1: Login Student by Username",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/auth/login",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "auth",
+                                        "login"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"identifier\": \"pth.hs2841\",\n    \"password\": \"Password123\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "exec": [
+                                            "var d = pm.response.json().data;",
+                                            "if (d && d.accessToken) { pm.collectionVariables.set('jwt_token', d.accessToken); }",
+                                            "if (d && d.refreshToken) { pm.collectionVariables.set('refresh_token', d.refreshToken); }"
+                                        ],
+                                        "type": "text/javascript"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Step 2: Get My Class Info",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/student/class",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "student",
+                                        "class"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 3: Get My Homeworks",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/student/homeworks",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "student",
+                                        "homeworks"
+                                    ]
+                                }
+                            },
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "exec": [
+                                            "var d = pm.response.json(); var arr = d.data || d; if(arr && arr.length > 0 && arr[0].id) { pm.collectionVariables.set('homeworkId', arr[0].id); console.log('Set homeworkId:', arr[0].id); }"
+                                        ],
+                                        "type": "text/javascript"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Step 4: Submit Homework",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/student/homeworks/{{homeworkId}}/submit",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "student",
+                                        "homeworks",
+                                        "{{homeworkId}}",
+                                        "submit"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"score\": 9.0\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 5: Get My Attendance",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/student/attendance",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "student",
+                                        "attendance"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 6: Get My Feedbacks",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/student/feedbacks",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "student",
+                                        "feedbacks"
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "description": "Luong: Student dang nhap bang username -> xem bai tap -> nop bai -> xem lich su"
+                },
+                {
+                    "name": "Flow 4: Explore Earth Map Public",
+                    "item": [
+                        {
+                            "name": "Step 1: Get All Continents",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/earth/continents",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "earth",
+                                        "continents"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 2: Get Countries GeoJSON (Asia)",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/earth/continents/asia/countries/geojson",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "earth",
+                                        "continents",
+                                        "asia",
+                                        "countries",
+                                        "geojson"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 3: Get Provinces (Vietnam)",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/earth/countries/vietnam/provinces",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "earth",
+                                        "countries",
+                                        "vietnam",
+                                        "provinces"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 4: Get Provinces GeoJSON (Vietnam)",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/earth/countries/vietnam/provinces/geojson",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "earth",
+                                        "countries",
+                                        "vietnam",
+                                        "provinces",
+                                        "geojson"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 5: Get Vietnam Climates",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/earth/entities/COUNTRY/vietnam/climates",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "earth",
+                                        "entities",
+                                        "COUNTRY",
+                                        "vietnam",
+                                        "climates"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 6: Get Vietnam Minerals",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/earth/entities/COUNTRY/vietnam/minerals",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "earth",
+                                        "entities",
+                                        "COUNTRY",
+                                        "vietnam",
+                                        "minerals"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 7: Get Vietnam Species",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/earth/entities/COUNTRY/vietnam/species",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "earth",
+                                        "entities",
+                                        "COUNTRY",
+                                        "vietnam",
+                                        "species"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 8: Get Vietnam Statistics (1900-2024)",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/earth/entities/COUNTRY/vietnam/statistics",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "earth",
+                                        "entities",
+                                        "COUNTRY",
+                                        "vietnam",
+                                        "statistics"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "startYear",
+                                            "value": "1900"
+                                        },
+                                        {
+                                            "key": "endYear",
+                                            "value": "2024"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 9: Search by Mineral (gold)",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/earth/search",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "earth",
+                                        "search"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "minerals",
+                                            "value": "gold"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 10: Search by Climate (tropical)",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/earth/search",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "earth",
+                                        "search"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "climates",
+                                            "value": "tropical"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 11: Search Combined (gold + tropical)",
+                            "request": {
+                                "method": "GET",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{baseUrl}}/earth/search",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "earth",
+                                        "search"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "minerals",
+                                            "value": "gold"
+                                        },
+                                        {
+                                            "key": "climates",
+                                            "value": "tropical"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "description": "Luong: Kham pha du lieu ban do Earth (khong can login)"
+                },
+                {
+                    "name": "Flow 5: Parent View Child Progress",
+                    "item": [
+                        {
+                            "name": "Step 1: Login Parent",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/auth/login",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "auth",
+                                        "login"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"identifier\": \"parent@pawspath.com\",\n    \"password\": \"Password123\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "exec": [
+                                            "var d = pm.response.json().data;",
+                                            "if (d && d.accessToken) { pm.collectionVariables.set('jwt_token', d.accessToken); }",
+                                            "if (d && d.refreshToken) { pm.collectionVariables.set('refresh_token', d.refreshToken); }"
+                                        ],
+                                        "type": "text/javascript"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Step 2: Get My Students",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/users/students",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "users",
+                                        "students"
+                                    ]
+                                }
+                            },
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "exec": [
+                                            "var d = pm.response.json(); if(d && d.length > 0) { pm.collectionVariables.set('childId', d[0].id); }"
+                                        ],
+                                        "type": "text/javascript"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Step 3: View Child Attendance",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/parent/children/{{childId}}/attendance",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "parent",
+                                        "children",
+                                        "{{childId}}",
+                                        "attendance"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 4: View Child Homeworks",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/parent/children/{{childId}}/homeworks",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "parent",
+                                        "children",
+                                        "{{childId}}",
+                                        "homeworks"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 5: View Child Feedbacks",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/parent/children/{{childId}}/feedbacks",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "parent",
+                                        "children",
+                                        "{{childId}}",
+                                        "feedbacks"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 6: View Child Earth Activities",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/parent/children/{{childId}}/activities",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "parent",
+                                        "children",
+                                        "{{childId}}",
+                                        "activities"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Step 7: Link to School Student",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Authorization",
+                                        "value": "Bearer {{jwt_token}}"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{baseUrl}}/users/links",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        "users",
+                                        "links"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"username\": \"school.student.username\",\n    \"verificationCode\": \"VERIFY123\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "description": "Luong: Parent xem tien do hoc tap cua con - diem danh, bai tap, nhan xet, hoat dong Earth"
+                }
+            ]
+        }
+    ]
+}

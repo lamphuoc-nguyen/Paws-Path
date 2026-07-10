@@ -7,6 +7,7 @@ import com.pawspath.features.auth.repository.UserRepository;
 import com.pawspath.features.user.dto.LinkParentRequest;
 import com.pawspath.features.user.dto.StudentCreateRequest;
 import com.pawspath.features.user.dto.StudentResponse;
+import com.pawspath.features.user.dto.UserProfileResponse;
 import com.pawspath.features.user.entity.ParentStudentLink;
 import com.pawspath.features.user.entity.StudentProfile;
 import com.pawspath.features.user.repository.ParentStudentLinkRepository;
@@ -19,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.Year;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -92,6 +94,20 @@ public class UserService {
                         "Bạn đã đạt giới hạn " + MAX_CHILDREN_PER_PARENT + " học sinh. Không thể tạo thêm."
                 );
             }
+
+            // Chống tạo trùng lặp học sinh (cùng tên + cùng năm sinh)
+            boolean isDuplicate = parentStudentLinkRepository.findByParentIdAndStatus(creatorId[0], "ACTIVE").stream()
+                    .anyMatch(link -> studentProfileRepository.findById(link.getStudentId())
+                            .map(p -> p.getFullName().equalsIgnoreCase(req.getFullName().trim()) 
+                                    && p.getBirthYear().equals(req.getBirthYear()))
+                            .orElse(false));
+            if (isDuplicate) {
+                throw new AppException(
+                        HttpStatus.CONFLICT,
+                        "DUPLICATE_STUDENT",
+                        "Bạn đã tạo một học sinh với tên và năm sinh này rồi."
+                );
+            }
         }
 
         userRepository.save(student);
@@ -99,7 +115,7 @@ public class UserService {
         // Tạo StudentProfile
         int age = Year.now().getValue() - req.getBirthYear();
         StudentProfile profile = new StudentProfile();
-        profile.setUserId(student.getId());
+        profile.setUser(student);
         profile.setFullName(req.getFullName());
         profile.setBirthYear(req.getBirthYear());
         profile.setAgeBracket(age <= 12 ? "11-12" : "13-14");
@@ -209,5 +225,80 @@ public class UserService {
         userRepository.save(student);
 
         return ApiResponse.ok("Đặt lại mật khẩu thành công", "OK");
+    }
+    // ── GET /me — Profile của user đang đăng nhập ─────────────────────────────
+
+    public UserProfileResponse getMyProfile(UUID userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> AppException.notFound("Người dùng không tồn tại"));
+
+        UserProfileResponse dto = new UserProfileResponse();
+        dto.setId(user.getId());
+        dto.setRole(user.getRole().name());
+
+        if (user.getRole() == User.Role.STUDENT) {
+            dto.setUsername(user.getUsername());
+            studentProfileRepository.findById(userId).ifPresent(p -> {
+                dto.setFullName(p.getFullName());
+                dto.setBirthYear(p.getBirthYear());
+                dto.setAgeBracket(p.getAgeBracket());
+                dto.setAvatarCode(p.getAvatarCode());
+            });
+        } else {
+            dto.setEmail(user.getEmail());
+            if (user.getProfile() != null) {
+                dto.setFullName(user.getProfile().getFullName());
+                dto.setPhoneNumber(user.getProfile().getPhoneNumber());
+                dto.setRelationshipType(user.getProfile().getRelationshipType());
+            }
+        }
+        return dto;
+    }
+
+// ── GET /students — Danh sách con của Parent đang đăng nhập ──────────────
+
+    public List<StudentResponse> getMyStudents(UUID parentId) {
+        List<ParentStudentLink> links = parentStudentLinkRepository
+                .findByParentIdAndStatus(parentId, "ACTIVE");
+
+        return links.stream().map(link -> {
+            StudentResponse r = new StudentResponse();
+            userRepository.findById(link.getStudentId()).ifPresent(s -> {
+                r.setId(s.getId());
+                r.setUsername(s.getUsername());
+            });
+            studentProfileRepository.findById(link.getStudentId()).ifPresent(p -> {
+                r.setFullName(p.getFullName());
+                r.setBirthYear(p.getBirthYear());
+            });
+            r.setTemporaryPassword(null); // không trả password khi list
+            return r;
+        }).toList();
+    }
+
+// ── GET /students/{studentId} — Chi tiết 1 học sinh (có security check) ───
+
+    public StudentResponse getStudentDetail(UUID studentId, UUID parentId) {
+        // Security check: Parent này có được phép xem Student này không?
+        boolean hasAccess = parentStudentLinkRepository
+                .existsByParentIdAndStudentIdAndStatus(parentId, studentId, "ACTIVE");
+
+        if (!hasAccess) {
+            throw AppException.forbidden("Bạn không có quyền xem thông tin học sinh này");
+        }
+
+        User student = userRepository.findById(studentId)
+                .orElseThrow(() -> AppException.notFound("Không tìm thấy học sinh"));
+
+        StudentResponse r = new StudentResponse();
+        r.setId(student.getId());
+        r.setUsername(student.getUsername());
+        r.setTemporaryPassword(null);
+
+        studentProfileRepository.findById(studentId).ifPresent(p -> {
+            r.setFullName(p.getFullName());
+            r.setBirthYear(p.getBirthYear());
+        });
+        return r;
     }
 }
