@@ -39,44 +39,48 @@ export default function Login() {
   }
 
   return (
-    <AuthLayout authRight="signup" active="signup" showRocket>
-      <main className="relative z-10 mx-auto flex max-w-[900px] flex-col items-center px-6 pt-[62px] pb-[120px]">
-        <img
-          src={Logo}
-          alt="Paw & Paths"
-          className="h-[48px] object-contain"
-        />
-
-        <h1 className="mt-2 text-[36px] font-extrabold leading-none">
-          Log in
-        </h1>
-
-        <p className="mt-8 text-center text-[24px] font-normal">
-          Enter your account information to continue your learning journey.
-        </p>
-
-        <div className="mt-8 w-full rounded-[20px] border border-white/15 bg-white/10 px-6 py-4 text-[16px] text-white/90 backdrop-blur-md">
-          <p className="font-semibold text-[#C2FE47]">Mock accounts:</p>
-
-          <p className="mt-2">
-            Parent: <b>parent@pawpaths.com</b> / <b>123456</b>
-          </p>
-
-          <p>
-            School: <b>school@pawpaths.com</b> / <b>123456</b>
-          </p>
-
-          <p>
-            Teacher: <b>teacher@pawpaths.com</b> / <b>123456</b>
-          </p>
-        </div>
-
+    <AuthLayout
+      authRight="signup"
+      active="signup"
+      showRocket
+      showFooter={false}
+    >
+      <main className="relative z-10 flex h-[calc(100dvh-111px)] items-center justify-center px-6">
         <form
           onSubmit={handleLogin}
-          className="mt-8 w-full rounded-[36px] border border-white/15 bg-white/10 px-[56px] py-[46px] shadow-[0_25px_80px_rgba(0,0,0,0.22)] backdrop-blur-xl"
+          className="
+            w-full
+            max-w-[760px]
+            rounded-[36px]
+            border
+            border-white/15
+            bg-white/10
+            px-[clamp(28px,4vw,56px)]
+            py-[clamp(22px,3vh,38px)]
+            shadow-[0_25px_80px_rgba(0,0,0,0.22)]
+            backdrop-blur-xl
+          "
         >
-          <div>
-            <label className="mb-2 block text-[24px] font-normal">
+          {/* TITLE INSIDE CARD */}
+          <div className="flex flex-col items-center text-center">
+            <img
+              src={Logo}
+              alt="Paw & Paths"
+              className="h-[clamp(36px,5vh,48px)] object-contain"
+            />
+
+            <h1 className="mt-2 text-[clamp(28px,4vh,36px)] font-extrabold leading-none">
+              Log in
+            </h1>
+
+            <p className="mt-4 text-[clamp(16px,2.4vh,24px)] font-normal leading-tight">
+              Enter your account information to continue your learning journey.
+            </p>
+          </div>
+
+          {/* EMAIL */}
+          <div className="mt-[clamp(18px,3vh,32px)]">
+            <label className="mb-2 block text-[clamp(18px,2.6vh,24px)] font-normal">
               Email
             </label>
 
@@ -86,12 +90,28 @@ export default function Login() {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               autoComplete="email"
-              className="h-[104px] w-full rounded-[20px] border border-white/10 bg-[rgba(217,217,217,0.20)] px-[65px] text-[24px] text-white outline-none placeholder:text-[#A6A6A6] transition focus:border-white/35 focus:bg-[rgba(217,217,217,0.24)]"
+              className="
+                h-[clamp(62px,9vh,90px)]
+                w-full
+                rounded-[20px]
+                border
+                border-white/10
+                bg-[rgba(217,217,217,0.20)]
+                px-[clamp(28px,5vw,55px)]
+                text-[clamp(18px,2.7vh,24px)]
+                text-white
+                outline-none
+                placeholder:text-[#A6A6A6]
+                transition
+                focus:border-white/35
+                focus:bg-[rgba(217,217,217,0.24)]
+              "
             />
           </div>
 
-          <div className="mt-8">
-            <label className="mb-2 block text-[24px] font-normal">
+          {/* PASSWORD */}
+          <div className="mt-[clamp(16px,2.4vh,24px)]">
+            <label className="mb-2 block text-[clamp(18px,2.6vh,24px)] font-normal">
               Password
             </label>
 
@@ -101,32 +121,79 @@ export default function Login() {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               autoComplete="current-password"
-              className="h-[104px] w-full rounded-[20px] border border-white/10 bg-[rgba(217,217,217,0.20)] px-[65px] text-[24px] text-white outline-none placeholder:text-[#A6A6A6] transition focus:border-white/35 focus:bg-[rgba(217,217,217,0.24)]"
+              className="
+                h-[clamp(62px,9vh,90px)]
+                w-full
+                rounded-[20px]
+                border
+                border-white/10
+                bg-[rgba(217,217,217,0.20)]
+                px-[clamp(28px,5vw,55px)]
+                text-[clamp(18px,2.7vh,24px)]
+                text-white
+                outline-none
+                placeholder:text-[#A6A6A6]
+                transition
+                focus:border-white/35
+                focus:bg-[rgba(217,217,217,0.24)]
+              "
             />
           </div>
 
-          <button
-            type="button"
-            className="mt-8 block text-left text-[24px] font-semibold hover:underline"
-          >
-            Forgot password?
-          </button>
+          {/* FORGOT + MOCK */}
+          <div className="mt-[clamp(14px,2vh,22px)] flex items-start justify-between gap-6">
+            <button
+              type="button"
+              className="text-left text-[clamp(16px,2.3vh,20px)] font-semibold hover:underline"
+            >
+              Forgot password?
+            </button>
+
+            <div className="text-right text-[clamp(10px,1.55vh,13px)] leading-5 text-white/80">
+              <p>
+                Parent: <b>parent@pawpaths.com</b>
+              </p>
+              <p>
+                School: <b>school@pawpaths.com</b>
+              </p>
+              <p>
+                Teacher: <b>teacher@pawpaths.com</b>
+              </p>
+              <p>
+                Pass: <b>123456</b>
+              </p>
+            </div>
+          </div>
 
           {error && (
-            <p className="mt-6 rounded-[16px] bg-red-500/20 px-5 py-3 text-center text-[18px] font-semibold text-red-100">
+            <p className="mt-4 rounded-[16px] bg-red-500/20 px-5 py-2 text-center text-[16px] font-semibold text-red-100">
               {error}
             </p>
           )}
 
+          {/* BUTTON */}
           <button
             type="submit"
             disabled={submitting}
-            className="mt-8 h-[104px] w-full rounded-[100px] bg-[rgba(217,217,217,0.20)] text-[36px] font-extrabold text-white transition hover:bg-[rgba(217,217,217,0.28)] disabled:cursor-not-allowed disabled:opacity-60"
+            className="
+              mt-[clamp(16px,2.5vh,26px)]
+              h-[clamp(62px,9vh,90px)]
+              w-full
+              rounded-[100px]
+              bg-[rgba(217,217,217,0.20)]
+              text-[clamp(26px,4vh,36px)]
+              font-extrabold
+              text-white
+              transition
+              hover:bg-[rgba(217,217,217,0.28)]
+              disabled:cursor-not-allowed
+              disabled:opacity-60
+            "
           >
             {submitting ? "Logging in..." : "Log in"}
           </button>
 
-          <p className="mt-7 text-center text-[24px] font-normal">
+          <p className="mt-[clamp(12px,2vh,20px)] text-center text-[clamp(16px,2.4vh,22px)] font-normal">
             Don&apos;t have an account?{" "}
             <Link
               to="/register"
