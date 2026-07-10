@@ -11,8 +11,6 @@ import RegisterSchool from "./pages/RegisterSchool";
 
 import ParentDashboard from "./pages/ParentDashboard";
 import SchoolDashboard from "./pages/SchoolDashboard";
-import TeacherDashboard from "./pages/TeacherDashboard";
-
 import MapContainer from "./components/MapContainer";
 
 // Teacher and school pages

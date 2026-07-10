@@ -15,7 +15,6 @@ import type {
 } from "../schoolTypes";
 
 import {
-    FormSelect,
     QrPlaceholder,
     TextField,
     WhitePanel,

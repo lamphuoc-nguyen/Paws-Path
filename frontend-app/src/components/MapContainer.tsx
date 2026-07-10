@@ -47,7 +47,6 @@ export default function MapContainer() {
   const [showWindOverlay, setShowWindOverlay] = useState<boolean>(true);
   const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
   const [provincesGeoJson, setProvincesGeoJson] = useState<any>(null);
-  const [customMapStyle, setCustomMapStyle] = useState<any>(null);
 
   // ── Teacher Monitoring Mode ──────────────────────────────────────────────────
   const [searchParams] = useSearchParams();
@@ -68,26 +67,6 @@ export default function MapContainer() {
       setEndingSession(false);
     }
   };
-
-  // ── Pre-compile Map Style ───────────────────────────────────────────────────
-  useEffect(() => {
-    let active = true;
-    fetch(`${MAP_STYLES[mapVariant]}?key=${config.apiKey}`)
-      .then(res => res.json())
-      .then(style => {
-        if (!active || !style || !style.layers) return;
-        
-        const forbiddenWords = ['south china sea', 'sansha', 'nansha', 'paracel', 'spratly'];
-        const textProperties = ['name:en', 'name', 'name:latin', 'name_en', 'name_int', 'name:nonlatin'];
-
-        style.layers.forEach((layer: any) => {
-          if (layer.id && layer.id.startsWith('custom-')) {
-            return;
-          }
-
-          const layerIdLower = layer.id ? layer.id.toLowerCase() : '';
-          const isTargetLayer = layer.type === 'symbol' || 
-            ['water', 'place', 'settlement', 'label', 'ocean', 'marine', 'sea'].some(k => layerIdLower.includes(k));
 
   const customMapStyle = useMapStyle(mapVariant);
 
@@ -139,7 +118,6 @@ export default function MapContainer() {
     hoveredCountry,
     selectedCountry,
     currentZoom,
-    setSelectedCountry,
     hasCameraSettled,
     handleZoom,
     handleMouseMove,
@@ -346,7 +324,10 @@ export default function MapContainer() {
   const handlePlayNow = useCallback(() => {
     setViewMode('GLOBE');
     mapRef.current?.flyTo({
+      center: [GLOBE_VIEW.longitude, GLOBE_VIEW.latitude],
       zoom: GLOBE_VIEW.zoom,
+      pitch: GLOBE_VIEW.pitch,
+      bearing: GLOBE_VIEW.bearing,
       duration: 2000,
       essential: true
     });
@@ -370,19 +351,7 @@ export default function MapContainer() {
   // ── Back to Globe ────────────────────────────────────────────────────────────
   const handleBackToGlobe = useCallback(() => {
     setViewMode('GLOBE');
-    setSelectedCountry(null);
-    setSelectedProvince(null);
-    setTimeout(() => {
-      mapRef.current?.flyTo({
-        center: [GLOBE_VIEW.longitude, GLOBE_VIEW.latitude],
-        zoom: GLOBE_VIEW.zoom,
-        pitch: GLOBE_VIEW.pitch,
-        bearing: GLOBE_VIEW.bearing,
-        duration: 1800,
-        essential: true,
-      });
-    }, 50);
-  }, [setSelectedCountry]);
+  }, []);
 
   // ── Auto-switch basemap for weather contrast ─────────────────────────────────
   useEffect(() => {
