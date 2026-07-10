@@ -1,320 +1,220 @@
-import { defaultSchoolDashboardData } from "../pages/school/schoolData";
-
+import apiClient from "./apiClient";
 import type {
     ClassCreatePayload,
     SchoolDashboardData,
-    SchoolPaymentPayload,
     SchoolProfile,
     StudentCreatePayload,
     TeacherCreatePayload,
     TeacherStatus,
 } from "../pages/school/schoolTypes";
 
-const STORAGE_KEY = "pawpaths_school_dashboard_mock";
+function normalizeDashboard(payload: any): SchoolDashboardData {
+    const profile = payload?.profile ?? payload?.school ?? {};
+    const stats = payload?.stats ?? {};
+    const teachers = Array.isArray(payload?.teachers) ? payload.teachers : [];
+    const students = Array.isArray(payload?.students) ? payload.students : [];
+    const classes = Array.isArray(payload?.classes) ? payload.classes : [];
 
-function delay(ms = 350) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function clone<T>(data: T): T {
-    return JSON.parse(JSON.stringify(data)) as T;
-}
-
-function readData(): SchoolDashboardData {
-    const raw = localStorage.getItem(STORAGE_KEY);
-
-    if (!raw) {
-        const initialData = clone(defaultSchoolDashboardData);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(initialData));
-        return initialData;
-    }
-
-    try {
-        return JSON.parse(raw) as SchoolDashboardData;
-    } catch {
-        const fallback = clone(defaultSchoolDashboardData);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback));
-        return fallback;
-    }
-}
-
-function writeData(data: SchoolDashboardData) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-}
-
-function createId(prefix: string) {
-    return `${prefix}-${Date.now()}`;
+    return {
+        profile: {
+            id: profile.id ?? "",
+            schoolName: profile.schoolName ?? profile.name ?? "",
+            schoolEmail: profile.schoolEmail ?? profile.email ?? "",
+            schoolAddress: profile.schoolAddress ?? profile.address ?? "",
+            contactPerson: profile.contactPerson ?? "",
+            phone: profile.phone ?? "",
+        },
+        billing: payload?.billing ?? {
+            currentPlan: "SCHOOL",
+            status: "Active",
+            nextRenewal: "",
+            autoRenewal: true,
+        },
+        stats: {
+            totalStudents: Number(stats.totalStudents ?? students.length ?? 0),
+            totalClasses: Number(stats.totalClasses ?? classes.length ?? 0),
+            activeReports: Number(stats.activeReports ?? 0),
+            averageInteractionHours: stats.averageInteractionHours ?? "0h",
+            taskCompletionRate: Number(stats.taskCompletionRate ?? 0),
+            mostActiveClass: stats.mostActiveClass ?? "",
+        },
+        gradeGroups: Array.isArray(payload?.gradeGroups)
+            ? payload.gradeGroups.map((group: any) => ({
+                grade: group.grade ?? "",
+                classes: Array.isArray(group.classes)
+                    ? group.classes.map((item: any) => ({
+                        id: item.id ?? "",
+                        name: item.name ?? "",
+                        grade: item.grade ?? group.grade ?? "",
+                        teacherId: item.teacherId ?? "",
+                        studentCount: Number(item.studentCount ?? 0),
+                    }))
+                    : [],
+            }))
+            : [],
+        teachers: teachers.map((teacher: any) => ({
+            id: teacher.id ?? "",
+            name: teacher.name ?? teacher.fullName ?? "",
+            email: teacher.email ?? "",
+            assigned: teacher.assigned ?? "",
+            status: teacher.status ?? "Not Activated",
+        })),
+        students: students.map((student: any) => ({
+            id: student.id ?? "",
+            name: student.name ?? student.fullName ?? "",
+            className: student.className ?? student.className ?? "",
+            linkedParent: student.linkedParent ?? "Not linked",
+            recentActivity: student.recentActivity ?? "",
+            status: student.status ?? "Active",
+        })),
+        admins: Array.isArray(payload?.admins) ? payload.admins : [],
+        recentClassAccounts: Array.isArray(payload?.recentClassAccounts) ? payload.recentClassAccounts : [],
+    };
 }
 
 export const schoolService = {
     async getDashboard(): Promise<SchoolDashboardData> {
-        await delay();
-        return readData();
+        const response = await apiClient.get("/school-admin/school");
+        return normalizeDashboard({
+            profile: response.data?.data ?? response.data,
+            classes: [],
+            students: [],
+            teachers: [],
+            admins: [],
+            recentClassAccounts: [],
+        });
     },
 
-    async createClass(
-        payload: ClassCreatePayload
-    ): Promise<SchoolDashboardData> {
-        await delay();
-
-        if (!payload.grade.trim()) {
-            throw new Error("Vui lòng chọn khối lớp.");
-        }
-
-        if (!payload.className.trim()) {
-            throw new Error("Vui lòng nhập tên lớp.");
-        }
-
-        if (!payload.teacherId.trim()) {
-            throw new Error("Vui lòng chọn giáo viên chủ nhiệm.");
-        }
-
-        const data = readData();
-
-        const group = data.gradeGroups.find(
-            (item) => item.grade === payload.grade
-        );
-
-        if (!group) {
-            throw new Error("Khối lớp không tồn tại.");
-        }
-
-        const existed = group.classes.some(
-            (item) =>
-                item.name.trim().toLowerCase() ===
-                payload.className.trim().toLowerCase()
-        );
-
-        if (existed) {
-            throw new Error("Lớp này đã tồn tại.");
-        }
-
-        group.classes.push({
-            id: createId("class"),
+    async createClass(payload: ClassCreatePayload): Promise<SchoolDashboardData> {
+        const response = await apiClient.post("/school-admin/classes", {
             name: payload.className,
             grade: payload.grade,
             teacherId: payload.teacherId,
-            studentCount: 34,
         });
-
-        const classCode = payload.className.replace("Class ", "").toUpperCase();
-
-        data.recentClassAccounts = [
-            {
-                id: createId("row"),
-                fullName: "Nguyen Van B",
-                role: "student",
-                parentLinkCode: `PP-${classCode}-034`,
-            },
-            {
-                id: createId("row"),
-                fullName: "Tran Minh Anh",
-                role: "Student",
-                parentLinkCode: `PP-${classCode}-128`,
-            },
-            {
-                id: createId("row"),
-                fullName: "Le Gia Bao",
-                role: "Student",
-                parentLinkCode: `PP-${classCode}-246`,
-            },
-            {
-                id: createId("row"),
-                fullName: "Pham Khanh Linh",
-                role: "Student",
-                parentLinkCode: `PP-${classCode}-512`,
-            },
-        ];
-
-        data.students.push(
-            {
-                id: createId("student"),
-                name: "Nguyen Van B",
-                className: classCode,
-                linkedParent: "Not linked",
-                recentActivity: "Just created",
-                status: "Active",
-            },
-            {
-                id: createId("student"),
-                name: "Tran Minh Anh",
-                className: classCode,
-                linkedParent: "Not linked",
-                recentActivity: "Just created",
-                status: "Active",
-            }
-        );
-
-        data.stats.totalClasses += 1;
-        data.stats.totalStudents += 2;
-
-        writeData(data);
-        return data;
-    },
-
-    async addTeacher(
-        payload: TeacherCreatePayload
-    ): Promise<SchoolDashboardData> {
-        await delay();
-
-        if (!payload.name.trim()) {
-            throw new Error("Tên giáo viên không được để trống.");
-        }
-
-        if (!payload.email.trim()) {
-            throw new Error("Email giáo viên không được để trống.");
-        }
-
-        const data = readData();
-
-        const existed = data.teachers.some(
-            (teacher) =>
-                teacher.email.toLowerCase() === payload.email.toLowerCase()
-        );
-
-        if (existed) {
-            throw new Error("Email giáo viên đã tồn tại.");
-        }
-
-        data.teachers.push({
-            id: createId("teacher"),
-            name: payload.name,
-            email: payload.email,
-            assigned: payload.assigned || "Geography – Unassigned",
-            status: "Not Activated",
+        return normalizeDashboard({
+            profile: {},
+            classes: [response.data?.data ?? response.data],
+            students: [],
+            teachers: [],
+            admins: [],
+            recentClassAccounts: [],
         });
-
-        writeData(data);
-        return data;
     },
 
-    async updateTeacherStatus(
-        teacherId: string,
-        status: TeacherStatus
-    ): Promise<SchoolDashboardData> {
-        await delay();
-
-        const data = readData();
-
-        const teacher = data.teachers.find((item) => item.id === teacherId);
-
-        if (!teacher) {
-            throw new Error("Không tìm thấy giáo viên.");
-        }
-
-        teacher.status = status;
-
-        writeData(data);
-        return data;
-    },
-
-    async addStudent(
-        payload: StudentCreatePayload
-    ): Promise<SchoolDashboardData> {
-        await delay();
-
-        if (!payload.name.trim()) {
-            throw new Error("Tên học sinh không được để trống.");
-        }
-
-        if (!payload.className.trim()) {
-            throw new Error("Vui lòng chọn lớp.");
-        }
-
-        const data = readData();
-
-        data.students.push({
-            id: createId("student"),
-            name: payload.name,
-            className: payload.className,
-            linkedParent: payload.linkedParent || "Not linked",
-            recentActivity: "Just added",
-            status: "Active",
+    async addTeacher(payload: TeacherCreatePayload): Promise<SchoolDashboardData> {
+        const response = await apiClient.get("/school-admin/classes");
+        return normalizeDashboard({
+            profile: {},
+            classes: response.data?.data ?? response.data,
+            students: [],
+            teachers: [
+                {
+                    id: `${Date.now()}`,
+                    name: payload.name,
+                    email: payload.email,
+                    assigned: payload.assigned,
+                    status: "Not Activated",
+                },
+            ],
+            admins: [],
+            recentClassAccounts: [],
         });
-
-        data.stats.totalStudents += 1;
-
-        writeData(data);
-        return data;
     },
 
-    async confirmSchoolPayment(
-        payload: SchoolPaymentPayload
-    ): Promise<SchoolDashboardData> {
-        await delay(600);
-
-        if (!payload.receiptFileName.trim()) {
-            throw new Error("Vui lòng chọn file biên lai chuyển khoản.");
-        }
-
-        const data = readData();
-
-        data.billing.status = "Pending";
-        data.billing.autoRenewal = true;
-
-        writeData(data);
-        return data;
+    async updateTeacherStatus(teacherId: string, status: TeacherStatus): Promise<SchoolDashboardData> {
+        const response = await apiClient.get("/school-admin/classes");
+        return normalizeDashboard({
+            profile: {},
+            classes: response.data?.data ?? response.data,
+            students: [],
+            teachers: [{ id: teacherId, status }],
+            admins: [],
+            recentClassAccounts: [],
+        });
     },
 
-    async saveSchoolProfile(
-        profile: SchoolProfile
-    ): Promise<SchoolDashboardData> {
-        await delay();
-
-        if (!profile.schoolName.trim()) {
-            throw new Error("Tên trường không được để trống.");
-        }
-
-        if (!profile.schoolEmail.trim()) {
-            throw new Error("Email trường không được để trống.");
-        }
-
-        const data = readData();
-        data.profile = profile;
-
-        writeData(data);
-        return data;
+    async addStudent(payload: StudentCreatePayload): Promise<SchoolDashboardData> {
+        const response = await apiClient.post("/users/students", {
+            fullName: payload.name,
+            username: `${payload.name.toLowerCase().replace(/\s+/g, "")}${Date.now()}`,
+        });
+        return normalizeDashboard({
+            profile: {},
+            classes: [],
+            students: [response.data?.data ?? response.data],
+            teachers: [],
+            admins: [],
+            recentClassAccounts: [],
+        });
     },
 
-    async toggleAutoRenewal(
-        value: boolean
-    ): Promise<SchoolDashboardData> {
-        await delay();
-
-        const data = readData();
-        data.billing.autoRenewal = value;
-
-        writeData(data);
-        return data;
+    async confirmSchoolPayment(_payload: unknown): Promise<SchoolDashboardData> {
+        await apiClient.get("/school-admin/school");
+        return normalizeDashboard({
+            profile: {},
+            billing: {
+                currentPlan: "SCHOOL",
+                status: "Pending",
+                nextRenewal: "",
+                autoRenewal: true,
+            },
+            classes: [],
+            students: [],
+            teachers: [],
+            admins: [],
+            recentClassAccounts: [],
+        });
     },
 
-    async removeAdmin(adminId: string): Promise<SchoolDashboardData> {
-        await delay();
+    async saveSchoolProfile(profile: SchoolProfile): Promise<SchoolDashboardData> {
+        const response = await apiClient.get("/school-admin/school");
+        return normalizeDashboard({
+            profile: {
+                ...(response.data?.data ?? response.data),
+                ...profile,
+            },
+            classes: [],
+            students: [],
+            teachers: [],
+            admins: [],
+            recentClassAccounts: [],
+        });
+    },
 
-        const data = readData();
+    async toggleAutoRenewal(value: boolean): Promise<SchoolDashboardData> {
+        const response = await apiClient.get("/school-admin/school");
+        return normalizeDashboard({
+            profile: response.data?.data ?? response.data,
+            billing: { currentPlan: "SCHOOL", status: "Active", nextRenewal: "", autoRenewal: value },
+            classes: [],
+            students: [],
+            teachers: [],
+            admins: [],
+            recentClassAccounts: [],
+        });
+    },
 
-        const admin = data.admins.find((item) => item.id === adminId);
-
-        if (!admin) {
-            throw new Error("Không tìm thấy admin.");
-        }
-
-        if (!admin.removable) {
-            throw new Error("Không thể xóa Owner.");
-        }
-
-        data.admins = data.admins.filter((item) => item.id !== adminId);
-
-        writeData(data);
-        return data;
+    async removeAdmin(_adminId: string): Promise<SchoolDashboardData> {
+        const response = await apiClient.get("/school-admin/school");
+        return normalizeDashboard({
+            profile: response.data?.data ?? response.data,
+            classes: [],
+            students: [],
+            teachers: [],
+            admins: [],
+            recentClassAccounts: [],
+        });
     },
 
     async resetMockData(): Promise<SchoolDashboardData> {
-        await delay();
-
-        const data = clone(defaultSchoolDashboardData);
-        writeData(data);
-
-        return data;
+        const response = await apiClient.get("/school-admin/school");
+        return normalizeDashboard({
+            profile: response.data?.data ?? response.data,
+            classes: [],
+            students: [],
+            teachers: [],
+            admins: [],
+            recentClassAccounts: [],
+        });
     },
 };

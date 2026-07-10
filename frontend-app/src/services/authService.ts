@@ -1,15 +1,43 @@
-import type { AuthResponse, AuthUser, LoginPayload } from "../types/auth";
+import apiClient from "./apiClient";
+import type { AuthResponse, AuthUser, LoginPayload, UserRole } from "../types/auth";
 import { mockUsers } from "../mocks/mockUsers";
 
 const AUTH_STORAGE_KEY = "pawpaths_auth";
-
-const USE_MOCK = true;
-
-// Sau này đổi thành URL backend thật
-const API_BASE_URL = "http://localhost:8080/api";
+const USE_MOCK = import.meta.env.VITE_USE_MOCK_AUTH === "true";
 
 function sleep(ms: number) {
     return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function normalizeAuthResponse(payload: any): AuthResponse {
+    const userPayload = payload?.user ?? {};
+    const role = String(userPayload.role ?? "PARENT").toUpperCase() as UserRole;
+
+    return {
+        accessToken: payload?.accessToken,
+        refreshToken: payload?.refreshToken,
+        user: {
+            id: userPayload.id ?? "",
+            fullName: userPayload.fullName ?? userPayload.name ?? "",
+            email: userPayload.email ?? "",
+            role,
+            avatarText: userPayload.fullName?.charAt(0) ?? userPayload.email?.charAt(0) ?? "U",
+            schoolName: userPayload.schoolName,
+        },
+    };
+}
+
+function getErrorMessage(error: unknown): string {
+    if (typeof error === "string") {
+        return error;
+    }
+
+    if (error instanceof Error) {
+        return error.message;
+    }
+
+    const axiosError = error as { response?: { data?: { message?: string; error?: string } } };
+    return axiosError?.response?.data?.message ?? axiosError?.response?.data?.error ?? "Đăng nhập thất bại";
 }
 
 export const authService = {
@@ -40,27 +68,32 @@ export const authService = {
             return response;
         }
 
-        const response = await fetch(`${API_BASE_URL}/auth/login`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(payload),
-        });
+        try {
+            const response = await apiClient.post("/auth/login", payload);
+            const wrappedPayload = response.data?.data ?? response.data;
 
-        if (!response.ok) {
-            throw new Error("Đăng nhập thất bại");
+            if (!wrappedPayload?.accessToken || !wrappedPayload?.user?.email) {
+                throw new Error("Đăng nhập thất bại");
+            }
+
+            const data = normalizeAuthResponse(wrappedPayload);
+            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(data));
+            return data;
+        } catch (error) {
+            throw new Error(getErrorMessage(error));
         }
-
-        const data = (await response.json()) as AuthResponse;
-
-        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(data));
-
-        return data;
     },
 
-    logout() {
-        localStorage.removeItem(AUTH_STORAGE_KEY);
+    async logout() {
+        try {
+            if (!USE_MOCK) {
+                await apiClient.post("/auth/logout");
+            }
+        } catch {
+            // Ignore logout errors and clear local state.
+        } finally {
+            localStorage.removeItem(AUTH_STORAGE_KEY);
+        }
     },
 
     getStoredAuth(): AuthResponse | null {
