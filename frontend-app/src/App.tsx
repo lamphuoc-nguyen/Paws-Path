@@ -1,8 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 
+// Public pages
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import SelectRole from "./pages/SelectRole";
@@ -14,6 +14,15 @@ import SchoolDashboard from "./pages/SchoolDashboard";
 import TeacherDashboard from "./pages/TeacherDashboard";
 
 import MapContainer from "./components/MapContainer";
+
+// Teacher and school pages
+import TeacherDashboard from "./pages/TeacherDashboard";
+import ClassManagement from "./pages/ClassManagement";
+import TeacherProfile from "./pages/TeacherProfile";
+import StudentDirectory from "./pages/StudentDirectory";
+import SchoolProfile from "./pages/SchoolProfile";
+import MapSlideshow from "./pages/MapSlideshow";
+import Assignments from "./pages/Assignments";
 
 function App() {
   return (
@@ -30,6 +39,13 @@ function App() {
 
           <Route path="/register/school" element={<RegisterSchool />} />
 
+          <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
+          <Route path="/class-management" element={<ClassManagement />} />
+          <Route path="/assignments" element={<Assignments />} />
+          <Route path="/teacher" element={<TeacherProfile />} />
+          <Route path="/student" element={<StudentDirectory />} />
+          <Route path="/school-profile" element={<SchoolProfile />} />
+          <Route path="/3d-map" element={<MapSlideshow />} />
           <Route
             path="/parent"
             element={

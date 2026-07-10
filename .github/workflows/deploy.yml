@@ -2,7 +2,7 @@ name: Deploy PawsPath
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
 
 concurrency:
   group: pawspath-deploy

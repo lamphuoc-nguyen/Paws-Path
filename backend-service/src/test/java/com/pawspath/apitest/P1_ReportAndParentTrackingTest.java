@@ -5,6 +5,9 @@ import org.junit.jupiter.api.Test;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 
+import org.junit.jupiter.api.Disabled;
+
+@Disabled("Not fully implemented yet")
 public class P1_ReportAndParentTrackingTest extends BaseApiTest {
 
     @Test

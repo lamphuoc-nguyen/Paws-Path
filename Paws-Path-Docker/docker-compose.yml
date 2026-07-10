@@ -5,9 +5,6 @@ networks:
 volumes:
   postgres_data:       # Persist DB data qua các lần restart
   model_weights:       # Persist model files (.pth, .onnx) qua các lần restart
-  certbot-etc:
-  certbot-var:
-  certbot-www:
 
 services:
 
@@ -27,6 +24,9 @@ services:
       - ./postgres:/docker-entrypoint-initdb.d:ro
     # ĐÃ XÓA "ports: 5432:5432" — Postgres chỉ cần truy cập nội bộ qua app-network,
     # publish port ra ngoài sẽ lộ DB ra internet công khai kể cả khi UFW đã bật.
+    # Bind 127.0.0.1 only — safe for local dev, not reachable from outside the machine.
+    ports:
+      - "127.0.0.1:5432:5432"
     networks:
       - app-network
     healthcheck:
@@ -35,28 +35,7 @@ services:
       timeout: 5s
       retries: 5
 
-# ── Population Data Ingester (Init Container) ──────────────────────────────
-  population-ingester:
-    image: python:3.11-slim
-    container_name: pawspath-population-ingester
-    volumes:
-      - ../scripts:/app  # Mounts your python script and data folder
-    working_dir: /app
-    environment:
-      DB_HOST: postgres  # Matches the Postgres service name above
-      DB_PORT: 5432
-      DB_USER: ${POSTGRES_USER}
-      DB_PASS: ${POSTGRES_PASSWORD}
-      DB_NAME: ${POSTGRES_DB}
-    command: >
-      sh -c "apt-get update && apt-get install -y libexpat1 libgomp1 && pip install --no-cache-dir -r requirements.txt && python ingest_worldpop.py"
-    networks:
-      - app-network
-    depends_on:
-      postgres:
-        condition: service_healthy # Guarantees DB is ready before running
-
-# ── AI Module (FastAPI) ────────────────────────────────────────────────────
+  # ── AI Module (FastAPI) ────────────────────────────────────────────────────
   ai-module:
     profiles: ["ai", "full"]
     build:
@@ -102,10 +81,13 @@ services:
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
       SPRING_FLYWAY_CONNECT_RETRIES: 60
       SPRING_FLYWAY_CONNECT_RETRIES_INTERVAL: 2s
-      # CORS cho domain chính - đọc trong SecurityConfig của bạn
-      CORS_ALLOWED_ORIGINS: https://${DOMAIN}
-    # ĐÃ XÓA "ports: 8080:8080" — Nginx edge sẽ reverse-proxy /api và /ws vào đây,
-    # backend không cần lộ trực tiếp ra internet.
+      # CORS cho domain chính và local dev
+      CORS_ALLOWED_ORIGINS: "http://localhost:3000,http://localhost:5173,https://${DOMAIN},https://www.${DOMAIN}"
+    # ĐÃ XÓA "ports: 8080:8080" — backend chỉ cần truy cập nội bộ qua app-network (Nginx proxy),
+    # tránh lộ API ra host network (bảo mật).
+    # Bind 127.0.0.1 only — safe for local dev access (Swagger, Postman), not reachable from outside.
+    ports:
+      - "127.0.0.1:8080:8080"
     networks:
       - app-network
     depends_on:
@@ -116,7 +98,11 @@ services:
       interval: 15s
       timeout: 10s
       retries: 5
-      start_period: 180s
+      start_period: 40s
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
 
   # ── Frontend (React + Nginx nội bộ) ─────────────────────────────────────────
   frontend:
@@ -149,18 +135,13 @@ services:
       - "443:443"
     volumes:
       - ./nginx/conf.d:/etc/nginx/conf.d
-      - certbot-etc:/etc/letsencrypt
-      - certbot-var:/var/lib/letsencrypt
-      - certbot-www:/var/www/certbot
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/lib/letsencrypt:/var/lib/letsencrypt:ro
     networks:
       - app-network
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
 
-  certbot:
-    image: certbot/certbot:latest
-    container_name: pawspath-certbot
-    volumes:
-      - certbot-etc:/etc/letsencrypt
-      - certbot-var:/var/lib/letsencrypt
-      - certbot-www:/var/www/certbot
-    entrypoint: >
-      /bin/sh -c "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot; sleep 12h & wait $${!}; done;"

@@ -8,6 +8,7 @@ type AuthLayoutProps = {
     authRight?: "login" | "signup" | "both";
     active?: "login" | "signup";
     showRocket?: boolean;
+    showFooter?: boolean;
 };
 
 export default function AuthLayout({
@@ -15,9 +16,10 @@ export default function AuthLayout({
     authRight = "both",
     active,
     showRocket = true,
+    showFooter = false,
 }: AuthLayoutProps) {
     return (
-        <div className="relative min-h-screen overflow-x-hidden bg-[linear-gradient(180deg,#010119_4%,#002DAC_42%,#00A0FE_72%,rgba(255,255,255,0.27)_100%)] text-white">
+        <div className="relative h-screen overflow-hidden bg-[linear-gradient(180deg,#010119_4%,#002DAC_42%,#00A0FE_72%,rgba(255,255,255,0.27)_100%)] text-white">
             <SiteHeader
                 variant="auth"
                 authRight={authRight}
@@ -34,7 +36,7 @@ export default function AuthLayout({
 
             {children}
 
-            <SiteFooter variant="simple" />
+            {showFooter && <SiteFooter variant="simple" />}
         </div>
     );
 }
