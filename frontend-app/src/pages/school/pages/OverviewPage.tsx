@@ -5,6 +5,9 @@ import {
 } from "lucide-react";
 
 import { topClasses } from "../schoolData";
+
+import type { SchoolStats } from "../schoolTypes";
+
 import {
     MetricCard,
     PageTitle,
@@ -12,7 +15,11 @@ import {
     WhitePanel,
 } from "../components/SchoolUI";
 
-export default function OverviewPage() {
+type OverviewPageProps = {
+    stats: SchoolStats;
+};
+
+export default function OverviewPage({ stats }: OverviewPageProps) {
     return (
         <section>
             <PageTitle
@@ -21,9 +28,20 @@ export default function OverviewPage() {
             />
 
             <div className="mt-6 grid grid-cols-3 gap-5">
-                <MetricCard title="Total Students" value="482" />
-                <MetricCard title="Total Classes" value="16" />
-                <MetricCard title="Active Reports" value="128" />
+                <MetricCard
+                    title="Total Students"
+                    value={String(stats.totalStudents)}
+                />
+
+                <MetricCard
+                    title="Total Classes"
+                    value={String(stats.totalClasses)}
+                />
+
+                <MetricCard
+                    title="Active Reports"
+                    value={String(stats.activeReports)}
+                />
             </div>
 
             <div className="mt-9 grid grid-cols-3 gap-5">
@@ -56,19 +74,19 @@ export default function OverviewPage() {
             <div className="mt-8 grid grid-cols-3 items-stretch gap-5">
                 <MetricCard
                     title="Average Interaction Hours / Week"
-                    value="3.4h"
+                    value={stats.averageInteractionHours}
                     note="↑ +12% vs. last week"
                 />
 
                 <MetricCard
                     title="Task Completion Rate"
-                    value="68%"
+                    value={`${stats.taskCompletionRate}%`}
                     progress
                 />
 
                 <MetricCard
                     title="Most Active Class"
-                    value="4A"
+                    value={stats.mostActiveClass}
                     note="92% active students this week"
                 />
             </div>

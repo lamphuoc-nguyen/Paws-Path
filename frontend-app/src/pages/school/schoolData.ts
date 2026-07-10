@@ -1,103 +1,232 @@
-export const grades = [
-    {
-        grade: "GRADE 6",
-        count: "3 Class",
-        classes: ["Class 6A", "Class 6B", "Class 6C"],
-    },
-    {
-        grade: "GRADE 7",
-        count: "1 Class",
-        classes: ["Class 7A"],
-    },
-    {
-        grade: "GRADE 8",
-        count: "2 Class",
-        classes: ["Class 8B", "Class 8C"],
-    },
-    {
-        grade: "GRADE 9",
-        count: "2 Class",
-        classes: ["Class 9A", "Class 9C"],
-    },
-];
+import type { SchoolDashboardData } from "./schoolTypes";
 
-export const students = [
-    {
-        name: "Nguyen Cong Son",
-        className: "6A",
-        parent: "Hoang Cuc Phuong",
-        recent: "2 hours ago",
+export const defaultSchoolDashboardData: SchoolDashboardData = {
+    profile: {
+        id: "school-001",
+        schoolName: "FPT University",
+        schoolEmail: "contact@fpt.edu.vn",
+        schoolAddress: "Ho Chi Minh City",
+        contactPerson: "President of FPT University",
+        phone: "0123 456 789",
     },
-    {
-        name: "Ngo Trong Phuc",
-        className: "7A",
-        parent: "Le Thi Bich Loan",
-        recent: "Yesterday",
-    },
-    {
-        name: "Vo Quoc Gia Bao",
-        className: "8A",
-        parent: "Phan Mai Chi",
-        recent: "5 days ago",
-    },
-    {
-        name: "Nguyen Tuan Minh",
-        className: "8B",
-        parent: "Truong Tung Chinh",
-        recent: "3 days ago",
-    },
-    {
-        name: "Mai Quang Tuyen",
-        className: "9A",
-        parent: "Nguyen Ngoc My Ha",
-        recent: "1 day ago",
-    },
-];
 
-export const teachers = [
-    {
-        name: "Nguyen Thi Lan",
-        email: "lan.nguyen@fe.edu.vn",
-        assigned: "Geography – 8A, 9B, 9A",
+    billing: {
+        currentPlan: "SCHOOL",
         status: "Active",
+        nextRenewal: "05/12/2027",
+        autoRenewal: true,
     },
-    {
-        name: "James Wilson",
-        email: "wilson.james@fe.edu.vn",
-        assigned: "Geography – 8B",
-        status: "Active",
-    },
-    {
-        name: "Daniel Carter",
-        email: "carter.daniel@fe.edu.vn",
-        assigned: "Geography – 7C",
-        status: "Active",
-    },
-    {
-        name: "Pham Minh Duc",
-        email: "duc.pham@fe.edu.vn",
-        assigned: "Geography – 6A",
-        status: "Not Activated",
-    },
-];
 
-export const previewStudents = [
-    ["Nguyen Van B", "student", "6D", "Active"],
-    ["Nguyen Van B", "Student", "6D", "Active"],
-    ["Nguyen Van B", "Student", "6D", "Active"],
-    ["Nguyen Van B", "Student", "6D", "Active"],
-];
+    stats: {
+        totalStudents: 482,
+        totalClasses: 16,
+        activeReports: 128,
+        averageInteractionHours: "3.4h",
+        taskCompletionRate: 68,
+        mostActiveClass: "4A",
+    },
 
-export const classAccountRows = [
-    ["Nguyen Van B", "student", "PP-6D-034"],
-    ["Nguyen Van B", "Student", "PP-6D-034"],
-    ["Nguyen Van B", "Student", "PP-6D-034"],
-    ["Nguyen Van B", "Student", "PP-6D-034"],
-];
+    gradeGroups: [
+        {
+            grade: "GRADE 6",
+            classes: [
+                {
+                    id: "class-6a",
+                    name: "Class 6A",
+                    grade: "GRADE 6",
+                    teacherId: "teacher-lan",
+                    studentCount: 34,
+                },
+                {
+                    id: "class-6b",
+                    name: "Class 6B",
+                    grade: "GRADE 6",
+                    teacherId: "teacher-james",
+                    studentCount: 32,
+                },
+                {
+                    id: "class-6c",
+                    name: "Class 6C",
+                    grade: "GRADE 6",
+                    teacherId: "teacher-daniel",
+                    studentCount: 30,
+                },
+            ],
+        },
+        {
+            grade: "GRADE 7",
+            classes: [
+                {
+                    id: "class-7a",
+                    name: "Class 7A",
+                    grade: "GRADE 7",
+                    teacherId: "teacher-lan",
+                    studentCount: 35,
+                },
+            ],
+        },
+        {
+            grade: "GRADE 8",
+            classes: [
+                {
+                    id: "class-8b",
+                    name: "Class 8B",
+                    grade: "GRADE 8",
+                    teacherId: "teacher-james",
+                    studentCount: 33,
+                },
+                {
+                    id: "class-8c",
+                    name: "Class 8C",
+                    grade: "GRADE 8",
+                    teacherId: "teacher-daniel",
+                    studentCount: 31,
+                },
+            ],
+        },
+        {
+            grade: "GRADE 9",
+            classes: [
+                {
+                    id: "class-9a",
+                    name: "Class 9A",
+                    grade: "GRADE 9",
+                    teacherId: "teacher-lan",
+                    studentCount: 29,
+                },
+                {
+                    id: "class-9c",
+                    name: "Class 9C",
+                    grade: "GRADE 9",
+                    teacherId: "teacher-daniel",
+                    studentCount: 27,
+                },
+            ],
+        },
+    ],
 
-export const topClasses = [
-    ["Lớp 4A", "Teacher. Nguyen Thi Lan", "92%"],
-    ["Lớp 5B", "Teacher. James Wilson", "87%"],
-    ["Lớp 3C", "Teacher. Daniel Carter", "81%"],
-    ["Lớp 2A", "Teacher. Pham Minh Duc", "74%"],
+    teachers: [
+        {
+            id: "teacher-lan",
+            name: "Nguyen Thi Lan",
+            email: "lan.nguyen@fe.edu.vn",
+            assigned: "Geography – 8A, 9B, 9A",
+            status: "Active",
+        },
+        {
+            id: "teacher-james",
+            name: "James Wilson",
+            email: "wilson.james@fe.edu.vn",
+            assigned: "Geography – 8B",
+            status: "Active",
+        },
+        {
+            id: "teacher-daniel",
+            name: "Daniel Carter",
+            email: "carter.daniel@fe.edu.vn",
+            assigned: "Geography – 7C",
+            status: "Active",
+        },
+        {
+            id: "teacher-duc",
+            name: "Pham Minh Duc",
+            email: "duc.pham@fe.edu.vn",
+            assigned: "Geography – 6A",
+            status: "Not Activated",
+        },
+    ],
+
+    students: [
+        {
+            id: "student-001",
+            name: "Nguyen Cong Son",
+            className: "6A",
+            linkedParent: "Hoang Cuc Phuong",
+            recentActivity: "2 hours ago",
+            status: "Active",
+        },
+        {
+            id: "student-002",
+            name: "Ngo Trong Phuc",
+            className: "7A",
+            linkedParent: "Le Thi Bich Loan",
+            recentActivity: "Yesterday",
+            status: "Active",
+        },
+        {
+            id: "student-003",
+            name: "Vo Quoc Gia Bao",
+            className: "8A",
+            linkedParent: "Phan Mai Chi",
+            recentActivity: "5 days ago",
+            status: "Active",
+        },
+        {
+            id: "student-004",
+            name: "Nguyen Tuan Minh",
+            className: "8B",
+            linkedParent: "Truong Tung Chinh",
+            recentActivity: "3 days ago",
+            status: "Active",
+        },
+        {
+            id: "student-005",
+            name: "Mai Quang Tuyen",
+            className: "9A",
+            linkedParent: "Nguyen Ngoc My Ha",
+            recentActivity: "1 day ago",
+            status: "Active",
+        },
+    ],
+
+    admins: [
+        {
+            id: "admin-owner",
+            fullName: "President of FPT University",
+            email: "president.fpt@fpt.edu.vn",
+            role: "Owner",
+            removable: false,
+        },
+        {
+            id: "admin-accountant",
+            fullName: "Bach Thi Mai",
+            email: "maibach.accountant@fpt.edu.vn",
+            role: "Accountant",
+            removable: true,
+        },
+    ],
+
+    recentClassAccounts: [
+        {
+            id: "row-1",
+            fullName: "Nguyen Van B",
+            role: "student",
+            parentLinkCode: "PP-6D-034",
+        },
+        {
+            id: "row-2",
+            fullName: "Nguyen Van B",
+            role: "Student",
+            parentLinkCode: "PP-6D-034",
+        },
+        {
+            id: "row-3",
+            fullName: "Nguyen Van B",
+            role: "Student",
+            parentLinkCode: "PP-6D-034",
+        },
+        {
+            id: "row-4",
+            fullName: "Nguyen Van B",
+            role: "Student",
+            parentLinkCode: "PP-6D-034",
+        },
+    ],
+
+};
+export const topClasses: [string, string, string][] = [
+    ["Class 6A", "Teacher: Nguyen Thi Lan", "92%"],
+    ["Class 8B", "Teacher: James Wilson", "87%"],
+    ["Class 9A", "Teacher: Nguyen Thi Lan", "82%"],
+    ["Class 7A", "Teacher: Daniel Carter", "76%"],
 ];

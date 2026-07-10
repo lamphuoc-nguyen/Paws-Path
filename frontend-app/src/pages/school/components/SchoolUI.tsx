@@ -124,9 +124,11 @@ export function FormSelect({
 export function TextField({
     label,
     value,
+    onChange,
 }: {
     label: string;
     value: string;
+    onChange?: (value: string) => void;
 }) {
     return (
         <label>
@@ -135,7 +137,8 @@ export function TextField({
             </span>
 
             <input
-                defaultValue={value}
+                value={value}
+                onChange={(event) => onChange?.(event.target.value)}
                 className="mt-1 h-[30px] w-full rounded-[12px] border border-[#0056FF] bg-transparent px-4 text-[16px] outline-none"
             />
         </label>
@@ -162,8 +165,8 @@ export function StatusPill({ status }: { status: string }) {
     return (
         <span
             className={`inline-flex h-[30px] w-[160px] items-center justify-center rounded-full ${active
-                    ? "bg-[#DFF7E8] text-[#009245]"
-                    : "bg-[#FFF2D8] text-[#DA7B00]"
+                ? "bg-[#DFF7E8] text-[#009245]"
+                : "bg-[#FFF2D8] text-[#DA7B00]"
                 }`}
         >
             {status}
