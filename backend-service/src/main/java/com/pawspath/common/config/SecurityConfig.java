@@ -58,6 +58,7 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(PUBLIC_PATHS).permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/geography/provinces/*/population-density").permitAll()
                         // Các rule RBAC chi tiết được đặt ở @PreAuthorize tại Controller.
                         // Chỉ yêu cầu "đã đăng nhập" ở đây — không duplicate rule role.
                         .anyRequest().authenticated()

@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import apiClient from '../services/apiClient';
-import type { RegionData, GeoSpecies, GeoClimate, GeoStatistic } from '../types/geography';
+import type { RegionCrossSectionData } from '../types/geography';
 
 export function useGeography(targetType: 'CONTINENT' | 'COUNTRY' | 'PROVINCE', slug: string | null) {
-  const [data, setData] = useState<RegionData | null>(null);
+  const [data, setData] = useState<RegionCrossSectionData | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,17 +25,8 @@ export function useGeography(targetType: 'CONTINENT' | 'COUNTRY' | 'PROVINCE', s
       setError(null);
 
       try {
-        const [speciesRes, climatesRes, statisticsRes] = await Promise.all([
-          apiClient.get<GeoSpecies[]>(`/earth/entities/${targetType}/${slug}/species`),
-          apiClient.get<GeoClimate[]>(`/earth/entities/${targetType}/${slug}/climates`),
-          apiClient.get<GeoStatistic[]>(`/earth/entities/${targetType}/${slug}/statistics`),
-        ]);
-
-        setData({
-          species: speciesRes.data,
-          climates: climatesRes.data,
-          statistics: statisticsRes.data,
-        });
+        const res = await apiClient.get<RegionCrossSectionData>(`/earth/entities/${targetType}/${slug}/cross-section`);
+        setData(res.data);
       } catch (err: unknown) {
         if (err instanceof Error) {
           setError(err.message);

@@ -23,10 +23,13 @@ public interface ProvinceRepository extends JpaRepository<Province, UUID> {
                     jsonb_build_object(
                         'type', 'Feature',
                         'id', p.slug,
-                        'geometry', ST_AsGeoJSON(p.geom)::jsonb,
+                        'geometry', ST_AsGeoJSON(ST_SimplifyPreserveTopology(p.geom, 0.01))::jsonb,
                         'properties', jsonb_build_object(
                             'name', p.name,
-                            'code', p.code
+                            'code', p.code,
+                            'slug', p.slug,
+                            'center_lat', p.center_lat,
+                            'center_lng', p.center_lng
                         )
                     )
                 ), '[]'::jsonb)
@@ -36,4 +39,49 @@ public interface ProvinceRepository extends JpaRepository<Province, UUID> {
             WHERE c.slug = :countrySlug AND p.geom IS NOT NULL
             """, nativeQuery = true)
     String getProvincesGeoJsonByCountrySlug(@Param("countrySlug") String countrySlug);
+
+    // ─── Phase 2: Population Density Grid GeoJSON ───────────────────────────
+    @Query(value = """
+            SELECT jsonb_build_object(
+                'type', 'FeatureCollection',
+                'features', COALESCE(jsonb_agg(
+                    jsonb_build_object(
+                        'type', 'Feature',
+                        'id', pg.id,
+                        'geometry', ST_AsGeoJSON(ST_SimplifyPreserveTopology(pg.geom, 0.001))::jsonb,
+                        'properties', jsonb_build_object(
+                            'density_val', pg.density_val
+                        )
+                    )
+                ), '[]'::jsonb)
+            )::text
+            FROM population_grid pg
+            JOIN provinces p ON pg.province_id = p.id
+            WHERE p.slug = :provinceSlug AND pg.geom IS NOT NULL
+            """, nativeQuery = true)
+    String getPopulationDensityGeoJson(@Param("provinceSlug") String provinceSlug);
+
+    @Query(value = """
+                SELECT COALESCE(
+                    (
+                        SELECT jsonb_build_object(
+                            'type', 'FeatureCollection',
+                            'features', COALESCE(
+                                jsonb_agg(
+                                    jsonb_build_object(
+                                        'type', 'Feature',
+                                        'geometry', ST_AsGeoJSON(mv.geom)::jsonb,
+                                        'properties', jsonb_build_object('density_val', mv.density_val)
+                                    )
+                                ) FILTER (WHERE mv.geom IS NOT NULL),
+                                '[]'::jsonb
+                            )
+                        )::text
+                        FROM mv_province_population_density mv
+                        WHERE mv.slug = :slug
+                    ),
+                    '{"type":"FeatureCollection","features":[]}'
+                )
+            """, nativeQuery = true)
+    String getPopulationDensityGeoJsonBySlug(@Param("slug") String slug);
 }

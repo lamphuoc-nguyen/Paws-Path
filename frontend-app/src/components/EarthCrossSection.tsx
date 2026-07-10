@@ -1,10 +1,10 @@
-import React, { useMemo } from 'react';
-import type { RegionData } from '../types/geography';
+import React, { useMemo, memo } from 'react';
+import type { RegionCrossSectionData } from '../types/geography';
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 
 interface EarthCrossSectionProps {
-  data: RegionData | null;
+  data: RegionCrossSectionData | null;
   loading: boolean;
   entityName: string;
   entityFlag: string;
@@ -19,7 +19,7 @@ interface LayerCardProps {
   badgeClass: string;
 }
 
-function LayerCard({ item, accentClass, badgeClass }: LayerCardProps) {
+const LayerCard = memo(function LayerCard({ item, accentClass, badgeClass }: LayerCardProps) {
   return (
     <div
       className={`
@@ -43,7 +43,7 @@ function LayerCard({ item, accentClass, badgeClass }: LayerCardProps) {
       </div>
     </div>
   );
-}
+});
 
 interface ZoneHeaderProps {
   emoji: string;
@@ -56,7 +56,7 @@ interface ZoneHeaderProps {
   badgeClass: string;
 }
 
-function ZoneHeader({
+const ZoneHeader = memo(function ZoneHeader({
   emoji, title, subtitle, itemCount, countLabel,
   titleClass, subtitleClass, badgeClass,
 }: ZoneHeaderProps) {
@@ -70,7 +70,7 @@ function ZoneHeader({
       </span>
     </div>
   );
-}
+});
 
 // ─── Reusable ZoneSection ──────────────────────────────────────────────────────
 
@@ -95,11 +95,11 @@ interface ZoneSectionProps {
 export interface LayerItem {
   name: string;
   type: string;
-  icon: string;
+  icon: React.ReactNode;
   description: string;
 }
 
-function ZoneSection({
+const ZoneSection = memo(function ZoneSection({
   id, bgClass, decorations, emoji, title, subtitle, items,
   headerTitleClass, headerSubtitleClass, headerBadgeClass,
   accentClass, badgeClass, arrowColor, isLast, onBackToGlobe
@@ -150,7 +150,7 @@ function ZoneSection({
       </div>
     </section>
   );
-}
+});
 
 // ─── EarthCrossSection ────────────────────────────────────────────────────────
 
@@ -158,37 +158,55 @@ export default function EarthCrossSection({ data, loading, entityName, entityFla
   const mappedLayers = useMemo(() => {
     if (!data) return { surface: [], soil: [], bedrock: [] };
 
-    const surface: LayerItem[] = data.species?.map(s => ({
-      name: s.species.name,
-      type: s.species.type.toLowerCase(),
-      icon: s.species.icon || (s.species.type === 'FLORA' ? '🌸' : '🐘'),
-      description: s.species.description || `${s.species.name} is a ${s.species.type.toLowerCase()} species.`,
-    })) || [];
-
-    const soil: LayerItem[] = data.climates?.map(c => ({
-      name: c.climate.name,
-      type: 'climate',
-      icon: c.climate.icon || '⛅',
-      description: c.climate.description || `Climate zone characterized by ${c.climate.name}.`,
-    })) || [];
-
-    const bedrock: LayerItem[] = data.statistics?.map(stat => {
-      const yearStr = stat.year ? ` in ${stat.year}` : '';
-      const popStr = stat.population ? `Population: ${stat.population.toLocaleString()}` : '';
-      const gdpStr = stat.gdp ? `GDP: $${stat.gdp.toLocaleString()}` : '';
-      const parts = [popStr, gdpStr].filter(Boolean).join(' | ');
+    const surface: LayerItem[] = (data.species || []).map(s => {
+      let iconElement: React.ReactNode;
+      if (s.iconUrl) {
+        iconElement = <img src={s.iconUrl} alt={s.name} className="w-8 h-8 object-contain" />;
+      } else {
+        iconElement = s.type === 'FLORA' ? '🌸' : '🐘';
+      }
       return {
-        name: `Statistics${yearStr}`,
-        type: 'statistic',
-        icon: '📊',
-        description: parts || 'No statistics available.',
+        name: s.name,
+        type: s.type.toLowerCase(),
+        icon: iconElement,
+        description: s.description || `${s.name} is a ${s.type.toLowerCase()} species.`,
       };
-    }) || [];
+    });
+
+    const soil: LayerItem[] = (data.climates || []).map(c => {
+      let iconElement: React.ReactNode;
+      if (c.colorCode) {
+        iconElement = <div className="w-6 h-6 rounded-full border border-black/20 shadow-sm" style={{ backgroundColor: c.colorCode }} />;
+      } else {
+        iconElement = '⛅';
+      }
+      return {
+        name: c.name,
+        type: 'climate',
+        icon: iconElement,
+        description: c.description || `Climate zone characterized by ${c.name}.`,
+      };
+    });
+
+    const bedrock: LayerItem[] = (data.minerals || []).map(m => {
+      let iconElement: React.ReactNode;
+      if (m.iconUrl) {
+        iconElement = <img src={m.iconUrl} alt={m.name} className="w-8 h-8 object-contain" />;
+      } else {
+        iconElement = '🪨';
+      }
+      return {
+        name: m.name,
+        type: 'mineral',
+        icon: iconElement,
+        description: m.description || `A mineral deposit of ${m.name}.`,
+      };
+    });
 
     return { surface, soil, bedrock };
   }, [data]);
 
-  const ZONES: ZoneSectionProps[] = [
+  const ZONES = useMemo<ZoneSectionProps[]>(() => [
     {
       id: 'zone-surface',
       bgClass: 'bg-gradient-to-b from-sky-400 to-green-500',
@@ -261,7 +279,7 @@ export default function EarthCrossSection({ data, loading, entityName, entityFla
       isLast: true,
       onBackToGlobe,
     }
-  ];
+  ], [mappedLayers, onBackToGlobe]);
 
   if (loading) {
     return (

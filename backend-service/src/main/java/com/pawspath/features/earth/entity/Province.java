@@ -5,6 +5,8 @@ import org.locationtech.jts.geom.MultiPolygon;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.util.UUID;
 
@@ -46,4 +48,18 @@ public class Province {
 
     @Column(name = "geom")
     private MultiPolygon geom;
+
+    @Column(name = "population")
+    private Long population;
+
+    @Column(name = "description", columnDefinition = "TEXT")
+    private String description;
+
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "fun_facts", columnDefinition = "TEXT[]")
+    private String[] funFacts;
+
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "former_provinces", columnDefinition = "TEXT[]")
+    private String[] formerProvinces;
 }

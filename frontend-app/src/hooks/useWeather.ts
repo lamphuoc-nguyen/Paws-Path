@@ -91,6 +91,8 @@ export function useWeather(
   const attachTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onMoveEndRef = useRef<(() => void) | null>(null);
   const manageWindVisibilityRef = useRef<(() => void) | null>(null);
+  const onSourceDataRef = useRef<((e: any) => void) | null>(null);
+  const onErrorRef = useRef<((e: any) => void) | null>(null);
 
   useEffect(() => {
     const sdkMap = sdkMapRef.current;
@@ -303,6 +305,10 @@ export function useWeather(
           mlMap.on('zoomend', doSample);
           onMoveEndRef.current = doSample;
 
+          // Store sourcedata / error handlers so the effect cleanup can remove them
+          onSourceDataRef.current = onSourceData;
+          onErrorRef.current = onError;
+
           mlMap.on('sourcedata', onSourceData);
           mlMap.on('error', onError);
 
@@ -334,6 +340,14 @@ export function useWeather(
         mlMap.off('moveend', onMoveEndRef.current);
         mlMap.off('zoomend', onMoveEndRef.current);
         onMoveEndRef.current = null;
+      }
+      if (onSourceDataRef.current) {
+        mlMap.off('sourcedata', onSourceDataRef.current);
+        onSourceDataRef.current = null;
+      }
+      if (onErrorRef.current) {
+        mlMap.off('error', onErrorRef.current);
+        onErrorRef.current = null;
       }
       if (attachTimeoutRef.current) {
         clearTimeout(attachTimeoutRef.current);

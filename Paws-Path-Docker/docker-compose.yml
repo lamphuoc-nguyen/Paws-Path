@@ -1,4 +1,3 @@
-
 networks:
   app-network:
     driver: bridge     # Tất cả service trong cùng mạng, gọi nhau bằng tên service
@@ -32,9 +31,31 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+
+# ── Population Data Ingester (Init Container) ──────────────────────────────
+  population-ingester:
+    image: python:3.11-slim
+    container_name: pawspath-population-ingester
+    volumes:
+      - ../scripts:/app  # Mounts your python script and data folder
+    working_dir: /app
+    environment:
+      DB_HOST: postgres  # Matches the Postgres service name above
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER}
+      DB_PASS: ${POSTGRES_PASSWORD}
+      DB_NAME: ${POSTGRES_DB}
+    command: >
+      sh -c "apt-get update && apt-get install -y libexpat1 libgomp1 && pip install --no-cache-dir -r requirements.txt && python ingest_worldpop.py"
+    networks:
+      - app-network
+    depends_on:
+      postgres:
+        condition: service_healthy # Guarantees DB is ready before running
+
 # ── AI Module (FastAPI) ────────────────────────────────────────────────────
   ai-module:
-    profiles: ["ai", "full"]          # ← Đúng vị trí: ngang cấp với build, không nằm trong build
+    profiles: ["ai", "full"]
     build:
       context: ../ai-module
       dockerfile: Dockerfile
@@ -72,7 +93,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      AI_MODULE_URL: http://ai-module:8000   # Gọi bằng tên service, không phải localhost
+      AI_MODULE_URL: http://ai-module:8000
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
       SPRING_FLYWAY_CONNECT_RETRIES: 60
@@ -83,13 +104,13 @@ services:
       - app-network
     depends_on:
       postgres:
-        condition: service_healthy     # Chỉ start khi Postgres sẵn sàng
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
       interval: 15s
       timeout: 10s
       retries: 5
-      start_period: 40s    # Spring Boot cần thời gian khởi động
+      start_period: 180s
 
   # ── Frontend (React + Nginx) ───────────────────────────────────────────────
   frontend:
