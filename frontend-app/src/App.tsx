@@ -1,5 +1,4 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 
@@ -28,13 +27,6 @@ import Assignments from "./pages/Assignments";
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        {/* Map routes */}
-
-
-        {/* Teacher and school routes */}
-
-      </Routes>
       <AuthProvider>
         <Routes>
           <Route path="/" element={<Landing />} />

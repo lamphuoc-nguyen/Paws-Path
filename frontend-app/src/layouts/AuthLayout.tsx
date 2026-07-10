@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-
 import SiteHeader from "../components/layout/SiteHeader";
 import SiteFooter from "../components/layout/SiteFooter";
 import Rocket from "../assets/May_Bay.svg";

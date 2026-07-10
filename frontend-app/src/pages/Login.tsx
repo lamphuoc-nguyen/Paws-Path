@@ -171,7 +171,12 @@ export default function Login() {
             </p>
           )}
 
-          {/* BUTTON */}
+          {error && (
+            <p className="mt-6 rounded-[16px] bg-red-500/20 px-5 py-3 text-center text-[18px] font-semibold text-red-100">
+              {error}
+            </p>
+          )}
+
           <button
             type="submit"
             disabled={submitting}

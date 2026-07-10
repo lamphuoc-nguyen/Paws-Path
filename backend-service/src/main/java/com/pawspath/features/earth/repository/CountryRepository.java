@@ -23,7 +23,7 @@ public interface CountryRepository extends JpaRepository<Country, UUID> {
                     jsonb_build_object(
                         'type', 'Feature',
                         'id', c.slug,
-                        'geometry', ST_AsGeoJSON(c.geom)::jsonb,
+                        'geometry', ST_AsGeoJSON(ST_SimplifyPreserveTopology(c.geom, 0.05))::jsonb,
                         'properties', jsonb_build_object(
                             'name', c.name,
                             'iso2', c.iso2,
