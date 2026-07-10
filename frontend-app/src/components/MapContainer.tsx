@@ -22,7 +22,9 @@ import WeatherPanel from './HUD/WeatherPanel';
 import StyleSwitcher, { type MapVariant } from './HUD/StyleSwitcher';
 import MapOverlays from './HUD/MapOverlays';
 import { earthService } from '../services/earthService';
-
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { teacherService } from '../services/teacherService';
+import { WifiOff, Loader2 } from 'lucide-react';
 // ─── MapTiler API Key ──────────────────────────────────────────────────────────
 // Must be set before any SDK map is instantiated.
 config.apiKey = 'BlEfBgEJM1KTHsL8GhXf';
@@ -214,6 +216,26 @@ export default function MapContainer() {
   const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
   const [provincesGeoJson, setProvincesGeoJson] = useState<any>(null);
   const [customMapStyle, setCustomMapStyle] = useState<any>(null);
+
+  // ── Teacher Monitoring Mode ──────────────────────────────────────────────────
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const classId = searchParams.get('classId');
+  const [endingSession, setEndingSession] = useState(false);
+
+  const handleStopMonitoring = async () => {
+    if (!classId) return;
+    setEndingSession(true);
+    try {
+      await teacherService.endSession(classId);
+      // Quay về trang dashboard quản lý lớp
+      navigate(`/teacher-dashboard?class=${classId}`);
+    } catch (err) {
+      console.error('Failed to end session:', err);
+      alert('Không thể kết thúc buổi học. Vui lòng thử lại.');
+      setEndingSession(false);
+    }
+  };
 
   // ── Pre-compile Map Style ───────────────────────────────────────────────────
   useEffect(() => {
@@ -656,6 +678,27 @@ export default function MapContainer() {
       {/* ── HUD: Top-centre Branding + Style Switcher ── */}
       {viewMode === 'GLOBE' && (
         <StyleSwitcher mapVariant={mapVariant} onVariantChange={handleVariantChange} />
+      )}
+
+      {/* ── HUD: Teacher Monitoring Mode (Top Left) ── */}
+      {classId && (
+        <div className="absolute top-5 left-5 z-30 flex flex-col gap-2">
+          <div className="bg-red-600/90 text-white px-4 py-2.5 rounded-2xl backdrop-blur-md shadow-lg flex items-center gap-3 border border-red-500/50">
+            <span className="flex h-3 w-3 relative">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-300 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
+            </span>
+            <span className="font-bold text-sm tracking-wide">LIVE MONITORING</span>
+            <button
+              onClick={handleStopMonitoring}
+              disabled={endingSession}
+              className="ml-3 bg-white/20 hover:bg-white/30 transition-colors px-3 py-1.5 rounded-xl text-sm font-medium flex items-center gap-2 disabled:opacity-50"
+            >
+              {endingSession ? <Loader2 className="w-4 h-4 animate-spin" /> : <WifiOff className="w-4 h-4" />}
+              Stop Session
+            </button>
+          </div>
+        </div>
       )}
 
       {/* ── HUD: Bottom overlays (tooltips, hints, drill button) ── */}

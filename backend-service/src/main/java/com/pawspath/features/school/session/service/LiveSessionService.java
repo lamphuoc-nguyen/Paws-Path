@@ -154,5 +154,37 @@ public class LiveSessionService {
                     "Teacher does not own class " + schoolClass.getId());
         }
     }
+
+    public ClassSessionDto getActiveSession(UUID teacherId, UUID classId) {
+        SchoolClass schoolClass = classRepository.findById(classId)
+                .orElseThrow(() -> com.pawspath.common.exception.AppException.notFound("Class not found"));
+        verifyClassOwnership(teacherId, schoolClass);
+
+        List<ClassSession> activeSessions = sessionRepository.findBySchoolClassIdAndStatus(classId, "ACTIVE");
+        if (activeSessions.isEmpty()) {
+            return null;
+        }
+        ClassSession session = activeSessions.get(0);
+        return ClassSessionDto.builder()
+                .id(session.getId())
+                .classId(classId)
+                .status(session.getStatus())
+                .isPresentationMode(session.isPresentationMode())
+                .startedAt(session.getStartedAt())
+                .build();
+    }
+
+    public ClassSessionDto getSessionById(UUID sessionId) {
+        ClassSession session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> com.pawspath.common.exception.AppException.notFound("Session not found"));
+        return ClassSessionDto.builder()
+                .id(session.getId())
+                .classId(session.getSchoolClass().getId())
+                .status(session.getStatus())
+                .isPresentationMode(session.isPresentationMode())
+                .startedAt(session.getStartedAt())
+                .endedAt(session.getEndedAt())
+                .build();
+    }
 }
 

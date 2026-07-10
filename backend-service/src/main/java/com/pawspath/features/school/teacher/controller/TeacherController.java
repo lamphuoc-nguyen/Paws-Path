@@ -9,6 +9,9 @@ import com.pawspath.features.school.common.entity.HomeworkSubmission;
 import com.pawspath.features.school.common.entity.SchoolClass;
 import com.pawspath.features.school.common.entity.SchoolStudent;
 import com.pawspath.features.school.common.entity.TeacherFeedback;
+import com.pawspath.features.school.common.entity.Attendance;
+import com.pawspath.features.school.common.entity.AttendanceRecord;
+import com.pawspath.features.school.common.entity.StudentEarthActivity;
 import com.pawspath.features.school.teacher.service.ClassService;
 import com.pawspath.features.school.session.service.LiveSessionService;
 import com.pawspath.features.school.teacher.service.TeacherService;
@@ -32,11 +35,25 @@ public class TeacherController {
     private final LiveSessionService liveSessionService;
     private final TeacherService teacherService;
 
-    // ── Class Management ──────────────────────────────────────────────────────
+    // ── Dashboard Stats ──────────────────────────────────────────────────────
+
+    @GetMapping("/dashboard/stats")
+    public ResponseEntity<TeacherService.TeacherDashboardStats> getDashboardStats(@AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(teacherService.getDashboardStats(currentUser.getId()));
+    }
+
+    // ── Class Management ─────────────────────────────────────────────────────
 
     @GetMapping("/classes")
     public ResponseEntity<List<SchoolClass>> getMyClasses(@AuthenticationPrincipal User currentUser) {
         return ResponseEntity.ok(classService.getClassesByTeacher(currentUser.getId()));
+    }
+
+    @GetMapping("/classes/{classId}")
+    public ResponseEntity<SchoolClass> getClassById(
+            @PathVariable UUID classId,
+            @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(classService.getClassById(classId));
     }
 
     @GetMapping("/classes/{classId}/students")
@@ -46,7 +63,7 @@ public class TeacherController {
         return ResponseEntity.ok(teacherService.getStudentsInClass(currentUser.getId(), classId));
     }
 
-    // ── Live Sessions ─────────────────────────────────────────────────────────
+    // ── Live Sessions ────────────────────────────────────────────────────────
 
     @PostMapping("/classes/{classId}/sessions/start")
     public ResponseEntity<ClassSessionDto> startSession(
@@ -64,8 +81,33 @@ public class TeacherController {
         return ResponseEntity.ok().build();
     }
 
+    @GetMapping("/classes/{classId}/sessions/active")
+    public ResponseEntity<ClassSessionDto> getActiveSession(
+            @PathVariable UUID classId,
+            @AuthenticationPrincipal User currentUser) {
+        ClassSessionDto session = liveSessionService.getActiveSession(currentUser.getId(), classId);
+        return session != null ? ResponseEntity.ok(session) : ResponseEntity.notFound().build();
+    }
+
+    // ── Student Earth Activities (3D Map Monitoring) ─────────────────────────
+
+    @GetMapping("/sessions/{sessionId}/activities")
+    public ResponseEntity<List<StudentEarthActivity>> getSessionActivities(
+            @PathVariable UUID sessionId,
+            @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(teacherService.getSessionActivities(currentUser.getId(), sessionId));
+    }
+
+    @GetMapping("/classes/{classId}/activities")
+    public ResponseEntity<List<StudentEarthActivity>> getClassActivities(
+            @PathVariable UUID classId,
+            @RequestParam(required = false) Integer limit,
+            @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(teacherService.getClassActivities(currentUser.getId(), classId, limit));
+    }
+
     // ── Attendance ────────────────────────────────────────────────────────────
- 
+
     @PostMapping("/classes/{classId}/attendances")
     public ResponseEntity<Void> submitAttendance(
             @PathVariable UUID classId,
@@ -74,16 +116,30 @@ public class TeacherController {
         teacherService.submitAttendance(currentUser.getId(), classId, request);
         return ResponseEntity.status(org.springframework.http.HttpStatus.CREATED).build();
     }
- 
+
+    @GetMapping("/classes/{classId}/attendances")
+    public ResponseEntity<List<Attendance>> getAttendances(
+            @PathVariable UUID classId,
+            @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(teacherService.getAttendances(currentUser.getId(), classId));
+    }
+
+    @GetMapping("/attendances/{attendanceId}/records")
+    public ResponseEntity<List<AttendanceRecord>> getAttendanceRecords(
+            @PathVariable UUID attendanceId,
+            @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(teacherService.getAttendanceRecords(currentUser.getId(), attendanceId));
+    }
+
     // ── Homework ──────────────────────────────────────────────────────────────
- 
+
     @GetMapping("/classes/{classId}/homeworks")
     public ResponseEntity<List<Homework>> getHomeworksInClass(
             @PathVariable UUID classId,
             @AuthenticationPrincipal User currentUser) {
         return ResponseEntity.ok(teacherService.getHomeworksInClass(currentUser.getId(), classId));
     }
- 
+
     @PostMapping("/classes/{classId}/homeworks")
     public ResponseEntity<Homework> createHomework(
             @PathVariable UUID classId,
@@ -92,7 +148,7 @@ public class TeacherController {
         return ResponseEntity.status(org.springframework.http.HttpStatus.CREATED)
                 .body(teacherService.createHomework(currentUser.getId(), classId, request));
     }
- 
+
     @GetMapping("/classes/{classId}/homeworks/{homeworkId}/submissions")
     public ResponseEntity<List<HomeworkSubmission>> getHomeworkSubmissions(
             @PathVariable UUID classId,
@@ -100,9 +156,9 @@ public class TeacherController {
             @AuthenticationPrincipal User currentUser) {
         return ResponseEntity.ok(teacherService.getSubmissions(currentUser.getId(), classId, homeworkId));
     }
- 
+
     // ── Feedback ──────────────────────────────────────────────────────────────
- 
+
     @PostMapping("/students/{studentId}/feedbacks")
     public ResponseEntity<TeacherFeedback> sendFeedback(
             @PathVariable UUID studentId,
@@ -110,6 +166,13 @@ public class TeacherController {
             @AuthenticationPrincipal User currentUser) {
         return ResponseEntity.status(org.springframework.http.HttpStatus.CREATED)
                 .body(teacherService.sendFeedback(currentUser.getId(), studentId, request));
+    }
+
+    @GetMapping("/students/{studentId}/feedbacks")
+    public ResponseEntity<List<TeacherFeedback>> getFeedbacksForStudent(
+            @PathVariable UUID studentId,
+            @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(teacherService.getFeedbacksForStudent(currentUser.getId(), studentId));
     }
 }
 
