@@ -1,0 +1,6 @@
+rasterio>=1.4.0
+geopandas
+shapely
+psycopg2-binary
+sqlalchemy
+pandas

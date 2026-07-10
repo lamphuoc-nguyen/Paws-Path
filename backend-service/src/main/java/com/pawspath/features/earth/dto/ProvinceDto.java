@@ -19,4 +19,5 @@ public class ProvinceDto {
     private Double centerLng;
     private String boundingBox;
     private String mapLayerId;
+    private Long population;
 }

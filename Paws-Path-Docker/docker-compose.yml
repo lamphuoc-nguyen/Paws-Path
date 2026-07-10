@@ -35,7 +35,28 @@ services:
       timeout: 5s
       retries: 5
 
-  # ── AI Module (FastAPI) ────────────────────────────────────────────────────
+# ── Population Data Ingester (Init Container) ──────────────────────────────
+  population-ingester:
+    image: python:3.11-slim
+    container_name: pawspath-population-ingester
+    volumes:
+      - ../scripts:/app  # Mounts your python script and data folder
+    working_dir: /app
+    environment:
+      DB_HOST: postgres  # Matches the Postgres service name above
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER}
+      DB_PASS: ${POSTGRES_PASSWORD}
+      DB_NAME: ${POSTGRES_DB}
+    command: >
+      sh -c "apt-get update && apt-get install -y libexpat1 libgomp1 && pip install --no-cache-dir -r requirements.txt && python ingest_worldpop.py"
+    networks:
+      - app-network
+    depends_on:
+      postgres:
+        condition: service_healthy # Guarantees DB is ready before running
+
+# ── AI Module (FastAPI) ────────────────────────────────────────────────────
   ai-module:
     profiles: ["ai", "full"]
     build:
@@ -95,7 +116,7 @@ services:
       interval: 15s
       timeout: 10s
       retries: 5
-      start_period: 40s
+      start_period: 180s
 
   # ── Frontend (React + Nginx nội bộ) ─────────────────────────────────────────
   frontend:
