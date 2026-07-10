@@ -23,6 +23,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@com.fasterxml.jackson.annotation.JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class User extends BaseEntity implements UserDetails {
 
     // ── Identity — email XOR username ──────────────────────────────────────────
@@ -34,6 +35,7 @@ public class User extends BaseEntity implements UserDetails {
     private String username;
     // Bắt buộc với STUDENT (format: ten.ho.XXXX), NULL với role khác
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
     @Column(nullable = false)
     private String password;
 
@@ -76,6 +78,7 @@ public class User extends BaseEntity implements UserDetails {
     private LocalDateTime consentGivenAt;
 
     // ── Session & Tokens ───────────────────────────────────────────────────────
+    @com.fasterxml.jackson.annotation.JsonIgnore
     @Column(name = "refresh_token", length = 512)
     private String refreshToken;
 

@@ -1,0 +1,51 @@
+package com.pawspath.common;
+
+import io.restassured.RestAssured;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.images.builder.ImageFromDockerfile;
+import java.nio.file.Paths;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+public abstract class BaseIntegrationTest {
+
+    @LocalServerPort
+    protected Integer port;
+
+    // Use GenericContainer to allow dynamic Dockerfile building and mounting GeoJSON
+    static GenericContainer<?> postgres = new GenericContainer<>(
+            new ImageFromDockerfile()
+                    .withDockerfile(Paths.get("../Paws-Path-Docker/postgres/Dockerfile"))
+    ).withExposedPorts(5432)
+     .withEnv("POSTGRES_DB", "pawspath-test-db")
+     .withEnv("POSTGRES_USER", "postgres")
+     .withEnv("POSTGRES_PASSWORD", "123")
+     .withFileSystemBind("../Paws-Path-Docker/postgres", "/docker-entrypoint-initdb.d");
+
+    static {
+        postgres.start();
+    }
+
+    @DynamicPropertySource
+    static void configureProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", () -> 
+                String.format("jdbc:postgresql://%s:%d/pawspath-test-db", postgres.getHost(), postgres.getMappedPort(5432))
+        );
+        registry.add("spring.datasource.username", () -> "postgres");
+        registry.add("spring.datasource.password", () -> "123");
+    }
+
+    @BeforeEach
+    void setUp() {
+        RestAssured.baseURI = "http://localhost";
+        RestAssured.port = port;
+    }
+}

@@ -6,6 +6,7 @@ import com.pawspath.features.auth.repository.UserRepository;
 import com.pawspath.features.user.dto.LinkParentRequest;
 import com.pawspath.features.user.dto.StudentCreateRequest;
 import com.pawspath.features.user.dto.StudentResponse;
+import com.pawspath.features.user.dto.UserProfileResponse;
 import com.pawspath.features.user.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -19,6 +20,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -99,5 +101,41 @@ public class UserController {
                     .map(User::getId)
                     .orElse(null);
         }
+    }
+    // ── GET /me ───────────────────────────────────────────────────────────────
+
+    @Operation(summary = "Lấy thông tin Profile của user đang đăng nhập (mọi role)")
+    @GetMapping("/me")
+    public ResponseEntity<ApiResponse<UserProfileResponse>> getMe(
+            @AuthenticationPrincipal UserDetails principal) {
+
+        UUID userId = resolveUserId(principal);
+        return ResponseEntity.ok(ApiResponse.ok("Thành công", userService.getMyProfile(userId)));
+    }
+
+// ── GET /students ─────────────────────────────────────────────────────────
+
+    @Operation(summary = "Lấy danh sách học sinh đang liên kết (chỉ dành cho PARENT)")
+    @PreAuthorize("hasRole('PARENT')")
+    @GetMapping("/students")
+    public ResponseEntity<ApiResponse<List<StudentResponse>>> getMyStudents(
+            @AuthenticationPrincipal UserDetails principal) {
+
+        UUID parentId = resolveUserId(principal);
+        return ResponseEntity.ok(ApiResponse.ok("Thành công", userService.getMyStudents(parentId)));
+    }
+
+// ── GET /students/{studentId} ─────────────────────────────────────────────
+
+    @Operation(summary = "Lấy chi tiết 1 học sinh (chỉ PARENT có link ACTIVE với học sinh đó)")
+    @PreAuthorize("hasRole('PARENT')")
+    @GetMapping("/students/{studentId}")
+    public ResponseEntity<ApiResponse<StudentResponse>> getStudentDetail(
+            @PathVariable UUID studentId,
+            @AuthenticationPrincipal UserDetails principal) {
+
+        UUID parentId = resolveUserId(principal);
+        return ResponseEntity.ok(ApiResponse.ok("Thành công",
+                userService.getStudentDetail(studentId, parentId)));
     }
 }

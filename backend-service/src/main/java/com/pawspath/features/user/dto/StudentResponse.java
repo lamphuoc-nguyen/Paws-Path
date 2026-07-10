@@ -1,7 +1,9 @@
 package com.pawspath.features.user.dto;
 
 import java.util.UUID;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class StudentResponse {
     private UUID id;
     private String username;
