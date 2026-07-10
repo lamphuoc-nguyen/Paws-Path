@@ -5,10 +5,13 @@ networks:
 volumes:
   postgres_data:       # Persist DB data qua các lần restart
   model_weights:       # Persist model files (.pth, .onnx) qua các lần restart
+  certbot-etc:
+  certbot-var:
+  certbot-www:
 
 services:
 
-# ── PostgreSQL ─────────────────────────────────────────────────────────────
+  # ── PostgreSQL ─────────────────────────────────────────────────────────────
   postgres:
     build:
       context: ./postgres
@@ -22,8 +25,8 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./postgres:/docker-entrypoint-initdb.d:ro
-    ports:
-      - "5432:5432"
+    # ĐÃ XÓA "ports: 5432:5432" — Postgres chỉ cần truy cập nội bộ qua app-network,
+    # publish port ra ngoài sẽ lộ DB ra internet công khai kể cả khi UFW đã bật.
     networks:
       - app-network
     healthcheck:
@@ -64,12 +67,13 @@ services:
     environment:
       MODEL_DIR: /app/models
       LOG_LEVEL: ${LOG_LEVEL:-info}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
     volumes:
       - model_weights:/app/models
       - ../ai-module/core:/app/core
       - ../ai-module/features:/app/features
-    ports:
-      - "8000:8000"
+    # ĐÃ XÓA "ports: 8000:8000" — chỉ backend gọi nội bộ qua tên service "ai-module",
+    # không cần và không nên public ra ngoài (tránh lộ endpoint AI + tốn quota Gemini API).
     networks:
       - app-network
     healthcheck:
@@ -98,8 +102,10 @@ services:
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
       SPRING_FLYWAY_CONNECT_RETRIES: 60
       SPRING_FLYWAY_CONNECT_RETRIES_INTERVAL: 2s
-    ports:
-      - "8080:8080"
+      # CORS cho domain chính - đọc trong SecurityConfig của bạn
+      CORS_ALLOWED_ORIGINS: https://${DOMAIN}
+    # ĐÃ XÓA "ports: 8080:8080" — Nginx edge sẽ reverse-proxy /api và /ws vào đây,
+    # backend không cần lộ trực tiếp ra internet.
     networks:
       - app-network
     depends_on:
@@ -112,19 +118,49 @@ services:
       retries: 5
       start_period: 180s
 
-  # ── Frontend (React + Nginx) ───────────────────────────────────────────────
+  # ── Frontend (React + Nginx nội bộ) ─────────────────────────────────────────
   frontend:
     build:
       context: ../frontend-app
       dockerfile: Dockerfile
       args:
-        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8080/api}
+        # Đổi từ localhost:8080 -> domain thật, vì frontend giờ chạy sau Nginx edge + SSL
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-https://pawsandpath.tech/api}
     container_name: pawspath-frontend
     restart: unless-stopped
-    ports:
-      - "3000:80"
+    # ĐÃ XÓA "ports: 3000:80" — Nginx edge sẽ proxy vào container này qua app-network,
+    # không cần map port ra host nữa (bớt 1 điểm public không cần thiết).
     networks:
       - app-network
     depends_on:
       backend:
         condition: service_healthy
+
+  # ── Nginx Edge (cửa ngõ duy nhất ra internet: SSL + routing domain) ─────────
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: pawspath-nginx
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - frontend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - certbot-etc:/etc/letsencrypt
+      - certbot-var:/var/lib/letsencrypt
+      - certbot-www:/var/www/certbot
+    networks:
+      - app-network
+
+  certbot:
+    image: certbot/certbot:latest
+    container_name: pawspath-certbot
+    volumes:
+      - certbot-etc:/etc/letsencrypt
+      - certbot-var:/var/lib/letsencrypt
+      - certbot-www:/var/www/certbot
+    entrypoint: >
+      /bin/sh -c "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot; sleep 12h & wait $${!}; done;"

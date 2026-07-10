@@ -1,0 +1,158 @@
+package com.pawspath.features.school.session.service;
+
+import com.pawspath.features.school.session.dto.ClassSessionDto;
+import com.pawspath.features.school.common.entity.ClassSession;
+import com.pawspath.features.school.common.entity.SchoolClass;
+import com.pawspath.features.school.common.repository.ClassSessionRepository;
+import com.pawspath.features.school.common.repository.SchoolClassRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class LiveSessionService {
+
+    private final ClassSessionRepository sessionRepository;
+    private final SchoolClassRepository classRepository;
+    private final SimpMessagingTemplate messagingTemplate;
+
+    // Cache: Class ID -> Last Known EarthSyncMessage (Object/String)
+    // Used for Late Joiners
+    private final Map<UUID, Object> lastKnownStateCache = new ConcurrentHashMap<>();
+    
+    // Cache: Class ID -> Last Activity Timestamp (used for heartbeat check)
+    private final Map<UUID, LocalDateTime> lastActivityCache = new ConcurrentHashMap<>();
+
+    @Transactional
+    public ClassSessionDto startSession(UUID teacherId, UUID classId) {
+        SchoolClass schoolClass = classRepository.findById(classId)
+                .orElseThrow(() -> com.pawspath.common.exception.AppException.notFound("Class not found"));
+        verifyClassOwnership(teacherId, schoolClass);
+
+        ClassSession session = new ClassSession();
+        session.setSchoolClass(schoolClass);
+        session.setStatus("ACTIVE");
+        session.setPresentationMode(true);
+
+        session = sessionRepository.save(session);
+        lastActivityCache.put(classId, LocalDateTime.now());
+
+        return ClassSessionDto.builder()
+                .id(session.getId())
+                .classId(classId)
+                .status(session.getStatus())
+                .isPresentationMode(session.isPresentationMode())
+                .startedAt(session.getStartedAt())
+                .build();
+    }
+
+    @Transactional
+    public void endSession(UUID teacherId, UUID classId) {
+        SchoolClass schoolClass = classRepository.findById(classId)
+                .orElseThrow(() -> com.pawspath.common.exception.AppException.notFound("Class not found"));
+        verifyClassOwnership(teacherId, schoolClass);
+
+        List<ClassSession> activeSessions = sessionRepository.findBySchoolClassIdAndStatus(classId, "ACTIVE");
+        for (ClassSession session : activeSessions) {
+            session.setStatus("ENDED");
+            session.setEndedAt(LocalDateTime.now());
+            sessionRepository.save(session);
+        }
+
+        // Cleanup cache immediately
+        cleanupCache(classId);
+    }
+
+    @Transactional
+    public void updateLastKnownState(UUID classId, Object payload) {
+        lastKnownStateCache.put(classId, payload);
+        lastActivityCache.put(classId, LocalDateTime.now());
+        
+        // Resume logic: if session is PAUSED, the teacher has returned
+        List<ClassSession> pausedSessions = sessionRepository.findBySchoolClassIdAndStatus(classId, "PAUSED");
+        if (!pausedSessions.isEmpty()) {
+            log.info("Teacher resumed session for class {}", classId);
+            for (ClassSession session : pausedSessions) {
+                session.setStatus("ACTIVE");
+                sessionRepository.save(session);
+            }
+            // Broadcast RESUMED event
+            messagingTemplate.convertAndSend("/topic/classes/" + classId + "/presentation", 
+                    Map.of("action", "TEACHER_RESUMED"));
+        }
+    }
+
+
+    public Object getLastKnownState(UUID classId) {
+        return lastKnownStateCache.get(classId);
+    }
+
+    private void cleanupCache(UUID classId) {
+        lastKnownStateCache.remove(classId);
+        lastActivityCache.remove(classId);
+        log.info("Cleaned up cache for class {}", classId);
+    }
+
+    @Transactional
+    public void handleTeacherDisconnect(UUID classId) {
+        log.warn("Teacher disconnected from class {}. Pausing session.", classId);
+        // Update DB status to PAUSED atomically
+        List<ClassSession> activeSessions = sessionRepository.findBySchoolClassIdAndStatus(classId, "ACTIVE");
+        for (ClassSession session : activeSessions) {
+            session.setStatus("PAUSED");
+            sessionRepository.save(session);
+        }
+        // Broadcast disconnect to students after DB is committed
+        messagingTemplate.convertAndSend("/topic/classes/" + classId + "/presentation",
+                Map.of("action", "TEACHER_DISCONNECTED"));
+    }
+
+    // ── Scheduled Job for Orphan Sessions ────────────────────────────────────
+    
+    // Check every 30 seconds for dead sessions (no heartbeat for 2 minutes)
+    @Scheduled(fixedRate = 30000)
+    @Transactional
+    public void cleanupOrphanSessions() {
+        LocalDateTime cutoff = LocalDateTime.now().minusMinutes(2);
+        
+        for (Map.Entry<UUID, LocalDateTime> entry : lastActivityCache.entrySet()) {
+            UUID classId = entry.getKey();
+            LocalDateTime lastActive = entry.getValue();
+            
+            if (lastActive.isBefore(cutoff)) {
+                log.warn("Session for class {} is dead (no activity for 2 mins). Cleaning up.", classId);
+                handleTeacherDisconnect(classId);
+                cleanupCache(classId);
+            }
+        }
+        
+        // Also cleanup DB sessions that might have been stuck in ACTIVE for a very long time (> 12 hours)
+        LocalDateTime dbCutoff = LocalDateTime.now().minusHours(12);
+        List<ClassSession> stuckSessions = sessionRepository.findByStatusAndStartedAtBefore("ACTIVE", dbCutoff);
+        for (ClassSession session : stuckSessions) {
+            session.setStatus("ENDED");
+            session.setEndedAt(LocalDateTime.now());
+            sessionRepository.save(session);
+            cleanupCache(session.getSchoolClass().getId());
+        }
+    }
+
+    private void verifyClassOwnership(UUID teacherId, SchoolClass schoolClass) {
+        if (!schoolClass.getTeacher().getId().equals(teacherId)) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Teacher does not own class " + schoolClass.getId());
+        }
+    }
+}
+

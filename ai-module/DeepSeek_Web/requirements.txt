@@ -1,0 +1,6 @@
+flask>=3.0.0
+cloakbrowser>=0.3.30
+fastapi
+uvicorn
+pydantic
+openai

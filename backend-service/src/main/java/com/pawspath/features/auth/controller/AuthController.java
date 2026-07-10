@@ -99,7 +99,11 @@ public class AuthController {
     public ResponseEntity<ApiResponse<Void>> logout(
             @AuthenticationPrincipal UserDetails principal) {
 
-        if (principal != null) {
+        if (principal instanceof com.pawspath.features.auth.entity.User) {
+            UUID userId = ((com.pawspath.features.auth.entity.User) principal).getId();
+            authService.logout(userId);
+            log.info("User đăng xuất: {}", userId);
+        } else if (principal != null) {
             try {
                 UUID userId = UUID.fromString(principal.getUsername());
                 authService.logout(userId);

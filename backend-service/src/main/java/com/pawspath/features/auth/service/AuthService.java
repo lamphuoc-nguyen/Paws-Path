@@ -34,6 +34,7 @@ public class AuthService {
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
     private final AuthMapper authMapper;
+    private final com.pawspath.features.school.common.repository.SchoolRepository schoolRepository;
 
     // ── Đăng ký ───────────────────────────────────────────────────────────────
 
@@ -43,10 +44,25 @@ public class AuthService {
             throw AppException.conflict("Email đã được sử dụng");
         }
 
+        User.Role targetRole = User.Role.PARENT; // Default
+        if (request.getRole() != null && !request.getRole().isBlank()) {
+            try {
+                targetRole = User.Role.valueOf(request.getRole().toUpperCase());
+            } catch (IllegalArgumentException e) {
+                throw AppException.badRequest("Role không hợp lệ. Chỉ chấp nhận PARENT, TEACHER, SCHOOL_ADMIN");
+            }
+        }
+        
+        if (targetRole == User.Role.PARENT) {
+            if (request.getRelationshipType() == null || request.getRelationshipType().isBlank()) {
+                throw AppException.badRequest("Loại quan hệ không được để trống đối với PARENT");
+            }
+        }
+
         User user = new User();
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setRole(User.Role.PARENT);
+        user.setRole(targetRole);
 
         UserProfile profile = new UserProfile();
         profile.setUser(user);
@@ -55,6 +71,20 @@ public class AuthService {
         user.setProfile(profile);
 
         userRepository.save(user);
+
+        if (targetRole == User.Role.SCHOOL_ADMIN) {
+            com.pawspath.features.school.common.entity.School school = new com.pawspath.features.school.common.entity.School();
+            school.setOwnerId(user.getId());
+            school.setName("School of " + request.getFullName());
+            String domain = "pawspath.com";
+            if (request.getEmail() != null && request.getEmail().contains("@")) {
+                domain = request.getEmail().substring(request.getEmail().indexOf("@") + 1);
+            }
+            school.setDomain(domain);
+            school.setContactEmail(user.getEmail());
+            school.setType("STANDARD");
+            schoolRepository.save(school);
+        }
 
         log.info("Đăng ký thành công: {}", user.getEmail());
         return buildAuthResponse(user);
