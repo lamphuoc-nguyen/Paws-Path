@@ -1,9 +1,74 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+    BookOpen,
+    ClipboardList,
+    Home,
+    Settings,
+    UserRoundCog,
+    UsersRound,
+} from "lucide-react";
+
+import DashboardLayout from "../layouts/DashboardLayout";
+import DashboardSidebar, {
+    type SidebarItem,
+} from "../components/layout/DashboardSidebar";
 import { useAuth } from "../context/AuthContext";
+
+import type { CourseView, SchoolTab } from "./school/schoolTypes";
+
+import OverviewPage from "./school/pages/OverviewPage";
+import CoursesPage from "./school/pages/CoursesPage";
+import TeacherManagementPage from "./school/pages/TeacherManagementPage";
+import StudentManagementPage from "./school/pages/StudentManagementPage";
+import SchoolPlanPaymentPage from "./school/pages/SchoolPlanPaymentPage";
+import SchoolProfilePage from "./school/pages/SchoolProfilePage";
+
+const schoolSidebarItems: SidebarItem<SchoolTab>[] = [
+    {
+        key: "dashboard",
+        label: "Dashboard",
+        icon: <Home size={24} className="text-orange-400" />,
+    },
+    {
+        key: "courses",
+        label: "Courses",
+        icon: <BookOpen size={24} className="text-cyan-300" />,
+    },
+    {
+        key: "teachers",
+        label: "Teacher",
+        icon: <UserRoundCog size={24} className="text-yellow-300" />,
+    },
+    {
+        key: "students",
+        label: "Student",
+        icon: <UsersRound size={24} className="text-lime-300" />,
+    },
+    {
+        key: "subscription",
+        label: "Subscription",
+        icon: <ClipboardList size={24} className="text-blue-300" />,
+    },
+    {
+        key: "profile",
+        label: "School Profile",
+        icon: <Settings size={24} className="text-emerald-300" />,
+    },
+];
 
 export default function SchoolDashboard() {
     const navigate = useNavigate();
     const { user, logout } = useAuth();
+
+    const [activeTab, setActiveTab] =
+        useState<SchoolTab>("dashboard");
+
+    const [courseView, setCourseView] =
+        useState<CourseView>("list");
+
+    const schoolName =
+        user?.schoolName || user?.fullName || "FPT University";
 
     function handleLogout() {
         logout();
@@ -11,52 +76,41 @@ export default function SchoolDashboard() {
     }
 
     return (
-        <div className="min-h-screen bg-[#F6F8FF]">
-            <header className="flex h-[100px] items-center justify-between bg-[#000843] px-20 text-white">
-                <h1 className="text-[28px] font-extrabold">PAW&PATHS</h1>
+        <DashboardLayout
+            sidebar={
+                <DashboardSidebar<SchoolTab>
+                    items={schoolSidebarItems}
+                    activeKey={activeTab}
+                    onChange={(tab) => {
+                        setActiveTab(tab);
 
-                <div className="flex items-center gap-4">
-                    <span className="rounded-full bg-white/20 px-5 py-2">
-                        {user?.fullName}
-                    </span>
+                        if (tab === "courses") {
+                            setCourseView("list");
+                        }
+                    }}
+                    profileName={schoolName}
+                    profileRole="School"
+                    avatarText="F"
+                    onLogout={handleLogout}
+                />
+            }
+        >
+            {activeTab === "dashboard" && <OverviewPage />}
 
-                    <span className="rounded-full bg-[#C2FE47] px-5 py-2 font-semibold text-black">
-                        School
-                    </span>
+            {activeTab === "courses" && (
+                <CoursesPage
+                    courseView={courseView}
+                    setCourseView={setCourseView}
+                />
+            )}
 
-                    <button
-                        onClick={handleLogout}
-                        className="rounded-full bg-white px-5 py-2 font-semibold text-black"
-                    >
-                        Logout
-                    </button>
-                </div>
-            </header>
+            {activeTab === "teachers" && <TeacherManagementPage />}
 
-            <main className="px-20 py-16">
-                <h2 className="text-[42px] font-extrabold text-[#002DAC]">
-                    Welcome, {user?.fullName}
-                </h2>
+            {activeTab === "students" && <StudentManagementPage />}
 
-                <p className="mt-4 text-[24px] text-gray-700">
-                    Đây là dashboard tạm thời dành cho trường học.
-                </p>
+            {activeTab === "subscription" && <SchoolPlanPaymentPage />}
 
-                <div className="mt-10 grid gap-6 md:grid-cols-3">
-                    <Card title="Students" desc="Quản lý danh sách học sinh." />
-                    <Card title="Teachers" desc="Quản lý giáo viên và phân lớp." />
-                    <Card title="Reports" desc="Xem báo cáo toàn trường." />
-                </div>
-            </main>
-        </div>
-    );
-}
-
-function Card({ title, desc }: { title: string; desc: string }) {
-    return (
-        <div className="rounded-[28px] bg-white p-8 shadow">
-            <h3 className="text-[28px] font-bold text-[#002DAC]">{title}</h3>
-            <p className="mt-3 text-[18px] text-gray-600">{desc}</p>
-        </div>
+            {activeTab === "profile" && <SchoolProfilePage />}
+        </DashboardLayout>
     );
 }
