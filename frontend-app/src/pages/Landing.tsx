@@ -308,7 +308,7 @@ export default function Landing() {
           <SectionTitle
             eyebrow="What the community says"
             title="Trusted by parents, teachers & schools"
-            desc="Real feedback from Paws-Path users every day"
+            desc="Real feedback from Paws & Path users every day"
           />
 
           <div className="mt-12 grid gap-6 md:grid-cols-3">

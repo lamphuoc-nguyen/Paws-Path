@@ -1,10 +1,22 @@
 import Logo from "../../assets/LOGO.svg";
 
-export default function SiteFooter() {
+type SiteFooterProps = {
+    variant?: "landing" | "simple";
+};
+
+export default function SiteFooter({ variant = "landing" }: SiteFooterProps) {
+    if (variant === "simple") {
+        return (
+            <footer className="bg-[#002DAC] py-8 text-center text-[16px] font-medium text-white">
+                © 2026 Paws-Path. All rights reserved.
+            </footer>
+        );
+    }
+
     return (
         <footer className="bg-[#002DAC] py-12 text-white">
             <div className="mx-auto grid max-w-[1240px] grid-cols-1 gap-10 px-6 md:grid-cols-5 xl:px-0">
-                <div className="md:col-span-1">
+                <div>
                     <img src={Logo} alt="PAW&PATHS" className="h-[48px]" />
 
                     <p className="mt-4 text-[10px] font-semibold leading-4">
@@ -70,7 +82,10 @@ function FooterColumn({
             <ul className="mt-4 space-y-2">
                 {links.map((item) => (
                     <li key={item}>
-                        <a href="#" className="text-[16px] font-medium hover:text-[#C2FE47]">
+                        <a
+                            href="#"
+                            className="text-[16px] font-medium transition hover:text-[#C2FE47]"
+                        >
                             {item}
                         </a>
                     </li>

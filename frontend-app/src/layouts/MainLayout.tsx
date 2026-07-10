@@ -13,11 +13,11 @@ export default function MainLayout({ children }: MainLayoutProps) {
       <LandingBackground />
 
       <div className="relative z-10">
-        <SiteHeader />
+        <SiteHeader variant="landing" authRight="both" />
 
         {children}
 
-        <SiteFooter />
+        <SiteFooter variant="landing" />
       </div>
     </div>
   );
