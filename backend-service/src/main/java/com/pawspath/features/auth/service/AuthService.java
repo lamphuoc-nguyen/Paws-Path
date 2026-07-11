@@ -48,6 +48,9 @@ public class AuthService {
         if (request.getRole() != null && !request.getRole().isBlank()) {
             try {
                 targetRole = User.Role.valueOf(request.getRole().toUpperCase());
+                if (targetRole == User.Role.ADMIN || targetRole == User.Role.STUDENT) {
+                    throw AppException.badRequest("Role không hợp lệ. Chỉ chấp nhận PARENT, TEACHER, SCHOOL_ADMIN");
+                }
             } catch (IllegalArgumentException e) {
                 throw AppException.badRequest("Role không hợp lệ. Chỉ chấp nhận PARENT, TEACHER, SCHOOL_ADMIN");
             }

@@ -117,7 +117,7 @@ const Assignments = () => {
       <Sidebar />
 
       {/* Main Content */}
-      <main className="flex-1 ml-[260px] flex flex-col min-h-screen">
+      <main className="flex-1 ml-[395px] flex flex-col min-h-screen">
         <div className="flex-1 p-10 max-w-7xl w-full mx-auto">
           {/* Page Header */}
           <header className="mb-8">

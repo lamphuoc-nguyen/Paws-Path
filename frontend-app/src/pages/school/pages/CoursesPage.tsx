@@ -12,6 +12,7 @@ import type {
     CourseView,
     GradeGroup,
     SchoolTeacher,
+    SchoolClass,
 } from "../schoolTypes";
 
 import {
@@ -107,6 +108,7 @@ export default function CoursesPage({
     return (
         <ClassroomManagementPage
             gradeGroups={gradeGroups}
+            teachers={teachers}
             setCourseView={setCourseView}
         />
     );
@@ -118,12 +120,15 @@ export default function CoursesPage({
 
 function ClassroomManagementPage({
     gradeGroups,
+    teachers,
     setCourseView,
 }: {
     gradeGroups: GradeGroup[];
+    teachers: SchoolTeacher[];
     setCourseView: (view: CourseView) => void;
 }) {
     const [keyword, setKeyword] = useState("");
+    const [selectedClass, setSelectedClass] = useState<SchoolClass | null>(null);
 
     const filteredGroups = gradeGroups.map((group) => ({
         ...group,
@@ -185,6 +190,7 @@ function ClassroomManagementPage({
                                     <button
                                         key={classItem.id}
                                         type="button"
+                                        onClick={() => setSelectedClass(classItem)}
                                         className="h-[36px] rounded-[14px] bg-[#0037B8] px-6 text-[16px] text-white transition hover:bg-[#002DAC]"
                                     >
                                         {classItem.name}
@@ -203,6 +209,28 @@ function ClassroomManagementPage({
                     ))}
                 </div>
             </WhitePanel>
+
+            {selectedClass && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+                    <div className="w-[400px] rounded-[24px] bg-white p-8 shadow-xl">
+                        <h3 className="text-[24px] font-extrabold text-[#0037B8]">Class Info</h3>
+                        <div className="mt-6 space-y-4 text-[16px]">
+                            <p><strong>Class Name:</strong> {selectedClass.name}</p>
+                            <p><strong>Grade:</strong> {selectedClass.grade}</p>
+                            <p><strong>Students Enrolled:</strong> {selectedClass.studentCount}</p>
+                            <p><strong>Teacher:</strong> {teachers.find(t => t.id === selectedClass.teacherId)?.name || 'Not Assigned'}</p>
+                        </div>
+                        <div className="mt-8 text-right">
+                            <button
+                                onClick={() => setSelectedClass(null)}
+                                className="rounded-[14px] bg-[#EAF0FF] px-6 py-2 font-semibold text-[#0037B8] hover:bg-[#D4E0FF]"
+                            >
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </section>
     );
 }

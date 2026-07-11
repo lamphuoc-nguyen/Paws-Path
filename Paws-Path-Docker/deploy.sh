@@ -15,11 +15,18 @@ cd "$REPO_DIR"
 git pull origin main
 
 cd "$COMPOSE_DIR"
-echo ">> Building $SERVICE image..."
-docker compose build "$SERVICE"
 
-echo ">> Restarting $SERVICE..."
-docker compose up -d "$SERVICE"
+if [ "$SERVICE" = "ai-module" ]; then
+  echo ">> Building deepseek services..."
+  docker compose build deepseek-server deepseek-gateway
+  echo ">> Restarting deepseek services..."
+  docker compose up -d deepseek-server deepseek-gateway
+else
+  echo ">> Building $SERVICE image..."
+  docker compose build "$SERVICE"
+  echo ">> Restarting $SERVICE..."
+  docker compose up -d "$SERVICE"
+fi
 
 echo ">> Cleaning up old images..."
 docker image prune -f

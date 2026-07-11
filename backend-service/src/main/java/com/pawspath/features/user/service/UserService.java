@@ -56,7 +56,7 @@ public class UserService {
                 .replaceAll("[đ]", "d")
                 .replaceAll("\\s+", ".");
         String username    = base + "." + (int) (Math.random() * 9000 + 1000);
-        String tempPassword = "Tmp@" + (int) (Math.random() * 90000 + 10000);
+        String tempPassword = "Student123@";
 
         User student = new User();
         student.setEmail(null);

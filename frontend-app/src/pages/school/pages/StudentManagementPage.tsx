@@ -2,8 +2,10 @@ import { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 
 import type {
+    GradeGroup,
     SchoolStudent,
     StudentCreatePayload,
+    StudentCreateResponse,
 } from "../schoolTypes";
 
 import {
@@ -14,22 +16,35 @@ import {
 
 type StudentManagementPageProps = {
     students: SchoolStudent[];
-    onAddStudent: (payload: StudentCreatePayload) => Promise<void>;
+    gradeGroups: GradeGroup[];
+    onAddStudent: (payload: StudentCreatePayload) => Promise<StudentCreateResponse>;
 };
 
 export default function StudentManagementPage({
     students,
+    gradeGroups,
     onAddStudent,
 }: StudentManagementPageProps) {
     const [keyword, setKeyword] = useState("");
     const [classFilter, setClassFilter] = useState("All Classes");
     const [showAddForm, setShowAddForm] = useState(false);
 
+    const defaultClassName = gradeGroups[0]?.classes[0]?.name || "";
+
     const [form, setForm] = useState<StudentCreatePayload>({
         name: "",
-        className: "6A",
+        className: defaultClassName,
+        birthYear: new Date().getFullYear() - 11,
         linkedParent: "Not linked",
     });
+
+    // Sync if defaultClassName changes and current className is empty or not in the list
+    useMemo(() => {
+        const allClassNames = gradeGroups.flatMap((g) => g.classes).map((c) => c.name);
+        if (!allClassNames.includes(form.className) && defaultClassName) {
+            setForm((prev) => ({ ...prev, className: defaultClassName }));
+        }
+    }, [gradeGroups, defaultClassName]);
 
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
@@ -71,16 +86,17 @@ export default function StudentManagementPage({
         setError("");
 
         try {
-            await onAddStudent(form);
+            const res = await onAddStudent(form);
 
             setForm({
                 name: "",
-                className: "6A",
+                className: defaultClassName,
+                birthYear: new Date().getFullYear() - 11,
                 linkedParent: "Not linked",
             });
 
             setShowAddForm(false);
-            setMessage("Thêm học sinh thành công.");
+            setMessage(`Thêm học sinh thành công! Username: ${res.student.username}, Password: ${res.student.temporaryPassword}`);
         } catch (err) {
             setError(
                 err instanceof Error ? err.message : "Thêm học sinh thất bại."
@@ -149,7 +165,7 @@ export default function StudentManagementPage({
                 </div>
 
                 {showAddForm && (
-                    <div className="mt-6 grid grid-cols-[1fr_160px_1fr_150px] gap-4">
+                    <div className="mt-6 grid grid-cols-[1fr_120px_120px_1fr_150px] gap-4">
                         <input
                             value={form.name}
                             onChange={(event) =>
@@ -162,7 +178,7 @@ export default function StudentManagementPage({
                             className="h-[48px] rounded-[14px] border px-4 outline-none"
                         />
 
-                        <input
+                        <select
                             value={form.className}
                             onChange={(event) =>
                                 setForm({
@@ -170,7 +186,25 @@ export default function StudentManagementPage({
                                     className: event.target.value,
                                 })
                             }
-                            placeholder="Class"
+                            className="h-[48px] rounded-[14px] border px-4 outline-none bg-transparent"
+                        >
+                            {gradeGroups.flatMap((g) => g.classes).map((c) => (
+                                <option key={c.id} value={c.name}>
+                                    {c.name}
+                                </option>
+                            ))}
+                        </select>
+
+                        <input
+                            type="number"
+                            value={form.birthYear}
+                            onChange={(event) =>
+                                setForm({
+                                    ...form,
+                                    birthYear: parseInt(event.target.value) || (new Date().getFullYear() - 11),
+                                })
+                            }
+                            placeholder="Birth year"
                             className="h-[48px] rounded-[14px] border px-4 outline-none"
                         />
 

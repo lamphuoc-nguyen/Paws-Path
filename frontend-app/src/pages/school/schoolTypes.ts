@@ -99,7 +99,16 @@ export type TeacherCreatePayload = {
 export type StudentCreatePayload = {
     name: string;
     className: string;
+    birthYear: number;
     linkedParent: string;
+};
+
+export type StudentCreateResponse = {
+    student: {
+        username: string;
+        temporaryPassword?: string;
+    };
+    dashboard: SchoolDashboardData;
 };
 
 export type SchoolPaymentPayload = {

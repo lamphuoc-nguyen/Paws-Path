@@ -111,6 +111,13 @@ public class SchoolAdminController {
         return ResponseEntity.ok(schoolAdminService.getStudentsInClass(currentUser.getId(), classId));
     }
 
+    @PostMapping("/students")
+    public ResponseEntity<Map<String, Object>> createStudent(
+            @RequestBody SchoolAdminRequests.StudentCreateRequest request,
+            @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(schoolAdminService.createStudent(currentUser.getId(), request));
+    }
+
     @PostMapping("/students/enrol")
     public ResponseEntity<SchoolStudent> enrolStudent(
             @RequestBody EnrolStudentRequest request,

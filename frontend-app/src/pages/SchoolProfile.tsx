@@ -4,7 +4,7 @@ const SchoolProfile = () => {
   return (
     <div className="flex min-h-screen bg-[#F1F2FA] font-sans text-slate-800">
       <Sidebar />
-      <main className="flex-1 ml-[260px] flex flex-col min-h-screen">
+      <main className="flex-1 ml-[395px] flex flex-col min-h-screen">
         <div className="flex-1 p-10 max-w-7xl w-full mx-auto">
           <h1 className="text-4xl font-bold text-[#2A2973] mb-2">School Profile</h1>
           <p className="text-slate-500 mb-8">Information about your registered educational institution.</p>

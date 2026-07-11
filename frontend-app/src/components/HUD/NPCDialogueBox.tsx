@@ -202,7 +202,8 @@ export default function NPCDialogueBox({ selectedMapItem, onQuizAnswered }: NPCD
     }
 
     try {
-      const response = await fetch('http://localhost:8005/v1/chat/completions', {
+      const aiBaseUrl = import.meta.env.VITE_AI_BASE_URL || 'http://localhost:8005';
+      const response = await fetch(`${aiBaseUrl}/v1/chat/completions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

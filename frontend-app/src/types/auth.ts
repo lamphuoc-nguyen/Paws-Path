@@ -15,6 +15,14 @@ export type LoginPayload = {
     password: string;
 };
 
+export type RegisterPayload = {
+    fullName: string;
+    email: string;
+    password: string;
+    role: string;
+    relationshipType?: string;
+};
+
 export type AuthResponse = {
     accessToken: string;
     refreshToken?: string;

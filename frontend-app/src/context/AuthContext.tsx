@@ -7,7 +7,7 @@ import {
     useState,
 } from "react";
 
-import type { AuthUser, LoginPayload } from "../types/auth";
+import type { AuthUser, LoginPayload, RegisterPayload } from "../types/auth";
 import { authService } from "../services/authService";
 
 type AuthContextValue = {
@@ -15,6 +15,7 @@ type AuthContextValue = {
     loading: boolean;
     isAuthenticated: boolean;
     login: (payload: LoginPayload) => Promise<AuthUser>;
+    register: (payload: RegisterPayload) => Promise<AuthUser>;
     logout: () => void;
 };
 
@@ -42,6 +43,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return response.user;
     }
 
+    async function register(payload: RegisterPayload) {
+        const response = await authService.register(payload);
+
+        setUser(response.user);
+
+        return response.user;
+    }
+
     function logout() {
         authService.logout();
         setUser(null);
@@ -54,6 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 loading,
                 isAuthenticated: !!user,
                 login,
+                register,
                 logout,
             }}
         >

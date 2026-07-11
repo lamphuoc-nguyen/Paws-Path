@@ -12,16 +12,16 @@ export default function DashboardLayout({
     children,
 }: DashboardLayoutProps) {
     return (
-        <div className="min-h-screen bg-[#F4F6FF] text-black">
-            <div className="flex min-h-[calc(100vh-76px)]">
-                {sidebar}
+        <div className="flex min-h-screen bg-[#F4F6FF] text-black">
+            {sidebar}
 
+            <div className="flex flex-col flex-1">
                 <main className="flex-1 px-[34px] py-[46px] pb-[130px]">
                     {children}
                 </main>
-            </div>
 
-            <SiteFooter variant="simple" />
+                <SiteFooter variant="simple" />
+            </div>
         </div>
     );
 }

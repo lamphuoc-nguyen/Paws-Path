@@ -1,5 +1,5 @@
 import apiClient from "./apiClient";
-import type { AuthResponse, AuthUser, LoginPayload } from "../types/auth";
+import type { AuthResponse, AuthUser, LoginPayload, RegisterPayload } from "../types/auth";
 
 const AUTH_STORAGE_KEY = "pawpaths_auth";
 
@@ -56,6 +56,27 @@ export const authService = {
                 identifier: payload.identifier,
                 password: payload.password,
             }
+        );
+
+        const raw = response.data.data;
+        const user = toAuthUser(raw.user);
+
+        const authResponse: AuthResponse = {
+            accessToken: raw.accessToken,
+            refreshToken: raw.refreshToken,
+            user,
+        };
+
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authResponse));
+        localStorage.setItem("jwt_token", authResponse.accessToken);
+
+        return authResponse;
+    },
+
+    async register(payload: RegisterPayload): Promise<AuthResponse> {
+        const response = await apiClient.post<ApiWrapper<BackendAuthResponse>>(
+            "/auth/register",
+            payload
         );
 
         const raw = response.data.data;

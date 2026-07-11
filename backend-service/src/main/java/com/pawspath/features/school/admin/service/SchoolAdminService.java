@@ -9,6 +9,9 @@ import com.pawspath.features.school.session.dto.*;
 import com.pawspath.features.school.common.entity.*;
 import com.pawspath.features.school.common.repository.*;
 import com.pawspath.features.user.entity.UserProfile;
+import com.pawspath.features.user.service.UserService;
+import com.pawspath.features.user.dto.StudentCreateRequest;
+import com.pawspath.features.user.dto.StudentResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
@@ -34,6 +37,7 @@ public class SchoolAdminService {
     private final HomeworkSubmissionRepository homeworkSubmissionRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final UserService userService;
 
     // ── School ────────────────────────────────────────────────────────────────
 
@@ -171,7 +175,7 @@ public class SchoolAdminService {
                 .password(passwordEncoder.encode("Teacher123!"))
                 .role(User.Role.TEACHER)
                 .isActive(true)
-                .mustChangePassword(true)
+                .mustChangePassword(false)
                 .managedByType("SCHOOL")
                 .managedById(school.getId())
                 .consentGivenBy(adminId)
@@ -310,6 +314,39 @@ public class SchoolAdminService {
                 .orElseThrow(() -> com.pawspath.common.exception.AppException.notFound("Class not found"));
         verifyClassBelongsToSchool(adminId, schoolClass);
         return schoolStudentRepository.findBySchoolClassId(classId);
+    }
+
+    @Transactional
+    public Map<String, Object> createStudent(UUID adminId, SchoolAdminRequests.StudentCreateRequest request) {
+        School school = verifySchoolOwnership(adminId);
+        
+        // Find class
+        List<SchoolClass> classes = classRepository.findBySchoolId(school.getId());
+        SchoolClass schoolClass = classes.stream()
+                .filter(c -> c.getName().equalsIgnoreCase(request.getClassName()))
+                .findFirst()
+                .orElseThrow(() -> com.pawspath.common.exception.AppException.notFound("Class not found: " + request.getClassName()));
+
+        // Create user via UserService
+        StudentCreateRequest userReq = new StudentCreateRequest();
+        userReq.setFullName(request.getFullName());
+        userReq.setBirthYear(request.getBirthYear() != null ? request.getBirthYear() : LocalDate.now().getYear() - 11);
+        
+        User admin = userRepository.findById(adminId).orElseThrow();
+        StudentResponse studentResponse = userService.createStudent(userReq, admin.getEmail());
+
+        // Enrol the student
+        EnrolStudentRequest enrolReq = new EnrolStudentRequest();
+        enrolReq.setStudentId(studentResponse.getId());
+        enrolReq.setClassId(schoolClass.getId());
+        enrolReq.setAcademicYear(schoolClass.getAcademicYear());
+        enrolStudent(adminId, enrolReq);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("student", studentResponse);
+        result.put("dashboard", getDashboard(adminId));
+
+        return result;
     }
 
     @Transactional

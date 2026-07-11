@@ -28,14 +28,14 @@ export default function DashboardSidebar<T extends string>({
     onLogout,
 }: DashboardSidebarProps<T>) {
     return (
-        <aside className="w-[395px] shrink-0 bg-[#090F43] px-[72px] py-[46px] text-white">
+        <aside className="w-[395px] shrink-0 bg-[#090F43] px-[72px] py-[46px] text-white flex flex-col sticky top-0 h-screen overflow-hidden">
             <img
                 src={Logo}
                 alt="PAW&PATHS"
-                className="h-[48px] object-contain"
+                className="h-[48px] object-contain shrink-0 self-start"
             />
 
-            <nav className="mt-[62px] flex flex-col gap-[37px]">
+            <nav className="mt-[40px] flex flex-col gap-[16px] shrink-0">
                 {items.map((item) => {
                     const isActive = item.key === activeKey;
 
@@ -50,13 +50,16 @@ export default function DashboardSidebar<T extends string>({
                                 }`}
                         >
                             {item.icon}
-                            {item.label}
+                            <span className="truncate">{item.label}</span>
                         </button>
                     );
                 })}
             </nav>
 
-            <div className="mt-[166px] h-px w-[250px] bg-white/25" />
+            {/* Spacer để tự động ép phần dưới xuống mà không gây scroll */}
+            <div className="flex-1" />
+
+            <div className="mt-8 h-px w-[250px] bg-white/25 shrink-0" />
 
             <div className="mt-8 flex items-center gap-4">
                 <div className="flex h-[48px] w-[48px] items-center justify-center rounded-full bg-gradient-to-b from-[#75D6FF] to-[#2667F2] text-[32px] font-extrabold">

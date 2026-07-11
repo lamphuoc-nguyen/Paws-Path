@@ -12,6 +12,7 @@ import type {
     TeacherCreatePayload, 
     TeacherStatus, 
     StudentCreatePayload, 
+    StudentCreateResponse,
     SchoolPaymentPayload, 
     SchoolProfile 
 } from '../pages/school/schoolTypes';
@@ -53,11 +54,14 @@ export const schoolAdminService = {
         return unwrap<SchoolDashboardData>(res);
     },
 
-    async addStudent(_payload: StudentCreatePayload): Promise<SchoolDashboardData> {
-        // Dummy implementation since there's no direct "add student" dashboard endpoint yet. 
-        // Real implementation would enrol them to the class.
-        // For now, we just re-fetch dashboard.
-        return this.getDashboard();
+    async addStudent(payload: StudentCreatePayload): Promise<StudentCreateResponse> {
+        const body = {
+            fullName: payload.name,
+            className: payload.className,
+            birthYear: payload.birthYear,
+        };
+        const res = await apiClient.post('/school-admin/students', body);
+        return unwrap<StudentCreateResponse>(res);
     },
 
     async confirmSchoolPayment(payload: SchoolPaymentPayload): Promise<SchoolDashboardData> {

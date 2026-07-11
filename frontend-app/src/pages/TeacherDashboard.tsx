@@ -49,7 +49,7 @@ const TeacherDashboard = () => {
     return (
       <div className="flex min-h-screen bg-[#F1F2FA] font-sans text-slate-800">
         <Sidebar />
-        <main className="flex-1 ml-[260px] flex flex-col min-h-screen">
+        <main className="flex-1 ml-[395px] flex flex-col min-h-screen">
           <div className="flex-1 p-10 max-w-7xl w-full mx-auto">
             <div className="flex items-center justify-center h-64">
               <div className="w-12 h-12 border-4 border-purple-500 border-t-transparent rounded-full animate-spin" />
@@ -76,7 +76,7 @@ const TeacherDashboard = () => {
       <Sidebar />
 
       {/* Main Content */}
-      <main className="flex-1 ml-[260px] flex flex-col min-h-screen">
+      <main className="flex-1 ml-[395px] flex flex-col min-h-screen">
         <div className="flex-1 p-10 max-w-7xl w-full mx-auto">
           {/* Greeting Header */}
           <header className="mb-10">

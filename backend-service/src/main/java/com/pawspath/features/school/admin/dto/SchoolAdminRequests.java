@@ -35,4 +35,11 @@ public class SchoolAdminRequests {
     public static class AutoRenewalUpdateRequest {
         private boolean autoRenewal;
     }
+
+    @Data
+    public static class StudentCreateRequest {
+        private String fullName;
+        private String className;
+        private Integer birthYear;
+    }
 }

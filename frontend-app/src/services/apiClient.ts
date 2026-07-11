@@ -26,4 +26,18 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+// Extract specific backend error message from response
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    let errorMessage = "Đã có lỗi xảy ra.";
+    if (error.response?.data) {
+      errorMessage = error.response.data.error || error.response.data.message || error.message;
+    } else if (error.message) {
+      errorMessage = error.message;
+    }
+    return Promise.reject(new Error(errorMessage));
+  }
+);
+
 export default apiClient;

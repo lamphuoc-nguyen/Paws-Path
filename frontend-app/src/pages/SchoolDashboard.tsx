@@ -126,8 +126,9 @@ export default function SchoolDashboard() {
     }
 
     async function handleAddStudent(payload: StudentCreatePayload) {
-        const data = await schoolAdminService.addStudent(payload);
-        setDashboard(data);
+        const response = await schoolAdminService.addStudent(payload);
+        setDashboard(response.dashboard);
+        return response;
     }
 
     async function handleConfirmPayment(payload: SchoolPaymentPayload) {
@@ -214,6 +215,7 @@ export default function SchoolDashboard() {
             {activeTab === "students" && (
                 <StudentManagementPage
                     students={dashboard.students}
+                    gradeGroups={dashboard.gradeGroups}
                     onAddStudent={handleAddStudent}
                 />
             )}
