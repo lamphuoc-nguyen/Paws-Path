@@ -12,7 +12,7 @@ export default function Login() {
   const navigate = useNavigate();
   const { login } = useAuth();
 
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
 
   const [error, setError] = useState("");
@@ -26,7 +26,7 @@ export default function Login() {
 
     try {
       const user = await login({
-        email,
+        identifier,
         password,
       });
 
@@ -78,18 +78,18 @@ export default function Login() {
             </p>
           </div>
 
-          {/* EMAIL */}
+          {/* IDENTIFIER */}
           <div className="mt-[clamp(18px,3vh,32px)]">
             <label className="mb-2 block text-[clamp(18px,2.6vh,24px)] font-normal">
-              Email
+              Email or Username
             </label>
 
             <input
-              type="email"
-              placeholder="parent@pawpaths.com"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              autoComplete="email"
+              type="text"
+              placeholder="parent@pawpaths.com or student.0001"
+              value={identifier}
+              onChange={(event) => setIdentifier(event.target.value)}
+              autoComplete="username"
               className="
                 h-[clamp(62px,9vh,90px)]
                 w-full

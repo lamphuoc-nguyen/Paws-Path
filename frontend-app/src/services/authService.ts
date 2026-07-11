@@ -16,9 +16,10 @@ interface BackendAuthResponse {
     refreshToken: string;
     user: {
         id: string;
-        email: string;
+        email?: string;
+        username?: string;
         fullName: string | null;
-        role: string; // "PARENT" | "TEACHER" | "SCHOOL_ADMIN"
+        role: string;
     };
 }
 
@@ -27,21 +28,23 @@ function mapRole(backendRole: string): AuthUser["role"] {
     return backendRole as AuthUser["role"];
 }
 
-function toAvatarText(fullName: string | null, email: string): string {
+function toAvatarText(fullName: string | null, email?: string, username?: string): string {
     if (fullName && fullName.trim()) {
         const parts = fullName.trim().split(/\s+/);
         return parts[parts.length - 1].charAt(0).toUpperCase();
     }
-    return email.charAt(0).toUpperCase();
+    const id = email || username || "U";
+    return id.charAt(0).toUpperCase();
 }
 
 function toAuthUser(raw: BackendAuthResponse["user"]): AuthUser {
     return {
         id: raw.id,
-        fullName: raw.fullName ?? raw.email,
+        fullName: raw.fullName ?? raw.email ?? raw.username ?? "User",
         email: raw.email,
+        username: raw.username,
         role: mapRole(raw.role),
-        avatarText: toAvatarText(raw.fullName, raw.email),
+        avatarText: toAvatarText(raw.fullName, raw.email, raw.username),
     };
 }
 
@@ -50,7 +53,7 @@ export const authService = {
         const response = await apiClient.post<ApiWrapper<BackendAuthResponse>>(
             "/auth/login",
             {
-                identifier: payload.email, // backend field name is "identifier"
+                identifier: payload.identifier,
                 password: payload.password,
             }
         );

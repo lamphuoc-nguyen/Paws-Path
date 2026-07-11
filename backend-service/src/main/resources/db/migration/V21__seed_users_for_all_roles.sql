@@ -1,16 +1,16 @@
 -- V21__seed_users_for_all_roles.sql
--- Password for all seeded accounts is 'password' (bcrypt hash: $2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy)
+-- Password for all seeded accounts is 'password' (bcrypt hash: $2b$12$vYuK6PItrL2CQs7aVfZzd.0wGBTFjdq93RUAWlCpyNbOxy2Q/uN1G)
 
 -- 1. Create ADMIN
 INSERT INTO users (id, email, password, role, is_active)
-VALUES ('00000000-0000-0000-0000-000000000001', 'admin@pawspath.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'ADMIN', true);
+VALUES ('00000000-0000-0000-0000-000000000001', 'admin@pawspath.com', '$2b$12$vYuK6PItrL2CQs7aVfZzd.0wGBTFjdq93RUAWlCpyNbOxy2Q/uN1G', 'ADMIN', true);
 
 INSERT INTO user_profiles (user_id, full_name)
 VALUES ('00000000-0000-0000-0000-000000000001', 'System Administrator');
 
 -- 2. Create SCHOOL_ADMIN
 INSERT INTO users (id, email, password, role, is_active)
-VALUES ('00000000-0000-0000-0000-000000000002', 'school@pawspath.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'SCHOOL_ADMIN', true);
+VALUES ('00000000-0000-0000-0000-000000000002', 'school@pawspath.com', '$2b$12$vYuK6PItrL2CQs7aVfZzd.0wGBTFjdq93RUAWlCpyNbOxy2Q/uN1G', 'SCHOOL_ADMIN', true);
 
 INSERT INTO user_profiles (user_id, full_name)
 VALUES ('00000000-0000-0000-0000-000000000002', 'School Administrator');
@@ -20,21 +20,21 @@ VALUES ('11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-0000000
 
 -- 3. Create TEACHER
 INSERT INTO users (id, email, password, role, is_active)
-VALUES ('00000000-0000-0000-0000-000000000003', 'teacher@pawspath.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'TEACHER', true);
+VALUES ('00000000-0000-0000-0000-000000000003', 'teacher@pawspath.com', '$2b$12$vYuK6PItrL2CQs7aVfZzd.0wGBTFjdq93RUAWlCpyNbOxy2Q/uN1G', 'TEACHER', true);
 
 INSERT INTO user_profiles (user_id, full_name)
 VALUES ('00000000-0000-0000-0000-000000000003', 'Demo Teacher');
 
 -- 4. Create PARENT
 INSERT INTO users (id, email, password, role, is_active)
-VALUES ('00000000-0000-0000-0000-000000000004', 'parent@pawspath.com', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'PARENT', true);
+VALUES ('00000000-0000-0000-0000-000000000004', 'parent@pawspath.com', '$2b$12$vYuK6PItrL2CQs7aVfZzd.0wGBTFjdq93RUAWlCpyNbOxy2Q/uN1G', 'PARENT', true);
 
 INSERT INTO user_profiles (user_id, full_name, relationship_type)
 VALUES ('00000000-0000-0000-0000-000000000004', 'Demo Parent', 'PARENT');
 
 -- 5. Create STUDENT
 INSERT INTO users (id, username, password, role, is_active, managed_by_type, managed_by_id)
-VALUES ('00000000-0000-0000-0000-000000000005', 'student.demo', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'STUDENT', true, 'SCHOOL', '11111111-1111-1111-1111-111111111111');
+VALUES ('00000000-0000-0000-0000-000000000005', 'student.demo', '$2b$12$vYuK6PItrL2CQs7aVfZzd.0wGBTFjdq93RUAWlCpyNbOxy2Q/uN1G', 'STUDENT', true, 'SCHOOL', '11111111-1111-1111-1111-111111111111');
 
 INSERT INTO student_profiles (user_id, full_name, birth_year, age_bracket)
 VALUES ('00000000-0000-0000-0000-000000000005', 'Demo Student', 2012, '13-14');

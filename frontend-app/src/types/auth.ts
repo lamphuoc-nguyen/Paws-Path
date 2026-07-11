@@ -1,16 +1,17 @@
-export type UserRole = "PARENT" | "SCHOOL" | "TEACHER";
+export type UserRole = "PARENT" | "SCHOOL" | "TEACHER" | "STUDENT" | "ADMIN";
 
 export type AuthUser = {
     id: string;
     fullName: string;
-    email: string;
+    email?: string;
+    username?: string;
     role: UserRole;
     avatarText: string;
     schoolName?: string;
 };
 
 export type LoginPayload = {
-    email: string;
+    identifier: string;
     password: string;
 };
 

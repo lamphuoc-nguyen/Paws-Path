@@ -7,4 +7,6 @@ export const roleRedirectMap: Record<UserRole, string> = {
   PARENT: "/parent",
   SCHOOL: "/school",
   TEACHER: "/teacher",
+  STUDENT: "/map",
+  ADMIN: "/admin",
 };

@@ -37,13 +37,15 @@ function App() {
 
           <Route path="/register/school" element={<RegisterSchool />} />
 
-          <Route path="/teacher-dashboard" element={<TeacherDashboard />} />
-          <Route path="/class-management" element={<ClassManagement />} />
-          <Route path="/assignments" element={<Assignments />} />
-          <Route path="/teacher" element={<TeacherProfile />} />
-          <Route path="/student" element={<StudentDirectory />} />
-          <Route path="/school-profile" element={<SchoolProfile />} />
-          <Route path="/3d-map" element={<MapSlideshow />} />
+          {/* TEACHER & SCHOOL ROUTES */}
+          <Route path="/teacher-dashboard" element={<ProtectedRoute roles={["TEACHER"]}><TeacherDashboard /></ProtectedRoute>} />
+          <Route path="/class-management" element={<ProtectedRoute roles={["TEACHER", "SCHOOL"]}><ClassManagement /></ProtectedRoute>} />
+          <Route path="/assignments" element={<ProtectedRoute roles={["TEACHER"]}><Assignments /></ProtectedRoute>} />
+          <Route path="/teacher" element={<ProtectedRoute roles={["TEACHER"]}><TeacherProfile /></ProtectedRoute>} />
+          <Route path="/student" element={<ProtectedRoute roles={["TEACHER", "SCHOOL"]}><StudentDirectory /></ProtectedRoute>} />
+          <Route path="/3d-map" element={<ProtectedRoute roles={["TEACHER"]}><MapSlideshow /></ProtectedRoute>} />
+          <Route path="/school-profile" element={<ProtectedRoute roles={["SCHOOL"]}><SchoolProfile /></ProtectedRoute>} />
+
           <Route
             path="/parent"
             element={
@@ -62,16 +64,7 @@ function App() {
             }
           />
 
-          <Route
-            path="/teacher"
-            element={
-              <ProtectedRoute roles={["TEACHER"]}>
-                <TeacherDashboard />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route path="/map" element={<MapContainer />} />
+          <Route path="/map" element={<ProtectedRoute><MapContainer /></ProtectedRoute>} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
