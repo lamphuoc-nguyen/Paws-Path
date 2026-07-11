@@ -45,7 +45,7 @@ jobs:
           host: ${{ secrets.SERVER_IP }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: /opt/PawsPath/Paws-Path-Docker/deploy.sh backend
+          script: /opt/Paws-Path/Paws-Path-Docker/deploy.sh backend
 
       - name: Deploy frontend
         if: needs.detect-changes.outputs.frontend == 'true'
@@ -54,7 +54,7 @@ jobs:
           host: ${{ secrets.SERVER_IP }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: /opt/PawsPath/Paws-Path-Docker/deploy.sh frontend
+          script: /opt/Paws-Path/Paws-Path-Docker/deploy.sh frontend
 
       - name: Deploy ai-module
         if: needs.detect-changes.outputs.ai_module == 'true'
@@ -63,4 +63,4 @@ jobs:
           host: ${{ secrets.SERVER_IP }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: /opt/PawsPath/Paws-Path-Docker/deploy.sh ai-module
+          script: /opt/Paws-Path/Paws-Path-Docker/deploy.sh ai-module
