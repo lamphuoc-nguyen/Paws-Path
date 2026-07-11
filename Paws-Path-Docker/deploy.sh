@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-REPO_DIR="/opt/PawsPath"              # root của monorepo
+REPO_DIR="/opt/Paws-Path"              # root của monorepo
 COMPOSE_DIR="$REPO_DIR/Paws-Path-Docker"
 SERVICE="$1"   # tên SERVICE trong docker-compose.yml: backend | frontend | ai-module
 
