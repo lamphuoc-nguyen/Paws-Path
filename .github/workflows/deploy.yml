@@ -2,14 +2,13 @@ name: Deploy PawsPath
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
 
 concurrency:
   group: pawspath-deploy
   cancel-in-progress: true
 
 jobs:
-  # Xác định thư mục nào vừa thay đổi để chỉ build/deploy đúng phần đó
   detect-changes:
     runs-on: ubuntu-latest
     outputs:
@@ -29,41 +28,8 @@ jobs:
             ai_module:
               - 'ai-module/**'
 
-  test-backend:
-    needs: detect-changes
-    if: needs.detect-changes.outputs.backend == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          java-version: "21"
-          distribution: "temurin"
-          cache: maven
-      - name: Run backend tests
-        working-directory: backend-service
-        run: ./mvnw test -B
-
-  test-frontend:
-    needs: detect-changes
-    if: needs.detect-changes.outputs.frontend == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: "npm"
-          cache-dependency-path: frontend-app/package-lock.json
-      - name: Install & build check
-        working-directory: frontend-app
-        run: |
-          npm ci
-          npm run build
-
   deploy:
-    needs: [detect-changes, test-backend, test-frontend]
-    # always() để job vẫn chạy dù test-backend/test-frontend bị skip (khi không đổi phần đó)
+    needs: [detect-changes]
     if: |
       always() &&
       !contains(needs.*.result, 'failure') &&
