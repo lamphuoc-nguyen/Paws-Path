@@ -31,6 +31,9 @@ import ProvinceMarkers from './MapLayers/ProvinceMarkers';
 import { getFlagEmoji, getOptimalGraphicsTier, GRAPHICS_STORAGE_KEY } from '../utils/mapHelpers';
 import { useMapStyle } from '../hooks/useMapStyle';
 import { usePopulationDensity } from '../hooks/usePopulationDensity';
+import { usePlayerProgression } from '../hooks/usePlayerProgression';
+import NPCDialogueBox from './HUD/NPCDialogueBox';
+import { useProvinceGeoData } from '../hooks/useProvinceGeoData';
 
 // ─── MapTiler API Key ──────────────────────────────────────────────────────────
 // Must be set before any SDK map is instantiated.
@@ -47,6 +50,15 @@ export default function MapContainer() {
   const [showWindOverlay, setShowWindOverlay] = useState<boolean>(true);
   const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
   const [provincesGeoJson, setProvincesGeoJson] = useState<any>(null);
+
+  // ── Player Progression State ─────────────────────────────────────────────────
+  const { level, xp, maxXp, addXp } = usePlayerProgression(12, 650, 1000);
+
+  // ── Province Geo Data ────────────────────────────────────────────────────────
+  const { data: provinceGeoData } = useProvinceGeoData(selectedProvince);
+
+  // ── Filter Caching Ref ───────────────────────────────────────────────────────
+  const originalFiltersRef = useRef<Record<string, any>>({});
 
   // ── Teacher Monitoring Mode ──────────────────────────────────────────────────
   const [searchParams] = useSearchParams();
@@ -69,6 +81,11 @@ export default function MapContainer() {
   };
 
   const customMapStyle = useMapStyle(mapVariant);
+
+  // ── Clear filter cache when base style changes ───────────────────────────────
+  useEffect(() => {
+    originalFiltersRef.current = {};
+  }, [mapVariant]);
 
   const {
     densityGeoJson,
@@ -140,6 +157,32 @@ export default function MapContainer() {
   // ── Geography Hook ──────────────────────────────────────────────────────────
   const activeCountryName = selectedCountry ? INTERACTIVE_COUNTRIES[selectedCountry]?.name || selectedCountry : '';
 
+  const selectedMapItem = useMemo(() => {
+    if (selectedProvince && provinceGeoData?.details) {
+      const provinceName = selectedProvince
+        .split('-')
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(' ');
+      const description = provinceGeoData.details.description || 'A beautiful province.';
+      return { name: provinceName, type: 'Province', description };
+    }
+    // Fallback to country if no province selected
+    if (selectedCountry) {
+      return {
+        name: activeCountryName,
+        type: 'Country',
+        description: `This is ${activeCountryName}.`
+      };
+    }
+    return null;
+  }, [selectedProvince, provinceGeoData, selectedCountry, activeCountryName]);
+
+  const handleQuizAnswered = useCallback((result: { correct: boolean; streak: number }) => {
+    if (result.correct) {
+      addXp(50 + result.streak * 25);
+    }
+  }, [addXp]);
+
   // IT MUST LOOK EXACTLY LIKE THIS:
   const activeSlug = selectedCountry ? INTERACTIVE_COUNTRIES[selectedCountry]?.slug : null;
   const { data: regionData, loading: regionLoading } = useGeography('COUNTRY', activeSlug);
@@ -183,6 +226,16 @@ export default function MapContainer() {
     // cast works perfectly.
     const mlMap = mapRef.current!.getMap();
     console.log('[Map] Engine instantiated:', mlMap.constructor.name);
+
+    // ── Polyfill MapTiler SDK methods for @maptiler/weather ──
+    // react-map-gl uses raw maplibre-gl, but the weather SDK requires these MapTiler-specific methods.
+    if (typeof (mlMap as any).getSdkConfig !== 'function') {
+      (mlMap as any).getSdkConfig = () => ({ apiKey: config.apiKey });
+    }
+    if (typeof (mlMap as any).getMaptilerSessionId !== 'function') {
+      (mlMap as any).getMaptilerSessionId = () => config.session ?? 'default-session-id';
+    }
+
     sdkMapRef.current = mlMap as unknown as MaptilerMap;
 
     const applyGlobe = () => {
@@ -212,64 +265,113 @@ export default function MapContainer() {
       }
     };
 
+    const buildConditions = () => {
+      const forbiddenWords = ['south china sea', 'sansha', 'nansha', 'paracel', 'spratly'];
+      const textProperties = ['name:en', 'name', 'name:latin', 'name_en', 'name_int', 'name:nonlatin'];
+
+      const conditions: any[] = [];
+      forbiddenWords.forEach(word => {
+        textProperties.forEach(prop => {
+          conditions.push([
+            '==',
+            ['index-of', word, ['downcase', ['to-string', ['coalesce', ['get', prop], '']]]],
+            -1
+          ]);
+        });
+      });
+      return conditions;
+    };
+
     const applyFilters = () => {
       const style = map.getStyle();
       if (!style || !style.layers) return;
 
-      const forbiddenWords = ['south china sea', 'sansha', 'nansha', 'paracel', 'spratly'];
-      const textProperties = ['name:en', 'name', 'name:latin', 'name_en', 'name_int', 'name:nonlatin'];
+      const conditions = buildConditions();
 
       style.layers.forEach((layer: any) => {
-        if (layer.id && layer.id.startsWith('custom-')) return;
-        if (layer.type === 'raster' || layer.type === 'background' || layer.type === 'hillshade') return;
+        // Skip custom app layers, weather SDK-managed layers, and non-symbol types.
+        // The weather SDK owns its own layers (prefixed 'mt-weather-') and
+        // calling setFilter on them causes 'detached layer' errors.
+        if (!layer.id) return;
+        if (layer.id.startsWith('custom-')) return;
+        if (layer.id.startsWith('mt-weather-')) return;
+        if (layer.id === 'city-weather-labels') return;
 
-        const layerIdLower = layer.id ? layer.id.toLowerCase() : '';
-        const isTargetLayer = layer.type === 'symbol' ||
-          ['water', 'place', 'settlement', 'label', 'ocean', 'marine', 'sea'].some(k => layerIdLower.includes(k));
+        // CRITICAL: Only apply content-filter expressions to 'symbol' layers.
+        // Line/fill layers (waterway, water-area, etc.) use old-style 'in' filters
+        // where array values must be strings — injecting expression conditions into
+        // them causes: "string expected, array found".
+        if (layer.type !== 'symbol') return;
 
-        if (isTargetLayer) {
-          const currentFilter = map.getFilter(layer.id);
-          const filterStr = JSON.stringify(currentFilter || []);
+        const textField = layer.layout?.['text-field'];
+        if (!textField) return;
+        const textStr = JSON.stringify(textField);
+        if (!textStr.includes('name')) return;
 
-          if (filterStr.includes('south china sea')) return;
-
-          const conditions: any[] = [];
-          forbiddenWords.forEach(word => {
-            textProperties.forEach(prop => {
-              conditions.push([
-                '==',
-                ['index-of', word, ['downcase', ['to-string', ['coalesce', ['get', prop], '']]]],
-                -1
-              ]);
-            });
-          });
-
-          let newFilter: any[];
-          if (currentFilter && Array.isArray(currentFilter)) {
-            if (currentFilter[0] === 'all') {
-              newFilter = [...currentFilter, ...conditions];
-            } else {
-              newFilter = ['all', currentFilter, ...conditions];
-            }
-          } else if (currentFilter) {
-            newFilter = ['all', currentFilter, ...conditions];
-          } else {
-            newFilter = ['all', ...conditions];
-          }
-
+        if (!(layer.id in originalFiltersRef.current)) {
           try {
-            map.setFilter(layer.id, newFilter as any);
-          } catch (err) {
-            console.warn(`[applyFilters] Could not apply filter to layer ${layer.id}`, err);
+            originalFiltersRef.current[layer.id] = map.getFilter(layer.id) ?? null;
+          } catch {
+            return; // layer may not be ready yet
           }
+        }
+
+        const convertOldToNew = (f: any): any => {
+          if (!Array.isArray(f) || f.length === 0) return f;
+          const op = f[0];
+
+          const getKey = (k: string) => k === '$type' ? ['geometry-type'] : k === '$id' ? ['id'] : ['get', k];
+
+          if (['==', '!=', '>', '<', '>=', '<='].includes(op) && typeof f[1] === 'string') {
+            return [op, getKey(f[1]), f[2]];
+          }
+          if (op === 'in' && typeof f[1] === 'string') {
+            return ['in', getKey(f[1]), ['literal', f.slice(2)]];
+          }
+          if (op === '!in' && typeof f[1] === 'string') {
+            return ['!', ['in', getKey(f[1]), ['literal', f.slice(2)]]];
+          }
+          if (op === 'has' && typeof f[1] === 'string') {
+            return f[1] === '$type' || f[1] === '$id' ? true : ['has', f[1]];
+          }
+          if (op === '!has' && typeof f[1] === 'string') {
+            return f[1] === '$type' || f[1] === '$id' ? false : ['!', ['has', f[1]]];
+          }
+          if (['all', 'any'].includes(op)) {
+            return [op, ...f.slice(1).map(convertOldToNew)];
+          }
+          if (op === 'none') {
+            return ['!', ['any', ...f.slice(1).map(convertOldToNew)]];
+          }
+          return f;
+        };
+
+        const baseFilter = convertOldToNew(originalFiltersRef.current[layer.id]);
+
+        let newFilter: any[];
+        if (baseFilter && Array.isArray(baseFilter)) {
+          newFilter = ['all', baseFilter, ...conditions];
+        } else {
+          newFilter = ['all', ...conditions];
+        }
+
+        // Force MapLibre to parse this strictly as a new expression
+        const finalFilter = ['case', newFilter, true, false];
+
+        try {
+          map.setFilter(layer.id, finalFilter as any);
+        } catch (err) {
+          console.warn(`[applyFilters] Could not apply filter to layer ${layer.id}`, err);
         }
       });
     };
 
     applyGlobe(); // first load
     applyFilters();
-    map.on('styledata', (e: any) => {
-      if (e && e.dataType !== 'style') return;
+
+    // Explicitly listen to 'style.load' which only fires when a new base style is loaded,
+    // avoiding the reactive 'styledata' loop that triggers on every paint property mutation.
+    map.on('style.load', () => {
       applyGlobe();
       applyFilters();
     });
@@ -294,7 +396,7 @@ export default function MapContainer() {
   useEffect(() => {
     let animationFrameId: number;
     let lastTime = performance.now();
-    
+
     const rotateGlobe = (time: number) => {
       const map = mapRef.current;
       if (map && viewMode === 'LOBBY') {
@@ -415,7 +517,7 @@ export default function MapContainer() {
   const handleVariantChange = useCallback((variant: MapVariant) => {
     // Lock the manual style switcher while weather layers are active
     if (weatherLayer === 'temp' || weatherLayer === 'precipitation') return;
-    
+
     previousMapVariant.current = variant;
     setMapVariant(variant);
   }, [weatherLayer]);
@@ -488,7 +590,7 @@ export default function MapContainer() {
           >
             <BaseMapLayers weatherLayer={weatherLayer} cityWeatherLabels={cityWeatherLabels} />
 
-            <ProvincesLayer 
+            <ProvincesLayer
               selectedCountry={selectedCountry}
               currentZoom={currentZoom}
               provincesGeoJson={provincesGeoJson}
@@ -637,14 +739,20 @@ export default function MapContainer() {
       </div>
 
       {viewMode !== 'LOBBY' && (
-        <PlayerHud
-          name="Nguyễn Trần Gia Bảo"
-          level={12}
-          xp={650}
-          maxXp={1000}
-          title="Falling Blossom"
-          titleEffect="blossom"
-        /> 
+        <>
+          <NPCDialogueBox
+            selectedMapItem={selectedMapItem}
+            onQuizAnswered={handleQuizAnswered}
+          />
+          <PlayerHud
+            name="Nguyễn Trần Gia Bảo"
+            level={level}
+            xp={xp}
+            maxXp={maxXp}
+            title="Falling Blossom"
+            titleEffect="blossom"
+          />
+        </>
       )}
     </div>
   );

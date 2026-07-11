@@ -35,8 +35,6 @@ const whiteParticlesRamp = new ColorRamp({
   ]
 });
 
-const MT_LAYER_ID_BASE = 'mt-weather-base';
-const MT_LAYER_ID_WIND = 'mt-weather-wind';
 
 function toggleMapClutter(mlMap: any, isWeatherActive: boolean, weatherLayer: string) {
   const styleLayers = mlMap.getStyle()?.layers ?? [];
@@ -44,7 +42,13 @@ function toggleMapClutter(mlMap: any, isWeatherActive: boolean, weatherLayer: st
   for (const layer of styleLayers) {
     if (layer.id.toLowerCase().includes('water') || layer.id.toLowerCase().includes('ocean')) {
       try {
-        mlMap.setPaintProperty(layer.id, 'fill-opacity', isWeatherActive ? 0 : 1);
+        if (layer.type === 'fill') {
+          mlMap.setPaintProperty(layer.id, 'fill-opacity', isWeatherActive ? 0 : 1);
+        } else if (layer.type === 'line') {
+          mlMap.setPaintProperty(layer.id, 'line-opacity', isWeatherActive ? 0 : 1);
+        } else if (layer.type === 'background') {
+          mlMap.setPaintProperty(layer.id, 'background-opacity', isWeatherActive ? 0 : 1);
+        }
       } catch (e) {
         console.warn('[Weather] Could not toggle water transparency', e);
       }
@@ -87,18 +91,22 @@ export function useWeather(
   const { cityWeatherLabels, setCityWeatherLabels, sampleCityTemperatures } = useCityTemperatures();
 
   const activeBaseLayerId = useRef<string | null>(null);
+  const activeBaseLayerInst = useRef<any | null>(null);
   const activeWindLayerId = useRef<string | null>(null);
+  const activeWindLayerInst = useRef<any | null>(null);
   const attachTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onMoveEndRef = useRef<(() => void) | null>(null);
   const manageWindVisibilityRef = useRef<(() => void) | null>(null);
   const onSourceDataRef = useRef<((e: any) => void) | null>(null);
   const onErrorRef = useRef<((e: any) => void) | null>(null);
+  const renderWeatherTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const sdkMap = sdkMapRef.current;
     if (!sdkMap) return;
 
     const mlMap = sdkMap as unknown as {
+      telemetry?: any;
       isStyleLoaded(): boolean;
       getLayer(id: string): unknown;
       addLayer(layer: unknown, beforeId?: string): void;
@@ -115,6 +123,22 @@ export function useWeather(
       on(event: string, fn: (e?: any) => void): void;
       off(event: string, fn: (e?: any) => void): void;
     };
+
+    if (!mlMap.telemetry) {
+      mlMap.telemetry = { registerModule: () => {} };
+    }
+
+    // Polyfill MapTiler SDK's isGlobeProjection for raw MapLibre GL JS
+    if (typeof (mlMap as any).isGlobeProjection !== 'function') {
+      (mlMap as any).isGlobeProjection = () => {
+        try {
+          const proj = (mlMap as any).getProjection();
+          return proj?.type === 'globe' || proj?.name === 'globe';
+        } catch {
+          return false;
+        }
+      };
+    }
 
     const renderWeather = () => {
       const isOverlay = weatherLayer === 'temp' || weatherLayer === 'precipitation';
@@ -170,11 +194,17 @@ export function useWeather(
 
       const attemptAttach = () => {
         // Infinite loop guard: if our managed layers exist, styledata just fired from our own addLayer
-        if (mlMap.getLayer(MT_LAYER_ID_BASE) || mlMap.getLayer(MT_LAYER_ID_WIND)) return;
+        const hasBase = activeBaseLayerId.current && mlMap.getLayer(activeBaseLayerId.current);
+        const hasWind = activeWindLayerId.current && mlMap.getLayer(activeWindLayerId.current);
+        if (hasBase || hasWind) return;
 
         // Tear down any previous layers still lingering
         if (activeBaseLayerId.current) {
           try {
+            if (activeBaseLayerInst.current) {
+              if (typeof activeBaseLayerInst.current.animateByFactor === 'function') activeBaseLayerInst.current.animateByFactor(0);
+              if (typeof activeBaseLayerInst.current.destroy === 'function') activeBaseLayerInst.current.destroy();
+            }
             if (mlMap.getLayer(activeBaseLayerId.current)) {
               mlMap.removeLayer(activeBaseLayerId.current);
             }
@@ -182,6 +212,7 @@ export function useWeather(
             console.warn('[Weather] removeLayer failed:', e);
           }
           activeBaseLayerId.current = null;
+          activeBaseLayerInst.current = null;
         }
 
         if (manageWindVisibilityRef.current) {
@@ -190,6 +221,10 @@ export function useWeather(
 
         if (activeWindLayerId.current) {
           try {
+            if (activeWindLayerInst.current) {
+              if (typeof activeWindLayerInst.current.animateByFactor === 'function') activeWindLayerInst.current.animateByFactor(0);
+              if (typeof activeWindLayerInst.current.destroy === 'function') activeWindLayerInst.current.destroy();
+            }
             if (mlMap.getLayer(activeWindLayerId.current)) {
               mlMap.removeLayer(activeWindLayerId.current);
             }
@@ -197,6 +232,7 @@ export function useWeather(
             console.warn('[Weather] removeLayer failed:', e);
           }
           activeWindLayerId.current = null;
+          activeWindLayerInst.current = null;
         }
 
         if (weatherLayer === 'none') {
@@ -220,27 +256,31 @@ export function useWeather(
           let windLayerInstance: WindLayer | undefined;
 
           // 1. Base Layer
+          const baseId = `mt-weather-base-${Date.now()}`;
+          const windId = `mt-weather-wind-${Date.now()}`;
+
           if (weatherLayer === 'temp' || weatherLayer === 'precipitation' || weatherLayer === 'clouds') {
             if (weatherLayer === 'temp') {
               baseLayerInstance = new TemperatureLayer({
-                id: MT_LAYER_ID_BASE,
+                id: baseId,
                 colorramp: windyStyleRamp,
                 opacity: 0.95,
               });
             } else if (weatherLayer === 'precipitation') {
               baseLayerInstance = new PrecipitationLayer({
-                id: MT_LAYER_ID_BASE,
+                id: baseId,
                 opacity: 0.8,
               });
             } else {
               baseLayerInstance = new RadarLayer({
-                id: MT_LAYER_ID_BASE,
+                id: baseId,
                 colorramp: ColorRamp.builtin.RADAR_CLOUD,
                 opacity: 0.7,
               });
             }
             mlMap.addLayer(baseLayerInstance, beforeId);
-            activeBaseLayerId.current = MT_LAYER_ID_BASE;
+            activeBaseLayerId.current = baseId;
+            activeBaseLayerInst.current = baseLayerInstance;
           }
 
           // 2. Wind Overlay
@@ -248,7 +288,7 @@ export function useWeather(
 
           if (shouldRenderWind) {
             windLayerInstance = new WindLayer({
-              id: MT_LAYER_ID_WIND,
+              id: windId,
               opacity: isOverlay ? 0.6 : 0.8,
               colorramp: isOverlay ? whiteParticlesRamp : undefined,
 
@@ -259,7 +299,8 @@ export function useWeather(
             });
 
             mlMap.addLayer(windLayerInstance, beforeId);
-            activeWindLayerId.current = MT_LAYER_ID_WIND;
+            activeWindLayerId.current = windId;
+            activeWindLayerInst.current = windLayerInstance;
 
             // Enforce zoom-based visibility
             manageWindVisibility();
@@ -284,7 +325,14 @@ export function useWeather(
           };
 
           const onSourceData = (e: any) => {
-            if ((e.sourceId === MT_LAYER_ID_BASE || e.sourceId === MT_LAYER_ID_WIND) && e.isSourceLoaded) {
+            // The @maptiler/weather SDK registers the source with the same ID as the layer.
+            // Match either exact ID or any mt-weather-* source to handle SDK internals.
+            const isOurSource =
+              e.sourceId === activeBaseLayerId.current ||
+              e.sourceId === activeWindLayerId.current ||
+              (typeof e.sourceId === 'string' && e.sourceId.startsWith('mt-weather-'));
+
+            if (isOurSource && e.isSourceLoaded) {
               console.log('[Weather] Tiles fully loaded from MapTiler SDK.');
               mlMap.off('sourcedata', onSourceData);
               doSample();
@@ -293,23 +341,34 @@ export function useWeather(
 
           const onError = (e: any) => {
             if (
-              e.sourceId === MT_LAYER_ID_BASE ||
-              e.sourceId === MT_LAYER_ID_WIND ||
-              (e.source && (e.source.id === MT_LAYER_ID_BASE || e.source.id === MT_LAYER_ID_WIND))
+              e.sourceId === activeBaseLayerId.current ||
+              e.sourceId === activeWindLayerId.current ||
+              (e.source && (e.source.id === activeBaseLayerId.current || e.source.id === activeWindLayerId.current))
             ) {
               console.error('[Weather] Source/Tile network error:', e.error || e);
             }
           };
 
+          // We MUST clean up previous listeners before adding new ones to prevent leaks
+          if (onMoveEndRef.current) {
+            mlMap.off('moveend', onMoveEndRef.current);
+            mlMap.off('zoomend', onMoveEndRef.current);
+          }
           mlMap.on('moveend', doSample);
           mlMap.on('zoomend', doSample);
           onMoveEndRef.current = doSample;
 
           // Store sourcedata / error handlers so the effect cleanup can remove them
+          if (onSourceDataRef.current) {
+            mlMap.off('sourcedata', onSourceDataRef.current);
+          }
           onSourceDataRef.current = onSourceData;
-          onErrorRef.current = onError;
-
           mlMap.on('sourcedata', onSourceData);
+
+          if (onErrorRef.current) {
+            mlMap.off('error', onErrorRef.current);
+          }
+          onErrorRef.current = onError;
           mlMap.on('error', onError);
 
           // 5. High tier animation
@@ -331,11 +390,23 @@ export function useWeather(
       attemptAttach();
     };
 
-    mlMap.on('styledata', renderWeather);
-    renderWeather();
+    const onStyleData = () => {
+      // Defer renderWeather to avoid mutating layers during MapLibre's internal render cycle.
+      // The 50 ms delay is critical: when our own addLayer() triggers 'styledata',
+      // getLayer() needs time to register the new layer before the guard check runs.
+      if (renderWeatherTimeoutRef.current) clearTimeout(renderWeatherTimeoutRef.current);
+      renderWeatherTimeoutRef.current = setTimeout(renderWeather, 50);
+    };
+
+    mlMap.on('styledata', onStyleData);
+    onStyleData();
 
     return () => {
-      mlMap.off('styledata', renderWeather);
+      mlMap.off('styledata', onStyleData);
+      if (renderWeatherTimeoutRef.current) {
+        clearTimeout(renderWeatherTimeoutRef.current);
+        renderWeatherTimeoutRef.current = null;
+      }
       if (onMoveEndRef.current) {
         mlMap.off('moveend', onMoveEndRef.current);
         mlMap.off('zoomend', onMoveEndRef.current);
@@ -355,11 +426,16 @@ export function useWeather(
       }
       if (activeBaseLayerId.current) {
         try {
+          if (activeBaseLayerInst.current) {
+            if (typeof activeBaseLayerInst.current.animateByFactor === 'function') activeBaseLayerInst.current.animateByFactor(0);
+            if (typeof activeBaseLayerInst.current.destroy === 'function') activeBaseLayerInst.current.destroy();
+          }
           if (mlMap.getLayer(activeBaseLayerId.current)) {
             mlMap.removeLayer(activeBaseLayerId.current);
           }
         } catch { }
         activeBaseLayerId.current = null;
+        activeBaseLayerInst.current = null;
       }
       if (manageWindVisibilityRef.current) {
         mlMap.off('zoom', manageWindVisibilityRef.current);
@@ -367,11 +443,16 @@ export function useWeather(
       }
       if (activeWindLayerId.current) {
         try {
+          if (activeWindLayerInst.current) {
+            if (typeof activeWindLayerInst.current.animateByFactor === 'function') activeWindLayerInst.current.animateByFactor(0);
+            if (typeof activeWindLayerInst.current.destroy === 'function') activeWindLayerInst.current.destroy();
+          }
           if (mlMap.getLayer(activeWindLayerId.current)) {
             mlMap.removeLayer(activeWindLayerId.current);
           }
         } catch { }
         activeWindLayerId.current = null;
+        activeWindLayerInst.current = null;
       }
       setCityWeatherLabels(EMPTY_LABELS);
     };

@@ -1,0 +1,32 @@
+services:
+  tour-guide-app:
+    build: ./frontend-app
+    ports:
+      - "8000:80"
+    environment:
+      - OPENAI_API_KEY=sk-my-gateway-key
+      - OPENAI_BASE_URL=http://deepseek-gateway:8005/v1
+    depends_on:
+      - deepseek-gateway
+
+  deepseek-server:
+    build: ./ai-module/DeepSeek_Web
+    ports:
+      - "5001:5001"
+    command: python server.py
+    environment:
+      - API_KEY=sk-my-secret-key-1
+      - DEEPSEEK_EMAIL=${DEEPSEEK_EMAIL}       # Passed from host environment or .env file
+      - DEEPSEEK_PASSWORD=${DEEPSEEK_PASSWORD} # Passed from host environment or .env file
+
+  deepseek-gateway:
+    build: ./ai-module/DeepSeek_Web
+    ports:
+      - "8005:8005"
+    command: python gptapi_gateway.py
+    environment:
+      - GPTAPI_API_KEY=sk-my-gateway-key
+      - API_KEY=sk-my-secret-key-1
+      - DEEPSEEK_SERVER_URL=http://deepseek-server:5001
+    depends_on:
+      - deepseek-server

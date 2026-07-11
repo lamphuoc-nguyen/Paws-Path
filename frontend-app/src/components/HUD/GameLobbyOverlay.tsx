@@ -1,3 +1,4 @@
+import logo from '../../assets/LOGO.svg';
 
 interface GameLobbyOverlayProps {
   onPlayNow: () => void;
@@ -21,10 +22,8 @@ export default function GameLobbyOverlay({ onPlayNow }: GameLobbyOverlayProps) {
       <div className="w-full h-16 bg-slate-950/60 backdrop-blur-md border-b border-white/10 px-8 flex items-center justify-between pointer-events-auto shadow-xl">
         
         {/* Left: Brand Identity */}
-        <div className="flex items-center gap-2">
-          <span className="text-xl font-black text-rose-500 tracking-tighter uppercase italic">
-            GEOMONITOR <span className="text-white font-light text-sm tracking-normal not-italic opacity-60">v1.0</span>
-          </span>
+        <div className="flex items-center">
+          <img src={logo} alt="Paw & Paths" className="h-9 w-auto object-contain" />
         </div>
 
         {/* Center: Main Game Navigation Links */}

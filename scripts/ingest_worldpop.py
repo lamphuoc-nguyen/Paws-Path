@@ -38,6 +38,30 @@ def main():
 
     engine = create_engine(DATABASE_URL)
     
+    print("📡 Waiting for database migrations to complete...")
+    for _ in range(60):
+        try:
+            with engine.connect() as conn:
+                result = conn.execute(text(
+                    "SELECT EXISTS (SELECT FROM information_schema.tables WHERE table_name = 'population_grid');"
+                )).scalar()
+                if result:
+                    break
+        except Exception:
+            pass
+        time.sleep(2)
+    else:
+        print("❌ Database not fully migrated (population_grid table missing) after 120 seconds.")
+        return
+
+    print("🧹 Truncating existing population_grid data...")
+    try:
+        with engine.begin() as conn:
+            conn.execute(text("TRUNCATE TABLE population_grid;"))
+        print("✅ Cleared synthetic data.")
+    except Exception as e:
+        print(f"⚠️ Warning: Could not truncate population_grid: {e}")
+
     print("📡 Fetching province boundaries from database...")
     try:
         provinces_gdf = gpd.read_postgis(

@@ -35,33 +35,6 @@ services:
       timeout: 5s
       retries: 5
 
-  # ── AI Module (FastAPI) ────────────────────────────────────────────────────
-  ai-module:
-    profiles: ["ai", "full"]
-    build:
-      context: ../ai-module
-      dockerfile: Dockerfile
-    container_name: pawspath-ai
-    restart: unless-stopped
-    environment:
-      MODEL_DIR: /app/models
-      LOG_LEVEL: ${LOG_LEVEL:-info}
-      GEMINI_API_KEY: ${GEMINI_API_KEY}
-    volumes:
-      - model_weights:/app/models
-      - ../ai-module/core:/app/core
-      - ../ai-module/features:/app/features
-    # ĐÃ XÓA "ports: 8000:8000" — chỉ backend gọi nội bộ qua tên service "ai-module",
-    # không cần và không nên public ra ngoài (tránh lộ endpoint AI + tốn quota Gemini API).
-    networks:
-      - app-network
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
-      interval: 15s
-      timeout: 10s
-      retries: 5
-      start_period: 20s
-
   # ── Backend (Spring Boot) ──────────────────────────────────────────────────
   backend:
     build:
@@ -76,7 +49,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      AI_MODULE_URL: http://ai-module:8000
+      AI_MODULE_URL: http://deepseek-gateway:8005/v1
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
       SPRING_FLYWAY_CONNECT_RETRIES: 60
@@ -98,7 +71,7 @@ services:
       interval: 15s
       timeout: 10s
       retries: 5
-      start_period: 40s
+      start_period: 180s
     ulimits:
       nofile:
         soft: 65535
@@ -116,6 +89,8 @@ services:
     restart: unless-stopped
     # ĐÃ XÓA "ports: 3000:80" — Nginx edge sẽ proxy vào container này qua app-network,
     # không cần map port ra host nữa (bớt 1 điểm public không cần thiết).
+    ports:
+      - "3000:80"
     networks:
       - app-network
     depends_on:
@@ -145,3 +120,50 @@ services:
         soft: 65535
         hard: 65535
 
+  # ── AI Bridge (DeepSeek Flask Server) ──
+  deepseek-server:
+    build:
+      context: ../ai-module/DeepSeek_Web
+    ports:
+      - "5001:5001"
+    env_file:
+      - .env
+    command: ["python", "server.py"]
+    networks:
+      - app-network
+
+  # ── AI Gateway (OpenAI Compatible FastAPI) ──
+  deepseek-gateway:
+    build:
+      context: ../ai-module/DeepSeek_Web
+    ports:
+      - "8005:8005"
+    env_file:
+      - .env
+    depends_on:
+      - deepseek-server
+    command: ["python", "gptapi_gateway.py"]
+    networks:
+      - app-network
+
+  # ── Population Density Ingester (One-off script) ───────────
+  ingester:
+    build:
+      context: ../scripts
+      dockerfile: Dockerfile
+    container_name: pawspath-ingester
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER}
+      DB_PASS: ${POSTGRES_PASSWORD}
+      DB_NAME: ${POSTGRES_DB}
+    volumes:
+      - ../scripts/data:/app/data
+    networks:
+      - app-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
