@@ -24,6 +24,7 @@ public class UserProfile {
     @Column(name = "user_id")
     private UUID userId;
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
     @OneToOne
     @MapsId
     @JoinColumn(name = "user_id")

@@ -2,6 +2,8 @@ package com.pawspath.features.earth.service;
 
 import com.pawspath.features.earth.entity.*;
 import com.pawspath.features.earth.repository.*;
+import com.pawspath.features.earth.dto.GeoTargetDto;
+import com.pawspath.features.earth.dto.ProvinceDetailsDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,7 +12,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import com.pawspath.features.earth.dto.GeoTargetDto;
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +22,7 @@ public class EarthGeoDataService {
     private final GeoMineralRepository geoMineralRepository;
     private final GeoSpeciesRepository geoSpeciesRepository;
     private final GeoStatisticRepository geoStatisticRepository;
+    private final GeoProvinceTitleRepository geoProvinceTitleRepository;
     private final ContinentRepository continentRepository;
     private final CountryRepository countryRepository;
     private final ProvinceRepository provinceRepository;
@@ -116,5 +118,27 @@ public class EarthGeoDataService {
         } else {
             return climateTargets;
         }
+    }
+
+    public ProvinceDetailsDto getProvinceDetails(UUID targetId) {
+        Province province = provinceRepository.findById(targetId).orElse(null);
+        if (province == null) {
+            return null;
+        }
+
+        List<ProvinceDetailsDto.TitleDto> titles = geoProvinceTitleRepository
+                .findByTargetTypeAndTargetId(TargetType.PROVINCE, targetId)
+                .stream()
+                .map(gpt -> new ProvinceDetailsDto.TitleDto(
+                        gpt.getTitle().getName(),
+                        gpt.getTitle().getIcon()))
+                .toList();
+
+        return ProvinceDetailsDto.builder()
+                .description(province.getDescription())
+                .funFacts(province.getFunFacts() != null ? province.getFunFacts() : new String[0])
+                .formerProvinces(province.getFormerProvinces() != null ? province.getFormerProvinces() : new String[0])
+                .titles(titles)
+                .build();
     }
 }

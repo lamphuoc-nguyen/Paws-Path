@@ -28,4 +28,7 @@ public class GeoSpecies {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "species_id", nullable = false)
     private LuSpecies species;
+
+    @Column(name = "regional_description", columnDefinition = "TEXT")
+    private String regionalDescription;
 }

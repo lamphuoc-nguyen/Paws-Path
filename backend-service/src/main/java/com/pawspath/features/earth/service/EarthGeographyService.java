@@ -45,6 +45,7 @@ public class EarthGeographyService {
                                 .centerLng(province.getCenterLng())
                                 .boundingBox(province.getBoundingBox())
                                 .mapLayerId(province.getMapLayerId())
+                                .population(province.getPopulation())
                                 .build())
                         .toList())
                 .orElse(List.of());
@@ -58,5 +59,30 @@ public class EarthGeographyService {
         return continentRepository.findBySlug(continentSlug)
                 .map(continent -> countryRepository.getCountriesGeoJsonByContinentId(continent.getId()))
                 .orElse("{\"type\": \"FeatureCollection\", \"features\": []}");
+    }
+
+    /**
+     * Fetches the population density grid as a GeoJSON string for a specific
+     * province.
+     */
+    public String getProvincePopulationDensity(String provinceSlug) {
+        String geoJson = provinceRepository.getPopulationDensityGeoJson(provinceSlug);
+
+        // Fallback to an empty FeatureCollection if no data exists yet
+        if (geoJson == null || geoJson.trim().isEmpty()) {
+            return "{\"type\":\"FeatureCollection\",\"features\":[]}";
+        }
+
+        return geoJson;
+    }
+
+    public String getPopulationDensityGeoJsonBySlug(String slug) {
+        String geoJson = provinceRepository.getPopulationDensityGeoJsonBySlug(slug);
+
+        if (geoJson == null || geoJson.trim().isEmpty()) {
+            return "{\"type\":\"FeatureCollection\",\"features\":[]}";
+        }
+
+        return geoJson;
     }
 }

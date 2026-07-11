@@ -4,6 +4,9 @@ import com.pawspath.common.dto.ApiResponse;
 import com.pawspath.features.earth.entity.*;
 import com.pawspath.features.earth.service.EarthGeoDataService;
 import com.pawspath.features.earth.service.EarthGeographyService;
+import com.pawspath.features.earth.dto.GeoTargetDto;
+import com.pawspath.features.earth.dto.ProvinceDto;
+import com.pawspath.features.earth.dto.ProvinceDetailsDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -13,8 +16,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import com.pawspath.features.earth.dto.GeoTargetDto;
-import com.pawspath.features.earth.dto.ProvinceDto;
 
 @RestController
 @RequestMapping("/api/earth")
@@ -95,5 +96,25 @@ public class EarthPublicController {
         UUID targetId = geoDataService.resolveTargetId(targetType, slug);
         return ResponseEntity.ok(
                 ApiResponse.ok("Thành công", geoDataService.getStatistics(targetType, targetId, startYear, endYear)));
+    }
+
+    @GetMapping("/provinces/{slug}/population-density")
+    public ResponseEntity<String> getProvincePopulationDensity(@PathVariable("slug") String slug) {
+
+        // CHANGED: Now calling the optimized method that targets the Materialized View
+        String geoJson = geographyService.getPopulationDensityGeoJsonBySlug(slug);
+
+        return ResponseEntity.ok()
+                .header("Content-Type", "application/json")
+                .body(geoJson);
+    }
+
+    @Operation(summary = "Lấy nội dung chi tiết của một tỉnh/thành (mô tả, sự thật, danh hiệu)")
+    @GetMapping("/entities/{targetType}/{slug}/details")
+    public ResponseEntity<ApiResponse<ProvinceDetailsDto>> getDetails(
+            @PathVariable TargetType targetType,
+            @PathVariable String slug) {
+        UUID targetId = geoDataService.resolveTargetId(targetType, slug);
+        return ResponseEntity.ok(ApiResponse.ok("Thành công", geoDataService.getProvinceDetails(targetId)));
     }
 }

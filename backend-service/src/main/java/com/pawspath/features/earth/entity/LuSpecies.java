@@ -13,7 +13,7 @@ import java.util.UUID;
 public class LuSpecies {
 
     public enum SpeciesType {
-        FLORA, FAUNA
+        FLORA, FAUNA, MINERAL
     }
 
     @Id
