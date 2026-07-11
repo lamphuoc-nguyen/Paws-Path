@@ -7,6 +7,7 @@ DECLARE
     v_school_id         UUID := 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'::UUID;
     v_teacher_id        UUID := 'cccccccc-cccc-cccc-cccc-cccccccccccc'::UUID;
     v_parent_id         UUID := 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'::UUID;
+    v_school_admin_id   UUID := '12345678-1234-1234-1234-123456789abc'::UUID;
     v_student_1_id      UUID := '11111111-1111-1111-1111-111111111111'::UUID;
     v_student_2_id      UUID := '22222222-2222-2222-2222-222222222222'::UUID;
     v_student_3_id      UUID := '33333333-3333-3333-3333-333333333333'::UUID;
@@ -45,7 +46,7 @@ DECLARE
     v_feedback_4_id     UUID := 'f0000000-0000-0000-0000-000000000004'::UUID;
 
     v_academic_year     VARCHAR := '2025-2026';
-    v_password_hash     VARCHAR := '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcwh7p/2H.P4uS1iKwgOGw5y9iO'; -- "password123"
+    v_password_hash     VARCHAR := '$2a$10$ftVzTtNO3GQuHdbJgGIQQuVw4i0tSsRHATp576RL5yersj64NtPZ2'; -- "Teacher123!"
 BEGIN
     -- ============================================================
     -- 1. CREATE PARENT USER (must be first for school.owner_id FK)
@@ -66,10 +67,28 @@ BEGIN
     END IF;
 
     -- ============================================================
-    -- 2. CREATE TEACHER USER
+    -- 2. CREATE SCHOOL ADMIN USER
+    -- ============================================================
+    IF NOT EXISTS (SELECT 1 FROM users WHERE id = v_school_admin_id) THEN
+        INSERT INTO users (id, email, username, password, role, is_active, must_change_password, mfa_enabled, created_at, updated_at)
+        VALUES (
+            v_school_admin_id,
+            'admin@phanboichau.edu.vn',
+            NULL,
+            v_password_hash,
+            'SCHOOL_ADMIN',
+            TRUE,
+            FALSE,
+            FALSE,
+            NOW(), NOW()
+        );
+    END IF;
+
+    -- ============================================================
+    -- 2.5 CREATE TEACHER USER
     -- ============================================================
     IF NOT EXISTS (SELECT 1 FROM users WHERE id = v_teacher_id) THEN
-        INSERT INTO users (id, email, username, password, role, is_active, must_change_password, mfa_enabled, created_at, updated_at)
+        INSERT INTO users (id, email, username, password, role, is_active, must_change_password, mfa_enabled, managed_by_id, managed_by_type, created_at, updated_at)
         VALUES (
             v_teacher_id,
             'lan.nguyen@phanboichau.edu.vn',
@@ -79,7 +98,18 @@ BEGIN
             TRUE,
             FALSE,
             TRUE,
+            (SELECT id FROM schools WHERE domain = 'phanboichau.edu.vn'),
+            'SCHOOL',
             NOW(), NOW()
+        );
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM user_profiles WHERE user_id = v_teacher_id) THEN
+        INSERT INTO user_profiles (user_id, full_name, updated_at)
+        VALUES (
+            v_teacher_id,
+            'Cô Lan Nguyễn',
+            NOW()
         );
     END IF;
 
@@ -90,7 +120,7 @@ BEGIN
         INSERT INTO schools (id, owner_id, name, domain, contact_email, contact_phone, address, type, created_at, updated_at)
         VALUES (
             v_school_id,
-            v_parent_id,
+            v_school_admin_id,
             'Trường THCS Phan Bội Châu',
             'phanboichau.edu.vn',
             'admin@phanboichau.edu.vn',

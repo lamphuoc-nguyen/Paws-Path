@@ -2,22 +2,40 @@ import { Link } from 'react-router-dom';
 import { BarChart3, Clock, AlertTriangle, BookOpen, TrendingUp, Map, ArrowRight, Calendar, CheckCircle, ClipboardList } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import Sidebar from '../components/Sidebar';
-import { teacherService, type SchoolClass, type UserProfile } from '../services/teacherService';
+import { teacherService, type SchoolClass, type UserProfile, type Homework } from '../services/teacherService';
 
 const TeacherDashboard = () => {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
+  const [stats, setStats] = useState<{ attentionCount: number; activeAssignments: number; avgInteractionHours: number; classesCount: number; totalStudents: number } | null>(null);
+  const [upcomingHomeworks, setUpcomingHomeworks] = useState<(Homework & { className: string })[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [profileData, classesData] = await Promise.all([
+        const [profileData, classesData, statsData] = await Promise.all([
           teacherService.getProfile(),
-          teacherService.getClasses()
+          teacherService.getClasses(),
+          teacherService.getDashboardStats(),
         ]);
         setProfile(profileData);
         setClasses(classesData);
+        setStats(statsData);
+
+        // Fetch upcoming homeworks across all classes
+        const hwResults = await Promise.allSettled(
+          classesData.map(cls =>
+            teacherService.getHomeworksInClass(cls.id).then(hws => hws.map(hw => ({ ...hw, className: cls.name })))
+          )
+        );
+        const allHw = hwResults
+          .filter((r): r is PromiseFulfilledResult<(Homework & { className: string })[]> => r.status === 'fulfilled')
+          .flatMap(r => r.value)
+          .filter(hw => hw.dueDate && new Date(hw.dueDate) >= new Date())
+          .sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime())
+          .slice(0, 3);
+        setUpcomingHomeworks(allHw);
       } catch (error) {
         console.error('Failed to fetch dashboard data', error);
       } finally {
@@ -42,28 +60,15 @@ const TeacherDashboard = () => {
     );
   }
 
-  // Mock data for charts and stats matching the design spec
-  const chartData = [
-    { day: 'Mon', hours: 2.1 },
-    { day: 'Tue', hours: 3.5 },
-    { day: 'Wed', hours: 2.8 },
-    { day: 'Thu', hours: 4.2 },
-    { day: 'Fri', hours: 3.1 },
-    { day: 'Sat', hours: 1.5 },
-    { day: 'Sun', hours: 0.8 },
-  ];
+  // Chart data: one bar per class showing student count as proxy for activity
 
-  const topClasses = [
-    { name: 'Class 6A', progress: 78, students: 28, trend: '+5%' },
-    { name: 'Class 6B', progress: 65, students: 25, trend: '+2%' },
-    { name: 'Class 6C', progress: 82, students: 30, trend: '+8%' },
-  ];
 
-  const deadlines = [
-    { title: 'Africa Map Quiz', daysLeft: 2, className: 'Class 6A', color: 'bg-amber-400', icon: '🌍' },
-    { title: '5 Oceans Assignment', daysLeft: 5, className: 'Class 6B', color: 'bg-blue-500', icon: '🌊' },
-    { title: 'Asia Capitals Test', daysLeft: 7, className: 'Class 6C', color: 'bg-purple-500', icon: '🏮' },
-  ];
+  const daysUntilDue = (dateStr: string) => {
+    const due = new Date(dateStr);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return Math.ceil((due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+  };
 
   return (
     <div className="flex min-h-screen bg-[#F1F2FA] font-sans text-slate-800">
@@ -92,7 +97,7 @@ const TeacherDashboard = () => {
                 </div>
               </div>
               <div className="flex items-end gap-3">
-                <div className="text-5xl font-bold text-red-500 leading-none">5</div>
+                <div className="text-5xl font-bold text-red-500 leading-none">{stats?.attentionCount ?? '—'}</div>
               </div>
               <p className="text-xs text-slate-400 mt-3 font-medium">Students needing attention</p>
             </div>
@@ -105,7 +110,7 @@ const TeacherDashboard = () => {
                   <ClipboardList className="w-5 h-5 text-purple-600" />
                 </div>
               </div>
-              <div className="text-5xl font-bold text-[#1A1A4E] leading-none">7</div>
+              <div className="text-5xl font-bold text-[#1A1A4E] leading-none">{stats?.activeAssignments ?? '—'}</div>
               <p className="text-xs text-slate-400 mt-3 font-medium">Currently active</p>
             </div>
 
@@ -117,7 +122,9 @@ const TeacherDashboard = () => {
                   <Clock className="w-5 h-5 text-green-600" />
                 </div>
               </div>
-              <div className="text-5xl font-bold text-[#1A1A4E] leading-none">3.1h</div>
+              <div className="text-5xl font-bold text-[#1A1A4E] leading-none">
+                {stats ? `${stats.avgInteractionHours.toFixed(1)}h` : '—'}
+              </div>
               <p className="text-xs text-slate-400 mt-3 font-medium">Per class this week</p>
             </div>
           </div>
@@ -159,56 +166,7 @@ const TeacherDashboard = () => {
                       </div>
                     ))
                   ) : (
-                    <>
-                      <div className="flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100">
-                        <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-400 text-white flex items-center justify-center font-bold text-lg shadow-inner uppercase">
-                            6A
-                          </div>
-                          <div>
-                            <h4 className="font-bold text-slate-800 text-base">Class 6A</h4>
-                            <p className="text-sm text-slate-500 font-medium">28 students · Grade 6</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="px-3 py-1 bg-green-50 text-green-700 rounded-full text-xs font-medium">28 Students</span>
-                          <span className="px-3 py-1 bg-purple-50 text-purple-700 rounded-full text-xs font-medium">78%</span>
-                          <Link to="/class-management?class=6A" className="px-4 py-2 bg-[#1A1A4E] hover:bg-[#0F1235] text-white rounded-full text-sm font-semibold transition-all shadow-sm hover:shadow-md">View</Link>
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100">
-                        <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 text-white flex items-center justify-center font-bold text-lg shadow-inner uppercase">
-                            6B
-                          </div>
-                          <div>
-                            <h4 className="font-bold text-slate-800 text-base">Class 6B</h4>
-                            <p className="text-sm text-slate-500 font-medium">25 students · Grade 6</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="px-3 py-1 bg-green-50 text-green-700 rounded-full text-xs font-medium">25 Students</span>
-                          <span className="px-3 py-1 bg-purple-50 text-purple-700 rounded-full text-xs font-medium">65%</span>
-                          <Link to="/class-management?class=6B" className="px-4 py-2 bg-[#1A1A4E] hover:bg-[#0F1235] text-white rounded-full text-sm font-semibold transition-all shadow-sm hover:shadow-md">View</Link>
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100">
-                        <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-green-500 to-emerald-400 text-white flex items-center justify-center font-bold text-lg shadow-inner uppercase">
-                            6C
-                          </div>
-                          <div>
-                            <h4 className="font-bold text-slate-800 text-base">Class 6C</h4>
-                            <p className="text-sm text-slate-500 font-medium">30 students · Grade 6</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="px-3 py-1 bg-green-50 text-green-700 rounded-full text-xs font-medium">30 Students</span>
-                          <span className="px-3 py-1 bg-purple-50 text-purple-700 rounded-full text-xs font-medium">82%</span>
-                          <Link to="/class-management?class=6C" className="px-4 py-2 bg-[#1A1A4E] hover:bg-[#0F1235] text-white rounded-full text-sm font-semibold transition-all shadow-sm hover:shadow-md">View</Link>
-                        </div>
-                      </div>
-                    </>
+                    <p className="text-sm text-slate-500 italic py-4">Chưa có lớp nào được phân công. Vui lòng liên hệ quản lý trường.</p>
                   )}
                 </div>
               </div>
@@ -220,83 +178,106 @@ const TeacherDashboard = () => {
                     <Calendar className="w-4 h-4" />
                     Upcoming Deadlines
                   </h3>
-                  <span className="px-3 py-1 bg-green-500 text-white rounded-full text-xs font-bold">{deadlines.length}</span>
+                  <span className="px-3 py-1 bg-green-500 text-white rounded-full text-xs font-bold">{upcomingHomeworks.length}</span>
                 </div>
                 <div className="space-y-4 mb-6">
-                  {deadlines.map((deadline, index) => (
-                    <div key={index} className="flex items-center gap-4 p-4 bg-white rounded-xl border border-green-100">
-                      <div className={`w-10 h-10 rounded-full ${deadline.color} flex items-center justify-center text-white text-lg`}>
-                        {deadline.icon}
+                  {upcomingHomeworks.length === 0 ? (
+                    <p className="text-sm text-slate-500 italic py-2">Không có bài tập sắp đến hạn.</p>
+                  ) : upcomingHomeworks.map((hw, index) => {
+                    const days = daysUntilDue(hw.dueDate);
+                    const colors = ['bg-amber-400', 'bg-blue-500', 'bg-purple-500'];
+                    const icons = ['📝', '📚', '🗂️'];
+                    return (
+                      <div key={hw.id} className="flex items-center gap-4 p-4 bg-white rounded-xl border border-green-100">
+                        <div className={`w-10 h-10 rounded-full ${colors[index % 3]} flex items-center justify-center text-white text-lg`}>
+                          {icons[index % 3]}
+                        </div>
+                        <div className="flex-1">
+                          <h4 className="font-bold text-slate-800">{hw.title}</h4>
+                          <p className="text-xs text-slate-500 font-medium mt-0.5">{days} ngày còn lại · {hw.className}</p>
+                        </div>
+                        <span className="px-3 py-1 bg-amber-50 text-amber-700 rounded-full text-xs font-medium">{days} ngày</span>
                       </div>
-                      <div className="flex-1">
-                        <h4 className="font-bold text-slate-800">{deadline.title}</h4>
-                        <p className="text-xs text-slate-500 font-medium mt-0.5">{deadline.daysLeft} days left · {deadline.className}</p>
-                      </div>
-                      <span className="px-3 py-1 bg-amber-50 text-amber-700 rounded-full text-xs font-medium">{deadline.daysLeft} days</span>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
-                <button className="w-full py-3.5 bg-[#1A1A4E] hover:bg-[#0F1235] text-white rounded-full text-sm font-bold transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2">
+                <Link
+                  to="/assignments"
+                  className="w-full py-3.5 bg-[#1A1A4E] hover:bg-[#0F1235] text-white rounded-full text-sm font-bold transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2"
+                >
                   <CheckCircle className="w-4 h-4" />
-                  Complete Assignment
-                </button>
+                  Xem tất cả bài tập
+                </Link>
               </div>
             </div>
 
             {/* Right Column - Charts */}
             <div className="space-y-6">
-              {/* Daily 3D Map Interaction Hours Bar Chart */}
+              {/* Classes bar chart – student count per class */}
               <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
                 <h3 className="text-sm font-bold text-[#1A1A4E] uppercase mb-6 tracking-wider flex items-center gap-2">
                   <BarChart3 className="w-4 h-4 text-purple-500" />
-                  Daily 3D Map Interaction Hours
+                  Students per Class
                 </h3>
-                <div className="h-64 flex items-end justify-around gap-2 px-2">
-                  {chartData.map((data, index) => (
-                    <div key={index} className="flex flex-col items-center flex-1 h-full">
-                      <div
-                        className="w-full bg-gradient-to-t from-purple-500 to-pink-400 rounded-t-lg transition-all hover:from-purple-400 hover:to-pink-300 cursor-pointer"
-                        style={{ height: `${Math.max(data.hours / 4.2 * 100, 10)}%`, minHeight: '20px' }}
-                        title={`${data.day}: ${data.hours}h`}
-                      />
-                      <span className="text-xs text-slate-500 mt-2 font-medium">{data.day}</span>
-                      <span className="text-xs text-slate-400 font-bold">{data.hours}h</span>
-                    </div>
-                  ))}
-                </div>
+                {classes.length === 0 ? (
+                  <p className="text-sm text-slate-400 italic text-center py-8">Chưa có lớp được phân công.</p>
+                ) : (
+                  <div className="h-64 flex items-end justify-around gap-2 px-2">
+                    {classes.map((cls) => {
+                      const maxStudents = Math.max(...classes.map(c => c.studentCount ?? 1), 1);
+                      const pct = Math.max(((cls.studentCount ?? 0) / maxStudents) * 100, 8);
+                      return (
+                        <div key={cls.id} className="flex flex-col items-center flex-1 h-full">
+                          <div
+                            className="w-full bg-gradient-to-t from-purple-500 to-pink-400 rounded-t-lg transition-all hover:from-purple-400 hover:to-pink-300 cursor-pointer"
+                            style={{ height: `${pct}%`, minHeight: '20px' }}
+                            title={`${cls.name}: ${cls.studentCount ?? 0} students`}
+                          />
+                          <span className="text-xs text-slate-500 mt-2 font-medium truncate w-full text-center">{cls.name}</span>
+                          <span className="text-xs text-slate-400 font-bold">{cls.studentCount ?? 0}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* Top Active Classes */}
               <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
                 <h3 className="text-sm font-bold text-[#1A1A4E] uppercase mb-6 tracking-wider flex items-center gap-2">
                   <TrendingUp className="w-4 h-4 text-green-500" />
-                  Top Active Classes
+                  Assigned Classes
                 </h3>
-                <div className="space-y-4">
-                  {topClasses.map((cls, index) => (
-                    <div key={index} className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <span className="w-6 h-6 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-xs font-bold">
-                            {index + 1}
-                          </span>
-                          <span className="font-medium text-slate-800">{cls.name}</span>
+                {classes.length === 0 ? (
+                  <p className="text-sm text-slate-400 italic">Chưa có lớp được phân công.</p>
+                ) : (
+                  <div className="space-y-4">
+                    {classes.map((cls, index) => {
+                      const maxStudents = Math.max(...classes.map(c => c.studentCount ?? 1), 1);
+                      const pct = Math.round(((cls.studentCount ?? 0) / maxStudents) * 100);
+                      return (
+                        <div key={cls.id} className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                              <span className="w-6 h-6 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-xs font-bold">
+                                {index + 1}
+                              </span>
+                              <span className="font-medium text-slate-800">{cls.name}</span>
+                            </div>
+                            <span className="text-sm font-bold text-slate-600">{cls.studentCount ?? 0} hs</span>
+                          </div>
+                          <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-gradient-to-r from-purple-500 to-pink-400 rounded-full transition-all duration-500"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                          <p className="text-xs text-slate-400">Khối {cls.grade} · {cls.academicYear}</p>
                         </div>
-                        <span className="text-sm font-bold text-slate-600">{cls.progress}%</span>
-                      </div>
-                      <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-gradient-to-r from-purple-500 to-pink-400 rounded-full transition-all duration-500"
-                          style={{ width: `${cls.progress}%` }}
-                        />
-                      </div>
-                      <div className="flex items-center justify-between text-xs text-slate-500">
-                        <span>{cls.students} students</span>
-                        <span className="text-green-600 font-medium">{cls.trend}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>
           </div>

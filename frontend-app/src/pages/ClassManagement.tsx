@@ -1,5 +1,5 @@
 import {
-  Globe, Search, Plus, ChevronDown, Zap, MessageSquare, Users,
+  Search, Plus, ChevronDown, Zap, MessageSquare, Users,
   MoreVertical, TrendingUp, AlertTriangle, CheckCircle, ClipboardList,
   X, Wifi, WifiOff, Calendar, Send, Loader2, RefreshCcw
 } from 'lucide-react';
@@ -306,11 +306,18 @@ const ClassManagement = () => {
       const session = await teacherService.startSession(selectedClassId);
       setActiveSession(session);
       showToast('Buổi học đã bắt đầu!');
+      // Start also opens the 3D map + live monitoring in one step.
+      navigate(`/map?classId=${selectedClassId}`);
     } catch (e: any) {
       showToast(e?.response?.data?.message || 'Không thể bắt đầu buổi học.', 'error');
     } finally {
       setSessionLoading(false);
     }
+  };
+
+  const handleOpenLiveMonitoring = () => {
+    if (!selectedClassId) return;
+    navigate(`/map?classId=${selectedClassId}`);
   };
 
   const handleEndSession = async () => {
@@ -376,15 +383,15 @@ const ClassManagement = () => {
               <p className="text-slate-500">Chọn lớp để xem danh sách học sinh và quản lý hoạt động.</p>
             </div>
             <div className="flex items-center gap-3">
-              {/* Live Session Button */}
+              {/* Combined Start Session + Open 3D Map monitoring button */}
               {activeSession ? (
                 <button
-                  onClick={handleEndSession}
-                  disabled={sessionLoading}
-                  className="flex items-center gap-2 px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-full font-medium shadow-md transition-all disabled:opacity-60"
+                  onClick={handleOpenLiveMonitoring}
+                  disabled={!selectedClassId}
+                  className="flex items-center gap-2 px-4 py-2.5 bg-green-500 hover:bg-green-600 text-white rounded-full font-medium shadow-md transition-all disabled:opacity-60"
                 >
-                  {sessionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <WifiOff className="w-4 h-4" />}
-                  Kết thúc buổi học
+                  <Wifi className="w-4 h-4" />
+                  Xem trực tiếp (Live)
                 </button>
               ) : (
                 <button
@@ -393,16 +400,19 @@ const ClassManagement = () => {
                   className="flex items-center gap-2 px-4 py-2.5 bg-green-500 hover:bg-green-600 text-white rounded-full font-medium shadow-md transition-all disabled:opacity-60"
                 >
                   {sessionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wifi className="w-4 h-4" />}
-                  Bắt đầu buổi học
+                  Bắt đầu + Xem 3D Map
                 </button>
               )}
-              <button 
-                onClick={() => { if (selectedClassId) navigate(`/map?classId=${selectedClassId}`); }}
-                disabled={!selectedClassId}
-                className="flex items-center gap-2 px-4 py-2.5 bg-purple-600 text-white rounded-full font-medium shadow-md hover:shadow-lg transition-all hover:bg-purple-700 disabled:opacity-60"
-              >
-                <Globe className="w-5 h-5" /> Mở 3D Map
-              </button>
+              {activeSession && (
+                <button
+                  onClick={handleEndSession}
+                  disabled={sessionLoading}
+                  className="flex items-center gap-2 px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-full font-medium shadow-md transition-all disabled:opacity-60"
+                >
+                  {sessionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <WifiOff className="w-4 h-4" />}
+                  Kết thúc buổi học
+                </button>
+              )}
             </div>
           </header>
 

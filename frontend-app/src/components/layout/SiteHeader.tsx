@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Logo from "../../assets/LOGO.svg";
 
 import { useAuth } from "../../context/AuthContext";
-import { roleRedirectMap } from "../../mocks/mockUsers";
+import { roleRedirectMap } from "../../constants/routes";
 
 type HeaderVariant = "landing" | "auth";
 

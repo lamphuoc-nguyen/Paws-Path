@@ -15,7 +15,7 @@ import DashboardSidebar, {
 } from "../components/layout/DashboardSidebar";
 import { useAuth } from "../context/AuthContext";
 
-import { schoolService } from "../services/schoolService";
+import { schoolAdminService } from "../services/schoolAdminService";
 
 import type {
     ClassCreatePayload,
@@ -92,7 +92,7 @@ export default function SchoolDashboard() {
         setLoading(true);
 
         try {
-            const data = await schoolService.getDashboard();
+            const data = await schoolAdminService.getDashboard();
             setDashboard(data);
         } finally {
             setLoading(false);
@@ -105,12 +105,12 @@ export default function SchoolDashboard() {
     }
 
     async function handleCreateClass(payload: ClassCreatePayload) {
-        const data = await schoolService.createClass(payload);
+        const data = await schoolAdminService.createClass(payload);
         setDashboard(data);
     }
 
     async function handleAddTeacher(payload: TeacherCreatePayload) {
-        const data = await schoolService.addTeacher(payload);
+        const data = await schoolAdminService.addTeacher(payload);
         setDashboard(data);
     }
 
@@ -118,7 +118,7 @@ export default function SchoolDashboard() {
         teacherId: string,
         status: TeacherStatus
     ) {
-        const data = await schoolService.updateTeacherStatus(
+        const data = await schoolAdminService.updateTeacherStatus(
             teacherId,
             status
         );
@@ -126,35 +126,28 @@ export default function SchoolDashboard() {
     }
 
     async function handleAddStudent(payload: StudentCreatePayload) {
-        const data = await schoolService.addStudent(payload);
+        const data = await schoolAdminService.addStudent(payload);
         setDashboard(data);
     }
 
     async function handleConfirmPayment(payload: SchoolPaymentPayload) {
-        const data = await schoolService.confirmSchoolPayment(payload);
+        const data = await schoolAdminService.confirmSchoolPayment(payload);
         setDashboard(data);
     }
 
     async function handleSaveProfile(profile: SchoolProfile) {
-        const data = await schoolService.saveSchoolProfile(profile);
+        const data = await schoolAdminService.saveSchoolProfile(profile);
         setDashboard(data);
     }
 
     async function handleToggleAutoRenewal(value: boolean) {
-        const data = await schoolService.toggleAutoRenewal(value);
+        const data = await schoolAdminService.toggleAutoRenewal(value);
         setDashboard(data);
     }
 
     async function handleRemoveAdmin(adminId: string) {
-        const data = await schoolService.removeAdmin(adminId);
+        const data = await schoolAdminService.removeAdmin(adminId);
         setDashboard(data);
-    }
-
-    async function handleResetMockData() {
-        const data = await schoolService.resetMockData();
-        setDashboard(data);
-        setActiveTab("dashboard");
-        setCourseView("list");
     }
 
     if (loading || !dashboard) {
@@ -192,13 +185,7 @@ export default function SchoolDashboard() {
             }
         >
             <div className="mb-4 flex justify-end">
-                <button
-                    type="button"
-                    onClick={handleResetMockData}
-                    className="rounded-full border border-[#0037B8] px-5 py-2 text-[14px] font-semibold text-[#0037B8] hover:bg-[#0037B8] hover:text-white"
-                >
-                    Reset mock data
-                </button>
+                {/* Mock data reset removed as we are using real DB now */}
             </div>
 
             {activeTab === "dashboard" && (
