@@ -8,9 +8,16 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('jwt_token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+  const raw = localStorage.getItem('pawpaths_auth');
+  if (raw) {
+    try {
+      const auth = JSON.parse(raw) as { accessToken?: string };
+      if (auth.accessToken) {
+        config.headers.Authorization = `Bearer ${auth.accessToken}`;
+      }
+    } catch {
+      // ignore parse errors
+    }
   }
   return config;
 }, (error) => {

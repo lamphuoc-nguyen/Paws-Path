@@ -8,9 +8,11 @@ import com.pawspath.features.school.student.dto.*;
 import com.pawspath.features.school.session.dto.*;
 import com.pawspath.features.school.common.entity.*;
 import com.pawspath.features.school.common.repository.*;
+import com.pawspath.features.user.entity.UserProfile;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +33,7 @@ public class SchoolAdminService {
     private final HomeworkRepository homeworkRepository;
     private final HomeworkSubmissionRepository homeworkSubmissionRepository;
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     // ── School ────────────────────────────────────────────────────────────────
 
@@ -38,6 +41,206 @@ public class SchoolAdminService {
     public School getMySchool(UUID adminId) {
         return schoolRepository.findByOwnerId(adminId)
                 .orElseThrow(() -> com.pawspath.common.exception.AppException.badRequest("No school found for this admin"));
+    }
+
+    // ── Dashboard & High Level Actions ────────────────────────────────────────
+
+    @Transactional(readOnly = true)
+    public SchoolAdminDashboardDto getDashboard(UUID adminId) {
+        School school = verifySchoolOwnership(adminId);
+
+        // 1. Profile
+        SchoolAdminDashboardDto.SchoolProfileDto profile = SchoolAdminDashboardDto.SchoolProfileDto.builder()
+                .id(school.getId())
+                .schoolName(school.getName())
+                .schoolEmail(school.getContactEmail())
+                .schoolAddress(school.getAddress() != null ? school.getAddress() : "123 School St")
+                .contactPerson("Admin")
+                .phone(school.getContactPhone() != null ? school.getContactPhone() : "0123456789")
+                .build();
+
+        // 2. Billing (Mock mapping)
+        SchoolAdminDashboardDto.SchoolBillingDto billing = SchoolAdminDashboardDto.SchoolBillingDto.builder()
+                .currentPlan("SCHOOL")
+                .status("Active")
+                .nextRenewal(LocalDate.now().plusYears(1).toString())
+                .autoRenewal(true)
+                .build();
+
+        // 3. Classes and Students Data
+        List<SchoolClass> classes = classRepository.findBySchoolId(school.getId());
+        List<SchoolStudent> students = schoolStudentRepository.findBySchoolId(school.getId());
+
+        SchoolAdminDashboardDto.SchoolStatsDto stats = SchoolAdminDashboardDto.SchoolStatsDto.builder()
+                .totalClasses(classes.size())
+                .totalStudents(students.size())
+                .activeReports(0)
+                .averageInteractionHours("10h")
+                .taskCompletionRate(85)
+                .mostActiveClass(classes.isEmpty() ? "N/A" : classes.get(0).getName())
+                .build();
+
+        // 4. Grade Groups
+        Map<String, List<SchoolClass>> byGrade = classes.stream()
+                .collect(Collectors.groupingBy(sc -> sc.getGrade() != null ? sc.getGrade() : "Other"));
+        List<SchoolAdminDashboardDto.GradeGroupDto> gradeGroups = byGrade.entrySet().stream().map(e -> {
+            List<SchoolAdminDashboardDto.SchoolClassDto> clsDtos = e.getValue().stream().map(sc -> {
+                int count = schoolStudentRepository.findBySchoolClassId(sc.getId()).size();
+                return SchoolAdminDashboardDto.SchoolClassDto.builder()
+                        .id(sc.getId())
+                        .name(sc.getName())
+                        .grade(sc.getGrade())
+                        .teacherId(sc.getTeacher() != null ? sc.getTeacher().getId() : null)
+                        .studentCount(count)
+                        .build();
+            }).collect(Collectors.toList());
+            return SchoolAdminDashboardDto.GradeGroupDto.builder().grade(e.getKey()).classes(clsDtos).build();
+        }).collect(Collectors.toList());
+
+        // 5. Teachers
+        List<User> teachers = userRepository.findByManagedByIdAndRole(school.getId(), User.Role.TEACHER);
+        List<SchoolAdminDashboardDto.SchoolTeacherDto> teacherDtos = teachers.stream().map(t -> {
+            String assigned = classes.stream()
+                    .filter(c -> c.getTeacher() != null && c.getTeacher().getId().equals(t.getId()))
+                    .map(SchoolClass::getName)
+                    .collect(Collectors.joining(", "));
+            String tName = t.getProfile() != null && t.getProfile().getFullName() != null ? t.getProfile().getFullName() : (t.getUsername() != null ? t.getUsername() : t.getEmail());
+            return SchoolAdminDashboardDto.SchoolTeacherDto.builder()
+                    .id(t.getId())
+                    .name(tName)
+                    .email(t.getEmail())
+                    .assigned(assigned.isEmpty() ? "None" : assigned)
+                    .status(t.isActive() ? "Active" : "Not Activated")
+                    .build();
+        }).collect(Collectors.toList());
+
+        // 6. Students
+        List<SchoolAdminDashboardDto.SchoolStudentDto> studentDtos = students.stream().map(s -> {
+            User stu = s.getStudent();
+            return SchoolAdminDashboardDto.SchoolStudentDto.builder()
+                    .id(stu.getId())
+                    .name(stu.getUsername())
+                    .className(s.getSchoolClass() != null ? s.getSchoolClass().getName() : "None")
+                    .linkedParent(stu.getManagedByType() != null && stu.getManagedByType().equals("PARENT") ? "Linked" : "No Parent")
+                    .recentActivity("Active today")
+                    .status(s.getStatus())
+                    .build();
+        }).collect(Collectors.toList());
+
+        // 7. Admins
+        List<User> admins = userRepository.findByManagedByIdAndRole(school.getId(), User.Role.SCHOOL_ADMIN);
+        User owner = userRepository.findById(school.getOwnerId()).orElse(null);
+        if (owner != null && admins.stream().noneMatch(a -> a.getId().equals(owner.getId()))) {
+            admins.add(owner);
+        }
+        List<SchoolAdminDashboardDto.SchoolAdminDto> adminDtos = admins.stream().map(a -> {
+            String aName = a.getProfile() != null && a.getProfile().getFullName() != null ? a.getProfile().getFullName() : a.getEmail();
+            return SchoolAdminDashboardDto.SchoolAdminDto.builder()
+                    .id(a.getId())
+                    .fullName(aName)
+                    .email(a.getEmail())
+                    .role(a.getId().equals(school.getOwnerId()) ? "Owner" : "Admin")
+                    .removable(!a.getId().equals(school.getOwnerId()))
+                    .build();
+        }).collect(Collectors.toList());
+
+        List<SchoolAdminDashboardDto.ClassAccountRowDto> recentAccounts = new ArrayList<>();
+
+        return SchoolAdminDashboardDto.builder()
+                .profile(profile)
+                .billing(billing)
+                .stats(stats)
+                .gradeGroups(gradeGroups)
+                .teachers(teacherDtos)
+                .students(studentDtos)
+                .admins(adminDtos)
+                .recentClassAccounts(recentAccounts)
+                .build();
+    }
+
+    @Transactional
+    public SchoolAdminDashboardDto createTeacher(UUID adminId, SchoolAdminRequests.TeacherCreateRequest request) {
+        School school = verifySchoolOwnership(adminId);
+        
+        if (userRepository.existsByEmail(request.getEmail())) {
+            throw com.pawspath.common.exception.AppException.badRequest("Email already exists");
+        }
+
+        User teacher = User.builder()
+                .email(request.getEmail())
+                .password(passwordEncoder.encode("Teacher123!"))
+                .role(User.Role.TEACHER)
+                .isActive(true)
+                .mustChangePassword(true)
+                .managedByType("SCHOOL")
+                .managedById(school.getId())
+                .consentGivenBy(adminId)
+                .build();
+
+        UserProfile profile = new UserProfile();
+        profile.setUser(teacher);
+        profile.setFullName(request.getName());
+        teacher.setProfile(profile);
+
+        userRepository.save(teacher);
+        return getDashboard(adminId);
+    }
+
+    @Transactional
+    public SchoolAdminDashboardDto updateTeacherStatus(UUID adminId, UUID teacherId, SchoolAdminRequests.TeacherStatusUpdateRequest request) {
+        School school = verifySchoolOwnership(adminId);
+        User teacher = userRepository.findById(teacherId)
+                .orElseThrow(() -> com.pawspath.common.exception.AppException.notFound("Teacher not found"));
+        
+        if (!school.getId().equals(teacher.getManagedById())) {
+            throw new AccessDeniedException("Teacher does not belong to your school");
+        }
+
+        teacher.setActive("Active".equalsIgnoreCase(request.getStatus()));
+        userRepository.save(teacher);
+        return getDashboard(adminId);
+    }
+
+    @Transactional
+    public SchoolAdminDashboardDto confirmSchoolPayment(UUID adminId, SchoolAdminRequests.SchoolPaymentRequest request) {
+        verifySchoolOwnership(adminId);
+        // Dummy implementation for now
+        log.info("Payment confirmed by admin {}: {}", adminId, request.getNote());
+        return getDashboard(adminId);
+    }
+
+    @Transactional
+    public SchoolAdminDashboardDto updateSchoolProfile(UUID adminId, SchoolAdminRequests.SchoolProfileUpdateRequest request) {
+        School school = verifySchoolOwnership(adminId);
+        school.setName(request.getSchoolName());
+        school.setContactEmail(request.getSchoolEmail());
+        school.setAddress(request.getSchoolAddress());
+        school.setContactPhone(request.getPhone());
+        schoolRepository.save(school);
+        return getDashboard(adminId);
+    }
+
+    @Transactional
+    public SchoolAdminDashboardDto toggleAutoRenewal(UUID adminId, SchoolAdminRequests.AutoRenewalUpdateRequest request) {
+        verifySchoolOwnership(adminId);
+        // Dummy implementation
+        return getDashboard(adminId);
+    }
+
+    @Transactional
+    public SchoolAdminDashboardDto removeAdmin(UUID adminId, UUID targetAdminId) {
+        School school = verifySchoolOwnership(adminId);
+        if (school.getOwnerId().equals(targetAdminId)) {
+            throw com.pawspath.common.exception.AppException.badRequest("Cannot remove the school owner");
+        }
+        User targetAdmin = userRepository.findById(targetAdminId)
+                .orElseThrow(() -> com.pawspath.common.exception.AppException.notFound("Admin not found"));
+        
+        if (!school.getId().equals(targetAdmin.getManagedById())) {
+             throw new AccessDeniedException("Admin does not belong to your school");
+        }
+        userRepository.delete(targetAdmin);
+        return getDashboard(adminId);
     }
 
     // ── Classes ───────────────────────────────────────────────────────────────
@@ -214,4 +417,3 @@ public class SchoolAdminService {
         }
     }
 }
-

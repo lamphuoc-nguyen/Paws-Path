@@ -42,4 +42,6 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     /** Returns all User records managed by the given parent/guardian. */
     java.util.List<User> findByManagedByIdAndManagedByType(UUID managedById, String managedByType);
+
+    java.util.List<User> findByManagedByIdAndRole(UUID managedById, User.Role role);
 }

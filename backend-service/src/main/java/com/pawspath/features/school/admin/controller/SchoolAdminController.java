@@ -36,6 +36,25 @@ public class SchoolAdminController {
         return ResponseEntity.ok(schoolAdminService.getMySchool(currentUser.getId()));
     }
 
+    @GetMapping("/dashboard")
+    public ResponseEntity<SchoolAdminDashboardDto> getDashboard(@AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(schoolAdminService.getDashboard(currentUser.getId()));
+    }
+
+    @PutMapping("/school/profile")
+    public ResponseEntity<SchoolAdminDashboardDto> updateSchoolProfile(
+            @RequestBody SchoolAdminRequests.SchoolProfileUpdateRequest request,
+            @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(schoolAdminService.updateSchoolProfile(currentUser.getId(), request));
+    }
+
+    @DeleteMapping("/admins/{adminId}")
+    public ResponseEntity<SchoolAdminDashboardDto> removeAdmin(
+            @PathVariable UUID adminId,
+            @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(schoolAdminService.removeAdmin(currentUser.getId(), adminId));
+    }
+
     // ── Classes ───────────────────────────────────────────────────────────────
 
     @GetMapping("/classes")
@@ -64,6 +83,23 @@ public class SchoolAdminController {
             @AuthenticationPrincipal User currentUser) {
         schoolAdminService.deleteClass(currentUser.getId(), classId);
         return ResponseEntity.noContent().build();
+    }
+
+    // ── Teachers ──────────────────────────────────────────────────────────────
+
+    @PostMapping("/teachers")
+    public ResponseEntity<SchoolAdminDashboardDto> createTeacher(
+            @RequestBody SchoolAdminRequests.TeacherCreateRequest request,
+            @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(schoolAdminService.createTeacher(currentUser.getId(), request));
+    }
+
+    @PutMapping("/teachers/{teacherId}/status")
+    public ResponseEntity<SchoolAdminDashboardDto> updateTeacherStatus(
+            @PathVariable UUID teacherId,
+            @RequestBody SchoolAdminRequests.TeacherStatusUpdateRequest request,
+            @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(schoolAdminService.updateTeacherStatus(currentUser.getId(), teacherId, request));
     }
 
     // ── Students ──────────────────────────────────────────────────────────────
@@ -107,6 +143,22 @@ public class SchoolAdminController {
             @RequestParam UUID classId,
             @AuthenticationPrincipal User currentUser) {
         return ResponseEntity.ok(schoolAdminService.getHomeworkReport(currentUser.getId(), classId));
+    }
+
+    // ── Billing ───────────────────────────────────────────────────────────────
+
+    @PostMapping("/billing/payment")
+    public ResponseEntity<SchoolAdminDashboardDto> confirmSchoolPayment(
+            @RequestBody SchoolAdminRequests.SchoolPaymentRequest request,
+            @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(schoolAdminService.confirmSchoolPayment(currentUser.getId(), request));
+    }
+
+    @PutMapping("/billing/auto-renewal")
+    public ResponseEntity<SchoolAdminDashboardDto> toggleAutoRenewal(
+            @RequestBody SchoolAdminRequests.AutoRenewalUpdateRequest request,
+            @AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(schoolAdminService.toggleAutoRenewal(currentUser.getId(), request));
     }
 }
 

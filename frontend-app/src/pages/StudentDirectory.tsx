@@ -1,28 +1,45 @@
-import { useState } from 'react';
-import { Search, Plus, MoreVertical, CheckCircle, AlertTriangle, Filter, Users, BookOpen, MessageSquare, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Search, Plus, MoreVertical, CheckCircle, AlertTriangle, Filter, Users, BookOpen, MessageSquare, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
+import { teacherService, type SchoolStudent } from '../services/teacherService';
+
+type StudentRow = SchoolStudent & { grade: string };
 
 const StudentDirectory = () => {
   const [searchTerm, setSearchTerm] = useState('');
+  const [students, setStudents] = useState<StudentRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // Mock student data matching design spec
-  const mockStudents = [
-    { id: '1', fullName: 'Nguyen Van An', grade: '6A', progress: 78, status: 'Active', recentActivity: '2 hours ago', avatar: 'NA' },
-    { id: '2', fullName: 'Tran Thi Binh', grade: '6A', progress: 45, status: 'Needs Review', recentActivity: '5 days ago', avatar: 'TB' },
-    { id: '3', fullName: 'Le Van Cuong', grade: '6A', progress: 92, status: 'Active', recentActivity: '1 hour ago', avatar: 'LC' },
-    { id: '4', fullName: 'Pham Thi Dung', grade: '6A', progress: 33, status: 'Inactive', recentActivity: '12 days ago', avatar: 'PD' },
-    { id: '5', fullName: 'Hoang Van Em', grade: '6B', progress: 67, status: 'Active', recentActivity: '3 hours ago', avatar: 'HE' },
-    { id: '6', fullName: 'Vu Thi Phuong', grade: '6B', progress: 58, status: 'Needs Review', recentActivity: '1 week ago', avatar: 'VP' },
-    { id: '7', fullName: 'Do Van Giang', grade: '6B', progress: 81, status: 'Active', recentActivity: '30 min ago', avatar: 'DG' },
-    { id: '8', fullName: 'Bui Thi Hanh', grade: '6B', progress: 29, status: 'Inactive', recentActivity: '2 weeks ago', avatar: 'BH' },
-    { id: '9', fullName: 'Nguyen Thi Hoa', grade: '6C', progress: 88, status: 'Active', recentActivity: '45 min ago', avatar: 'NH' },
-    { id: '10', fullName: 'Tran Van Inh', grade: '6C', progress: 52, status: 'Needs Review', recentActivity: '3 days ago', avatar: 'TI' },
-    { id: '11', fullName: 'Le Thi Khanh', grade: '6C', progress: 74, status: 'Active', recentActivity: '1 hour ago', avatar: 'LK' },
-    { id: '12', fullName: 'Pham Van Long', grade: '6C', progress: 41, status: 'Inactive', recentActivity: '10 days ago', avatar: 'PL' },
-  ];
+  useEffect(() => {
+    const fetchStudents = async () => {
+      try {
+        const classes = await teacherService.getClasses();
+        const results = await Promise.allSettled(
+          classes.map(cls =>
+            teacherService.getStudentsInClass(cls.id).then(sts =>
+              sts.map(s => ({ ...s, grade: cls.grade }))
+            )
+          )
+        );
+        const all = results
+          .filter((r): r is PromiseFulfilledResult<StudentRow[]> => r.status === 'fulfilled')
+          .flatMap(r => r.value);
+        // Deduplicate by student id
+        const seen = new Set<string>();
+        setStudents(all.filter(s => { if (seen.has(s.id)) return false; seen.add(s.id); return true; }));
+      } catch (e) {
+        setError('Không thể tải danh sách học sinh.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchStudents();
+  }, []);
 
-  const filteredStudents = mockStudents.filter(s =>
-    s.fullName.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredStudents = students.filter(s =>
+    (s.fullName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (s.username ?? '').toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const getStatusStyle = (status: string) => {
@@ -57,6 +74,14 @@ const StudentDirectory = () => {
             <p className="text-slate-500 font-medium">All students currently enrolled in your classes.</p>
           </header>
 
+          {loading ? (
+            <div className="flex items-center justify-center h-64">
+              <Loader2 className="w-10 h-10 animate-spin text-purple-500" />
+            </div>
+          ) : error ? (
+            <p className="text-sm text-red-500 italic">{error}</p>
+          ) : (
+            <>
           {/* Stats Summary */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
             <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
@@ -64,7 +89,7 @@ const StudentDirectory = () => {
                 <Users className="w-6 h-6 text-purple-600" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-slate-800">{mockStudents.length}</p>
+                <p className="text-2xl font-bold text-slate-800">{students.length}</p>
                 <p className="text-sm text-slate-500">Total Students</p>
               </div>
             </div>
@@ -73,7 +98,7 @@ const StudentDirectory = () => {
                 <CheckCircle className="w-6 h-6 text-green-600" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-slate-800">{mockStudents.filter(s => s.status === 'Active').length}</p>
+                <p className="text-2xl font-bold text-slate-800">{students.filter(s => (s.status ?? '') === 'ACTIVE' || (s.status ?? '') === 'Active').length}</p>
                 <p className="text-sm text-slate-500">Active</p>
               </div>
             </div>
@@ -82,8 +107,8 @@ const StudentDirectory = () => {
                 <AlertTriangle className="w-6 h-6 text-amber-600" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-slate-800">{mockStudents.filter(s => s.status === 'Needs Review').length}</p>
-                <p className="text-sm text-slate-500">Needs Review</p>
+                <p className="text-2xl font-bold text-slate-800">{students.filter(s => (s.status ?? '').toLowerCase() === 'pending').length}</p>
+                <p className="text-sm text-slate-500">Pending</p>
               </div>
             </div>
             <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
@@ -91,8 +116,8 @@ const StudentDirectory = () => {
                 <Filter className="w-6 h-6 text-gray-600" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-slate-800">{mockStudents.filter(s => s.status === 'Inactive').length}</p>
-                <p className="text-sm text-slate-500">Inactive</p>
+                <p className="text-2xl font-bold text-slate-800">{[...new Set(students.map(s => s.grade))].length}</p>
+                <p className="text-sm text-slate-500">Grades</p>
               </div>
             </div>
           </div>
@@ -137,64 +162,61 @@ const StudentDirectory = () => {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {filteredStudents.length > 0 ? (
-                    filteredStudents.map((s) => (
+                    filteredStudents.map((s) => {
+                      const name = s.fullName ?? s.username ?? '?';
+                      const initials = name.split(' ').slice(-2).map((w: string) => w[0]).join('').toUpperCase();
+                      const progress = s.progress ?? 0;
+                      const status = s.status ?? 'ACTIVE';
+                      return (
                       <tr key={s.id} className="hover:bg-slate-50/50 transition-colors">
                         <td className="px-6 py-5">
                           <div className="flex items-center gap-4">
                             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-pink-400 text-white flex items-center justify-center font-bold text-sm shadow-sm">
-                              {s.avatar}
+                              {initials}
                             </div>
                             <div>
-                              <p className="font-semibold text-slate-800">{s.fullName}</p>
-                              <p className="text-xs text-slate-400">ID: {s.id}</p>
+                              <p className="font-semibold text-slate-800">{name}</p>
+                              <p className="text-xs text-slate-400 font-mono">{s.username || '—'}</p>
                             </div>
                           </div>
                         </td>
                         <td className="px-6 py-5">
-                          <span className="px-3 py-1 bg-purple-50 text-purple-700 rounded-full text-sm font-medium">{s.grade}</span>
+                          <span className="px-3 py-1 bg-purple-50 text-purple-700 rounded-full text-sm font-medium">Khối {s.grade}</span>
                         </td>
                         <td className="px-6 py-5">
                           <div className="flex items-center gap-3 min-w-[180px]">
                             <div className="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden">
                               <div
                                 className="h-full bg-gradient-to-r from-purple-500 to-pink-400 rounded-full transition-all duration-700"
-                                style={{ width: `${s.progress}%` }}
+                                style={{ width: `${progress}%` }}
                               />
                             </div>
-                            <span className="text-sm font-bold text-slate-700 w-12 text-right">{s.progress}%</span>
+                            <span className="text-sm font-bold text-slate-700 w-12 text-right">{progress}%</span>
                           </div>
                         </td>
                         <td className="px-6 py-5">
-                          <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold ${getStatusStyle(s.status)}`}>
-                            {getStatusIcon(s.status)}
-                            {s.status}
+                          <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold ${getStatusStyle(status)}`}>
+                            {getStatusIcon(status)}
+                            {status}
                           </span>
                         </td>
-                        <td className="px-6 py-5 text-sm text-slate-500">{s.recentActivity}</td>
+                        <td className="px-6 py-5 text-sm text-slate-500">{s.recentActivity ?? 'Chưa có'}</td>
                         <td className="px-6 py-5">
                           <div className="flex items-center gap-2">
-                            <button
-                              className="p-2 text-slate-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
-                              title="View details"
-                            >
+                            <button className="p-2 text-slate-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors" title="View details">
                               <BookOpen className="w-4 h-4" />
                             </button>
-                            <button
-                              className="p-2 text-slate-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
-                              title="Message"
-                            >
+                            <button className="p-2 text-slate-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors" title="Message">
                               <MessageSquare className="w-4 h-4" />
                             </button>
-                            <button
-                              className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
-                              title="More actions"
-                            >
+                            <button className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors" title="More actions">
                               <MoreVertical className="w-4 h-4" />
                             </button>
                           </div>
                         </td>
                       </tr>
-                    ))
+                      );
+                    })
                   ) : (
                     <tr>
                       <td colSpan={6} className="px-6 py-12 text-center text-sm text-slate-500">
@@ -212,7 +234,7 @@ const StudentDirectory = () => {
             {/* Table Footer */}
             <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between">
               <p className="text-sm text-slate-500">
-                Showing <span className="font-semibold text-slate-800">{filteredStudents.length}</span> of <span className="font-semibold text-slate-800">{mockStudents.length}</span> students
+                Hiển thị <span className="font-semibold text-slate-800">{filteredStudents.length}</span> / <span className="font-semibold text-slate-800">{students.length}</span> học sinh
               </p>
               <div className="flex items-center gap-2">
                 <button className="px-3 py-1.5 border border-slate-300 text-slate-600 rounded-lg text-sm font-medium hover:bg-slate-100 transition-colors disabled:opacity-50" disabled>
@@ -224,12 +246,14 @@ const StudentDirectory = () => {
               </div>
             </div>
           </div>
-
-          {/* Footer */}
-          <footer className="mt-8 text-center text-sm text-white bg-[#0F1235] py-3 rounded-b-2xl">
-            © 2026 Paws-Path. All rights reserved.
-          </footer>
+          </>
+          )}
         </div>
+
+        {/* Footer */}
+        <footer className="mt-8 text-center text-sm text-white bg-[#0F1235] py-3 rounded-b-2xl">
+          © 2026 Paws-Path. All rights reserved.
+        </footer>
       </main>
     </div>
   );

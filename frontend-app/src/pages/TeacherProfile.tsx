@@ -39,9 +39,9 @@ const TeacherProfile = () => {
         setPersonalInfo({
           fullName: data.fullName || '',
           email: data.email || '',
-          assignedClasses: data.assignedClasses || 'Class 6A, Class 6B, Class 6C',
-          subject: data.subject || 'Geography',
-          phone: data.phone || '+84 90 123 4567',
+          assignedClasses: data.assignedClasses || '',
+          subject: data.subject || '',
+          phone: data.phone || '',
         });
       } catch (error) {
         console.error('Failed to fetch profile', error);

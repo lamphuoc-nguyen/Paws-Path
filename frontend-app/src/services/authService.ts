@@ -1,65 +1,83 @@
+import apiClient from "./apiClient";
 import type { AuthResponse, AuthUser, LoginPayload } from "../types/auth";
-import { mockUsers } from "../mocks/mockUsers";
 
 const AUTH_STORAGE_KEY = "pawpaths_auth";
 
-const USE_MOCK = true;
+// Backend wraps all responses in { success, message, data, ... }
+interface ApiWrapper<T> {
+    success: boolean;
+    message?: string;
+    data: T;
+}
 
-// Sau này đổi thành URL backend thật
-const API_BASE_URL = "http://localhost:8080/api";
+// Shape returned by the backend /auth/* endpoints
+interface BackendAuthResponse {
+    accessToken: string;
+    refreshToken: string;
+    user: {
+        id: string;
+        email: string;
+        fullName: string | null;
+        role: string; // "PARENT" | "TEACHER" | "SCHOOL_ADMIN"
+    };
+}
 
-function sleep(ms: number) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+function mapRole(backendRole: string): AuthUser["role"] {
+    if (backendRole === "SCHOOL_ADMIN") return "SCHOOL";
+    return backendRole as AuthUser["role"];
+}
+
+function toAvatarText(fullName: string | null, email: string): string {
+    if (fullName && fullName.trim()) {
+        const parts = fullName.trim().split(/\s+/);
+        return parts[parts.length - 1].charAt(0).toUpperCase();
+    }
+    return email.charAt(0).toUpperCase();
+}
+
+function toAuthUser(raw: BackendAuthResponse["user"]): AuthUser {
+    return {
+        id: raw.id,
+        fullName: raw.fullName ?? raw.email,
+        email: raw.email,
+        role: mapRole(raw.role),
+        avatarText: toAvatarText(raw.fullName, raw.email),
+    };
 }
 
 export const authService = {
     async login(payload: LoginPayload): Promise<AuthResponse> {
-        if (USE_MOCK) {
-            await sleep(500);
-
-            const foundUser = mockUsers.find(
-                (user) =>
-                    user.email.toLowerCase() === payload.email.trim().toLowerCase() &&
-                    user.password === payload.password
-            );
-
-            if (!foundUser) {
-                throw new Error("Email hoặc mật khẩu không đúng");
+        const response = await apiClient.post<ApiWrapper<BackendAuthResponse>>(
+            "/auth/login",
+            {
+                identifier: payload.email, // backend field name is "identifier"
+                password: payload.password,
             }
+        );
 
-            const { password, ...userWithoutPassword } = foundUser;
+        const raw = response.data.data;
+        const user = toAuthUser(raw.user);
 
-            const response: AuthResponse = {
-                accessToken: `mock-token-${foundUser.role.toLowerCase()}`,
-                refreshToken: `mock-refresh-token-${foundUser.role.toLowerCase()}`,
-                user: userWithoutPassword,
-            };
+        const authResponse: AuthResponse = {
+            accessToken: raw.accessToken,
+            refreshToken: raw.refreshToken,
+            user,
+        };
 
-            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(response));
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authResponse));
+        localStorage.setItem("jwt_token", authResponse.accessToken);
 
-            return response;
-        }
-
-        const response = await fetch(`${API_BASE_URL}/auth/login`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(payload),
-        });
-
-        if (!response.ok) {
-            throw new Error("Đăng nhập thất bại");
-        }
-
-        const data = (await response.json()) as AuthResponse;
-
-        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(data));
-
-        return data;
+        return authResponse;
     },
 
     logout() {
+        // Optionally call backend logout endpoint (fire-and-forget)
+        const auth = this.getStoredAuth();
+        if (auth?.accessToken) {
+            apiClient
+                .post("/auth/logout")
+                .catch(() => {/* ignore errors on logout */});
+        }
         localStorage.removeItem(AUTH_STORAGE_KEY);
     },
 

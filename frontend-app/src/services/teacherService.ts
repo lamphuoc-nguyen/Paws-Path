@@ -1,4 +1,5 @@
-import api from './api';
+import apiClient from './apiClient';
+const api = apiClient;
 
 export interface UserProfile {
   id: string;

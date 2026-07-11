@@ -1,101 +1,61 @@
-import { useState } from 'react';
-import { Plus, Search, Filter, ChevronDown, Calendar, CheckCircle, Clock, AlertTriangle, MoreVertical, Edit2, Trash2, Download, Eye, BookOpen, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Plus, Search, Filter, ChevronDown, Calendar, CheckCircle, Clock, AlertTriangle, MoreVertical, Edit2, Trash2, Download, Eye, BookOpen, X, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
+import { teacherService, type Homework, type SchoolClass } from '../services/teacherService';
+
+// Extend Homework with class metadata for display
+type AssignmentRow = Homework & { className: string; classGrade: string };
 
 const Assignments = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [activeTab, setActiveTab] = useState('active');
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
+  const [assignments, setAssignments] = useState<AssignmentRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // Mock assignments data
-  const assignments = [
-    {
-      id: '1',
-      title: 'World Continents Quiz',
-      className: 'Class 6A',
-      subject: 'Geography',
-      type: 'Quiz',
-      dueDate: '2026-07-15',
-      status: 'Active',
-      submissions: 24,
-      totalStudents: 28,
-      avgScore: 78,
-      description: 'Test your knowledge of the 7 continents and their key features.',
-    },
-    {
-      id: '2',
-      title: 'Africa Map Assignment',
-      className: 'Class 6B',
-      subject: 'Geography',
-      type: 'Map Exercise',
-      dueDate: '2026-07-18',
-      status: 'Active',
-      submissions: 18,
-      totalStudents: 25,
-      avgScore: 82,
-      description: 'Identify all 54 African countries on the blank map provided.',
-    },
-    {
-      id: '3',
-      title: '5 Oceans Research Project',
-      className: 'Class 6C',
-      subject: 'Geography',
-      type: 'Project',
-      dueDate: '2026-07-25',
-      status: 'Active',
-      submissions: 12,
-      totalStudents: 30,
-      avgScore: 0,
-      description: 'Research and present on one of the 5 world oceans.',
-    },
-    {
-      id: '4',
-      title: 'Asia Capitals Test',
-      className: 'Class 6A',
-      subject: 'Geography',
-      type: 'Test',
-      dueDate: '2026-07-10',
-      status: 'Completed',
-      submissions: 28,
-      totalStudents: 28,
-      avgScore: 75,
-      description: 'Match each Asian country with its capital city.',
-    },
-    {
-      id: '5',
-      title: 'Europe Countries Worksheet',
-      className: 'Class 6B',
-      subject: 'Geography',
-      type: 'Worksheet',
-      dueDate: '2026-07-08',
-      status: 'Completed',
-      submissions: 25,
-      totalStudents: 25,
-      avgScore: 88,
-      description: 'Fill in the blank map of European countries.',
-    },
-    {
-      id: '6',
-      title: 'South America Climate Essay',
-      className: 'Class 6C',
-      subject: 'Geography',
-      type: 'Essay',
-      dueDate: '2026-07-30',
-      status: 'Draft',
-      submissions: 0,
-      totalStudents: 30,
-      avgScore: 0,
-      description: 'Write a 500-word essay on climate zones in South America.',
-    },
-  ];
+  useEffect(() => {
+    const fetchAssignments = async () => {
+      try {
+        const classes: SchoolClass[] = await teacherService.getClasses();
+        const results = await Promise.allSettled(
+          classes.map(cls =>
+            teacherService.getHomeworksInClass(cls.id).then(hws =>
+              hws.map(hw => ({ ...hw, className: cls.name, classGrade: cls.grade }))
+            )
+          )
+        );
+        const all = results
+          .filter((r): r is PromiseFulfilledResult<AssignmentRow[]> => r.status === 'fulfilled')
+          .flatMap(r => r.value)
+          .sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime());
+        setAssignments(all);
+      } catch (e) {
+        setError('Không thể tải danh sách bài tập.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchAssignments();
+  }, []);
+
+  // Derive a display-friendly status from the backend type field + dueDate
+  const deriveStatus = (hw: AssignmentRow): string => {
+    const now = new Date();
+    const due = hw.dueDate ? new Date(hw.dueDate) : null;
+    if (due && due < now) return 'Completed';
+    return 'Active';
+  };
 
   const filteredAssignments = assignments.filter(a => {
-    const matchesSearch = a.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    const status = deriveStatus(a);
+    const matchesSearch =
+      a.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       a.className.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      a.subject.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = filterStatus === 'all' || a.status.toLowerCase() === filterStatus.toLowerCase();
-    const matchesTab = activeTab === 'all' || a.status.toLowerCase() === activeTab;
+      a.type.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = filterStatus === 'all' || status.toLowerCase() === filterStatus.toLowerCase();
+    const matchesTab = activeTab === 'all' || status.toLowerCase() === activeTab;
     return matchesSearch && matchesStatus && matchesTab;
   });
 
@@ -146,12 +106,9 @@ const Assignments = () => {
 
   const stats = {
     total: assignments.length,
-    active: assignments.filter(a => a.status === 'Active').length,
-    completed: assignments.filter(a => a.status === 'Completed').length,
-    draft: assignments.filter(a => a.status === 'Draft').length,
-    totalSubmissions: assignments.reduce((sum, a) => sum + a.submissions, 0),
-    avgScore: assignments.filter(a => a.avgScore > 0).reduce((sum, a) => sum + a.avgScore, 0) /
-      assignments.filter(a => a.avgScore > 0).length || 0,
+    active: assignments.filter(a => deriveStatus(a) === 'Active').length,
+    completed: assignments.filter(a => deriveStatus(a) === 'Completed').length,
+    draft: 0,
   };
 
   return (
@@ -174,6 +131,14 @@ const Assignments = () => {
               </button>
             </div>
 
+            {loading ? (
+              <div className="flex items-center justify-center h-32">
+                <Loader2 className="w-8 h-8 animate-spin text-purple-500" />
+              </div>
+            ) : error ? (
+              <p className="text-sm text-red-500 italic">{error}</p>
+            ) : (
+              <>
             {/* Stats Overview */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
               <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
@@ -189,10 +154,12 @@ const Assignments = () => {
                 <p className="text-3xl font-bold text-blue-600 mt-1">{stats.completed}</p>
               </div>
               <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
-                <p className="text-sm text-slate-500 font-medium">Avg Score</p>
-                <p className="text-3xl font-bold text-purple-600 mt-1">{Math.round(stats.avgScore)}%</p>
+                <p className="text-sm text-slate-500 font-medium">Types</p>
+                <p className="text-3xl font-bold text-purple-600 mt-1">{[...new Set(assignments.map(a => a.type))].length}</p>
               </div>
             </div>
+            </>
+          )}
           </header>
 
           {/* Tabs */}
@@ -275,19 +242,21 @@ const Assignments = () => {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {filteredAssignments.length > 0 ? (
-                    filteredAssignments.map((a) => (
+                    filteredAssignments.map((a) => {
+                      const status = deriveStatus(a);
+                      return (
                       <tr key={a.id} className="hover:bg-slate-50/50 transition-colors">
                         <td className="px-6 py-5">
                           <div>
                             <p className="font-semibold text-slate-800">{a.title}</p>
-                            <p className="text-xs text-slate-500 truncate max-w-xs">{a.description}</p>
+                            <p className="text-xs text-slate-500 truncate max-w-xs">{a.description ?? ''}</p>
                             <span className={`inline-block mt-1 px-2 py-0.5 ${getTypeStyle(a.type)} rounded-full text-xs font-medium`}>{a.type}</span>
                           </div>
                         </td>
                         <td className="px-6 py-5">
                           <span className="px-3 py-1 bg-purple-50 text-purple-700 rounded-full text-sm font-medium">{a.className}</span>
                         </td>
-                        <td className="px-6 py-5 text-sm text-slate-600">{a.subject}</td>
+                        <td className="px-6 py-5 text-sm text-slate-600">{a.type}</td>
                         <td className="px-6 py-5">
                           <div className="flex items-center gap-2">
                             <Calendar className="w-4 h-4 text-slate-400" />
@@ -296,28 +265,21 @@ const Assignments = () => {
                           </div>
                         </td>
                         <td className="px-6 py-5">
-                          <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold ${getStatusStyle(a.status)}`}>
-                            {getStatusIcon(a.status)}
-                            {a.status}
+                          <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold ${getStatusStyle(status)}`}>
+                            {getStatusIcon(status)}
+                            {status}
                           </span>
                         </td>
                         <td className="px-6 py-5">
                           <div className="flex items-center gap-3 min-w-[150px]">
                             <div className="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                              <div
-                                className="h-full bg-gradient-to-r from-purple-500 to-pink-400 rounded-full transition-all duration-700"
-                                style={{ width: `${Math.round((a.submissions / a.totalStudents) * 100)}%` }}
-                              />
+                              <div className="h-full bg-gradient-to-r from-purple-500 to-pink-400 rounded-full" style={{ width: '0%' }} />
                             </div>
-                            <span className="text-sm font-bold text-slate-700 w-16 text-right">{a.submissions}/{a.totalStudents}</span>
+                            <span className="text-sm font-bold text-slate-700 w-16 text-right">—</span>
                           </div>
                         </td>
                         <td className="px-6 py-5">
-                          {a.avgScore > 0 ? (
-                            <span className="font-bold text-lg text-purple-600">{a.avgScore}%</span>
-                          ) : (
-                            <span className="text-slate-400 text-sm">—</span>
-                          )}
+                          <span className="text-slate-400 text-sm">—</span>
                         </td>
                         <td className="px-6 py-5">
                           <div className="flex items-center gap-2">
@@ -336,7 +298,8 @@ const Assignments = () => {
                           </div>
                         </td>
                       </tr>
-                    ))
+                      );
+                    })
                   ) : (
                     <tr>
                       <td colSpan={8} className="px-6 py-16 text-center">
@@ -365,7 +328,7 @@ const Assignments = () => {
             {/* Table Footer */}
             <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between">
               <p className="text-sm text-slate-500">
-                Showing <span className="font-semibold text-slate-800">{filteredAssignments.length}</span> of <span className="font-semibold text-slate-800">{assignments.length}</span> assignments
+                Hiển thị <span className="font-semibold text-slate-800">{filteredAssignments.length}</span> / <span className="font-semibold text-slate-800">{assignments.length}</span> bài tập
               </p>
               <div className="flex items-center gap-2">
                 <button className="px-3 py-1.5 border border-slate-300 text-slate-600 rounded-lg text-sm font-medium hover:bg-slate-100 transition-colors disabled:opacity-50" disabled>

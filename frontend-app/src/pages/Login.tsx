@@ -6,7 +6,7 @@ import Logo from "../assets/LOGO.svg";
 import AuthLayout from "../layouts/AuthLayout";
 
 import { useAuth } from "../context/AuthContext";
-import { roleRedirectMap } from "../mocks/mockUsers";
+import { roleRedirectMap } from "../constants/routes";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -140,39 +140,18 @@ export default function Login() {
             />
           </div>
 
-          {/* FORGOT + MOCK */}
-          <div className="mt-[clamp(14px,2vh,22px)] flex items-start justify-between gap-6">
+          {/* FORGOT PASSWORD */}
+          <div className="mt-[clamp(14px,2vh,22px)]">
             <button
               type="button"
               className="text-left text-[clamp(16px,2.3vh,20px)] font-semibold hover:underline"
             >
               Forgot password?
             </button>
-
-            <div className="text-right text-[clamp(10px,1.55vh,13px)] leading-5 text-white/80">
-              <p>
-                Parent: <b>parent@pawpaths.com</b>
-              </p>
-              <p>
-                School: <b>school@pawpaths.com</b>
-              </p>
-              <p>
-                Teacher: <b>teacher@pawpaths.com</b>
-              </p>
-              <p>
-                Pass: <b>123456</b>
-              </p>
-            </div>
           </div>
 
           {error && (
-            <p className="mt-4 rounded-[16px] bg-red-500/20 px-5 py-2 text-center text-[16px] font-semibold text-red-100">
-              {error}
-            </p>
-          )}
-
-          {error && (
-            <p className="mt-6 rounded-[16px] bg-red-500/20 px-5 py-3 text-center text-[18px] font-semibold text-red-100">
+            <p className="mt-4 rounded-[16px] bg-red-500/20 px-5 py-3 text-center text-[16px] font-semibold text-red-100">
               {error}
             </p>
           )}

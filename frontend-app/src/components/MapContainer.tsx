@@ -23,7 +23,8 @@ import GameLobbyOverlay from './HUD/GameLobbyOverlay';
 import { earthService } from '../services/earthService';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { teacherService } from '../services/teacherService';
-import { WifiOff, Loader2 } from 'lucide-react';
+import { WifiOff, Loader2, Wifi, AlertTriangle } from 'lucide-react';
+import { useStompMonitoring } from '../hooks/useStompMonitoring';
 import BaseMapLayers from './MapLayers/BaseMapLayers';
 import ProvincesLayer from './MapLayers/ProvincesLayer';
 import DensityHeatmapLayer from './MapLayers/DensityHeatmapLayer';
@@ -42,8 +43,13 @@ config.apiKey = 'BlEfBgEJM1KTHsL8GhXf';
 // ─── MapContainer ──────────────────────────────────────────────────────────────
 
 export default function MapContainer() {
+  // ── Teacher Monitoring Mode (Routing Params) ──────────────────────────────
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const classId = searchParams.get('classId');
+
   // ── High-level state ────────────────────────────────────────────────────────
-  const [viewMode, setViewMode] = useState<ViewMode>('LOBBY');
+  const [viewMode, setViewMode] = useState<ViewMode>(classId ? 'GLOBE' : 'LOBBY');
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [mapVariant, setMapVariant] = useState<MapVariant>('satellite');
   const [weatherLayer, setWeatherLayer] = useState<WeatherLayer>('none');
@@ -61,21 +67,24 @@ export default function MapContainer() {
   const originalFiltersRef = useRef<Record<string, any>>({});
 
   // ── Teacher Monitoring Mode ──────────────────────────────────────────────────
-  const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
-  const classId = searchParams.get('classId');
   const [endingSession, setEndingSession] = useState(false);
+  const [monitorError, setMonitorError] = useState<string | null>(null);
+
+  // Live STOMP connection to the presentation channel. Only active when classId
+  // is present. Cleanup on unmount deactivates the socket so the backend's
+  // SessionDisconnectEvent fires for the teacher's connection.
+  const { status: monitorStatus, events: monitorEvents } = useStompMonitoring(classId);
 
   const handleStopMonitoring = async () => {
     if (!classId) return;
     setEndingSession(true);
     try {
       await teacherService.endSession(classId);
-      // Quay về trang dashboard quản lý lớp
+      // Navigating unmounts MapContainer -> useStompMonitoring cleanup closes the socket.
       navigate(`/teacher-dashboard?class=${classId}`);
     } catch (err) {
       console.error('Failed to end session:', err);
-      alert('Không thể kết thúc buổi học. Vui lòng thử lại.');
+      setMonitorError('Không thể kết thúc buổi học. Vui lòng thử lại.');
       setEndingSession(false);
     }
   };
@@ -622,7 +631,7 @@ export default function MapContainer() {
       )}
 
       {/* ── Game Lobby Overlay ── */}
-      {viewMode === 'LOBBY' && (
+      {viewMode === 'LOBBY' && !classId && (
         <GameLobbyOverlay onPlayNow={handlePlayNow} />
       )}
 
@@ -657,21 +666,86 @@ export default function MapContainer() {
 
       {/* ── HUD: Teacher Monitoring Mode (Top Left) ── */}
       {classId && (
-        <div className="absolute top-5 left-5 z-30 flex flex-col gap-2">
-          <div className="bg-red-600/90 text-white px-4 py-2.5 rounded-2xl backdrop-blur-md shadow-lg flex items-center gap-3 border border-red-500/50">
-            <span className="flex h-3 w-3 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-300 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
+        <div className="absolute top-5 left-5 z-30 flex flex-col gap-2 w-80 max-w-[80vw]">
+          {/* Status badge */}
+          <div className={[
+            'text-white px-4 py-2.5 rounded-2xl backdrop-blur-md shadow-lg flex items-center gap-3',
+            monitorStatus === 'connected'
+              ? 'bg-green-600/90 border border-green-500/50'
+              : monitorStatus === 'connecting'
+                ? 'bg-slate-700/90 border border-slate-500/50'
+                : 'bg-red-600/90 border border-red-500/50',
+          ].join(' ')}>
+            {/* Status dot */}
+            {monitorStatus === 'connected' ? (
+              <span className="flex h-3 w-3 relative">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-300 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
+              </span>
+            ) : monitorStatus === 'connecting' ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : monitorStatus === 'error' ? (
+              <AlertTriangle className="w-3.5 h-3.5" />
+            ) : (
+              <Wifi className="w-3.5 h-3.5" />
+            )}
+            <span className="font-bold text-sm tracking-wide">
+              {monitorStatus === 'connected'
+                ? 'LIVE — CONNECTED'
+                : monitorStatus === 'connecting'
+                  ? 'CONNECTING…'
+                  : monitorStatus === 'error'
+                    ? 'DISCONNECTED'
+                    : 'IDLE'}
             </span>
-            <span className="font-bold text-sm tracking-wide">LIVE MONITORING</span>
             <button
               onClick={handleStopMonitoring}
               disabled={endingSession}
-              className="ml-3 bg-white/20 hover:bg-white/30 transition-colors px-3 py-1.5 rounded-xl text-sm font-medium flex items-center gap-2 disabled:opacity-50"
+              className="ml-auto bg-white/20 hover:bg-white/30 transition-colors px-3 py-1.5 rounded-xl text-sm font-medium flex items-center gap-2 disabled:opacity-50"
             >
               {endingSession ? <Loader2 className="w-4 h-4 animate-spin" /> : <WifiOff className="w-4 h-4" />}
               Stop Session
             </button>
+          </div>
+
+          {/* Stop error toast */}
+          {monitorError && (
+            <div className="bg-red-100 text-red-700 px-3 py-2 rounded-xl text-xs font-medium border border-red-200 flex items-center gap-2">
+              <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
+              {monitorError}
+            </div>
+          )}
+
+          {/* Live sync feed */}
+          <div className="bg-black/40 backdrop-blur-md rounded-2xl shadow-lg border border-white/10 text-white max-h-64 overflow-y-auto">
+            <div className="px-4 py-2 border-b border-white/10 text-xs font-semibold uppercase tracking-wider text-white/70 flex items-center justify-between">
+              <span>Live sync feed</span>
+              <span className="text-white/50">{monitorEvents.length}</span>
+            </div>
+            {monitorEvents.length === 0 ? (
+              <p className="px-4 py-3 text-xs text-white/50 italic">Chưa có sự kiện. Đang chờ dữ liệu trình chiếu…</p>
+            ) : (
+              <ul className="divide-y divide-white/5">
+                {monitorEvents.map(evt => (
+                  <li key={evt.id} className="px-4 py-2 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono font-bold text-green-300">
+                        {evt.message.action || 'EVENT'}
+                      </span>
+                      <span className="text-white/40">
+                        {new Date(evt.receivedAt).toLocaleTimeString('vi-VN')}
+                      </span>
+                    </div>
+                    <div className="text-white/70 mt-0.5 truncate">
+                      {evt.message.slug ? `target: ${evt.message.slug}` : ''}
+                      {evt.message.cameraPosition
+                        ? ` · cam: ${evt.message.cameraPosition.longitude?.toFixed?.(1) ?? '?'}, ${evt.message.cameraPosition.latitude?.toFixed?.(1) ?? '?'}`
+                        : ''}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
       )}
@@ -744,14 +818,16 @@ export default function MapContainer() {
             selectedMapItem={selectedMapItem}
             onQuizAnswered={handleQuizAnswered}
           />
-          <PlayerHud
-            name="Nguyễn Trần Gia Bảo"
-            level={level}
-            xp={xp}
-            maxXp={maxXp}
-            title="Falling Blossom"
-            titleEffect="blossom"
-          />
+          {!classId && (
+            <PlayerHud
+              name="Nguyễn Trần Gia Bảo"
+              level={level}
+              xp={xp}
+              maxXp={maxXp}
+              title="Falling Blossom"
+              titleEffect="blossom"
+            />
+          )}
         </>
       )}
     </div>
