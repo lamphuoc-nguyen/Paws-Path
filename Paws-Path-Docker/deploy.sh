@@ -3,10 +3,10 @@ set -e
 
 REPO_DIR="/opt/Paws-Path"              # root của monorepo
 COMPOSE_DIR="$REPO_DIR/Paws-Path-Docker"
-SERVICE="$1"   # tên SERVICE trong docker-compose.yml: backend | frontend | ai-module
+SERVICE="$1"   # tên SERVICE trong docker-compose.yml: backend | frontend
 
 if [ -z "$SERVICE" ]; then
-  echo "Usage: ./deploy.sh [backend|frontend|ai-module]"
+  echo "Usage: ./deploy.sh [backend|frontend]"
   exit 1
 fi
 
@@ -16,17 +16,15 @@ git pull origin main
 
 cd "$COMPOSE_DIR"
 
-if [ "$SERVICE" = "ai-module" ]; then
-  echo ">> Building deepseek services..."
-  docker compose build deepseek-server deepseek-gateway
-  echo ">> Restarting deepseek services..."
-  docker compose up -d deepseek-server deepseek-gateway
-else
-  echo ">> Building $SERVICE image..."
-  docker compose build "$SERVICE"
-  echo ">> Restarting $SERVICE..."
-  docker compose up -d "$SERVICE"
+if [ "$SERVICE" != "backend" ] && [ "$SERVICE" != "frontend" ]; then
+  echo "Unknown service: $SERVICE (expected backend or frontend)"
+  exit 1
 fi
+
+echo ">> Building $SERVICE image..."
+docker compose build "$SERVICE"
+echo ">> Restarting $SERVICE..."
+docker compose up -d --remove-orphans "$SERVICE"
 
 echo ">> Cleaning up old images..."
 docker image prune -f

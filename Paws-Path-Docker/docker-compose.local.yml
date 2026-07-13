@@ -1,5 +1,3 @@
-version: '3.8'
-
 # ── Hướng dẫn chạy Test Local ──
 # Chạy lệnh sau trong thư mục Paws-Path-Docker:
 # docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
@@ -30,7 +28,6 @@ services:
       args:
         # Ép Frontend nướng URL Localhost vào thay vì domain thật
         VITE_API_BASE_URL: "http://localhost:8080/api"
-        VITE_AI_BASE_URL: "http://localhost:8005"
 
   # Tắt Nginx Edge và Certbot vì Localhost không thể cấp SSL
   nginx:
@@ -38,12 +35,3 @@ services:
 
   certbot:
     profiles: ["donotstart"]
-
-  # Expose port của AI để test trực tiếp qua Postman/localhost
-  deepseek-gateway:
-    ports:
-      - "8005:8005"
-      
-  deepseek-server:
-    ports:
-      - "5001:5001"

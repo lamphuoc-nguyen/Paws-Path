@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import apiClient from '../../services/apiClient';
 
 type Emotion = 'idle' | 'happy' | 'surprised' | 'thinking';
 
@@ -202,26 +203,11 @@ export default function NPCDialogueBox({ selectedMapItem, onQuizAnswered }: NPCD
     }
 
     try {
-      const aiBaseUrl = import.meta.env.VITE_AI_BASE_URL || 'http://localhost:8005';
-      const response = await fetch(`${aiBaseUrl}/v1/chat/completions`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer sk-my-gateway-key`
-        },
-        body: JSON.stringify({
-          model: 'gpt-4o',
-          messages: newMessages,
-          extra_body: { thinking: false }
-        })
-      });
-
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({}));
-        throw new Error(`Server error ${response.status}: ${errData?.detail || errData?.error?.message || response.statusText}`);
-      }
-      const data = await response.json();
-      const reply = data.choices[0].message.content;
+      const response = await apiClient.post<{ data: { content: string } }>(
+        '/ai/chat',
+        { messages: newMessages }
+      );
+      const reply = response.data.data.content;
       
       // Process feedback before updating messages state
       try {

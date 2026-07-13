@@ -58,7 +58,7 @@ cd backend-service
 ```
 ├── backend-service/     # Spring Boot API
 ├── frontend-app/        # React + Vite SPA
-├── ai-module/           # FastAPI AI service (optional)
+├── ai-module/           # Legacy AI bridge (not used by the application or Docker)
 ├── Paws-Path-Docker/    # Docker Compose configs
 └── docs/                # Documentation
 ```
