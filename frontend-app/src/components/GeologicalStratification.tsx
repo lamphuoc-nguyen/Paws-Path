@@ -5,28 +5,30 @@ import { useProvinceGeoData } from '../hooks/useProvinceGeoData';
 
 interface SurfaceLifeOverlayProps {
   lifeList: any[];
-  onLifeClick: (item: any) => void;
+  discoveredItems: Set<string>;
+  onLifeClick: (item: any, e: React.MouseEvent) => void;
 }
 
-const SurfaceLifeOverlay = memo(function SurfaceLifeOverlay({ lifeList, onLifeClick }: SurfaceLifeOverlayProps) {
+const SurfaceLifeOverlay = memo(function SurfaceLifeOverlay({ lifeList, discoveredItems, onLifeClick }: SurfaceLifeOverlayProps) {
   if (!lifeList || lifeList.length === 0) return null;
 
   return (
     <div className="w-full flex items-end justify-around px-4 sm:px-12 pointer-events-none z-30">
       {lifeList.map((item: any, i: number) => {
+        const isDiscovered = discoveredItems.has(item.id || item.species?.name);
         const isFlora = item.species.type === 'FLORA';
-        
+
         return (
           <div
             key={item.id || i}
-            className="relative group cursor-pointer pointer-events-auto translate-y-2 sm:translate-y-4 flex flex-col items-center justify-end h-full"
-            style={{ 
+            className="relative group cursor-pointer pointer-events-auto translate-y-2 sm:translate-y-4 flex flex-col items-center justify-end h-full hover:scale-110 transition-transform"
+            style={{
               // Only apply the floating animation to plants. Animals stay grounded.
-              animation: isFlora ? `geo-float ${3 + (i % 2)}s ease-in-out infinite ${i * 0.2}s` : 'none' 
+              animation: isFlora ? `geo-float ${3 + (i % 2)}s ease-in-out infinite ${i * 0.2}s` : 'none'
             }}
             onClick={(e) => {
               e.stopPropagation();
-              onLifeClick(item);
+              onLifeClick(item, e);
             }}
           >
             {/* Hover Name Tag */}
@@ -35,27 +37,34 @@ const SurfaceLifeOverlay = memo(function SurfaceLifeOverlay({ lifeList, onLifeCl
                 {item.species.name}
               </div>
             </div>
-            
-            {/* Ecosystem Image (Supports .png, .jpg, and .gif) */}
-            {item.species.iconUrl ? (
-              <img 
-                src={item.species.iconUrl} 
-                alt={item.species.name}
-                className={`
-                  object-contain filter drop-shadow-lg transition-transform duration-200 
-                  group-hover:scale-110 group-hover:drop-shadow-[0_0_12px_rgba(134,239,172,0.8)]
-                  ${isFlora 
-                    ? 'w-40 h-40 md:w-56 md:h-56' // Flora: Big (Increased size)
-                    : 'w-12 h-12 md:w-16 md:h-16 mb-2'  // Fauna: Small, slightly lifted so feet match root depth
-                  }
-                `}
-                draggable={false}
-              />
-            ) : (
-              <span className={`${isFlora ? 'text-5xl md:text-7xl' : 'text-3xl md:text-4xl'} filter drop-shadow-md`}>
-                {isFlora ? '🌿' : '🐄'}
-              </span>
-            )}
+
+            {/* Ecosystem Image */}
+            <div className="relative">
+              {item.species.iconUrl ? (
+                <img
+                  src={item.species.iconUrl}
+                  alt={item.species.name}
+                  className={`
+                    object-contain filter transition-transform duration-200 
+                    ${isDiscovered ? 'drop-shadow-[0_0_8px_rgba(52,211,153,0.8)]' : 'drop-shadow-lg group-hover:drop-shadow-[0_0_12px_rgba(134,239,172,0.8)]'}
+                    ${isFlora
+                      ? 'w-40 h-40 md:w-56 md:h-56' 
+                      : 'w-12 h-12 md:w-16 md:h-16 mb-2' 
+                    }
+                  `}
+                  draggable={false}
+                />
+              ) : (
+                <span className={`${isFlora ? 'text-5xl md:text-7xl' : 'text-3xl md:text-4xl'} filter ${isDiscovered ? 'drop-shadow-[0_0_8px_rgba(52,211,153,0.8)]' : 'drop-shadow-md'}`}>
+                  {isFlora ? '🌿' : '🐄'}
+                </span>
+              )}
+              {isDiscovered && (
+                <div className="absolute -top-2 -right-2 bg-emerald-500 rounded-full w-6 h-6 flex items-center justify-center text-white text-[10px] font-bold border-2 border-slate-900 z-10 shadow-[0_0_8px_rgba(52,211,153,0.8)]">
+                  ✓
+                </div>
+              )}
+            </div>
           </div>
         );
       })}
@@ -67,10 +76,11 @@ const SurfaceLifeOverlay = memo(function SurfaceLifeOverlay({ lifeList, onLifeCl
 
 interface OreGroundOverlayProps {
   minerals: any[];
-  onOreClick: (ore: any) => void;
+  discoveredItems: Set<string>;
+  onOreClick: (ore: any, e: React.MouseEvent) => void;
 }
 
-const OreGroundOverlay = memo(function OreGroundOverlay({ minerals, onOreClick }: OreGroundOverlayProps) {
+const OreGroundOverlay = memo(function OreGroundOverlay({ minerals, discoveredItems, onOreClick }: OreGroundOverlayProps) {
   const positions = useMemo(() => {
     return minerals.map((item) => {
       const seed = (item.id || '').split('').reduce((acc: number, c: string) => acc + c.charCodeAt(0), 0);
@@ -93,10 +103,12 @@ const OreGroundOverlay = memo(function OreGroundOverlay({ minerals, onOreClick }
     <div className="absolute inset-0 pointer-events-none z-20">
       {minerals.map((item: any, i: number) => {
         const pos = positions[i];
+        const isDiscovered = discoveredItems.has(item.id || item.species?.name);
+
         return (
           <div
             key={item.id || i}
-            className="absolute group cursor-pointer pointer-events-auto"
+            className="absolute group cursor-pointer pointer-events-auto hover:scale-110 transition-transform"
             style={{
               top: `${pos.top}%`,
               left: `${pos.left}%`,
@@ -104,7 +116,7 @@ const OreGroundOverlay = memo(function OreGroundOverlay({ minerals, onOreClick }
             }}
             onClick={(e) => {
               e.stopPropagation();
-              onOreClick(item);
+              onOreClick(item, e);
             }}
           >
             <div className="absolute -top-9 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
@@ -113,17 +125,24 @@ const OreGroundOverlay = memo(function OreGroundOverlay({ minerals, onOreClick }
               </div>
             </div>
 
-            {item.species.iconUrl ? (
-              <img
-                src={item.species.iconUrl}
-                alt={item.species.name}
-                style={{ width: pos.size, height: pos.size }}
-                className="object-contain filter drop-shadow-lg transition-transform duration-200 group-hover:scale-110 group-hover:drop-shadow-[0_0_12px_rgba(251,191,36,0.7)]"
-                draggable={false}
-              />
-            ) : (
-              <span className="text-3xl filter drop-shadow-md transition-transform duration-200 group-hover:scale-110">💎</span>
-            )}
+            <div className="relative">
+              {item.species.iconUrl ? (
+                <img
+                  src={item.species.iconUrl}
+                  alt={item.species.name}
+                  style={{ width: pos.size, height: pos.size }}
+                  className={`object-contain filter transition-transform duration-200 ${isDiscovered ? 'drop-shadow-[0_0_8px_rgba(52,211,153,0.8)]' : 'drop-shadow-lg group-hover:drop-shadow-[0_0_12px_rgba(251,191,36,0.7)]'}`}
+                  draggable={false}
+                />
+              ) : (
+                <span className={`text-3xl filter transition-transform duration-200 ${isDiscovered ? 'drop-shadow-[0_0_8px_rgba(52,211,153,0.8)]' : 'drop-shadow-md'}`}>💎</span>
+              )}
+              {isDiscovered && (
+                <div className="absolute -top-2 -right-2 bg-emerald-500 rounded-full w-5 h-5 flex items-center justify-center text-white text-[9px] font-bold border-2 border-slate-900 z-10 shadow-[0_0_8px_rgba(52,211,153,0.8)]">
+                  ✓
+                </div>
+              )}
+            </div>
           </div>
         );
       })}
@@ -138,6 +157,7 @@ interface GeologicalStratificationProps {
   provinceName: string;
   countryFlag: string;
   onBack: () => void;
+  onInteract?: (itemId: string) => Promise<void>;
 }
 
 export default function GeologicalStratification({
@@ -145,10 +165,43 @@ export default function GeologicalStratification({
   provinceName,
   countryFlag,
   onBack,
+  onInteract,
 }: GeologicalStratificationProps) {
   const { data, loading } = useProvinceGeoData(provinceSlug);
 
   const [selectedCrop, setSelectedCrop] = useState<any | null>(null);
+  const [discoveredItems, setDiscoveredItems] = useState<Set<string>>(new Set());
+
+  const [xpPopups, setXpPopups] = useState<Array<{ id: number; x: number; y: number }>>([]);
+
+  const handleItemClick = async (item: any, e?: React.MouseEvent) => {
+    setSelectedCrop(item);
+    const itemId = item.id || item.species?.name;
+    if (itemId && !discoveredItems.has(itemId)) {
+      setDiscoveredItems(prev => new Set(prev).add(itemId));
+      
+      if (onInteract) {
+        try {
+          await onInteract(itemId);
+          
+          if (e) {
+            const newPopup = { id: Date.now(), x: e.clientX, y: e.clientY };
+            setXpPopups(prev => [...prev, newPopup]);
+            setTimeout(() => {
+              setXpPopups(prev => prev.filter(p => p.id !== newPopup.id));
+            }, 1500);
+          }
+        } catch (error) {
+          // Rollback if the API call failed
+          setDiscoveredItems(prev => {
+            const next = new Set(prev);
+            next.delete(itemId);
+            return next;
+          });
+        }
+      }
+    }
+  };
 
   const surfaceFlora = useMemo(() => data?.species?.filter((s: any) => s.species.type === 'FLORA') || [], [data?.species]);
   const surfaceFauna = useMemo(() => data?.species?.filter((s: any) => s.species.type === 'FAUNA') || [], [data?.species]);
@@ -182,11 +235,32 @@ export default function GeologicalStratification({
           0%, 100% { transform: translateY(0); }
           50% { transform: translateY(-6px); }
         }
+        @keyframes phud-xp-float {
+          0% { transform: translate(-50%, -100%) scale(0.8); opacity: 0; }
+          15% { transform: translate(-50%, -150%) scale(1.2); opacity: 1; }
+          100% { transform: translate(-50%, -300%) scale(1); opacity: 0; }
+        }
         /* Hide scrollbar chrome but keep scrolling functional */
         #geological-stratification::-webkit-scrollbar { width: 6px; }
         #geological-stratification::-webkit-scrollbar-track { background: transparent; }
         #geological-stratification::-webkit-scrollbar-thumb { background: rgba(134,239,172,0.25); border-radius: 3px; }
       `}</style>
+
+      {/* ── XP Popups ── */}
+      {xpPopups.map((popup) => (
+        <div
+          key={popup.id}
+          className="fixed pointer-events-none z-[100] text-amber-400 font-black text-2xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
+          style={{
+            left: popup.x,
+            top: popup.y,
+            transform: 'translate(-50%, -100%)',
+            animation: 'phud-xp-float 1.5s ease-out forwards',
+          }}
+        >
+          +15 XP
+        </div>
+      ))}
 
       {/* ── Sticky Top HUD ── */}
       <div
@@ -243,7 +317,7 @@ export default function GeologicalStratification({
           }}
         >
           {/* Interactive crops and fauna sit at the bottom edge of this container */}
-          <SurfaceLifeOverlay lifeList={surfaceLife} onLifeClick={setSelectedCrop} />
+          <SurfaceLifeOverlay lifeList={surfaceLife} discoveredItems={discoveredItems} onLifeClick={handleItemClick} />
         </div>
 
         {/* 2. The Seamless Soil Image with Hitboxes */}
@@ -258,40 +332,40 @@ export default function GeologicalStratification({
           />
 
           {/* ── Ore deposits scattered across Parent Material + Bedrock ── */}
-          <OreGroundOverlay minerals={groundMinerals} onOreClick={setSelectedCrop} />
+          <OreGroundOverlay minerals={groundMinerals} discoveredItems={discoveredItems} onOreClick={handleItemClick} />
 
           {/* ── The Invisible Hitbox Overlays ── */}
 
           {/* Topsoil */}
           <div
             className="absolute top-[15%] left-0 w-full h-[15%] z-10 cursor-pointer hover:bg-white/10 transition-colors"
-            onClick={() => setSelectedCrop({
+            onClick={(e) => handleItemClick({
               species: { name: 'Topsoil Horizon (A)', description: 'Dark, nutrient-rich earth mixed with minerals and organic matter. Prime zone for roots.' }
-            })}
+            }, e)}
           />
 
           {/* Subsoil */}
           <div
             className="absolute top-[30%] left-0 w-full h-[25%] z-10 cursor-pointer hover:bg-white/10 transition-colors"
-            onClick={() => setSelectedCrop({
+            onClick={(e) => handleItemClick({
               species: { name: 'Subsoil Horizon (B)', description: 'Denser layer where leached minerals like iron and clay accumulate.' }
-            })}
+            }, e)}
           />
 
           {/* Parent Material */}
           <div
             className="absolute top-[55%] left-0 w-full h-[30%] z-10 cursor-pointer hover:bg-white/10 transition-colors"
-            onClick={() => setSelectedCrop({
+            onClick={(e) => handleItemClick({
               species: { name: 'Parent Material (C)', description: 'Partially weathered rock chunks lying right above the solid bedrock.' }
-            })}
+            }, e)}
           />
 
           {/* Bedrock */}
           <div
             className="absolute top-[85%] left-0 w-full h-[15%] z-10 cursor-pointer hover:bg-white/10 transition-colors"
-            onClick={() => setSelectedCrop({
+            onClick={(e) => handleItemClick({
               species: { name: 'Bedrock (R)', description: 'Solid, unweathered rock at the base of the geological profile.' }
-            })}
+            }, e)}
           />
 
         </div>

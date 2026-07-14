@@ -1,1 +1,1 @@
-export type ViewMode = 'LOBBY' | 'GLOBE' | 'CROSS_SECTION' | 'PROVINCE_STRATIGRAPHY';
+export type ViewMode = 'LOBBY' | 'GLOBE' | 'PROVINCE_STRATIGRAPHY';

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Settings, X, Battery, Zap, Rocket, Globe, Cloud, CloudRain, Thermometer, Wind } from 'lucide-react';
+import { Settings, X, Battery, Zap, Rocket, Globe, Cloud, CloudRain, Thermometer, Wind, LogOut } from 'lucide-react';
 import type { GraphicsTier, WeatherLayer, WeatherStatus } from '../../hooks/useWeather';
 
 interface SettingsDropdownProps {
@@ -11,6 +11,7 @@ interface SettingsDropdownProps {
   legendCanvasRef: React.RefObject<HTMLDivElement | null>;
   showWindOverlay: boolean;
   setShowWindOverlay: (val: boolean) => void;
+  onReturnToLobby?: () => void;
 }
 
 const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
@@ -22,6 +23,7 @@ const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
   legendCanvasRef,
   showWindOverlay,
   setShowWindOverlay,
+  onReturnToLobby,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -210,6 +212,22 @@ const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
               )}
             </div>
           </div>
+          
+          {onReturnToLobby && (
+            <>
+              <div className="h-px bg-slate-800 w-full mb-4 mt-4" />
+              <button
+                onClick={() => {
+                  onReturnToLobby();
+                  setIsOpen(false);
+                }}
+                className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 border border-red-500/20 transition-colors"
+              >
+                <LogOut size={16} />
+                <span className="text-sm font-bold">Return to Lobby</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>

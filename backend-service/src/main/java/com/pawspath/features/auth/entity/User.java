@@ -89,6 +89,15 @@ public class User extends BaseEntity implements UserDetails {
     @Builder.Default
     private boolean isRefreshTokenRevoked = false;
 
+    // ── Player Progression ─────────────────────────────────────────────────────
+    @Column(name = "current_level", nullable = false)
+    @Builder.Default
+    private Integer currentLevel = 1;
+
+    @Column(name = "total_xp", nullable = false)
+    @Builder.Default
+    private Integer totalXp = 0;
+
     // ── Relationships ──────────────────────────────────────────────────────────
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private com.pawspath.features.user.entity.UserProfile profile;

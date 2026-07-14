@@ -12,11 +12,9 @@ interface MapOverlaysProps {
   hoveredCountry: HoveredCountry | null;
   selectedCountry: string | null;
   isTransitioning: boolean;
-  canDrillIn: boolean;
   isInteractiveHover: boolean;
   /** Map of country ISO codes to their display names */
   interactiveCountries: Record<string, { name: string; coordinates: [number, number] }>;
-  onDrillIn: () => void;
 }
 
 /**
@@ -34,17 +32,15 @@ const MapOverlays = React.memo(function MapOverlays({
   hoveredCountry,
   selectedCountry,
   isTransitioning,
-  canDrillIn,
   isInteractiveHover,
   interactiveCountries,
-  onDrillIn,
 }: MapOverlaysProps) {
   if (viewMode !== 'GLOBE') return null;
 
   return (
     <>
       {/* ── Hover tooltip ── */}
-      {hoveredCountry && !isTransitioning && !canDrillIn && (
+      {hoveredCountry && !isTransitioning && (
         <div className="absolute bottom-16 left-1/2 -translate-x-1/2 pointer-events-none z-10">
           <div
             className={[
@@ -77,46 +73,7 @@ const MapOverlays = React.memo(function MapOverlays({
         </div>
       )}
 
-      {/* ── "Zoom in further" hint ── */}
-      {selectedCountry && !canDrillIn && !isTransitioning && (
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 pointer-events-none z-10">
-          <div className="flex items-center gap-2 bg-gray-900/70 backdrop-blur-md border border-white/10 rounded-full px-5 py-2.5 shadow-lg">
-            <span className="w-2 h-2 rounded-full bg-sky-400 animate-pulse" />
-            <span className="text-gray-300 text-xs font-medium">
-              Zoom in to explore province geology
-            </span>
-          </div>
-        </div>
-      )}
 
-      {/* ── Drill-into-Earth button ── */}
-      {canDrillIn && (
-        <div
-          className="absolute bottom-6 left-[40%] -translate-x-1/2 z-10 animate-drill-btn-in"
-        >
-          <button
-            id="btn-drill-into-earth"
-            onClick={onDrillIn}
-            className="
-              flex items-center gap-3
-              bg-emerald-700 hover:bg-emerald-600
-              border border-emerald-500/50 hover:border-emerald-300
-              text-white
-              px-7 py-3.5 rounded-2xl
-              font-bold text-sm tracking-wide
-              shadow-xl shadow-emerald-900/50
-              hover:shadow-emerald-500/30
-              transition-all duration-200
-              hover:scale-105 active:scale-95
-              group
-            "
-          >
-            <span className="text-xl transition-transform duration-300 group-hover:translate-x-0.5">🔭</span>
-            Look Forward into Province
-            <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
-          </button>
-        </div>
-      )}
 
       {/* ── Bottom idle hint ── */}
       {!isTransitioning && !hoveredCountry && !selectedCountry && (

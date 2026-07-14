@@ -1,4 +1,5 @@
 import { useEffect, useState, memo } from 'react';
+import PlayerHudProgressBar from './HUD/PlayerHudProgressBar';
 
 export interface PlayerHudProps {
   name: string;
@@ -245,10 +246,13 @@ const PlayerHud = memo(function PlayerHud({
             />
           </div>
         </div>
-
-        {/* Level Badge */}
-        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/4 bg-slate-900 border-2 border-slate-800 rounded-full w-7 h-7 flex items-center justify-center shadow-lg z-10">
-          <span className="text-[10px] font-black text-white leading-none">Lv.{level}</span>
+        {/* Gamified Level Badge */}
+        <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-8 h-8 flex items-center justify-center bg-gradient-to-br from-amber-400 to-orange-600 rounded-lg shadow-[0_0_10px_rgba(251,146,60,0.6)] border border-orange-300/50 transform rotate-3 transition-transform hover:scale-110 hover:rotate-6 cursor-default z-20">
+          {progressPercent > 90 && (
+            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-yellow-300 rounded-full animate-ping opacity-75"></span>
+          )}
+          <span className="text-white font-black text-sm drop-shadow-md z-10">{level}</span>
+          <div className="absolute inset-0 bg-white/20 rounded-lg" style={{ clipPath: 'polygon(0 0, 100% 0, 0 100%)' }}></div>
         </div>
       </div>
 
@@ -297,21 +301,15 @@ const PlayerHud = memo(function PlayerHud({
         <h2 className="text-white font-medium text-sm tracking-wide shadow-sm">{name}</h2>
 
         {/* XP Bar */}
-        <div className="mt-2.5 w-full">
-          <div className="flex justify-between items-end mb-1.5">
-            <span className="text-[9px] text-slate-400 font-bold tracking-widest uppercase">Experience</span>
-            <span className="text-[9px] text-cyan-200 font-mono font-medium">{safeXp} / {safeMaxXp} XP</span>
-          </div>
-          <div className="h-1.5 w-full bg-slate-950/80 rounded-full overflow-hidden shadow-inner border border-slate-700/50">
-            {/* Animated Glow Progress */}
-            <div
-              className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full shadow-[0_0_8px_rgba(6,182,212,0.8)] relative overflow-hidden transition-all duration-1000 ease-out"
-              style={{ width: `${progressPercent}%` }}
-            >
-              {/* Shine effect overlay */}
-              <div className="absolute top-0 left-0 h-full w-full bg-gradient-to-b from-white/30 to-transparent"></div>
-            </div>
-          </div>
+        <div className="mt-3 w-full">
+          <PlayerHudProgressBar 
+            progressData={{
+              currentLevel: level,
+              totalXp: safeXp,
+              xpRequiredForCurrentLevel: 0,
+              xpRequiredForNextLevel: safeMaxXp
+            }} 
+          />
         </div>
 
       </div>

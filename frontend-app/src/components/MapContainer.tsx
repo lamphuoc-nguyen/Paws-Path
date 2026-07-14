@@ -2,15 +2,16 @@ import { useState, useRef, useCallback, useEffect, useMemo, type CSSProperties }
 import Map, {
   type MapRef,
   type MapEvent,
+  type MapLayerMouseEvent,
+  Popup
 } from 'react-map-gl/maplibre';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { config, Map as MaptilerMap } from '@maptiler/sdk';
 import '@maptiler/sdk/style.css';
 import type { ViewMode } from '../types';
-import EarthCrossSection from './EarthCrossSection';
+
 import GeologicalStratification from './GeologicalStratification';
-import { useGeography } from '../hooks/useGeography';
 import ProvinceDetailsPanel from './HUD/ProvinceDetailsPanel';
 import { useWeather, type GraphicsTier, type WeatherLayer } from '../hooks/useWeather';
 import { useMapInteractions } from '../hooks/useMapInteractions';
@@ -21,6 +22,7 @@ import MapOverlays from './HUD/MapOverlays';
 import PlayerHud from './PlayerHud';
 import GameLobbyOverlay from './HUD/GameLobbyOverlay';
 import { earthService } from '../services/earthService';
+import { recordMapDiscovery, fetchUserProgress } from '../services/progressApi';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { teacherService } from '../services/teacherService';
 import { WifiOff, Loader2, Wifi, AlertTriangle } from 'lucide-react';
@@ -35,6 +37,7 @@ import { usePopulationDensity } from '../hooks/usePopulationDensity';
 import { usePlayerProgression } from '../hooks/usePlayerProgression';
 import NPCDialogueBox from './HUD/NPCDialogueBox';
 import { useProvinceGeoData } from '../hooks/useProvinceGeoData';
+import { useAuth } from '../context/AuthContext';
 
 // ─── MapTiler API Key ──────────────────────────────────────────────────────────
 // Must be set before any SDK map is instantiated.
@@ -49,6 +52,7 @@ export default function MapContainer() {
   const classId = searchParams.get('classId');
 
   // ── High-level state ────────────────────────────────────────────────────────
+  const { user } = useAuth();
   const [viewMode, setViewMode] = useState<ViewMode>(classId ? 'GLOBE' : 'LOBBY');
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [mapVariant, setMapVariant] = useState<MapVariant>('satellite');
@@ -58,7 +62,19 @@ export default function MapContainer() {
   const [provincesGeoJson, setProvincesGeoJson] = useState<any>(null);
 
   // ── Player Progression State ─────────────────────────────────────────────────
-  const { level, xp, maxXp, addXp } = usePlayerProgression(12, 650, 1000);
+  const { level, xp, maxXp, addXp, setProgress } = usePlayerProgression(1, 0, 1000);
+  const [xpPopups, setXpPopups] = useState<Array<{ id: number; lng: number; lat: number }>>([]);
+
+  useEffect(() => {
+    if (user?.id) {
+      fetchUserProgress(user.id)
+        .then(progress => {
+          const newMax = progress.xpRequiredForNextLevel === -1 ? progress.totalXp : progress.xpRequiredForNextLevel;
+          setProgress(progress.currentLevel, progress.totalXp, newMax);
+        })
+        .catch(err => console.error("Failed to load user progress:", err));
+    }
+  }, [user?.id, setProgress]);
 
   // ── Province Geo Data ────────────────────────────────────────────────────────
   const { data: provinceGeoData } = useProvinceGeoData(selectedProvince);
@@ -143,6 +159,7 @@ export default function MapContainer() {
   const {
     hoveredCountry,
     selectedCountry,
+    setSelectedCountry,
     currentZoom,
     hasCameraSettled,
     handleZoom,
@@ -158,6 +175,55 @@ export default function MapContainer() {
     setSelectedProvince,
     selectedProvince
   );
+
+  // ── Map Discovery Interaction ──────────────────────────────────────────────────
+  const handleLayerClick = useCallback(async (event: MapLayerMouseEvent) => {
+    if (!user || !user.id || viewMode !== 'GLOBE') return;
+
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+
+    const features = map.queryRenderedFeatures(event.point);
+    const targetFeature = features.find(f => f.properties?.provinceId && f.properties?.interactableId);
+
+    if (targetFeature) {
+      const { provinceId, interactableId } = targetFeature.properties;
+      try {
+        const progress = await recordMapDiscovery(user.id, {
+          provinceId,
+          interactableId
+        });
+
+        if (progress) {
+          // Unique discovery!
+          addXp(50);
+
+          const newPopup = {
+            id: Date.now(),
+            lng: event.lngLat.lng,
+            lat: event.lngLat.lat
+          };
+          setXpPopups(prev => [...prev, newPopup]);
+
+          setTimeout(() => {
+            setXpPopups(prev => prev.filter(p => p.id !== newPopup.id));
+          }, 2000);
+        } else {
+          // Already discovered
+          const audio = new Audio('/sounds/muted-click.mp3');
+          audio.volume = 0.2;
+          audio.play().catch(() => { });
+        }
+      } catch (err) {
+        console.error("Failed to record map discovery", err);
+      }
+    }
+  }, [user, viewMode, addXp]);
+
+  const onGlobalMapClick = useCallback((evt: MapLayerMouseEvent) => {
+    handleMapClick(evt);
+    handleLayerClick(evt);
+  }, [handleMapClick, handleLayerClick]);
 
   // ── Weather hook ────────────────────────────────────────────────────────────
   // Owns the entire MapTiler weather layer lifecycle + legend canvas rendering.
@@ -194,7 +260,7 @@ export default function MapContainer() {
 
   // IT MUST LOOK EXACTLY LIKE THIS:
   const activeSlug = selectedCountry ? INTERACTIVE_COUNTRIES[selectedCountry]?.slug : null;
-  const { data: regionData, loading: regionLoading } = useGeography('COUNTRY', activeSlug);
+
   const activeFlag = selectedCountry ? getFlagEmoji(selectedCountry) : '🌍';
   const loadedCountrySlugRef = useRef<string | null>(null);
 
@@ -220,7 +286,22 @@ export default function MapContainer() {
     }
   }, [hasCameraSettled, provincesGeoJson, setIsTransitioning]);
 
-
+  useEffect(() => {
+    if (viewMode === 'LOBBY') {
+      setSelectedCountry(null);
+      setSelectedProvince(null);
+      if (mapRef.current) {
+        mapRef.current.getMap().flyTo({
+          center: [GLOBE_VIEW.longitude, GLOBE_VIEW.latitude],
+          zoom: 1.5,
+          pitch: GLOBE_VIEW.pitch,
+          bearing: GLOBE_VIEW.bearing,
+          duration: 1500,
+          essential: true,
+        });
+      }
+    }
+  }, [viewMode]);
 
   // ── Map init ────────────────────────────────────────────────────────────────
   const handleMapLoad = (evt: MapEvent) => {
@@ -275,7 +356,7 @@ export default function MapContainer() {
     };
 
     const buildConditions = () => {
-      const forbiddenWords = ['south china sea', 'sansha', 'nansha', 'paracel', 'spratly'];
+      const forbiddenWords = ['south china sea', 'sansha', 'nansha', 'paracel', 'spratly', 'xisha'];
       const textProperties = ['name:en', 'name', 'name:latin', 'name_en', 'name_int', 'name:nonlatin'];
 
       const conditions: any[] = [];
@@ -444,10 +525,7 @@ export default function MapContainer() {
     });
   }, []);
 
-  // ── Drill into Earth (country-level cross-section) ──────────────────────────
-  const handleDrillIn = useCallback(() => {
-    setViewMode('CROSS_SECTION');
-  }, []);
+
 
   // ── Look Forward into Province (province-level stratification) ───────────────
   const handleLookForward = useCallback(() => {
@@ -456,11 +534,6 @@ export default function MapContainer() {
 
   // ── Back from province stratification ────────────────────────────────────────
   const handleBackFromStratigraphy = useCallback(() => {
-    setViewMode('GLOBE');
-  }, []);
-
-  // ── Back to Globe ────────────────────────────────────────────────────────────
-  const handleBackToGlobe = useCallback(() => {
     setViewMode('GLOBE');
   }, []);
 
@@ -512,13 +585,8 @@ export default function MapContainer() {
   }, [graphicsTier]);
 
   // ── Derived UI state ─────────────────────────────────────────────────────────
-  const mapHidden = viewMode === 'CROSS_SECTION' || viewMode === 'PROVINCE_STRATIGRAPHY';
+  const mapHidden = viewMode === 'PROVINCE_STRATIGRAPHY';
   const isInteractiveHover = hoveredCountry ? !!INTERACTIVE_COUNTRIES[hoveredCountry.iso] : false;
-  const canDrillIn =
-    selectedCountry !== null &&
-    currentZoom >= CROSS_SECTION_ZOOM_THRESHOLD &&
-    !isTransitioning &&
-    viewMode === 'GLOBE';
 
   // Handler that also keeps `previousMapVariant` ref in sync before switching.
   // We always save the chosen variant so that turning weather off restores the
@@ -590,12 +658,19 @@ export default function MapContainer() {
             onLoad={handleMapLoad}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
-            onClick={handleMapClick}
+            onClick={onGlobalMapClick}
             onZoom={handleZoom}
             attributionControl={false}
-            interactiveLayerIds={interactiveLayerIds}
+            interactiveLayerIds={viewMode === 'LOBBY' ? [] : interactiveLayerIds}
             minZoom={0}
             maxPitch={85}
+            dragPan={viewMode !== 'LOBBY'}
+            dragRotate={viewMode !== 'LOBBY'}
+            scrollZoom={viewMode !== 'LOBBY'}
+            keyboard={viewMode !== 'LOBBY'}
+            doubleClickZoom={viewMode !== 'LOBBY'}
+            touchZoomRotate={viewMode !== 'LOBBY'}
+            touchPitch={viewMode !== 'LOBBY'}
           >
             <BaseMapLayers weatherLayer={weatherLayer} cityWeatherLabels={cityWeatherLabels} />
 
@@ -613,7 +688,24 @@ export default function MapContainer() {
               currentZoom={currentZoom}
               provincesGeoJson={provincesGeoJson}
               setSelectedProvince={setSelectedProvince}
+              mapRef={mapRef}
             />
+
+            {xpPopups.map(popup => (
+              <Popup
+                key={popup.id}
+                longitude={popup.lng}
+                latitude={popup.lat}
+                closeButton={false}
+                closeOnClick={false}
+                anchor="bottom"
+                className="xp-popup pointer-events-none"
+              >
+                <div className="text-xl font-black text-amber-400 drop-shadow-md animate-bounce" style={{ textShadow: "0px 2px 4px rgba(0,0,0,0.8)" }}>
+                  +50 XP
+                </div>
+              </Popup>
+            ))}
           </Map>
         )}
       </div>
@@ -625,6 +717,7 @@ export default function MapContainer() {
           onClose={handleCloseProvinceDetails}
           onLookForward={handleLookForward}
           onPopulationClick={handleFetchPopulationDensity}
+          onClearDensity={() => setDensityGeoJson(null)}
           isFetchingDensity={isFetchingDensity}
           densityLoaded={densityGeoJson !== null}
         />
@@ -632,19 +725,14 @@ export default function MapContainer() {
 
       {/* ── Game Lobby Overlay ── */}
       {viewMode === 'LOBBY' && !classId && (
-        <GameLobbyOverlay onPlayNow={handlePlayNow} />
-      )}
-
-      {/* ── EarthCrossSection (country-level) ── */}
-      {viewMode === 'CROSS_SECTION' && (
-        <EarthCrossSection
-          data={regionData}
-          loading={regionLoading}
-          entityName={activeCountryName}
-          entityFlag={activeFlag}
-          onBackToGlobe={handleBackToGlobe}
+        <GameLobbyOverlay 
+          onPlayNow={handlePlayNow} 
+          username={user?.username || user?.fullName} 
+          level={level} 
         />
       )}
+
+
 
       {/* ── GeologicalStratification (province-level) ── */}
       {viewMode === 'PROVINCE_STRATIGRAPHY' && selectedProvince && (
@@ -656,6 +744,22 @@ export default function MapContainer() {
             .join(' ')}
           countryFlag={activeFlag}
           onBack={handleBackFromStratigraphy}
+          onInteract={async (itemId) => {
+            if (user?.id) {
+              try {
+                await recordMapDiscovery(user.id, { provinceId: selectedProvince, interactableId: itemId });
+                console.log("Discovery saved. Dispatching map-discovery event...");
+                window.dispatchEvent(new CustomEvent('map-discovery'));
+                addXp(15);
+              } catch (err) {
+                console.warn('Item already discovered or network error', err);
+                throw err;
+              }
+            } else {
+              // Guest fallback
+              addXp(15);
+            }
+          }}
         />
       )}
 
@@ -757,10 +861,8 @@ export default function MapContainer() {
           hoveredCountry={hoveredCountry}
           selectedCountry={selectedCountry}
           isTransitioning={isTransitioning}
-          canDrillIn={canDrillIn}
           isInteractiveHover={isInteractiveHover}
           interactiveCountries={INTERACTIVE_COUNTRIES}
-          onDrillIn={handleDrillIn}
         />
       )}
 
@@ -777,39 +879,11 @@ export default function MapContainer() {
             legendCanvasRef={legendCanvasRef}
             showWindOverlay={showWindOverlay}
             setShowWindOverlay={setShowWindOverlay}
+            onReturnToLobby={() => setViewMode('LOBBY')}
           />
         )}
 
-        {/* DEV viewMode badge */}
-        {viewMode !== 'LOBBY' && (
-          <div className={[
-            'flex items-center gap-2 backdrop-blur-sm rounded-full px-3 py-1.5 border',
-            viewMode === 'GLOBE'
-              ? 'bg-gray-900/80 border-gray-700'
-              : viewMode === 'PROVINCE_STRATIGRAPHY'
-                ? 'bg-emerald-950/80 border-emerald-700/50'
-                : 'bg-violet-900/80 border-violet-600/50',
-          ].join(' ')}>
-            <span className={[
-              'w-2 h-2 rounded-full animate-pulse',
-              viewMode === 'GLOBE'
-                ? 'bg-emerald-400'
-                : viewMode === 'PROVINCE_STRATIGRAPHY'
-                  ? 'bg-emerald-300'
-                  : 'bg-violet-400',
-            ].join(' ')} />
-            <span className={[
-              'text-xs font-mono',
-              viewMode === 'GLOBE'
-                ? 'text-gray-400'
-                : viewMode === 'PROVINCE_STRATIGRAPHY'
-                  ? 'text-emerald-300'
-                  : 'text-violet-300',
-            ].join(' ')}>
-              {viewMode}
-            </span>
-          </div>
-        )}
+
       </div>
 
       {viewMode !== 'LOBBY' && (
@@ -818,9 +892,9 @@ export default function MapContainer() {
             selectedMapItem={selectedMapItem}
             onQuizAnswered={handleQuizAnswered}
           />
-          {!classId && (
+          {!classId && viewMode !== 'PROVINCE_STRATIGRAPHY' && (
             <PlayerHud
-              name="Nguyễn Trần Gia Bảo"
+              name={user?.fullName || user?.username || 'Nguyễn Trần Gia Bảo'}
               level={level}
               xp={xp}
               maxXp={maxXp}
