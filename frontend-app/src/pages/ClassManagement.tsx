@@ -40,9 +40,9 @@ const AttendanceModal = ({ students, classId, onClose, onSuccess }: AttendanceMo
   };
 
   const statusLabel: Record<string, string> = {
-    PRESENT: 'Có mặt',
-    ABSENT_EXCUSED: 'Vắng phép',
-    ABSENT_UNEXCUSED: 'Vắng không phép',
+    PRESENT: 'Present',
+    ABSENT_EXCUSED: 'Excused Absence',
+    ABSENT_UNEXCUSED: 'Unexcused Absence',
   };
 
   const statusStyle: Record<string, string> = {
@@ -63,7 +63,7 @@ const AttendanceModal = ({ students, classId, onClose, onSuccess }: AttendanceMo
       onSuccess();
       onClose();
     } catch (e: any) {
-      setError(e?.response?.data?.message || 'Gửi điểm danh thất bại.');
+      setError(e?.response?.data?.message || 'Failed to submit attendance.');
     } finally {
       setSubmitting(false);
     }
@@ -79,8 +79,8 @@ const AttendanceModal = ({ students, classId, onClose, onSuccess }: AttendanceMo
               <Calendar className="w-5 h-5 text-blue-600" />
             </div>
             <div>
-              <h3 className="font-bold text-slate-800">Điểm danh hôm nay</h3>
-              <p className="text-xs text-slate-500">{today} · {students.length} học sinh</p>
+              <h3 className="font-bold text-slate-800">Today's Attendance</h3>
+              <p className="text-xs text-slate-500">{today} · {students.length} students</p>
             </div>
           </div>
           <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-lg transition-colors">
@@ -112,7 +112,7 @@ const AttendanceModal = ({ students, classId, onClose, onSuccess }: AttendanceMo
         {error && <p className="px-6 text-sm text-red-500">{error}</p>}
         <div className="p-6 border-t border-slate-100 flex gap-3">
           <button onClick={onClose} className="flex-1 py-3 rounded-xl border border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition-colors">
-            Hủy
+            Cancel
           </button>
           <button
             onClick={handleSubmit}
@@ -120,7 +120,7 @@ const AttendanceModal = ({ students, classId, onClose, onSuccess }: AttendanceMo
             className="flex-1 py-3 rounded-xl bg-[#1A1A4E] text-white font-semibold hover:bg-[#0F1235] transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
-            Gửi điểm danh
+            Submit Attendance
           </button>
         </div>
       </div>
@@ -142,7 +142,7 @@ const FeedbackModal = ({ student, onClose, onSuccess }: FeedbackModalProps) => {
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async () => {
-    if (!message.trim()) { setError('Vui lòng nhập nội dung feedback.'); return; }
+    if (!message.trim()) { setError('Please enter feedback content.'); return; }
     setSubmitting(true);
     setError(null);
     try {
@@ -151,7 +151,7 @@ const FeedbackModal = ({ student, onClose, onSuccess }: FeedbackModalProps) => {
       onSuccess();
       onClose();
     } catch (e: any) {
-      setError(e?.response?.data?.message || 'Gửi feedback thất bại.');
+      setError(e?.response?.data?.message || 'Failed to send feedback.');
     } finally {
       setSubmitting(false);
     }
@@ -167,7 +167,7 @@ const FeedbackModal = ({ student, onClose, onSuccess }: FeedbackModalProps) => {
               <MessageSquare className="w-5 h-5 text-purple-600" />
             </div>
             <div>
-              <h3 className="font-bold text-slate-800">Gửi Feedback</h3>
+              <h3 className="font-bold text-slate-800">Send Feedback</h3>
               <p className="text-xs text-slate-500">{student.fullName}</p>
             </div>
           </div>
@@ -191,7 +191,7 @@ const FeedbackModal = ({ student, onClose, onSuccess }: FeedbackModalProps) => {
                     : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                 }`}
               >
-                {t === 'KUDOS' ? '🌟 Khen ngợi' : '⚠️ Nhắc nhở'}
+                {t === 'KUDOS' ? '🌟 Kudos' : '⚠️ Reminder'}
               </button>
             ))}
           </div>
@@ -199,7 +199,7 @@ const FeedbackModal = ({ student, onClose, onSuccess }: FeedbackModalProps) => {
           {/* Message */}
           <textarea
             rows={4}
-            placeholder={type === 'KUDOS' ? 'Viết lời khen cho học sinh...' : 'Viết nội dung nhắc nhở...'}
+            placeholder={type === 'KUDOS' ? 'Write kudos for the student...' : 'Write a reminder...'}
             value={message}
             onChange={e => { setMessage(e.target.value); setError(null); }}
             className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-200 resize-none"
@@ -209,7 +209,7 @@ const FeedbackModal = ({ student, onClose, onSuccess }: FeedbackModalProps) => {
 
           <div className="flex gap-3 pt-1">
             <button onClick={onClose} className="flex-1 py-3 rounded-xl border border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition-colors">
-              Hủy
+              Cancel
             </button>
             <button
               onClick={handleSubmit}
@@ -217,7 +217,7 @@ const FeedbackModal = ({ student, onClose, onSuccess }: FeedbackModalProps) => {
               className="flex-1 py-3 rounded-xl bg-[#1A1A4E] text-white font-semibold hover:bg-[#0F1235] transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
             >
               {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-              Gửi
+              Send
             </button>
           </div>
         </div>
@@ -305,11 +305,11 @@ const ClassManagement = () => {
     try {
       const session = await teacherService.startSession(selectedClassId);
       setActiveSession(session);
-      showToast('Buổi học đã bắt đầu!');
+      showToast('Session started!');
       // Start also opens the 3D map + live monitoring in one step.
       navigate(`/map?classId=${selectedClassId}`);
     } catch (e: any) {
-      showToast(e?.response?.data?.message || 'Không thể bắt đầu buổi học.', 'error');
+      showToast(e?.response?.data?.message || 'Failed to start session.', 'error');
     } finally {
       setSessionLoading(false);
     }
@@ -326,9 +326,9 @@ const ClassManagement = () => {
     try {
       await teacherService.endSession(selectedClassId);
       setActiveSession(null);
-      showToast('Buổi học đã kết thúc.');
+      showToast('Session ended.');
     } catch (e: any) {
-      showToast(e?.response?.data?.message || 'Không thể kết thúc buổi học.', 'error');
+      showToast(e?.response?.data?.message || 'Failed to end session.', 'error');
     } finally {
       setSessionLoading(false);
     }
@@ -362,14 +362,14 @@ const ClassManagement = () => {
           students={students}
           classId={selectedClassId}
           onClose={() => setShowAttendance(false)}
-          onSuccess={() => showToast('Điểm danh thành công!')}
+          onSuccess={() => showToast('Attendance submitted successfully!')}
         />
       )}
       {feedbackStudent && (
         <FeedbackModal
           student={feedbackStudent}
           onClose={() => setFeedbackStudent(null)}
-          onSuccess={() => showToast(`Đã gửi feedback cho ${feedbackStudent.fullName}`)}
+          onSuccess={() => showToast(`Feedback sent to ${feedbackStudent.fullName}`)}
         />
       )}
 
@@ -380,7 +380,7 @@ const ClassManagement = () => {
           <header className="flex items-center justify-between mb-8">
             <div>
               <h1 className="text-4xl font-bold text-indigo-800 mb-1">Class Management</h1>
-              <p className="text-slate-500">Chọn lớp để xem danh sách học sinh và quản lý hoạt động.</p>
+              <p className="text-slate-500">Select a class to view the student list and manage activities.</p>
             </div>
             <div className="flex items-center gap-3">
               {/* Combined Start Session + Open 3D Map monitoring button */}
@@ -391,7 +391,7 @@ const ClassManagement = () => {
                   className="flex items-center gap-2 px-4 py-2.5 bg-green-500 hover:bg-green-600 text-white rounded-full font-medium shadow-md transition-all disabled:opacity-60"
                 >
                   <Wifi className="w-4 h-4" />
-                  Xem trực tiếp (Live)
+                  Live Monitoring
                 </button>
               ) : (
                 <button
@@ -400,7 +400,7 @@ const ClassManagement = () => {
                   className="flex items-center gap-2 px-4 py-2.5 bg-green-500 hover:bg-green-600 text-white rounded-full font-medium shadow-md transition-all disabled:opacity-60"
                 >
                   {sessionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wifi className="w-4 h-4" />}
-                  Bắt đầu + Xem 3D Map
+                  Start + View Resource
                 </button>
               )}
               {activeSession && (
@@ -410,7 +410,7 @@ const ClassManagement = () => {
                   className="flex items-center gap-2 px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-full font-medium shadow-md transition-all disabled:opacity-60"
                 >
                   {sessionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <WifiOff className="w-4 h-4" />}
-                  Kết thúc buổi học
+                  End Session
                 </button>
               )}
             </div>
@@ -424,9 +424,9 @@ const ClassManagement = () => {
                 <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
               </span>
               <p className="text-sm font-semibold text-green-700">
-                Buổi học đang diễn ra — Session ID: <span className="font-mono text-xs">{activeSession.id}</span>
+                Session in progress — Session ID: <span className="font-mono text-xs">{activeSession.id}</span>
               </p>
-              <span className="ml-auto text-xs text-green-600">Bắt đầu: {new Date(activeSession.startedAt).toLocaleTimeString('vi-VN')}</span>
+              <span className="ml-auto text-xs text-green-600">Started: {new Date(activeSession.startedAt).toLocaleTimeString('vi-VN')}</span>
             </div>
           )}
 
@@ -439,7 +439,7 @@ const ClassManagement = () => {
                 ))}
               </div>
             ) : classes.length === 0 ? (
-              <p className="text-sm text-slate-500 italic">Bạn chưa được phân công lớp nào.</p>
+              <p className="text-sm text-slate-500 italic">No classes assigned yet.</p>
             ) : (
               classes.map(cls => {
                 const isActive = selectedClassId === cls.id;
@@ -455,9 +455,9 @@ const ClassManagement = () => {
                   >
                     <span className="font-semibold text-sm">{cls.name}</span>
                     <span className="text-xs text-slate-500 mt-0.5">
-                      {cls.studentCount ?? '—'} học sinh
+                      {cls.studentCount ?? '—'} students
                     </span>
-                    <span className="text-xs text-slate-400">Khối {cls.grade}</span>
+                    <span className="text-xs text-slate-400">Grade {cls.grade}</span>
                     {isActive && <ChevronDown className="w-4 h-4 mt-1 text-purple-500" />}
                   </button>
                 );
@@ -469,24 +469,24 @@ const ClassManagement = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
               <h3 className="text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-green-500" /> Tổng học sinh
+                <TrendingUp className="w-4 h-4 text-green-500" /> Total Students
               </h3>
               <div className="text-3xl font-bold text-indigo-600">{loadingStudents ? '—' : students.length}</div>
-              <p className="text-xs text-slate-400 mt-1">{selectedClass?.name ?? 'Chưa chọn lớp'}</p>
+              <p className="text-xs text-slate-400 mt-1">{selectedClass?.name ?? 'No class selected'}</p>
             </div>
             <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
               <h3 className="text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
-                <ClipboardList className="w-4 h-4 text-purple-500" /> Đang hoạt động
+                <ClipboardList className="w-4 h-4 text-purple-500" /> Active
               </h3>
               <div className="text-3xl font-bold text-indigo-600">{loadingStudents ? '—' : activeCount}</div>
-              <p className="text-xs text-slate-400 mt-1">Học sinh active</p>
+              <p className="text-xs text-slate-400 mt-1">Active students</p>
             </div>
             <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
               <h3 className="text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-red-500" /> Cần chú ý
+                <AlertTriangle className="w-4 h-4 text-red-500" /> Needs Attention
               </h3>
               <div className="text-3xl font-bold text-red-500">{loadingStudents ? '—' : needsReviewCount}</div>
-              <p className="text-xs text-slate-400 mt-1">Học sinh cần theo dõi</p>
+              <p className="text-xs text-slate-400 mt-1">Students needing attention</p>
             </div>
           </div>
 
@@ -496,7 +496,7 @@ const ClassManagement = () => {
             <div className="flex items-center justify-between p-6 border-b border-slate-100">
               <h3 className="text-lg font-semibold text-indigo-800 flex items-center gap-2">
                 <Users className="w-5 h-5 text-purple-500" />
-                Danh sách học sinh
+                Student List
                 {!loadingStudents && (
                   <span className="ml-2 px-2 py-0.5 bg-purple-100 text-purple-700 rounded-full text-xs font-bold">
                     {filteredStudents.length}/{students.length}
@@ -508,7 +508,7 @@ const ClassManagement = () => {
                 <button
                   onClick={() => { if (selectedClassId) setSelectedClassId(s => s); }}
                   className="p-2 hover:bg-slate-100 rounded-lg transition-colors text-slate-400 hover:text-slate-600"
-                  title="Làm mới"
+                  title="Refresh"
                 >
                   <RefreshCcw className="w-4 h-4" />
                 </button>
@@ -517,7 +517,7 @@ const ClassManagement = () => {
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
-                    placeholder="Tìm theo tên..."
+                    placeholder="Search by name..."
                     value={searchTerm}
                     onChange={e => setSearchTerm(e.target.value)}
                     className="pl-9 pr-4 py-2 border border-slate-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-purple-200 w-52"
@@ -529,11 +529,11 @@ const ClassManagement = () => {
                   disabled={students.length === 0}
                   className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-full text-sm font-medium hover:bg-blue-700 transition-colors disabled:opacity-50"
                 >
-                  <Calendar className="w-4 h-4" /> Điểm danh
+                  <Calendar className="w-4 h-4" /> Attendance
                 </button>
                 {/* Add Student placeholder */}
                 <button className="flex items-center gap-2 px-4 py-2 border border-purple-300 text-purple-600 rounded-full text-sm hover:bg-purple-50 transition-colors">
-                  <Plus className="w-4 h-4" /> Thêm học sinh
+                  <Plus className="w-4 h-4" /> Add Student
                 </button>
               </div>
             </div>
@@ -543,13 +543,13 @@ const ClassManagement = () => {
               <table className="w-full table-auto">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Họ tên</th>
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Full Name</th>
                     <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Username</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Năm sinh</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Tiến độ</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Trạng thái</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Hoạt động</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Hành động</th>
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Birth Year</th>
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Progress</th>
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Activity</th>
+                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
@@ -612,7 +612,7 @@ const ClassManagement = () => {
                             </span>
                           </td>
                           {/* Recent activity */}
-                          <td className="px-6 py-4 text-sm text-slate-400">{s.recentActivity || 'Chưa có'}</td>
+                          <td className="px-6 py-4 text-sm text-slate-400">{s.recentActivity || 'None'}</td>
                           {/* Actions */}
                           <td className="px-6 py-4">
                             <div className="relative" ref={actionMenuRef}>
@@ -628,10 +628,10 @@ const ClassManagement = () => {
                                     onClick={() => { setFeedbackStudent(s); setActionMenuId(null); }}
                                     className="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-purple-50 hover:text-purple-600 flex items-center gap-2 transition-colors"
                                   >
-                                    <MessageSquare className="w-4 h-4" /> Gửi Feedback
+                                    <MessageSquare className="w-4 h-4" /> Send Feedback
                                   </button>
                                   <button className="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-600 flex items-center gap-2 transition-colors">
-                                    <Zap className="w-4 h-4" /> Xem hoạt động
+                                    <Zap className="w-4 h-4" /> View Activity
                                   </button>
                                 </div>
                               )}
@@ -646,10 +646,10 @@ const ClassManagement = () => {
                         <div className="flex flex-col items-center gap-3 text-slate-400">
                           <Users className="w-10 h-10" />
                           <p className="text-sm font-medium">
-                            {searchTerm ? `Không tìm thấy học sinh với từ khóa "${searchTerm}"` : 'Lớp này chưa có học sinh nào.'}
+                            {searchTerm ? `No students found matching "${searchTerm}"` : 'No students in this class.'}
                           </p>
                           {searchTerm && (
-                            <button onClick={() => setSearchTerm('')} className="text-xs text-purple-600 underline">Xóa tìm kiếm</button>
+                            <button onClick={() => setSearchTerm('')} className="text-xs text-purple-600 underline">Clear search</button>
                           )}
                         </div>
                       </td>
@@ -662,14 +662,14 @@ const ClassManagement = () => {
 
           {/* Quick Actions */}
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <span className="font-semibold text-indigo-800">Thao tác nhanh</span>
+            <span className="font-semibold text-indigo-800">Quick Actions</span>
             <div className="flex gap-3 flex-wrap">
               <button
                 onClick={() => setShowAttendance(true)}
                 disabled={students.length === 0}
                 className="px-4 py-2 bg-blue-500 text-white rounded-full font-medium hover:bg-blue-600 transition-colors flex items-center gap-2 disabled:opacity-50"
               >
-                <Calendar className="w-4 h-4" /> Điểm danh
+                <Calendar className="w-4 h-4" /> Attendance
               </button>
               <button
                 onClick={activeSession ? handleEndSession : handleStartSession}
@@ -682,13 +682,13 @@ const ClassManagement = () => {
                   ? <Loader2 className="w-4 h-4 animate-spin" />
                   : activeSession ? <WifiOff className="w-4 h-4" /> : <Wifi className="w-4 h-4" />
                 }
-                {activeSession ? 'Kết thúc buổi học' : 'Bắt đầu buổi học'}
+                {activeSession ? 'End Session' : 'Start Session'}
               </button>
               <button className="px-4 py-2 bg-purple-600 text-white rounded-full font-medium hover:bg-purple-700 transition-colors flex items-center gap-2">
-                <Plus className="w-4 h-4" /> Tạo bài tập
+                <Plus className="w-4 h-4" /> Create Assignment
               </button>
               <button className="px-4 py-2 border border-purple-400 text-purple-600 rounded-full font-medium hover:bg-purple-50 transition-colors flex items-center gap-2">
-                <MessageSquare className="w-4 h-4" /> Nhắn tin lớp
+                <MessageSquare className="w-4 h-4" /> Class Message
               </button>
             </div>
           </div>

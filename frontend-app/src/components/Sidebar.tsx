@@ -14,7 +14,7 @@ import { useAuth } from '../context/AuthContext';
 const navItems = [
   { icon: Home, label: 'Dashboard', path: '/teacher-dashboard' },
   { icon: BookOpen, label: 'Courses', path: '/class-management' },
-  { icon: Map, label: '3D Map', path: '/3d-map' },
+  { icon: Map, label: 'Resource', path: '/3d-map' },
   { icon: ClipboardList, label: 'Assignments', path: '/assignments' },
   { icon: Users, label: 'Student', path: '/student' },
   { icon: User, label: 'Teacher Profile', path: '/teacher' },

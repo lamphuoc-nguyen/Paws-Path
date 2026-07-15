@@ -149,14 +149,14 @@ export const teacherService = {
   getStudentsInClass: async (classId: string): Promise<SchoolStudent[]> => {
     const response = await api.get(`/teacher/classes/${classId}/students`);
     const raw: any[] = response.data.data || response.data;
-    // Map nested backend entity to flat frontend interface
+    // Map flat DTO to frontend interface
     return raw.map((item: any) => ({
-      id: item.student?.id ?? item.id,
-      fullName: item.student?.profile?.fullName ?? item.student?.email ?? item.fullName ?? 'Unknown',
-      username: item.student?.username ?? item.username ?? '',
-      birthYear: item.student?.profile?.birthYear ?? item.birthYear,
+      id: item.id,
+      fullName: item.fullName ?? 'Unknown',
+      username: item.username ?? '',
+      birthYear: item.birthYear,
       status: item.status ?? 'PENDING',
-      grade: item.schoolClass?.grade ?? item.grade,
+      grade: item.grade,
       progress: item.progress ?? 0,
       recentActivity: item.recentActivity,
     }));

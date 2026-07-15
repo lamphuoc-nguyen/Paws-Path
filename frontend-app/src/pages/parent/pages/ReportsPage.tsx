@@ -18,6 +18,7 @@ type ReportsPageProps = {
     activities: SchoolActivity[];
     badges: BadgeItem[];
     onUpgrade: (studentId: string) => void;
+    onGoToChildren?: () => void;
 };
 
 export default function ReportsPage({
@@ -26,7 +27,17 @@ export default function ReportsPage({
     activities,
     badges,
     onUpgrade,
+    onGoToChildren,
 }: ReportsPageProps) {
+    if (!student) {
+        return (
+            <section className="mt-14 rounded-[44px] bg-gradient-to-b from-[#1D5DE8] to-[#3DA8FF] p-10 text-center text-white">
+                <h2 className="text-[28px] font-extrabold">No students found</h2>
+                <p className="mt-4 text-[18px]">Please add or link a student in the Children tab to view reports.</p>
+            </section>
+        );
+    }
+
     const studentDiary = diary.filter((item) => item.studentId === student.id);
 
     const studentActivities = activities.filter(
@@ -36,7 +47,7 @@ export default function ReportsPage({
     return (
         <section className="mt-14 rounded-[44px] bg-gradient-to-b from-[#1D5DE8] to-[#3DA8FF] p-6">
             <div className="mb-6 flex items-center gap-8 rounded-full bg-[#1D5DE8] px-10 py-5 text-white">
-                <span className="text-[26px] font-extrabold">HỒ SƠ</span>
+                <span className="text-[26px] font-extrabold">PROFILE</span>
 
                 <span className="rounded-full bg-white px-8 py-2 text-[24px] font-extrabold text-[#002DAC]">
                     {student.name.toUpperCase()}
@@ -54,18 +65,22 @@ export default function ReportsPage({
                     </h2>
 
                     <div className="mt-6 space-y-5 text-[18px] text-black">
-                        {studentDiary.map((item) => (
-                            <DiaryItem key={item.id} time={item.time}>
-                                {item.content}
-                            </DiaryItem>
-                        ))}
+                        {studentDiary.length > 0 ? (
+                            studentDiary.map((item) => (
+                                <DiaryItem key={item.id} time={item.time}>
+                                    {item.content}
+                                </DiaryItem>
+                            ))
+                        ) : (
+                            <p className="text-[16px] text-[#5A5A5A] italic">No travel diary entries found. Start a journey to see updates here.</p>
+                        )}
                     </div>
                 </div>
 
                 <div>
                     <div className="mb-6 flex items-center justify-between px-4">
                         <h2 className="text-[28px] font-extrabold text-white">
-                            THÔNG BÁO TỪ NHÀ TRƯỜNG
+                            SCHOOL ANNOUNCEMENTS
                         </h2>
 
                         {student.subscription === "free" && (
@@ -74,7 +89,7 @@ export default function ReportsPage({
                                 onClick={() => onUpgrade(student.id)}
                                 className="rounded-full bg-[#C2FE47] px-8 py-2 text-[16px] text-black"
                             >
-                                Mua Premium
+                                Buy Premium
                             </button>
                         )}
                     </div>
@@ -84,14 +99,29 @@ export default function ReportsPage({
                             RECENT ACTIVITIES
                         </h3>
 
-                        {studentActivities.map((activity) => (
-                            <ActivityItem
-                                key={activity.id}
-                                icon={<ActivityIcon type={activity.type} />}
-                                text={activity.text}
-                                time={activity.time}
-                            />
-                        ))}
+                        {studentActivities.length > 0 ? (
+                            studentActivities.map((activity) => (
+                                <ActivityItem
+                                    key={activity.id}
+                                    icon={<ActivityIcon type={activity.type} />}
+                                    text={activity.text}
+                                    time={activity.time}
+                                />
+                            ))
+                        ) : (
+                            <div className="mt-6 text-center">
+                                <p className="mb-5 text-[16px] text-[#5A5A5A] italic">No recent activities. This student might not be linked to a school class yet.</p>
+                                {onGoToChildren && (
+                                    <button
+                                        type="button"
+                                        onClick={onGoToChildren}
+                                        className="rounded-full bg-gradient-to-r from-[#3EA7FE] to-[#1455E2] px-6 py-2 text-white shadow-md transition-transform hover:scale-105"
+                                    >
+                                        Link Student to School
+                                    </button>
+                                )}
+                            </div>
+                        )}
                     </div>
                 </div>
 
@@ -100,15 +130,24 @@ export default function ReportsPage({
                         Collected badges
                     </h3>
 
-                    <div className="mt-8 flex items-center gap-10">
-                        {badges.map((badge) => (
-                            <BadgeIcon
-                                key={badge.id}
-                                label={badge.label}
-                                tone={badge.tone}
-                                unlocked={badge.unlocked}
-                            />
-                        ))}
+                    <div className="mt-8 flex flex-wrap items-center gap-10">
+                        {badges && badges.length > 0 ? (
+                            badges.map((badge) => (
+                                <BadgeIcon
+                                    key={badge.id}
+                                    label={badge.label}
+                                    tone={badge.tone}
+                                    unlocked={badge.unlocked}
+                                />
+                            ))
+                        ) : (
+                            <>
+                                <BadgeIcon label="First Lesson" tone="locked" unlocked={false} />
+                                <BadgeIcon label="Quick Learner" tone="locked" unlocked={false} />
+                                <BadgeIcon label="Perfect Score" tone="locked" unlocked={false} />
+                                <BadgeIcon label="7-Day Streak" tone="locked" unlocked={false} />
+                            </>
+                        )}
                     </div>
                 </div>
 
@@ -118,7 +157,7 @@ export default function ReportsPage({
                     </h3>
 
                     <p className="mt-4 text-[16px] text-[#5A5A5A]">
-                        ● Xếp loại: {student.reportScore >= 80 ? "Tốt" : "Khá"}
+                        ● Rating: {student.reportScore >= 80 ? "Good" : "Fair"}
                     </p>
 
                     <div className="mt-3 text-[48px] font-extrabold text-black">
@@ -133,8 +172,12 @@ export default function ReportsPage({
                     </div>
 
                     <p className="mt-3 text-[16px] text-[#5A5A5A]">
-                        12/26 bài học hoàn thành
+                        {student.reportScore > 0 ? "12/26" : "0/26"} lessons completed
                     </p>
+
+                    <button className="mt-8 w-full rounded-full bg-[#E64AF2] px-8 py-3 text-[18px] font-bold text-white shadow-md transition-transform hover:scale-105">
+                        View AI Report
+                    </button>
                 </div>
             </div>
         </section>

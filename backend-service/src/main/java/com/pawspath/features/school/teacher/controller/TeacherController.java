@@ -3,6 +3,7 @@ package com.pawspath.features.school.teacher.controller;
 import com.pawspath.features.school.teacher.dto.AttendanceSubmitRequest;
 import com.pawspath.features.school.session.dto.ClassSessionDto;
 import com.pawspath.features.school.teacher.dto.FeedbackSendRequest;
+import com.pawspath.features.school.teacher.dto.TeacherStudentDto;
 import com.pawspath.features.school.teacher.dto.HomeworkCreateRequest;
 import com.pawspath.features.school.common.entity.Homework;
 import com.pawspath.features.school.common.entity.HomeworkSubmission;
@@ -57,7 +58,7 @@ public class TeacherController {
     }
 
     @GetMapping("/classes/{classId}/students")
-    public ResponseEntity<List<SchoolStudent>> getStudentsInClass(
+    public ResponseEntity<List<TeacherStudentDto>> getStudentsInClass(
             @PathVariable UUID classId,
             @AuthenticationPrincipal User currentUser) {
         return ResponseEntity.ok(teacherService.getStudentsInClass(currentUser.getId(), classId));

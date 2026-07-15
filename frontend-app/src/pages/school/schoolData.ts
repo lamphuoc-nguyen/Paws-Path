@@ -140,6 +140,7 @@ export const defaultSchoolDashboardData: SchoolDashboardData = {
         {
             id: "student-001",
             name: "Nguyen Cong Son",
+            username: "sonnc",
             className: "6A",
             linkedParent: "Hoang Cuc Phuong",
             recentActivity: "2 hours ago",
@@ -148,6 +149,7 @@ export const defaultSchoolDashboardData: SchoolDashboardData = {
         {
             id: "student-002",
             name: "Ngo Trong Phuc",
+            username: "phucnt",
             className: "7A",
             linkedParent: "Le Thi Bich Loan",
             recentActivity: "Yesterday",
@@ -156,6 +158,7 @@ export const defaultSchoolDashboardData: SchoolDashboardData = {
         {
             id: "student-003",
             name: "Vo Quoc Gia Bao",
+            username: "baovqg",
             className: "8A",
             linkedParent: "Phan Mai Chi",
             recentActivity: "5 days ago",
@@ -164,6 +167,7 @@ export const defaultSchoolDashboardData: SchoolDashboardData = {
         {
             id: "student-004",
             name: "Nguyen Tuan Minh",
+            username: "minhnt",
             className: "8B",
             linkedParent: "Truong Tung Chinh",
             recentActivity: "3 days ago",
@@ -172,6 +176,7 @@ export const defaultSchoolDashboardData: SchoolDashboardData = {
         {
             id: "student-005",
             name: "Mai Quang Tuyen",
+            username: "tuyenmq",
             className: "9A",
             linkedParent: "Nguyen Ngoc My Ha",
             recentActivity: "1 day ago",

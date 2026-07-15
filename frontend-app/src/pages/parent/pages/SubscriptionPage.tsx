@@ -21,7 +21,7 @@ type SubscriptionPageProps = {
     view: SubscriptionView;
     students: ParentStudent[];
     plans: Plan[];
-    selectedStudent: ParentStudent;
+    selectedStudent?: ParentStudent;
     selectedPlan?: Plan;
     selectedPlanId: Exclude<PlanId, "free">;
     setView: (view: SubscriptionView) => void;
@@ -46,7 +46,7 @@ export default function SubscriptionPage({
     if (view === "payment-month" || view === "payment-year") {
         return (
             <PaymentPage
-                selectedStudent={selectedStudent}
+                selectedStudent={selectedStudent!}
                 selectedPlan={selectedPlan}
                 selectedPlanId={selectedPlanId}
                 onConfirmPayment={onConfirmPayment}
@@ -58,7 +58,7 @@ export default function SubscriptionPage({
     if (view === "success-month" || view === "success-year") {
         return (
             <PaymentSuccessPage
-                selectedStudent={selectedStudent}
+                selectedStudent={selectedStudent!}
                 selectedPlan={selectedPlan}
                 selectedPlanId={selectedPlanId}
                 onBack={() => setView("plans")}
@@ -107,6 +107,7 @@ function SubscriptionPlansPage({
                         title="Account needs upgrading"
                         avatar={freeStudent.avatarText}
                         name={freeStudent.name}
+                        username={freeStudent.username}
                         premium={false}
                         onBuy={() => onStartPayment(freeStudent.id, "monthly")}
                     />
@@ -141,8 +142,9 @@ function SubscriptionPlansPage({
                                 if (plan.id === "monthly" || plan.id === "yearly") {
                                     const student =
                                         freeStudent ?? students[0];
-
-                                    onStartPayment(student.id, plan.id);
+                                    if (student) {
+                                        onStartPayment(student.id, plan.id);
+                                    }
                                 }
                             }}
                         />
@@ -203,7 +205,7 @@ function PaymentPage({
             });
         } catch (err) {
             setError(
-                err instanceof Error ? err.message : "Thanh toán thất bại."
+                err instanceof Error ? err.message : "Payment failed."
             );
         } finally {
             setSubmitting(false);

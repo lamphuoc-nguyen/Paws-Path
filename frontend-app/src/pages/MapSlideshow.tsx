@@ -122,7 +122,7 @@ const MapSlideshow = () => {
                   <div className="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center">
                     <Globe className="w-6 h-6 text-purple-600" />
                   </div>
-                  3D Map – Slideshow Mode
+                  Resource – Slideshow Mode
                 </h1>
                 <p className="text-slate-500 font-medium">Interactive geography lessons with guided 3D globe presentations</p>
               </div>
@@ -327,11 +327,12 @@ const MapSlideshow = () => {
             </div>
           </div>
 
-          {/* Footer */}
-          <footer className="mt-8 text-center text-sm text-white bg-[#0F1235] py-3 rounded-b-2xl">
-            © 2026 Paws-Path. All rights reserved.
-          </footer>
         </div>
+
+        {/* Footer */}
+        <footer className="bg-[#0F1235] text-center py-4 mt-auto">
+          <p className="text-xs text-slate-400">© 2026 Paws-Path. All rights reserved.</p>
+        </footer>
       </main>
     </div>
   );

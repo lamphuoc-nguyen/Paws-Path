@@ -9,6 +9,7 @@ import com.pawspath.features.school.session.dto.*;
 import com.pawspath.features.school.common.entity.*;
 import com.pawspath.features.school.common.repository.*;
 import com.pawspath.features.user.entity.UserProfile;
+import com.pawspath.features.user.repository.StudentProfileRepository;
 import com.pawspath.features.user.service.UserService;
 import com.pawspath.features.user.dto.StudentCreateRequest;
 import com.pawspath.features.user.dto.StudentResponse;
@@ -36,6 +37,7 @@ public class SchoolAdminService {
     private final HomeworkRepository homeworkRepository;
     private final HomeworkSubmissionRepository homeworkSubmissionRepository;
     private final UserRepository userRepository;
+    private final StudentProfileRepository studentProfileRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserService userService;
 
@@ -121,9 +123,14 @@ public class SchoolAdminService {
         // 6. Students
         List<SchoolAdminDashboardDto.SchoolStudentDto> studentDtos = students.stream().map(s -> {
             User stu = s.getStudent();
+            String profileName = studentProfileRepository.findById(stu.getId())
+                                    .map(com.pawspath.features.user.entity.StudentProfile::getFullName)
+                                    .orElse(null);
+            String fullName = profileName != null ? profileName : stu.getUsername();
             return SchoolAdminDashboardDto.SchoolStudentDto.builder()
                     .id(stu.getId())
-                    .name(stu.getUsername())
+                    .name(fullName)
+                    .username(stu.getUsername())
                     .className(s.getSchoolClass() != null ? s.getSchoolClass().getName() : "None")
                     .linkedParent(stu.getManagedByType() != null && stu.getManagedByType().equals("PARENT") ? "Linked" : "No Parent")
                     .recentActivity("Active today")

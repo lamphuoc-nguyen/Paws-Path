@@ -60,9 +60,9 @@ export default function TeacherManagementPage({
             });
 
             setShowAddForm(false);
-            setMessage("Thêm giáo viên thành công.");
+            setMessage("Teacher added successfully.");
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Thêm giáo viên thất bại.");
+            setError(err instanceof Error ? err.message : "Failed to add teacher.");
         }
     }
 
@@ -75,9 +75,9 @@ export default function TeacherManagementPage({
 
         try {
             await onUpdateTeacherStatus(teacher.id, nextStatus);
-            setMessage("Cập nhật trạng thái giáo viên thành công.");
+            setMessage("Teacher status updated successfully.");
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Cập nhật thất bại.");
+            setError(err instanceof Error ? err.message : "Update failed.");
         }
     }
 

@@ -21,6 +21,7 @@ export type ParentStudent = {
     id: string;
     avatarText: string;
     name: string;
+    username?: string;
     linkedDate: string;
     subscription: "free" | "premium";
     statusTitle: string;

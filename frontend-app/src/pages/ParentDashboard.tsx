@@ -50,6 +50,10 @@ export default function ParentDashboard() {
         try {
             const data = await parentService.getDashboard();
             setDashboard(data);
+
+            if (data.students.length > 0 && !data.students.find(s => s.id === selectedStudentId)) {
+                setSelectedStudentId(data.students[0].id);
+            }
         } finally {
             setLoading(false);
         }
@@ -77,9 +81,20 @@ export default function ParentDashboard() {
         setActiveTab("reports");
     }
 
-    async function handleLinkStudent(inviteCode: string) {
-        const data = await parentService.linkStudent(inviteCode);
+    async function handleLinkStudent(username: string, inviteCode: string) {
+        const data = await parentService.linkStudent(username, inviteCode);
         setDashboard(data);
+        if (data.students.length > 0 && !data.students.find(s => s.id === selectedStudentId)) {
+            setSelectedStudentId(data.students[data.students.length - 1].id);
+        }
+    }
+
+    async function handleCreateStudent(fullName: string, birthYear: number, username?: string) {
+        const data = await parentService.createStudent(fullName, birthYear, username);
+        setDashboard(data);
+        if (data.students.length > 0 && !data.students.find(s => s.id === selectedStudentId)) {
+            setSelectedStudentId(data.students[data.students.length - 1].id);
+        }
     }
 
     async function handleUnlinkStudent(studentId: string) {
@@ -173,6 +188,7 @@ export default function ParentDashboard() {
                         onUpgrade={openSubscription}
                         onViewReport={openReport}
                         onLinkStudent={handleLinkStudent}
+                        onCreateStudent={handleCreateStudent}
                     />
                 )}
 
