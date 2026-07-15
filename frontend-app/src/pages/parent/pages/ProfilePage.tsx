@@ -65,10 +65,10 @@ export default function ProfilePage({
 
         try {
             await onSaveProfile(profileForm);
-            setMessage("Cập nhật thông tin thành công.");
+            setMessage("Profile updated successfully.");
         } catch (err) {
             setError(
-                err instanceof Error ? err.message : "Cập nhật thất bại."
+                err instanceof Error ? err.message : "Update failed."
             );
         }
     }
@@ -86,10 +86,10 @@ export default function ProfilePage({
                 confirmPassword: "",
             });
 
-            setMessage("Đổi mật khẩu thành công.");
+            setMessage("Password changed successfully.");
         } catch (err) {
             setError(
-                err instanceof Error ? err.message : "Đổi mật khẩu thất bại."
+                err instanceof Error ? err.message : "Failed to change password."
             );
         }
     }
@@ -109,7 +109,7 @@ export default function ProfilePage({
 
     async function handleUnlinkStudent(studentId: string) {
         const confirmed = window.confirm(
-            "Bạn có chắc muốn hủy liên kết học sinh này?"
+            "Are you sure you want to unlink this student?"
         );
 
         if (!confirmed) return;
@@ -119,10 +119,10 @@ export default function ProfilePage({
 
         try {
             await onUnlinkStudent(studentId);
-            setMessage("Đã hủy liên kết học sinh.");
+            setMessage("Student unlinked successfully.");
         } catch (err) {
             setError(
-                err instanceof Error ? err.message : "Hủy liên kết thất bại."
+                err instanceof Error ? err.message : "Failed to unlink student."
             );
         }
     }

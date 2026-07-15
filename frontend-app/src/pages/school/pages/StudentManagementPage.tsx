@@ -96,10 +96,10 @@ export default function StudentManagementPage({
             });
 
             setShowAddForm(false);
-            setMessage(`Thêm học sinh thành công! Username: ${res.student.username}, Password: ${res.student.temporaryPassword}`);
+            setMessage(`Student added successfully! Username: ${res.student.username}, Password: ${res.student.temporaryPassword}`);
         } catch (err) {
             setError(
-                err instanceof Error ? err.message : "Thêm học sinh thất bại."
+                err instanceof Error ? err.message : "Failed to add student."
             );
         }
     }
@@ -234,6 +234,7 @@ export default function StudentManagementPage({
                     <thead>
                         <tr className="font-extrabold">
                             <th>FULL NAME</th>
+                            <th>USERNAME</th>
                             <th>CLASS</th>
                             <th>LINKED PARENTS</th>
                             <th>RECENT ACTIVITY</th>
@@ -245,6 +246,7 @@ export default function StudentManagementPage({
                         {filteredStudents.map((student) => (
                             <tr key={student.id} className="h-[40px]">
                                 <td>{student.name}</td>
+                                <td className="text-gray-500">{student.username}</td>
                                 <td>{student.className}</td>
                                 <td>{student.linkedParent}</td>
                                 <td>{student.recentActivity}</td>

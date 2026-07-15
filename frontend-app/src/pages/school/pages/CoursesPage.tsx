@@ -63,7 +63,7 @@ export default function CoursesPage({
             await onCreateClass(form);
             setCourseView("create-step-3");
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Tạo lớp thất bại.");
+            setError(err instanceof Error ? err.message : "Failed to create class.");
         } finally {
             setCreating(false);
         }

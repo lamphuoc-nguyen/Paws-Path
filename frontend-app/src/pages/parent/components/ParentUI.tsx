@@ -53,10 +53,12 @@ export function StudentFollowCard({
     subscription,
     onUpgrade,
     onViewReport,
+    username,
 }: {
     statusTitle: string;
     avatar: string;
     name: string;
+    username?: string;
     subscription: "free" | "premium";
     onUpgrade?: () => void;
     onViewReport?: () => void;
@@ -75,9 +77,14 @@ export function StudentFollowCard({
             <div className="mt-5 flex items-center gap-5">
                 <Avatar label={avatar} color={premium ? "pink" : "blue"} />
 
-                <h4 className="text-[26px] font-extrabold text-[#002DAC]">
-                    {name}
-                </h4>
+                <div>
+                    <h4 className="text-[26px] font-extrabold text-[#002DAC]">
+                        {name}
+                    </h4>
+                    {username && (
+                        <p className="text-[16px] text-gray-500">@{username}</p>
+                    )}
+                </div>
 
                 <div className="ml-auto flex items-center gap-4">
                     <Pill tone={premium ? "premium" : "free"}>
@@ -125,10 +132,12 @@ export function PremiumStudentCard({
     name,
     premium,
     onBuy,
+    username,
 }: {
     title: string;
     avatar: string;
     name: string;
+    username?: string;
     premium: boolean;
     onBuy?: () => void;
 }) {
@@ -142,6 +151,9 @@ export function PremiumStudentCard({
 
                     <div>
                         <h4 className="text-[28px] font-extrabold">{name}</h4>
+                        {username && (
+                            <p className="text-[16px] text-white/80">@{username}</p>
+                        )}
                         <p className="text-[16px]">Role: Student</p>
                     </div>
 
@@ -162,7 +174,7 @@ export function PremiumStudentCard({
                                 onClick={onBuy}
                                 className="rounded-full bg-[#C2FE47] px-8 py-2 text-[18px] text-black"
                             >
-                                Mua Premium
+                                Buy Premium
                             </button>
                         )}
                     </div>

@@ -44,10 +44,10 @@ export default function SchoolProfilePage({
 
         try {
             await onSaveProfile(form);
-            setMessage("Cập nhật thông tin trường thành công.");
+            setMessage("School profile updated successfully.");
         } catch (err) {
             setError(
-                err instanceof Error ? err.message : "Cập nhật thất bại."
+                err instanceof Error ? err.message : "Update failed."
             );
         }
     }
@@ -58,17 +58,17 @@ export default function SchoolProfilePage({
 
         try {
             await onToggleAutoRenewal(!billing.autoRenewal);
-            setMessage("Cập nhật Auto-Renewal thành công.");
+            setMessage("Auto-Renewal updated successfully.");
         } catch (err) {
             setError(
-                err instanceof Error ? err.message : "Cập nhật thất bại."
+                err instanceof Error ? err.message : "Update failed."
             );
         }
     }
 
     async function handleRemoveAdmin(admin: SchoolAdmin) {
         const confirmed = window.confirm(
-            `Bạn có chắc muốn xóa quyền truy cập của ${admin.fullName}?`
+            `Are you sure you want to remove access for ${admin.fullName}?`
         );
 
         if (!confirmed) return;
@@ -78,10 +78,10 @@ export default function SchoolProfilePage({
 
         try {
             await onRemoveAdmin(admin.id);
-            setMessage("Đã xóa quyền truy cập admin.");
+            setMessage("Admin access removed.");
         } catch (err) {
             setError(
-                err instanceof Error ? err.message : "Xóa admin thất bại."
+                err instanceof Error ? err.message : "Failed to remove admin."
             );
         }
     }

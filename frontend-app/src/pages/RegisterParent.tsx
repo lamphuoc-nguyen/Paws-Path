@@ -87,7 +87,7 @@ export default function RegisterParent() {
       });
       navigate(roleRedirectMap[user.role] || "/dashboard/parent");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Đăng ký thất bại");
+      setError(err instanceof Error ? err.message : "Registration failed");
     } finally {
       setSubmitting(false);
     }

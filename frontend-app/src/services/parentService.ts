@@ -1,3 +1,4 @@
+import apiClient from "./apiClient";
 import { defaultParentDashboardData } from "../pages/parent/parentMockData";
 import type {
     ChangePasswordPayload,
@@ -5,9 +6,10 @@ import type {
     ParentDashboardData,
     ParentProfile,
     PaymentPayload,
+    ParentStudent,
 } from "../pages/parent/parentTypes";
 
-const STORAGE_KEY = "pawpaths_parent_dashboard_mock";
+const STORAGE_KEY = "pawpaths_parent_dashboard_mock_v3";
 const MOCK_PASSWORD = "123456";
 
 function delay(ms = 350) {
@@ -42,49 +44,112 @@ function writeData(data: ParentDashboardData) {
 
 export const parentService = {
     async getDashboard(): Promise<ParentDashboardData> {
-        await delay();
-        return readData();
+        const mockData = readData();
+
+        try {
+            const [profileRes, studentsRes, plansRes] = await Promise.all([
+                apiClient.get("/users/me"),
+                apiClient.get("/users/students"),
+                apiClient.get("/subscriptions/plans").catch(() => ({ data: { data: [] } })),
+            ]);
+
+            const profile = profileRes.data?.data;
+            const students = studentsRes.data?.data || [];
+            const plans = plansRes.data?.data || [];
+
+            const mappedProfile: ParentProfile = {
+                id: profile.id || mockData.profile.id,
+                fullName: profile.fullName || mockData.profile.fullName,
+                email: profile.email || mockData.profile.email,
+                phone: profile.phone || mockData.profile.phone,
+                avatarText: profile.fullName ? profile.fullName.charAt(0).toUpperCase() : mockData.profile.avatarText,
+            };
+
+            const mappedStudents: ParentStudent[] = students.map((s: any) => {
+                const existingMockStudent = mockData.students.find((ms) => ms.id === s.id);
+                
+                const isFree = !s.subscriptionCode || s.subscriptionCode === "FREE";
+
+                return {
+                    id: s.id,
+                    avatarText: s.fullName ? s.fullName.charAt(0).toUpperCase() : "S",
+                    name: s.fullName || s.username,
+                    username: s.username,
+                    linkedDate: existingMockStudent?.linkedDate || "N/A",
+                    subscription: isFree ? "free" : "premium",
+                    statusTitle: isFree ? "Account needs upgrading" : "Premium Plan Active",
+                    role: "Student",
+                    reportScore: existingMockStudent?.reportScore || 0,
+                };
+            });
+
+            let mappedPlans = mockData.plans;
+            if (plans.length > 0) {
+                mappedPlans = plans.map((p: any) => {
+                    let planId = "free";
+                    let period = undefined;
+                    let isPopular = false;
+                    let isGradient = false;
+
+                    if (p.code === "PREMIUM_MONTHLY") { planId = "monthly"; period = "/tháng"; isGradient = true; }
+                    if (p.code === "PREMIUM_YEARLY") { planId = "yearly"; period = "/năm"; isPopular = true; isGradient = true; }
+
+                    return {
+                        id: planId,
+                        title: p.name,
+                        price: p.price == 0 ? "Free" : p.price.toLocaleString("vi-VN") + "đ",
+                        period: period,
+                        desc: p.description || "",
+                        button: p.price == 0 ? "Start Now" : "Upgrade Now",
+                        popular: isPopular,
+                        gradient: isGradient
+                    };
+                });
+            }
+
+            const dashboardData: ParentDashboardData = {
+                profile: mappedProfile,
+                students: mappedStudents,
+                diary: mockData.diary,
+                activities: mockData.activities,
+                badges: mockData.badges,
+                plans: mappedPlans,
+                notifications: mockData.notifications,
+            };
+            
+            // Write back merged students to mockData so that offline operations work
+            const updatedMockData = {
+                ...mockData,
+                students: dashboardData.students
+            };
+            writeData(updatedMockData);
+
+            return dashboardData;
+        } catch (error) {
+            console.error("Failed to fetch dashboard data from API, using mock.", error);
+            return mockData;
+        }
     },
 
-    async linkStudent(inviteCode: string): Promise<ParentDashboardData> {
-        await delay();
-
-        const code = inviteCode.trim().toUpperCase();
-
-        if (!code) {
-            throw new Error("Vui lòng nhập invite code.");
+    async linkStudent(username: string, verificationCode: string): Promise<ParentDashboardData> {
+        if (!username.trim() || !verificationCode.trim()) {
+            throw new Error("Please enter both username and verification code.");
         }
+        await apiClient.post("/users/links", { username, verificationCode });
+        return this.getDashboard();
+    },
 
-        if (code !== "PP-6D-034" && code !== "PP-8C-999") {
-            throw new Error("Invite code không hợp lệ.");
+    async createStudent(fullName: string, birthYear: number, username?: string): Promise<ParentDashboardData> {
+        if (!fullName.trim() || !birthYear) {
+            throw new Error("Please enter both full name and birth year.");
         }
-
-        const data = readData();
-
-        const existed = data.students.some((student) => student.id === "student-d");
-
-        if (existed) {
-            throw new Error("Học sinh này đã được liên kết.");
-        }
-
-        data.students.push({
-            id: "student-d",
-            avatarText: "D",
-            name: "Nguyen Van D",
-            linkedDate: "20/07/2026",
-            subscription: "free",
-            statusTitle: "Account needs upgrading",
-            role: "Student",
-            reportScore: 34,
-        });
-
-        writeData(data);
-        return data;
+        await apiClient.post("/users/students", { fullName, birthYear, username });
+        return this.getDashboard();
     },
 
     async unlinkStudent(studentId: string): Promise<ParentDashboardData> {
+        // Fallback to mock since API does not support unlink yet
         await delay();
-
         const data = readData();
 
         data.students = data.students.filter((student) => student.id !== studentId);
@@ -94,72 +159,66 @@ export const parentService = {
         );
 
         writeData(data);
-        return data;
+        return this.getDashboard(); // Get latest from backend too
     },
 
     async purchasePlan(payload: PaymentPayload): Promise<ParentDashboardData> {
-        await delay(600);
-
         if (!payload.cardNumber.trim()) {
-            throw new Error("Vui lòng nhập số thẻ.");
+            throw new Error("Please enter card number.");
         }
 
         if (!payload.expiryDate.trim()) {
-            throw new Error("Vui lòng nhập ngày hết hạn.");
+            throw new Error("Please enter expiry date.");
         }
 
         if (!payload.cvv.trim()) {
-            throw new Error("Vui lòng nhập CVV.");
+            throw new Error("Please enter CVV.");
         }
 
-        const data = readData();
+        await apiClient.post("/subscriptions/purchase", {
+            studentId: payload.studentId,
+            planId: payload.planId,
+            cardNumber: payload.cardNumber,
+            expiryDate: payload.expiryDate,
+            cvv: payload.cvv,
+            cardholderName: payload.cardholderName,
+            invoiceEmail: payload.invoiceEmail,
+        });
 
-        const student = data.students.find(
-            (item) => item.id === payload.studentId
-        );
-
-        if (!student) {
-            throw new Error("Không tìm thấy học sinh.");
-        }
-
-        student.subscription = "premium";
-        student.statusTitle = "Account has been upgraded.";
-
-        writeData(data);
-        return data;
+        return this.getDashboard(); // Get latest from backend
     },
 
     async saveProfile(profile: ParentProfile): Promise<ParentDashboardData> {
         await delay();
 
         if (!profile.fullName.trim()) {
-            throw new Error("Tên không được để trống.");
+            throw new Error("Name cannot be empty.");
         }
 
         if (!profile.email.trim()) {
-            throw new Error("Email không được để trống.");
+            throw new Error("Email cannot be empty.");
         }
 
         const data = readData();
         data.profile = profile;
 
         writeData(data);
-        return data;
+        return this.getDashboard();
     },
 
     async changePassword(payload: ChangePasswordPayload): Promise<void> {
         await delay();
 
         if (payload.currentPassword !== MOCK_PASSWORD) {
-            throw new Error("Mật khẩu hiện tại không đúng.");
+            throw new Error("Current password is not correct.");
         }
 
         if (payload.newPassword.length < 6) {
-            throw new Error("Mật khẩu mới phải có ít nhất 6 ký tự.");
+            throw new Error("New password must be at least 6 characters long.");
         }
 
         if (payload.newPassword !== payload.confirmPassword) {
-            throw new Error("Mật khẩu xác nhận không khớp.");
+            throw new Error("Confirm password does not match.");
         }
     },
 
@@ -172,7 +231,7 @@ export const parentService = {
         data.notifications = notifications;
 
         writeData(data);
-        return data;
+        return this.getDashboard();
     },
 
     async resetMockData(): Promise<ParentDashboardData> {
@@ -181,6 +240,6 @@ export const parentService = {
         const data = clone(defaultParentDashboardData);
         writeData(data);
 
-        return data;
+        return this.getDashboard();
     },
 };

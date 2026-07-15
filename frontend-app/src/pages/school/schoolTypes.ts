@@ -38,6 +38,7 @@ export type SchoolTeacher = {
 export type SchoolStudent = {
     id: string;
     name: string;
+    username: string;
     className: string;
     linkedParent: string;
     recentActivity: string;

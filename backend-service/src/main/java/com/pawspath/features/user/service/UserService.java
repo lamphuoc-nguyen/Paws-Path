@@ -12,6 +12,7 @@ import com.pawspath.features.user.entity.ParentStudentLink;
 import com.pawspath.features.user.entity.StudentProfile;
 import com.pawspath.features.user.repository.ParentStudentLinkRepository;
 import com.pawspath.features.user.repository.StudentProfileRepository;
+import com.pawspath.features.subscription.service.SubscriptionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -31,6 +32,7 @@ public class UserService {
     private final StudentProfileRepository studentProfileRepository;
     private final ParentStudentLinkRepository parentStudentLinkRepository;
     private final PasswordEncoder passwordEncoder;
+    private final SubscriptionService subscriptionService;
 
     /** Số con tối đa một Parent được quản lý. */
     private static final int MAX_CHILDREN_PER_PARENT = 5;
@@ -45,17 +47,25 @@ public class UserService {
      */
     @Transactional
     public StudentResponse createStudent(StudentCreateRequest req, String createdByIdentifier) {
-        // Generate username từ họ tên (loại bỏ dấu tiếng Việt)
-        String base = req.getFullName().toLowerCase()
-                .replaceAll("[àáạảãâầấậẩẫăằắặẳẵ]", "a")
-                .replaceAll("[èéẹẻẽêềếệểễ]", "e")
-                .replaceAll("[ìíịỉĩ]", "i")
-                .replaceAll("[òóọỏõôồốộổỗơờớợởỡ]", "o")
-                .replaceAll("[ùúụủũưừứựửữ]", "u")
-                .replaceAll("[ỳýỵỷỹ]", "y")
-                .replaceAll("[đ]", "d")
-                .replaceAll("\\s+", ".");
-        String username    = base + "." + (int) (Math.random() * 9000 + 1000);
+        String username;
+        if (req.getUsername() != null && !req.getUsername().isBlank()) {
+            username = req.getUsername().trim();
+            if (userRepository.findByUsername(username).isPresent()) {
+                throw new AppException(HttpStatus.CONFLICT, "USERNAME_EXISTS", "Username đã tồn tại, vui lòng chọn tên đăng nhập khác.");
+            }
+        } else {
+            // Generate username từ họ tên (loại bỏ dấu tiếng Việt)
+            String base = req.getFullName().toLowerCase()
+                    .replaceAll("[àáạảãâầấậẩẫăằắặẳẵ]", "a")
+                    .replaceAll("[èéẹẻẽêềếệểễ]", "e")
+                    .replaceAll("[ìíịỉĩ]", "i")
+                    .replaceAll("[òóọỏõôồốộổỗơờớợởỡ]", "o")
+                    .replaceAll("[ùúụủũưừứựửữ]", "u")
+                    .replaceAll("[ỳýỵỷỹ]", "y")
+                    .replaceAll("[đ]", "d")
+                    .replaceAll("\\s+", ".");
+            username = base + "." + (int) (Math.random() * 9000 + 1000);
+        }
         String tempPassword = "Student123@";
 
         User student = new User();
@@ -131,6 +141,9 @@ public class UserService {
             link.setCreatedAt(LocalDateTime.now());
             parentStudentLinkRepository.save(link);
         }
+
+        // Gán gói FREE mặc định
+        subscriptionService.assignDefaultFreePlan(student.getId());
 
         StudentResponse r = new StudentResponse();
         r.setId(student.getId());
@@ -271,6 +284,7 @@ public class UserService {
                 r.setFullName(p.getFullName());
                 r.setBirthYear(p.getBirthYear());
             });
+            r.setSubscriptionCode(subscriptionService.getActiveSubscriptionCodeForUser(link.getStudentId()));
             r.setTemporaryPassword(null); // không trả password khi list
             return r;
         }).toList();

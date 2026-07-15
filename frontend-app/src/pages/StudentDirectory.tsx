@@ -29,7 +29,7 @@ const StudentDirectory = () => {
         const seen = new Set<string>();
         setStudents(all.filter(s => { if (seen.has(s.id)) return false; seen.add(s.id); return true; }));
       } catch (e) {
-        setError('Không thể tải danh sách học sinh.');
+        setError('Failed to load students.');
       } finally {
         setLoading(false);
       }
@@ -181,7 +181,7 @@ const StudentDirectory = () => {
                           </div>
                         </td>
                         <td className="px-6 py-5">
-                          <span className="px-3 py-1 bg-purple-50 text-purple-700 rounded-full text-sm font-medium">Khối {s.grade}</span>
+                          <span className="px-3 py-1 bg-purple-50 text-purple-700 rounded-full text-sm font-medium">Grade {s.grade}</span>
                         </td>
                         <td className="px-6 py-5">
                           <div className="flex items-center gap-3 min-w-[180px]">
@@ -200,7 +200,7 @@ const StudentDirectory = () => {
                             {status}
                           </span>
                         </td>
-                        <td className="px-6 py-5 text-sm text-slate-500">{s.recentActivity ?? 'Chưa có'}</td>
+                        <td className="px-6 py-5 text-sm text-slate-500">{s.recentActivity ?? 'None'}</td>
                         <td className="px-6 py-5">
                           <div className="flex items-center gap-2">
                             <button className="p-2 text-slate-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors" title="View details">
@@ -234,7 +234,7 @@ const StudentDirectory = () => {
             {/* Table Footer */}
             <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between">
               <p className="text-sm text-slate-500">
-                Hiển thị <span className="font-semibold text-slate-800">{filteredStudents.length}</span> / <span className="font-semibold text-slate-800">{students.length}</span> học sinh
+                Showing <span className="font-semibold text-slate-800">{filteredStudents.length}</span> / <span className="font-semibold text-slate-800">{students.length}</span> students
               </p>
               <div className="flex items-center gap-2">
                 <button className="px-3 py-1.5 border border-slate-300 text-slate-600 rounded-lg text-sm font-medium hover:bg-slate-100 transition-colors disabled:opacity-50" disabled>
@@ -251,8 +251,8 @@ const StudentDirectory = () => {
         </div>
 
         {/* Footer */}
-        <footer className="mt-8 text-center text-sm text-white bg-[#0F1235] py-3 rounded-b-2xl">
-          © 2026 Paws-Path. All rights reserved.
+        <footer className="bg-[#0F1235] text-center py-4 mt-auto">
+          <p className="text-xs text-slate-400">© 2026 Paws-Path. All rights reserved.</p>
         </footer>
       </main>
     </div>

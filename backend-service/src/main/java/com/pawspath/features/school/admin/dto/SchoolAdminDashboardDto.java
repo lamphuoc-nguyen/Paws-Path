@@ -81,6 +81,7 @@ public class SchoolAdminDashboardDto {
     public static class SchoolStudentDto {
         private UUID id;
         private String name;
+        private String username;
         private String className;
         private String linkedParent;
         private String recentActivity;

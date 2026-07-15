@@ -12,15 +12,31 @@ const Assignments = () => {
   const [activeTab, setActiveTab] = useState('active');
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
   const [assignments, setAssignments] = useState<AssignmentRow[]>([]);
+  const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  
+  // Create Modal State
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [createForm, setCreateForm] = useState({
+    title: '',
+    description: '',
+    type: 'QUIZ' as 'QUIZ' | 'EXPLORE',
+    dueDate: '',
+    classId: ''
+  });
+  const [createLoading, setCreateLoading] = useState(false);
 
   useEffect(() => {
     const fetchAssignments = async () => {
       try {
-        const classes: SchoolClass[] = await teacherService.getClasses();
+        const fetchedClasses: SchoolClass[] = await teacherService.getClasses();
+        setClasses(fetchedClasses);
+        if (fetchedClasses.length > 0 && !createForm.classId) {
+           setCreateForm(prev => ({ ...prev, classId: fetchedClasses[0].id }));
+        }
         const results = await Promise.allSettled(
-          classes.map(cls =>
+          fetchedClasses.map(cls =>
             teacherService.getHomeworksInClass(cls.id).then(hws =>
               hws.map(hw => ({ ...hw, className: cls.name, classGrade: cls.grade }))
             )
@@ -32,7 +48,7 @@ const Assignments = () => {
           .sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime());
         setAssignments(all);
       } catch (e) {
-        setError('Không thể tải danh sách bài tập.');
+        setError('Failed to load assignments.');
       } finally {
         setLoading(false);
       }
@@ -126,7 +142,10 @@ const Assignments = () => {
                 <h1 className="text-4xl font-bold text-[#1A1A4E] mb-2 tracking-tight">Assignments</h1>
                 <p className="text-slate-500 font-medium">Create, manage, and track all class assignments.</p>
               </div>
-              <button className="flex items-center gap-2 px-5 py-3 bg-purple-600 text-white rounded-full font-semibold shadow-md hover:shadow-lg hover:bg-purple-700 transition-all w-full sm:w-auto">
+              <button 
+                onClick={() => setIsCreateModalOpen(true)}
+                className="flex items-center gap-2 px-5 py-3 bg-purple-600 text-white rounded-full font-semibold shadow-md hover:shadow-lg hover:bg-purple-700 transition-all w-full sm:w-auto"
+              >
                 <Plus className="w-5 h-5" /> Create Assignment
               </button>
             </div>
@@ -328,7 +347,7 @@ const Assignments = () => {
             {/* Table Footer */}
             <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between">
               <p className="text-sm text-slate-500">
-                Hiển thị <span className="font-semibold text-slate-800">{filteredAssignments.length}</span> / <span className="font-semibold text-slate-800">{assignments.length}</span> bài tập
+                Showing <span className="font-semibold text-slate-800">{filteredAssignments.length}</span> / <span className="font-semibold text-slate-800">{assignments.length}</span> assignments
               </p>
               <div className="flex items-center gap-2">
                 <button className="px-3 py-1.5 border border-slate-300 text-slate-600 rounded-lg text-sm font-medium hover:bg-slate-100 transition-colors disabled:opacity-50" disabled>
@@ -341,12 +360,116 @@ const Assignments = () => {
             </div>
           </div>
 
-          {/* Footer */}
-          <footer className="mt-8 text-center text-sm text-white bg-[#0F1235] py-3 rounded-b-2xl">
-            © 2026 Paws-Path. All rights reserved.
-          </footer>
         </div>
+
+        {/* Footer */}
+        <footer className="bg-[#0F1235] text-center py-4 mt-auto">
+          <p className="text-xs text-slate-400">© 2026 Paws-Path. All rights reserved.</p>
+        </footer>
       </main>
+
+      {/* Create Assignment Modal */}
+      {isCreateModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+              <h2 className="text-xl font-bold text-[#1A1A4E]">Create Assignment</h2>
+              <button onClick={() => setIsCreateModalOpen(false)} className="text-slate-400 hover:bg-slate-100 p-2 rounded-full transition-colors">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Class</label>
+                <select 
+                  className="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                  value={createForm.classId}
+                  onChange={(e) => setCreateForm({...createForm, classId: e.target.value})}
+                >
+                  {classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Title</label>
+                <input 
+                  type="text" 
+                  required
+                  placeholder="e.g. Geography Quiz"
+                  className="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                  value={createForm.title}
+                  onChange={(e) => setCreateForm({...createForm, title: e.target.value})}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Type</label>
+                <select 
+                  className="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                  value={createForm.type}
+                  onChange={(e) => setCreateForm({...createForm, type: e.target.value as any})}
+                >
+                  <option value="QUIZ">Quiz</option>
+                  <option value="EXPLORE">Explore</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Due Date</label>
+                <input 
+                  type="datetime-local" 
+                  required
+                  className="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                  value={createForm.dueDate}
+                  onChange={(e) => setCreateForm({...createForm, dueDate: e.target.value})}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Description (Optional)</label>
+                <textarea 
+                  rows={3}
+                  className="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                  value={createForm.description}
+                  onChange={(e) => setCreateForm({...createForm, description: e.target.value})}
+                />
+              </div>
+            </div>
+            <div className="p-6 border-t border-slate-100 flex justify-end gap-3 bg-slate-50">
+              <button 
+                onClick={() => setIsCreateModalOpen(false)}
+                className="px-5 py-2.5 text-slate-600 font-medium hover:bg-slate-200 rounded-full transition-colors"
+                disabled={createLoading}
+              >
+                Cancel
+              </button>
+              <button 
+                onClick={async () => {
+                  if (!createForm.title || !createForm.dueDate || !createForm.classId) return;
+                  setCreateLoading(true);
+                  try {
+                    const newHw = await teacherService.createHomework(createForm.classId, {
+                      title: createForm.title,
+                      description: createForm.description,
+                      type: createForm.type,
+                      dueDate: new Date(createForm.dueDate).toISOString()
+                    });
+                    const cls = classes.find(c => c.id === createForm.classId);
+                    setAssignments(prev => [...prev, { ...newHw, className: cls?.name || '', classGrade: cls?.grade || '' }]);
+                    setIsCreateModalOpen(false);
+                    setCreateForm({ ...createForm, title: '', description: '', type: 'QUIZ', dueDate: '' });
+                  } catch (err) {
+                    console.error(err);
+                  } finally {
+                    setCreateLoading(false);
+                  }
+                }}
+                disabled={createLoading || !createForm.title || !createForm.dueDate}
+                className="px-5 py-2.5 bg-purple-600 text-white font-medium hover:bg-purple-700 rounded-full transition-colors flex items-center gap-2 disabled:opacity-50"
+              >
+                {createLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                Create
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

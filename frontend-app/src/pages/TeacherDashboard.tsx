@@ -166,7 +166,7 @@ const TeacherDashboard = () => {
                       </div>
                     ))
                   ) : (
-                    <p className="text-sm text-slate-500 italic py-4">Chưa có lớp nào được phân công. Vui lòng liên hệ quản lý trường.</p>
+                    <p className="text-sm text-slate-500 italic py-4">No classes assigned yet. Please contact the school admin.</p>
                   )}
                 </div>
               </div>
@@ -182,7 +182,7 @@ const TeacherDashboard = () => {
                 </div>
                 <div className="space-y-4 mb-6">
                   {upcomingHomeworks.length === 0 ? (
-                    <p className="text-sm text-slate-500 italic py-2">Không có bài tập sắp đến hạn.</p>
+                    <p className="text-sm text-slate-500 italic py-2">No upcoming assignments.</p>
                   ) : upcomingHomeworks.map((hw, index) => {
                     const days = daysUntilDue(hw.dueDate);
                     const colors = ['bg-amber-400', 'bg-blue-500', 'bg-purple-500'];
@@ -194,9 +194,9 @@ const TeacherDashboard = () => {
                         </div>
                         <div className="flex-1">
                           <h4 className="font-bold text-slate-800">{hw.title}</h4>
-                          <p className="text-xs text-slate-500 font-medium mt-0.5">{days} ngày còn lại · {hw.className}</p>
+                          <p className="text-xs text-slate-500 font-medium mt-0.5">{days} days left · {hw.className}</p>
                         </div>
-                        <span className="px-3 py-1 bg-amber-50 text-amber-700 rounded-full text-xs font-medium">{days} ngày</span>
+                        <span className="px-3 py-1 bg-amber-50 text-amber-700 rounded-full text-xs font-medium">{days} days</span>
                       </div>
                     );
                   })}
@@ -206,7 +206,7 @@ const TeacherDashboard = () => {
                   className="w-full py-3.5 bg-[#1A1A4E] hover:bg-[#0F1235] text-white rounded-full text-sm font-bold transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2"
                 >
                   <CheckCircle className="w-4 h-4" />
-                  Xem tất cả bài tập
+                  View all assignments
                 </Link>
               </div>
             </div>
@@ -220,7 +220,7 @@ const TeacherDashboard = () => {
                   Students per Class
                 </h3>
                 {classes.length === 0 ? (
-                  <p className="text-sm text-slate-400 italic text-center py-8">Chưa có lớp được phân công.</p>
+                  <p className="text-sm text-slate-400 italic text-center py-8">No classes assigned yet.</p>
                 ) : (
                   <div className="h-64 flex items-end justify-around gap-2 px-2">
                     {classes.map((cls) => {
@@ -249,7 +249,7 @@ const TeacherDashboard = () => {
                   Assigned Classes
                 </h3>
                 {classes.length === 0 ? (
-                  <p className="text-sm text-slate-400 italic">Chưa có lớp được phân công.</p>
+                  <p className="text-sm text-slate-400 italic">No classes assigned yet.</p>
                 ) : (
                   <div className="space-y-4">
                     {classes.map((cls, index) => {
@@ -264,7 +264,7 @@ const TeacherDashboard = () => {
                               </span>
                               <span className="font-medium text-slate-800">{cls.name}</span>
                             </div>
-                            <span className="text-sm font-bold text-slate-600">{cls.studentCount ?? 0} hs</span>
+                            <span className="text-sm font-bold text-slate-600">{cls.studentCount ?? 0} students</span>
                           </div>
                           <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
                             <div
@@ -272,7 +272,7 @@ const TeacherDashboard = () => {
                               style={{ width: `${pct}%` }}
                             />
                           </div>
-                          <p className="text-xs text-slate-400">Khối {cls.grade} · {cls.academicYear}</p>
+                          <p className="text-xs text-slate-400">Grade {cls.grade} · {cls.academicYear}</p>
                         </div>
                       );
                     })}

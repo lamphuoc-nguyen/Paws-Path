@@ -10,6 +10,7 @@ public class StudentResponse {
     private String fullName;
     private Integer birthYear;
     private String temporaryPassword;
+    private String subscriptionCode;
 
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
@@ -21,5 +22,7 @@ public class StudentResponse {
     public void setBirthYear(Integer birthYear) { this.birthYear = birthYear; }
     public String getTemporaryPassword() { return temporaryPassword; }
     public void setTemporaryPassword(String temporaryPassword) { this.temporaryPassword = temporaryPassword; }
+    public String getSubscriptionCode() { return subscriptionCode; }
+    public void setSubscriptionCode(String subscriptionCode) { this.subscriptionCode = subscriptionCode; }
 }
 

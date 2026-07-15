@@ -10,6 +10,7 @@ import com.pawspath.features.school.teacher.dto.HomeworkCreateRequest;
 import com.pawspath.features.school.teacher.dto.StudentAttendanceDto;
 import com.pawspath.features.school.common.entity.*;
 import com.pawspath.features.school.common.repository.*;
+import com.pawspath.features.user.repository.StudentProfileRepository;
 import com.pawspath.features.school.session.service.LiveSessionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +24,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import com.pawspath.features.school.teacher.dto.TeacherStudentDto;
 
 @Service
 @RequiredArgsConstructor
@@ -38,6 +41,7 @@ public class TeacherService {
     private final SchoolStudentRepository schoolStudentRepository;
     private final StudentEarthActivityRepository activityRepository;
     private final UserRepository userRepository;
+    private final StudentProfileRepository studentProfileRepository;
     private final ApplicationEventPublisher eventPublisher;
     private final LiveSessionService liveSessionService;
 
@@ -213,9 +217,27 @@ public class TeacherService {
 
     // ── Students & Feedbacks ────────────────────────────────────────────────
 
-    public List<SchoolStudent> getStudentsInClass(UUID teacherId, UUID classId) {
+    @Transactional(readOnly = true)
+    public List<TeacherStudentDto> getStudentsInClass(UUID teacherId, UUID classId) {
         verifyClassOwnership(teacherId, classId);
-        return schoolStudentRepository.findBySchoolClassId(classId);
+        List<SchoolStudent> students = schoolStudentRepository.findBySchoolClassId(classId);
+        
+        return students.stream().map(ss -> {
+            TeacherStudentDto dto = new TeacherStudentDto();
+            dto.setId(ss.getStudent().getId()); // Use User ID for frontend
+            dto.setUsername(ss.getStudent().getUsername());
+            dto.setGrade(ss.getSchoolClass().getGrade());
+            dto.setStatus(ss.getStatus());
+            dto.setProgress(ss.getStudent().getTotalXp()); // Example mapping
+            
+            // Look up StudentProfile
+            studentProfileRepository.findById(ss.getStudent().getId()).ifPresent(profile -> {
+                dto.setFullName(profile.getFullName());
+                dto.setBirthYear(profile.getBirthYear());
+            });
+            
+            return dto;
+        }).collect(Collectors.toList());
     }
 
     @Transactional

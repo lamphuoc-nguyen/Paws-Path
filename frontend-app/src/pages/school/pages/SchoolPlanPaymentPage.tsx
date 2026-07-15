@@ -45,11 +45,11 @@ export default function SchoolPlanPaymentPage({
             });
 
             setMessage(
-                "Đã gửi biên lai thanh toán. Trạng thái đang chờ admin xác nhận."
+                "Payment receipt sent. Status is pending admin confirmation."
             );
         } catch (err) {
             setError(
-                err instanceof Error ? err.message : "Gửi thanh toán thất bại."
+                err instanceof Error ? err.message : "Failed to submit payment."
             );
         } finally {
             setSubmitting(false);

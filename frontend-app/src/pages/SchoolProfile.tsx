@@ -31,6 +31,9 @@ const SchoolProfile = () => {
              </div>
           </div>
         </div>
+        <footer className="bg-[#0F1235] text-center py-4 mt-auto">
+          <p className="text-xs text-slate-400">© 2026 Paws-Path. All rights reserved.</p>
+        </footer>
       </main>
     </div>
   );

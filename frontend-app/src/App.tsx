@@ -44,7 +44,7 @@ function App() {
           <Route path="/teacher" element={<ProtectedRoute roles={["TEACHER"]}><TeacherProfile /></ProtectedRoute>} />
           <Route path="/student" element={<ProtectedRoute roles={["TEACHER", "SCHOOL"]}><StudentDirectory /></ProtectedRoute>} />
           <Route path="/3d-map" element={<ProtectedRoute roles={["TEACHER"]}><MapSlideshow /></ProtectedRoute>} />
-          <Route path="/school-profile" element={<ProtectedRoute roles={["SCHOOL"]}><SchoolProfile /></ProtectedRoute>} />
+          <Route path="/school-profile" element={<ProtectedRoute roles={["TEACHER", "SCHOOL"]}><SchoolProfile /></ProtectedRoute>} />
 
           <Route
             path="/parent"

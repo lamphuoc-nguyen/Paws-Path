@@ -32,7 +32,7 @@ export default function Login() {
 
       navigate(roleRedirectMap[user.role]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Đăng nhập thất bại");
+      setError(err instanceof Error ? err.message : "Login failed");
     } finally {
       setSubmitting(false);
     }
