@@ -449,7 +449,7 @@ function PricingCard({
     <div className="relative h-full">
       {popular && (
         <div className="absolute -top-5 left-8 z-10 rounded-full bg-[#C2FE47] px-6 py-2 text-[16px] font-medium text-black shadow-md">
-          Phổ biến
+          Popular
         </div>
       )}
 

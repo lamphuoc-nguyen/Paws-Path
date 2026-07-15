@@ -36,5 +36,9 @@ export function usePlayerProgression(initialLevel = 12, initialXp = 650, initial
     });
   }, []);
 
-  return { ...state, addXp };
+  const setProgress = useCallback((level: number, xp: number, maxXp: number) => {
+    setState({ level, xp, maxXp });
+  }, []);
+
+  return { ...state, addXp, setProgress };
 }

@@ -1,13 +1,12 @@
 # Hướng dẫn chạy Paws-Path bằng Docker (Dev)
 
-Mục tiêu của guide này là chạy **backend + database** bằng **một lệnh Docker Compose**:
+Mục tiêu của guide này là chạy **frontend + backend + database** bằng Docker Compose local:
 
 ```bash
-docker compose up -d
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
 ```
 
-> Mặc định, lệnh này chỉ chạy `postgres` và `backend`.
-> `frontend` và `ai-module` là service tùy chọn theo profile.
+> Stack không còn build hoặc chạy `ai-module`; backend gọi Google Gemini trực tiếp.
 
 ---
 
@@ -47,7 +46,8 @@ JWT_SECRET=your-very-long-random-secret-key-at-least-256-bits
 JWT_EXPIRATION_MS=86400000
 JWT_REFRESH_MS=604800000
 SPRING_PROFILES_ACTIVE=dev
-AI_MODULE_URL=
+GEMINI_API_KEY=your-google-ai-studio-key
+GEMINI_MODEL=gemini-2.5-flash
 VITE_API_BASE_URL=http://localhost:8080/api
 LOG_LEVEL=info
 ```
@@ -55,7 +55,8 @@ LOG_LEVEL=info
 ### Ý nghĩa nhanh
 - `POSTGRES_*`: thông tin DB của container `postgres`
 - `JWT_*`: cấu hình token cho backend
-- `AI_MODULE_URL`: để trống nếu chưa chạy AI module
+- `GEMINI_API_KEY`: API key Google AI Studio, chỉ được truyền vào backend
+- `GEMINI_MODEL`: model Gemini dùng cho NPC Mai
 - `VITE_API_BASE_URL`: dùng khi build frontend
 
 > Lưu ý: backend trong Docker sẽ kết nối DB qua service name `postgres`, không dùng `localhost`.
@@ -68,19 +69,20 @@ LOG_LEVEL=info
 
 ---
 
-## 5. Chạy backend + database bằng một lệnh
+## 5. Chạy frontend + backend + database bằng một lệnh
 
 Từ thư mục `Paws-Path-Docker`:
 
 ```bash
 cd Paws-Path-Docker
-docker compose up -d
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
 ```
 
 Lệnh này sẽ:
 - tạo/khởi động container `postgres`
 - tạo/khởi động container `backend`
-- bỏ qua `frontend` và `ai-module` nếu không bật profile
+- tạo/khởi động container `frontend`
+- backend gọi Gemini qua HTTPS, không có container AI riêng
 
 ---
 
@@ -132,21 +134,11 @@ docker compose down -v
 
 ## 9. Khi nào cần chạy thêm service khác
 
-### Chạy frontend
-
-Frontend không nằm trong luồng mặc định. Chỉ bật khi bạn thật sự cần:
+### Build lại frontend và backend
 
 ```bash
-docker compose --profile frontend up -d
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build backend frontend
 ```
-
-### Chạy AI module
-
-```bash
-docker compose --profile ai up -d
-```
-
-> Compose file hiện tại đang để `ai-module` theo profile, nên bạn phải bật profile thì service này mới build/run.
 
 ---
 

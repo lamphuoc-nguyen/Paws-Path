@@ -9,6 +9,7 @@ interface ProvinceDetailsPanelProps {
   onClose: () => void;
   onLookForward: () => void;
   onPopulationClick?: () => void;
+  onClearDensity?: () => void;
   isFetchingDensity?: boolean;
   densityLoaded?: boolean;
 }
@@ -18,6 +19,7 @@ export default function ProvinceDetailsPanel({
   onClose,
   onLookForward,
   onPopulationClick,
+  onClearDensity,
   isFetchingDensity = false,
   densityLoaded = false,
 }: ProvinceDetailsPanelProps) {
@@ -70,10 +72,14 @@ export default function ProvinceDetailsPanel({
           from { opacity: 0; transform: translateX(24px) scale(0.97); }
           to   { opacity: 1; transform: translateX(0)   scale(1);    }
         }
+        .pdp-scroll::-webkit-scrollbar { width: 4px; }
+        .pdp-scroll::-webkit-scrollbar-track { background: transparent; }
+        .pdp-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+        .pdp-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.3); }
       `}</style>
 
       <div
-        className="relative rounded-2xl overflow-hidden shadow-2xl"
+        className="relative rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[calc(100vh-120px)]"
         style={{
           background: 'linear-gradient(160deg, rgba(15,23,42,0.96) 0%, rgba(20,30,48,0.98) 100%)',
           border: '1px solid rgba(255,255,255,0.10)',
@@ -87,9 +93,8 @@ export default function ProvinceDetailsPanel({
               key={url}
               src={url}
               alt={`${provinceName} ${idx + 1}`}
-              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
-                idx === currentImageIndex ? 'opacity-100' : 'opacity-0'
-              }`}
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${idx === currentImageIndex ? 'opacity-100' : 'opacity-0'
+                }`}
               style={{ filter: 'brightness(0.75) saturate(1.1)' }}
             />
           ))}
@@ -117,16 +122,6 @@ export default function ProvinceDetailsPanel({
               >
                 ›
               </button>
-              <div className="absolute bottom-16 left-0 w-full flex justify-center gap-1.5 z-10">
-                {imageUrls.map((_, idx) => (
-                  <div
-                    key={idx}
-                    className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${
-                      idx === currentImageIndex ? 'bg-white scale-110' : 'bg-white/40'
-                    }`}
-                  />
-                ))}
-              </div>
             </>
           )}
 
@@ -143,16 +138,25 @@ export default function ProvinceDetailsPanel({
           {/* Province name pinned to image bottom */}
           <div className="absolute bottom-0 left-0 w-full px-4 pb-3 z-10">
             <div className="flex items-center gap-2 mb-0.5">
-              <span
-                className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full"
-                style={{
-                  background: 'rgba(134,239,172,0.2)',
-                  color: '#86efac',
-                  border: '1px solid rgba(134,239,172,0.35)',
-                }}
-              >
-                Province
-              </span>
+              {(() => {
+                const isCity = ['ha-noi', 'tp-ho-chi-minh', 'hai-phong', 'da-nang', 'can-tho', 'hue', 'dong-nai'].includes(provinceSlug);
+                return (
+                  <span
+                    className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full"
+                    style={isCity ? {
+                      background: 'rgba(253,224,71,0.2)',
+                      color: '#fde047',
+                      border: '1px solid rgba(253,224,71,0.35)',
+                    } : {
+                      background: 'rgba(134,239,172,0.2)',
+                      color: '#86efac',
+                      border: '1px solid rgba(134,239,172,0.35)',
+                    }}
+                  >
+                    {isCity ? 'City' : 'Province'}
+                  </span>
+                );
+              })()}
             </div>
             <h2 className="text-white text-xl font-extrabold tracking-tight leading-snug drop-shadow-lg">
               {provinceName}
@@ -161,7 +165,7 @@ export default function ProvinceDetailsPanel({
         </div>
 
         {/* ── Body ── */}
-        <div className="px-4 pt-3 pb-4 flex flex-col gap-3">
+        <div className="px-4 pt-3 pb-4 flex flex-col gap-3 overflow-y-auto pdp-scroll">
 
           {/* Population stat */}
           <div
@@ -188,24 +192,24 @@ export default function ProvinceDetailsPanel({
             </div>
             {/* Heat-map trigger button */}
             <button
-              onClick={onPopulationClick}
-              disabled={isFetchingDensity || densityLoaded || !population}
+              onClick={densityLoaded ? onClearDensity : onPopulationClick}
+              disabled={isFetchingDensity || (!densityLoaded && !population)}
               title={
                 densityLoaded
-                  ? 'Heat map is already displayed on the map'
+                  ? 'Disable population density heat map'
                   : isFetchingDensity
-                  ? 'Loading heat map…'
-                  : 'Show population density heat map'
+                    ? 'Loading heat map…'
+                    : 'Show population density heat map'
               }
               className={[
                 'ml-auto flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all duration-200',
                 densityLoaded
-                  ? 'bg-orange-500/20 text-orange-300 border border-orange-400/40 cursor-default'
+                  ? 'bg-red-500/20 text-red-300 border border-red-400/40 hover:bg-red-500/30 hover:border-red-400/60 hover:scale-105 active:scale-95'
                   : isFetchingDensity
-                  ? 'bg-slate-700/60 text-slate-400 border border-slate-600/40 cursor-wait'
-                  : !population
-                  ? 'bg-slate-700/30 text-slate-600 border border-slate-700/30 cursor-not-allowed'
-                  : 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/25 hover:border-emerald-400/60 hover:scale-105 active:scale-95',
+                    ? 'bg-slate-700/60 text-slate-400 border border-slate-600/40 cursor-wait'
+                    : !population
+                      ? 'bg-slate-700/30 text-slate-600 border border-slate-700/30 cursor-not-allowed'
+                      : 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/25 hover:border-emerald-400/60 hover:scale-105 active:scale-95',
               ].join(' ')}
             >
               {isFetchingDensity ? (
@@ -218,8 +222,8 @@ export default function ProvinceDetailsPanel({
                 </>
               ) : densityLoaded ? (
                 <>
-                  <span>🌡️</span>
-                  Active
+                  <span className="text-[10px]">✕</span>
+                  Disable
                 </>
               ) : (
                 <>
@@ -316,7 +320,7 @@ export default function ProvinceDetailsPanel({
           )}
 
           {/* Divider with geological label */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <div className="flex-1 h-px" style={{ background: 'rgba(255,255,255,0.07)' }} />
             <span className="text-[9px] text-slate-500 uppercase tracking-widest font-semibold px-1">
               Explore
@@ -329,7 +333,7 @@ export default function ProvinceDetailsPanel({
           <button
             id="btn-look-forward-province"
             onClick={onLookForward}
-            className="group relative w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl font-bold text-sm overflow-hidden transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
+            className="group relative shrink-0 w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl font-bold text-sm overflow-hidden transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
             style={{
               background: 'linear-gradient(135deg, #065f46 0%, #064e3b 50%, #022c22 100%)',
               border: '1px solid rgba(52,211,153,0.35)',
@@ -366,7 +370,7 @@ export default function ProvinceDetailsPanel({
           </button>
 
           {/* Subtle geological texture hint */}
-          <p className="text-center text-[10px] text-slate-600 font-medium">
+          <p className="text-center text-[10px] text-slate-600 font-medium shrink-0">
             Organic · Topsoil · Subsoil · Bedrock
           </p>
         </div>

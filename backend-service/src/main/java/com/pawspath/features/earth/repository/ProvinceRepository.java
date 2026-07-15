@@ -16,6 +16,10 @@ public interface ProvinceRepository extends JpaRepository<Province, UUID> {
 
     List<Province> findByCountryId(UUID countryId);
 
+    @Query("SELECT p.slug FROM Province p")
+    List<String> findAllProvinceSlugs();
+
+
     @Query(value = """
             SELECT jsonb_build_object(
                 'type', 'FeatureCollection',

@@ -43,10 +43,12 @@ management:
     health:
       show-details: when-authorized
 
-# ── AI Module URL ─────────────────────────────────────────────────────────────
-ai:
-  module:
-    url: ${AI_MODULE_URL:}   # Để trống = tắt tính năng AI
+# ── Google Gemini ─────────────────────────────────────────────────────────────
+# API key is server-side only. Never expose it through a VITE_ variable.
+gemini:
+  api-key: ${GEMINI_API_KEY:}
+  model: ${GEMINI_MODEL:gemini-2.5-flash}
+  base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta/openai}
 
 # ── Swagger ───────────────────────────────────────────────────────────────────
 springdoc:

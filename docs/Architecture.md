@@ -2,7 +2,7 @@
 
 ## Tổng quan
 
-Hệ thống gồm 4 thành phần chính được container hóa bằng Docker, giao tiếp qua mạng nội bộ `app-network`.
+Hệ thống gồm 3 thành phần được container hóa bằng Docker. NPC AI được backend kết nối trực tiếp tới Google Gemini; API key chỉ tồn tại ở backend.
 
 ```
 Browser (Client)
@@ -17,14 +17,14 @@ Browser (Client)
 ┌─────────────────────┐
 │  backend-service    │  Spring Boot (port 8080)
 │                     │──────── JPA/JDBC ──────────▶ PostgreSQL (port 5432)
-│                     │──────── HTTP REST ──────────▶ ai-module  (port 8000)
+│                     │──────── HTTPS ──────────────▶ Google Gemini API
 └─────────────────────┘
-         │                         │
-         ▼                         ▼
-┌─────────────────┐     ┌──────────────────┐
-│   PostgreSQL    │     │    ai-module      │
-│   (port 5432)   │     │  FastAPI + Model  │
-└─────────────────┘     └──────────────────┘
+         │
+         ▼
+┌─────────────────┐
+│   PostgreSQL    │
+│   (port 5432)   │
+└─────────────────┘
 ```
 
 ## Vai trò từng service
@@ -33,14 +33,13 @@ Browser (Client)
 |---|---|---|---|
 | `frontend-app` | React + TypeScript + Nginx | 3000 | Giao diện người dùng |
 | `backend-service` | Spring Boot (Java 21) | 8080 | API trung tâm, business logic |
-| `ai-module` | FastAPI (Python 3.11) | 8000 | Inference model AI |
 | `postgres` | PostgreSQL 16 | 5432 | Lưu trữ dữ liệu |
+| Google Gemini | External HTTPS API | 443 | Phản hồi NPC Mai |
 
 ## Nguyên tắc thiết kế
 - Thiết kế theo kiến trúc Feature.
-- **Frontend** chỉ giao tiếp với **Backend** (không gọi thẳng AI module hay DB).
-- **Backend** là trung tâm xử lý — nhận request, query DB, gọi AI khi cần, trả kết quả.
-- **AI module** là service thuần inference — nhận input, trả prediction, không kết nối DB.
+- **Frontend** chỉ giao tiếp với **Backend** (không gọi thẳng Gemini hay DB).
+- **Backend** giữ `GEMINI_API_KEY`, gọi Gemini khi cần và chỉ trả nội dung cần thiết cho frontend.
 - Mỗi service có `Dockerfile` riêng, build multi-stage để tối ưu image size.
 - **Lưu ý:** Setup chưa có db và backend nên tạm thời chạy local, chưa thực hiện chạy docker.
 ## Cấu trúc thư mục
@@ -70,15 +69,7 @@ my-project/
 │   │   └── exception/
 │   ├── Dockerfile
 │   └── .env.example
-├── ai-module/                 # FastAPI + AI Model
-│   ├── src/
-│   │   ├── app.py
-│   │   ├── train.py
-│   │   ├── evaluate.py
-│   │   └── predict.py
-│   ├── models/                # .gitignore — dùng Git LFS hoặc S3
-│   ├── Dockerfile
-│   └── .env.example
+├── ai-module/                 # Legacy, không được build/chạy bởi ứng dụng
 ├── docker/
 │   ├── docker-compose.yml     # Dev stack
 │   ├── docker-compose.prod.yml
