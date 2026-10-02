@@ -39,6 +39,10 @@ public class UserProfile {
     @Column(name = "relationship_type")
     private String relationshipType;
 
+    /** DiceBear preset "style:seed" (see AvatarCodes); never a photo. */
+    @Column(name = "avatar_code", length = 30)
+    private String avatarCode;
+
     @org.springframework.data.annotation.LastModifiedDate
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;

@@ -6,6 +6,7 @@ import com.pawspath.features.auth.repository.UserRepository;
 import com.pawspath.features.user.dto.LinkParentRequest;
 import com.pawspath.features.user.dto.StudentCreateRequest;
 import com.pawspath.features.user.dto.StudentResponse;
+import com.pawspath.features.user.dto.UpdateAvatarRequest;
 import com.pawspath.features.user.dto.UserProfileResponse;
 import com.pawspath.features.user.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -111,6 +112,19 @@ public class UserController {
 
         UUID userId = resolveUserId(principal);
         return ResponseEntity.ok(ApiResponse.ok("Thành công", userService.getMyProfile(userId)));
+    }
+
+    // ── PUT /me/avatar ────────────────────────────────────────────────────────
+
+    @Operation(summary = "Chọn avatar DiceBear (style:seed) cho user đang đăng nhập (mọi role, không upload ảnh)")
+    @PutMapping("/me/avatar")
+    public ResponseEntity<ApiResponse<UserProfileResponse>> updateMyAvatar(
+            @RequestBody UpdateAvatarRequest request,
+            @AuthenticationPrincipal UserDetails principal) {
+
+        UUID userId = resolveUserId(principal);
+        return ResponseEntity.ok(ApiResponse.ok("Đã cập nhật avatar",
+                userService.updateMyAvatar(userId, request.getAvatarCode())));
     }
 
 // ── GET /students ─────────────────────────────────────────────────────────
