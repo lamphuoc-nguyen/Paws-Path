@@ -13,12 +13,15 @@ type ModalProps = {
     onClose: () => void;
     children: ReactNode;
     footer?: ReactNode;
-    size?: "sm" | "md" | "lg";
-    /** "dark": dark glass. "game": Kenney UI-pack window used by the in-game HUD. */
-    tone?: "light" | "dark" | "game";
+    size?: "sm" | "md" | "lg" | "xl";
+    /**
+     * "dark": dark glass. "game": Kenney UI-pack window used by the in-game HUD.
+     * "bare": no chrome; children draw their own frame and close button (title stays for AT).
+     */
+    tone?: "light" | "dark" | "game" | "bare";
 };
 
-const SIZES = { sm: "max-w-md", md: "max-w-xl", lg: "max-w-3xl" };
+const SIZES = { sm: "max-w-md", md: "max-w-xl", lg: "max-w-3xl", xl: "max-w-5xl" };
 const FOCUSABLE =
     'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
@@ -71,6 +74,32 @@ export default function Modal({ open, title, onClose, children, footer, size = "
     }, [open]);
 
     if (!open) return null;
+
+    if (tone === "bare") {
+        return createPortal(
+            <div
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/60 p-2 backdrop-blur-sm sm:p-4"
+                onMouseDown={(event) => {
+                    if (event.target === event.currentTarget) onClose();
+                }}
+            >
+                <div
+                    ref={panelRef}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby={titleId}
+                    tabIndex={-1}
+                    className={`relative flex max-h-[94dvh] w-full flex-col outline-none ${SIZES[size]}`}
+                >
+                    <h2 id={titleId} className="sr-only">
+                        {title}
+                    </h2>
+                    {children}
+                </div>
+            </div>,
+            document.body
+        );
+    }
 
     // Portal to <body> so a dialog opened from inside an overlay (e.g. pointer-events-none HUD)
     // still receives input and sits above everything else.

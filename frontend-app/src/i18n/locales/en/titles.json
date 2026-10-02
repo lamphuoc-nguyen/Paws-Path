@@ -21,7 +21,26 @@
     "level": "Reach level {{value}}",
     "streak": "Log in {{value}} days in a row",
     "provinces": "Make discoveries in {{value}} provinces",
-    "stamps": "Collect {{value}} passport stamps"
+    "stamps": "Collect {{value}} passport stamps",
+    "discoveries": "Make {{value}} discoveries",
+    "medals": "Claim {{value}} mastery medals"
+  },
+  "book": {
+    "title": "Title Book",
+    "collected": "{{count}}/{{total}}",
+    "collection": "Collection",
+    "back": "All titles",
+    "vfx": "Special effect: {{name}}",
+    "preview": "Preview"
+  },
+  "auras": {
+    "blossom": "Falling blossoms",
+    "lightning": "Lightning",
+    "flame": "Blazing flames",
+    "frost": "Frost and snow",
+    "stars": "Orbiting stars",
+    "bubbles": "Rising bubbles",
+    "rainbow": "Rainbow halo"
   },
   "names": {
     "rookie": "Rookie Explorer",
@@ -32,6 +51,13 @@
     "skyWanderer": "Sky Wanderer",
     "globetrotter": "Globetrotter",
     "worldWonder": "Wonder Hunter",
+    "fieldScout": "Field Scout",
+    "deepDiver": "Deep Diver",
+    "medalist": "Medalist",
+    "fireHeart": "Heart of Fire",
+    "frostWalker": "Frost Walker",
+    "grandMaster": "Grand Master",
+    "worldConqueror": "World Conqueror",
     "unbreakable": "Unbreakable",
     "legend": "Paws & Path Legend"
   }

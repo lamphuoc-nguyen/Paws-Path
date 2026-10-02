@@ -17,12 +17,14 @@ function readStored(): string {
 
 /**
  * Equipped title + unlock stats. The equipped choice is a per-device preference
- * (localStorage); unlocks are computed from server data (level, best streak, provinces, stamps).
- * `stamps` is null until the passport has loaded.
+ * (localStorage); unlocks are computed from server data (level, best streak, provinces, stamps,
+ * discoveries, medals). Each extra counter is null until its source (passport, mastery) has loaded.
  */
-export function useTitles(userId: string | undefined, level: number, stamps: number | null) {
+export type TitleExtraStats = { stamps: number | null; discoveries: number | null; medals: number | null };
+
+export function useTitles(userId: string | undefined, level: number, extra: TitleExtraStats) {
     const [equippedId, setEquippedId] = useState<string>(readStored);
-    const [stats, setStats] = useState<Omit<PlayerStats, "level" | "stamps"> | null>(null);
+    const [stats, setStats] = useState<Omit<PlayerStats, "level" | keyof TitleExtraStats> | null>(null);
     const [loadingStats, setLoadingStats] = useState(false);
     const [statsError, setStatsError] = useState(false);
 
@@ -47,7 +49,9 @@ export function useTitles(userId: string | undefined, level: number, stamps: num
         level,
         bestStreak: stats?.bestStreak ?? 0,
         provincesDiscovered: stats?.provincesDiscovered ?? 0,
-        stamps: stamps ?? 0,
+        stamps: extra.stamps ?? 0,
+        discoveries: extra.discoveries ?? 0,
+        medals: extra.medals ?? 0,
     };
 
     const equip = useCallback((title: TitleDef) => {
@@ -62,7 +66,10 @@ export function useTitles(userId: string | undefined, level: number, stamps: num
     // Never show a title the player hasn't earned (e.g. stale storage from another account).
     const equippedTitle = getTitle(equippedId);
     const reqType = equippedTitle.requirement.type;
-    const statsUnknown = reqType === "stamps" ? stamps === null : stats === null && reqType !== "level";
+    const statsUnknown =
+        reqType === "stamps" || reqType === "discoveries" || reqType === "medals"
+            ? extra[reqType] === null
+            : stats === null && reqType !== "level";
     const shown =
         statsUnknown
             ? equippedTitle

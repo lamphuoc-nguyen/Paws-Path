@@ -87,6 +87,38 @@
   top: 0;
 }
 
+/* Title badge auras (VFX). Reduced motion stops them via the global rule above. */
+@keyframes title-flame {
+  0%, 100% { transform: translateY(0) scaleY(1); opacity: 0.85; }
+  50% { transform: translateY(-3px) scaleY(1.25); opacity: 1; }
+}
+@keyframes title-ember {
+  0% { transform: translate(0, 0); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(var(--ember-x, 4px), -26px); opacity: 0; }
+}
+@keyframes title-frost-glow {
+  0%, 100% { box-shadow: 0 0 6px 1px rgba(165, 243, 252, 0.55); }
+  50% { box-shadow: 0 0 16px 4px rgba(165, 243, 252, 0.95); }
+}
+@keyframes title-orbit {
+  to { transform: rotate(360deg); }
+}
+@keyframes title-bubble {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { transform: translateY(-30px) scale(1.1); opacity: 0; }
+}
+@keyframes title-spin {
+  to { transform: rotate(360deg); }
+}
+.title-flame { animation: title-flame 0.9s ease-in-out infinite; transform-origin: 50% 100%; }
+.title-ember { animation: title-ember 1.8s ease-out infinite; }
+.title-frost-glow { animation: title-frost-glow 2.4s ease-in-out infinite; }
+.title-orbit { animation: title-orbit 6s linear infinite; }
+.title-bubble { animation: title-bubble 2.6s ease-in infinite; }
+.title-spin { animation: title-spin 5s linear infinite; }
+
 /* Game map crosshair cursor (Cozy UI Pack, /public/icon-assets). Map code can still set
    "pointer" inline on hover over interactive features; that takes precedence. */
 .game-map .maplibregl-canvas-container.maplibregl-interactive,

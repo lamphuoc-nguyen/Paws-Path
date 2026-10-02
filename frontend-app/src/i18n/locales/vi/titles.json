@@ -21,7 +21,26 @@
     "level": "Đạt cấp {{value}}",
     "streak": "Điểm danh {{value}} ngày liên tiếp",
     "provinces": "Khám phá ở {{value}} tỉnh thành",
-    "stamps": "Sưu tầm {{value}} con dấu hộ chiếu"
+    "stamps": "Sưu tầm {{value}} con dấu hộ chiếu",
+    "discoveries": "Thực hiện {{value}} khám phá",
+    "medals": "Nhận {{value}} huy chương thành thạo"
+  },
+  "book": {
+    "title": "Sổ danh hiệu",
+    "collected": "{{count}}/{{total}}",
+    "collection": "Bộ sưu tập",
+    "back": "Tất cả danh hiệu",
+    "vfx": "Hiệu ứng đặc biệt: {{name}}",
+    "preview": "Xem trước"
+  },
+  "auras": {
+    "blossom": "Hoa đào rơi",
+    "lightning": "Tia chớp",
+    "flame": "Lửa bừng cháy",
+    "frost": "Băng tuyết",
+    "stars": "Sao xoay quanh",
+    "bubbles": "Bong bóng bay lên",
+    "rainbow": "Hào quang cầu vồng"
   },
   "names": {
     "rookie": "Tân Binh Thám Hiểm",
@@ -32,6 +51,13 @@
     "skyWanderer": "Lữ Khách Bầu Trời",
     "globetrotter": "Người Du Hành",
     "worldWonder": "Thợ Săn Kỳ Quan",
+    "fieldScout": "Trinh Sát Thực Địa",
+    "deepDiver": "Thợ Lặn Biển Sâu",
+    "medalist": "Nhà Vô Địch Huy Chương",
+    "fireHeart": "Trái Tim Rực Lửa",
+    "frostWalker": "Kẻ Lữ Hành Băng Giá",
+    "grandMaster": "Đại Kiện Tướng",
+    "worldConqueror": "Chinh Phục Thế Giới",
     "unbreakable": "Chiến Binh Bền Bỉ",
     "legend": "Huyền Thoại Paws & Path"
   }

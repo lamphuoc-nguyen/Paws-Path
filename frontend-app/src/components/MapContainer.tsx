@@ -21,7 +21,7 @@ import StyleSwitcher, { type MapVariant } from './HUD/StyleSwitcher';
 import MapOverlays from './HUD/MapOverlays';
 import PlayerHud from './PlayerHud';
 import GameLobbyOverlay from './HUD/GameLobbyOverlay';
-import TitleGallery from './titles/TitleGallery';
+import TitleBook from './titles/TitleBook';
 import { useTitles } from '../hooks/useTitles';
 import { useToast } from './ui/Toast';
 import { useTranslation } from 'react-i18next';
@@ -96,7 +96,12 @@ export default function MapContainer() {
   const { t: tMastery } = useTranslation('mastery');
 
   // ── Titles (danh hiệu) ───────────────────────────────────────────────────────
-  const titles = useTitles(user?.id, level, passport.loaded ? passport.stampCount : null);
+  const masteryState = mastery.state;
+  const titles = useTitles(user?.id, level, {
+    stamps: passport.loaded ? passport.stampCount : null,
+    discoveries: masteryState?.tracks.find((tr) => tr.code === 'RESEARCHER')?.value ?? null,
+    medals: masteryState ? masteryState.tracks.reduce((n, tr) => n + tr.tiers.filter((x) => x.claimed).length, 0) : null,
+  });
   const { loadStats: loadTitleStats } = titles;
   const [titlesOpen, setTitlesOpen] = useState(false);
   const toast = useToast();
@@ -1148,7 +1153,7 @@ export default function MapContainer() {
         }}
       />
 
-      <TitleGallery
+      <TitleBook
         open={titlesOpen}
         onClose={() => setTitlesOpen(false)}
         titles={titles.titles}
