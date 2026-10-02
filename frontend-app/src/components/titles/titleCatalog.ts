@@ -23,7 +23,8 @@ export type TitleRequirement =
     | { type: "default" }
     | { type: "level"; value: number }
     | { type: "streak"; value: number }
-    | { type: "provinces"; value: number };
+    | { type: "provinces"; value: number }
+    | { type: "stamps"; value: number };
 
 /** blossom: falling petals (vfx/blossom-*.png). lightning: electric flicker. */
 export type TitleAura = "blossom" | "lightning";
@@ -82,6 +83,20 @@ export const TITLES: TitleDef[] = [
         theme: { gradient: ["#5eead4", "#22d3ee", "#3b82f6"], rim: "#ecfeff", outline: "#164e63", glow: "rgba(34,211,238,0.6)", stroke: "#0e7490" },
     },
     {
+        id: "globetrotter",
+        emblem: "/images/passport/passport.svg",
+        rarity: "rare",
+        requirement: { type: "stamps", value: 10 },
+        theme: { gradient: ["#93c5fd", "#3b82f6", "#1e40af"], rim: "#eff6ff", outline: "#172554", glow: "rgba(59,130,246,0.55)", stroke: "#1e3a8a" },
+    },
+    {
+        id: "worldWonder",
+        emblem: "/images/passport/stamp-globe.svg",
+        rarity: "epic",
+        requirement: { type: "stamps", value: 50 },
+        theme: { gradient: ["#fca5a5", "#f59e0b", "#22d3ee"], rim: "#fff7ed", outline: "#7f1d1d", glow: "rgba(245,158,11,0.6)", stroke: "#991b1b" },
+    },
+    {
         id: "unbreakable",
         emblem: "/images/ores/titanium.png",
         rarity: "epic",
@@ -116,6 +131,8 @@ export interface PlayerStats {
     level: number;
     bestStreak: number;
     provincesDiscovered: number;
+    /** Passport stamps (landmarks visited). */
+    stamps: number;
 }
 
 /** Current value toward a requirement (for "3 / 5" progress text). */
@@ -129,6 +146,8 @@ export function requirementProgress(req: TitleRequirement, stats: PlayerStats): 
             return { current: stats.bestStreak, target: req.value };
         case "provinces":
             return { current: stats.provincesDiscovered, target: req.value };
+        case "stamps":
+            return { current: stats.stamps, target: req.value };
     }
 }
 

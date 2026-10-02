@@ -38,6 +38,15 @@ import { buttonPiece, ON_COLOR } from './HUD/skin/uiSkin';
 import GameIcon from './HUD/skin/GameIcon';
 import BaseMapLayers from './MapLayers/BaseMapLayers';
 import ProvincesLayer from './MapLayers/ProvincesLayer';
+import LandmarksLayer, { LANDMARK_LAYER_ID } from './MapLayers/LandmarksLayer';
+import LandmarkCard from './HUD/LandmarkCard';
+import { useLandmarks, useLandmark3DView } from '../hooks/useLandmarks';
+import FogOfWarLayer from './MapLayers/FogOfWarLayer';
+import PassportBook from './passport/PassportBook';
+import { usePassport } from '../hooks/usePassport';
+import { PASSPORT_STAMP_XP } from '../services/passportApi';
+import type { LandmarkSummary } from '../services/landmarkApi';
+import { playUiSound } from '../utils/uiSound';
 import DensityHeatmapLayer from './MapLayers/DensityHeatmapLayer';
 import ProvinceMarkers from './MapLayers/ProvinceMarkers';
 import { getFlagEmoji, getOptimalGraphicsTier, GRAPHICS_STORAGE_KEY } from '../utils/mapHelpers';
@@ -73,8 +82,12 @@ export default function MapContainer() {
   // ── Player Progression State ─────────────────────────────────────────────────
   const { level, xp, maxXp, addXp, setProgress } = usePlayerProgression(1, 0, 1000);
 
+  // ── Passport stamps + fog of war (players only, not teacher monitoring) ──────
+  const passport = usePassport(!!user?.id && !classId);
+  const [passportOpen, setPassportOpen] = useState(false);
+
   // ── Titles (danh hiệu) ───────────────────────────────────────────────────────
-  const titles = useTitles(user?.id, level);
+  const titles = useTitles(user?.id, level, passport.loaded ? passport.stampCount : null);
   const { loadStats: loadTitleStats } = titles;
   const [titlesOpen, setTitlesOpen] = useState(false);
   const toast = useToast();
@@ -86,7 +99,12 @@ export default function MapContainer() {
     setTitlesOpen(true);
     void loadTitleStats();
   }, [loadTitleStats]);
-  const [xpPopups, setXpPopups] = useState<Array<{ id: number; lng: number; lat: number }>>([]);
+  const [xpPopups, setXpPopups] = useState<Array<{ id: number; lng: number; lat: number; xp: number }>>([]);
+  const showXpPopup = useCallback((lng: number, lat: number, xpAmount: number) => {
+    const popup = { id: Date.now(), lng, lat, xp: xpAmount };
+    setXpPopups(prev => [...prev, popup]);
+    setTimeout(() => setXpPopups(prev => prev.filter(p => p.id !== popup.id)), 2000);
+  }, []);
 
   useEffect(() => {
     if (user?.id) {
@@ -223,17 +241,7 @@ export default function MapContainer() {
         if (progress) {
           // Unique discovery!
           addXp(50);
-
-          const newPopup = {
-            id: Date.now(),
-            lng: event.lngLat.lng,
-            lat: event.lngLat.lat
-          };
-          setXpPopups(prev => [...prev, newPopup]);
-
-          setTimeout(() => {
-            setXpPopups(prev => prev.filter(p => p.id !== newPopup.id));
-          }, 2000);
+          showXpPopup(event.lngLat.lng, event.lngLat.lat, 50);
         } else {
           // Already discovered
           const audio = new Audio('/sounds/muted-click.mp3');
@@ -244,12 +252,87 @@ export default function MapContainer() {
         console.error("Failed to record map discovery", err);
       }
     }
-  }, [user, viewMode, addXp]);
+  }, [user, viewMode, addXp, showXpPopup]);
+
+  // ── World landmarks (one iconic landmark per country) ───────────────────────
+  const landmarkState = useLandmarks(viewMode === 'GLOBE');
+  const { select: selectLandmark, clear: clearLandmark } = landmarkState;
+  const landmark3D = useLandmark3DView(mapRef);
+  const { exit: exitLandmark3D } = landmark3D;
+
+  const { visit: visitLandmark, clearCardStamp } = passport;
+  const closeLandmark = useCallback(() => {
+    if (landmark3D.active) exitLandmark3D(true);
+    clearLandmark();
+    clearCardStamp();
+  }, [landmark3D.active, exitLandmark3D, clearLandmark, clearCardStamp]);
+
+  // Opening a landmark's card stamps the passport (XP + fog lifts on the first visit only).
+  const [stampAnnouncement, setStampAnnouncement] = useState('');
+  const { t: tPassport } = useTranslation('passport');
+  const openedLandmark = landmarkState.detail;
+  useEffect(() => {
+    if (!openedLandmark || !user?.id || classId) return;
+    let cancelled = false;
+    visitLandmark(openedLandmark.id)
+      .then((result) => {
+        if (cancelled || !result?.newStamp) return;
+        const p = result.progress;
+        setProgress(p.currentLevel, p.totalXp, p.xpRequiredForNextLevel === -1 ? p.totalXp : p.xpRequiredForNextLevel);
+        showXpPopup(openedLandmark.longitude, openedLandmark.latitude, result.xpAwarded);
+        playUiSound('switch', 0.5);
+        const name = i18n.language.startsWith('vi') && openedLandmark.nameVi ? openedLandmark.nameVi : openedLandmark.nameEn;
+        setStampAnnouncement(tPassport('card.announce', { name, xp: result.xpAwarded }));
+      })
+      .catch((err) => console.warn('Passport stamp failed', err));
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- stamp once per opened landmark
+  }, [openedLandmark?.id, user?.id, classId]);
+
+  const flyToLandmark = useCallback((l: LandmarkSummary, zoom: number) => {
+    mapRef.current?.getMap().flyTo({ center: [l.longitude, l.latitude], zoom, duration: 2200, essential: true });
+  }, []);
+  const openFromPassport = useCallback((l: LandmarkSummary) => {
+    setPassportOpen(false);
+    if (landmark3D.active) exitLandmark3D(false);
+    selectLandmark(l.id);
+    flyToLandmark(l, 5);
+  }, [landmark3D.active, exitLandmark3D, selectLandmark, flyToLandmark]);
+  const flyFromPassport = useCallback((l: LandmarkSummary) => {
+    setPassportOpen(false);
+    // Leave the current landmark: the player has to find the new one on the map.
+    if (landmark3D.active) exitLandmark3D(false);
+    clearLandmark();
+    clearCardStamp();
+    flyToLandmark(l, 4);
+  }, [landmark3D.active, exitLandmark3D, clearLandmark, clearCardStamp, flyToLandmark]);
+  const landmarkIsos = useMemo(() => landmarkState.landmarks.map((l) => l.countryIso2), [landmarkState.landmarks]);
 
   const onGlobalMapClick = useCallback((evt: MapLayerMouseEvent) => {
+    const landmark = evt.features?.find((f) => f.layer?.id === LANDMARK_LAYER_ID);
+    if (landmark) {
+      const id = landmark.properties?.id as string | undefined;
+      const map = mapRef.current?.getMap();
+      if (id) {
+        selectLandmark(id);
+        const [lng, lat] = (landmark.geometry as GeoJSON.Point).coordinates;
+        map?.flyTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 5), duration: 1800, essential: true });
+      }
+      return;
+    }
     handleMapClick(evt);
     handleLayerClick(evt);
-  }, [handleMapClick, handleLayerClick]);
+  }, [handleMapClick, handleLayerClick, selectLandmark]);
+
+  const onGlobalMouseMove = useCallback((evt: MapLayerMouseEvent) => {
+    handleMouseMove(evt);
+    if (evt.features?.some((f) => f.layer?.id === LANDMARK_LAYER_ID)) {
+      const canvas = mapRef.current?.getMap().getCanvas();
+      if (canvas) canvas.style.cursor = 'pointer';
+    }
+  }, [handleMouseMove]);
 
   // ── Weather hook ────────────────────────────────────────────────────────────
   // Owns the entire MapTiler weather layer lifecycle + legend canvas rendering.
@@ -259,6 +342,11 @@ export default function MapContainer() {
   const activeCountryName = selectedCountry ? INTERACTIVE_COUNTRIES[selectedCountry]?.name || selectedCountry : '';
 
   const selectedMapItem = useMemo(() => {
+    // A selected world landmark takes priority so Mai can talk about it.
+    if (landmarkState.detail) {
+      const d = landmarkState.detail;
+      return { name: d.nameEn, type: 'Landmark', description: d.descriptionEn || `${d.nameEn}, ${d.countryNameEn}` };
+    }
     if (selectedProvince && provinceGeoData?.details) {
       const provinceName = selectedProvince
         .split('-')
@@ -276,7 +364,7 @@ export default function MapContainer() {
       };
     }
     return null;
-  }, [selectedProvince, provinceGeoData, selectedCountry, activeCountryName]);
+  }, [selectedProvince, provinceGeoData, selectedCountry, activeCountryName, landmarkState.detail]);
 
   const handleQuizAnswered = useCallback((result: { correct: boolean; streak: number }) => {
     if (result.correct) {
@@ -652,8 +740,9 @@ export default function MapContainer() {
 
   const interactiveLayerIds = useMemo(() => [
     ...(!selectedCountry ? ['countries-hover-fill'] : []),
-    ...(selectedCountry && currentZoom >= CROSS_SECTION_ZOOM_THRESHOLD - 2 ? ['provinces-fill'] : [])
-  ], [selectedCountry, currentZoom]);
+    ...(selectedCountry && currentZoom >= CROSS_SECTION_ZOOM_THRESHOLD - 2 ? ['provinces-fill'] : []),
+    ...(landmarkState.landmarks.length > 0 ? [LANDMARK_LAYER_ID] : [])
+  ], [selectedCountry, currentZoom, landmarkState.landmarks.length]);
 
   return (
     <div className="game-map w-screen h-screen relative overflow-clip" style={wrapperStyle}>
@@ -682,7 +771,7 @@ export default function MapContainer() {
             mapStyle={customMapStyle || "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json"}
             style={{ width: '100%', height: '100%', backgroundColor: 'transparent' }}
             onLoad={handleMapLoad}
-            onMouseMove={handleMouseMove}
+            onMouseMove={onGlobalMouseMove}
             onMouseLeave={handleMouseLeave}
             onClick={onGlobalMapClick}
             onZoom={handleZoom}
@@ -700,6 +789,14 @@ export default function MapContainer() {
           >
             <BaseMapLayers weatherLayer={weatherLayer} cityWeatherLabels={cityWeatherLabels} hideCountryHover={!!selectedCountry} />
 
+            {passport.loaded && landmarkIsos.length > 0 && (
+              <FogOfWarLayer
+                landmarkIsos={landmarkIsos}
+                exploredIsos={passport.exploredIsos}
+                visible={viewMode === 'GLOBE' && passport.fogEnabled && !selectedCountry}
+              />
+            )}
+
             <ProvincesLayer
               selectedCountry={selectedCountry}
               currentZoom={currentZoom}
@@ -708,6 +805,14 @@ export default function MapContainer() {
             />
 
             <DensityHeatmapLayer densityGeoJson={densityGeoJson} />
+
+            {viewMode === 'GLOBE' && landmarkState.landmarks.length > 0 && (
+              <LandmarksLayer
+                landmarks={landmarkState.landmarks}
+                selectedId={landmarkState.selectedId}
+                selected={landmarkState.detail}
+              />
+            )}
 
             <ProvinceMarkers
               selectedCountry={selectedCountry}
@@ -734,7 +839,7 @@ export default function MapContainer() {
                   style={{ ...skinStyle(buttonPiece('yellow', 'rectangle', 'depth_gloss')), color: ON_COLOR.yellow }}
                 >
                   <GameIcon name="xp" size={22} />
-                  <span className="font-game text-xl leading-none">+50</span>
+                  <span className="font-game text-xl leading-none">+{popup.xp}</span>
                   <span className="text-sm font-extrabold leading-none">XP</span>
                 </span>
               </Popup>
@@ -942,8 +1047,11 @@ export default function MapContainer() {
       {/* ── Screen-reader announcement for the decorative "+50 XP" map chips ── */}
       <p className="sr-only" role="status" aria-live="polite">
         {xpPopups.length > 0 && (
-          <span key={xpPopups[xpPopups.length - 1].id}>{tMap('xp.gained', { xp: 50 })}</span>
+          <span key={xpPopups[xpPopups.length - 1].id}>{tMap('xp.gained', { xp: xpPopups[xpPopups.length - 1].xp })}</span>
         )}
+      </p>
+      <p className="sr-only" role="status" aria-live="polite">
+        {stampAnnouncement}
       </p>
 
       {viewMode !== 'LOBBY' && (
@@ -960,10 +1068,49 @@ export default function MapContainer() {
               maxXp={maxXp}
               title={titles.equipped}
               onTitleClick={openTitles}
+              passport={passport.loaded ? { count: passport.stampCount, total: landmarkState.landmarks.length } : undefined}
+              onPassportClick={() => {
+                setPassportOpen(true);
+                if (passport.error) void passport.reload();
+              }}
             />
           )}
         </>
       )}
+      {viewMode === 'GLOBE' && landmarkState.selectedId && (
+        <LandmarkCard
+          detail={landmarkState.detail}
+          loading={landmarkState.loadingDetail}
+          error={landmarkState.detailError}
+          in3D={landmark3D.active}
+          orbiting={landmark3D.orbiting}
+          onRetry={landmarkState.retry}
+          onClose={closeLandmark}
+          onView3D={() => {
+            const d = landmarkState.detail;
+            if (d) landmark3D.enter(d.longitude, d.latitude);
+          }}
+          onExit3D={() => exitLandmark3D(true)}
+          onResumeOrbit={landmark3D.startOrbit}
+          stamp={passport.cardStamp}
+        />
+      )}
+
+      <PassportBook
+        open={passportOpen}
+        onClose={() => setPassportOpen(false)}
+        landmarks={landmarkState.landmarks}
+        stamps={passport.stamps}
+        stampXp={PASSPORT_STAMP_XP}
+        loading={!passport.loaded}
+        error={passport.error}
+        onRetry={() => void passport.reload()}
+        fogEnabled={passport.fogEnabled}
+        onFogChange={passport.setFog}
+        onOpenLandmark={openFromPassport}
+        onFlyTo={flyFromPassport}
+      />
+
       <TitleGallery
         open={titlesOpen}
         onClose={() => setTitlesOpen(false)}

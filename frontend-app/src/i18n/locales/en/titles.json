@@ -20,7 +20,8 @@
     "default": "Unlocked from the start",
     "level": "Reach level {{value}}",
     "streak": "Log in {{value}} days in a row",
-    "provinces": "Make discoveries in {{value}} provinces"
+    "provinces": "Make discoveries in {{value}} provinces",
+    "stamps": "Collect {{value}} passport stamps"
   },
   "names": {
     "rookie": "Rookie Explorer",
@@ -29,6 +30,8 @@
     "blossom": "Falling Blossom",
     "mineralKing": "Mineral King",
     "skyWanderer": "Sky Wanderer",
+    "globetrotter": "Globetrotter",
+    "worldWonder": "Wonder Hunter",
     "unbreakable": "Unbreakable",
     "legend": "Paws & Path Legend"
   }

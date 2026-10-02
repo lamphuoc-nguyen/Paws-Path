@@ -1,0 +1,31 @@
+{
+  "title": "Explorer's Passport",
+  "hudAria": "Passport: {{count}} of {{total}} stamps. Open passport",
+  "summary": "{{count}} of {{total}} landmarks stamped",
+  "subtitle": "Open a landmark on the globe to stamp it. Each new stamp gives {{xp}} XP and lifts the fog over that country.",
+  "regionsLabel": "Filter by region",
+  "regions": {
+    "all": "All",
+    "asia": "Asia",
+    "europe": "Europe",
+    "africa": "Africa",
+    "americas": "Americas",
+    "oceania": "Oceania"
+  },
+  "regionCount": "{{count}}/{{total}}",
+  "stampedOn": "Stamped {{date}}",
+  "notVisited": "Not visited yet",
+  "openLandmark": "{{name}}, {{country}}. Stamped {{date}}. Open landmark",
+  "flyTo": "{{country}}: not visited yet. Fly there to find its landmark",
+  "fog": "Fog of war",
+  "fogHint": "Darken countries you haven't explored yet",
+  "loading": "Opening your passport…",
+  "error": "Couldn't load your passport.",
+  "card": {
+    "newStamp": "New stamp!",
+    "xp": "+{{xp}} XP",
+    "stampedOn": "In your passport since {{date}}",
+    "stamping": "Stamping your passport…",
+    "announce": "New passport stamp: {{name}}. +{{xp}} XP"
+  }
+}

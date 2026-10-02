@@ -19,6 +19,9 @@ export interface PlayerHudProps {
   title: TitleDef;
   /** Opens the title gallery when the badge is clicked. */
   onTitleClick?: () => void;
+  /** Passport stamp progress; shows the passport button when set. */
+  passport?: { count: number; total: number };
+  onPassportClick?: () => void;
 }
 
 const PlayerHud = memo(function PlayerHud({
@@ -30,9 +33,12 @@ const PlayerHud = memo(function PlayerHud({
   maxXp,
   title,
   onTitleClick,
+  passport,
+  onPassportClick,
 }: PlayerHudProps) {
   const { t } = useTranslation('game');
   const { t: tTitles } = useTranslation('titles');
+  const { t: tPassport } = useTranslation('passport');
 
   const safeXp = Math.max(0, xp);
   const safeMaxXp = Math.max(1, maxXp);
@@ -99,6 +105,23 @@ const PlayerHud = memo(function PlayerHud({
             xpRequiredForNextLevel: safeMaxXp,
           }}
         />
+
+        {passport && onPassportClick && passport.total > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              playUiSound('click');
+              onPassportClick();
+            }}
+            aria-label={tPassport('hudAria', { count: passport.count, total: passport.total })}
+            className="-ml-0.5 inline-flex min-h-[32px] items-center gap-1.5 self-start rounded-lg px-1.5 text-xs font-extrabold text-[#0b4f8a] transition hover:bg-[#0b4f8a]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+          >
+            <img src="/images/passport/passport.svg" alt="" aria-hidden="true" width={22} height={22} />
+            <span className="tabular-nums">
+              {passport.count}/{passport.total}
+            </span>
+          </button>
+        )}
       </div>
     </SkinFrame>
   );

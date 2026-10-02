@@ -20,7 +20,8 @@
     "default": "Có sẵn từ đầu",
     "level": "Đạt cấp {{value}}",
     "streak": "Điểm danh {{value}} ngày liên tiếp",
-    "provinces": "Khám phá ở {{value}} tỉnh thành"
+    "provinces": "Khám phá ở {{value}} tỉnh thành",
+    "stamps": "Sưu tầm {{value}} con dấu hộ chiếu"
   },
   "names": {
     "rookie": "Tân Binh Thám Hiểm",
@@ -29,6 +30,8 @@
     "blossom": "Hoa Đào Rơi",
     "mineralKing": "Vua Khoáng Sản",
     "skyWanderer": "Lữ Khách Bầu Trời",
+    "globetrotter": "Người Du Hành",
+    "worldWonder": "Thợ Săn Kỳ Quan",
     "unbreakable": "Chiến Binh Bền Bỉ",
     "legend": "Huyền Thoại Paws & Path"
   }

@@ -1,0 +1,22 @@
+{
+  "layerLabel": "Danh thắng thế giới",
+  "card": {
+    "aria": "Danh thắng: {{name}}",
+    "close": "Đóng danh thắng",
+    "country": "Quốc gia",
+    "category": "Loại",
+    "coordinates": "Tọa độ",
+    "view3d": "Xem 3D",
+    "exit3d": "Thoát chế độ 3D",
+    "orbiting": "Đang xoay quanh danh thắng — kéo bản đồ để tự điều khiển.",
+    "readMore": "Đọc thêm trên Wikipedia",
+    "noDescription": "Danh thắng này chưa có mô tả.",
+    "englishOnly": "Chưa có mô tả tiếng Việt — đang hiển thị bản tiếng Anh.",
+    "photoCredit": "Ảnh: {{artist}} · {{license}} · Wikimedia Commons",
+    "photoCreditNoArtist": "Ảnh: {{license}} · Wikimedia Commons",
+    "textCredit": "Văn bản: Wikipedia (CC BY-SA 4.0)",
+    "loading": "Đang tải danh thắng…",
+    "error": "Không thể tải danh thắng này.",
+    "orbit": "Xoay quanh danh thắng"
+  }
+}

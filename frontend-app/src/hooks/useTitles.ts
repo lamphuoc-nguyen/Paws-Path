@@ -17,11 +17,12 @@ function readStored(): string {
 
 /**
  * Equipped title + unlock stats. The equipped choice is a per-device preference
- * (localStorage); unlocks are computed from server data (level, best streak, provinces).
+ * (localStorage); unlocks are computed from server data (level, best streak, provinces, stamps).
+ * `stamps` is null until the passport has loaded.
  */
-export function useTitles(userId: string | undefined, level: number) {
+export function useTitles(userId: string | undefined, level: number, stamps: number | null) {
     const [equippedId, setEquippedId] = useState<string>(readStored);
-    const [stats, setStats] = useState<Omit<PlayerStats, "level"> | null>(null);
+    const [stats, setStats] = useState<Omit<PlayerStats, "level" | "stamps"> | null>(null);
     const [loadingStats, setLoadingStats] = useState(false);
     const [statsError, setStatsError] = useState(false);
 
@@ -46,6 +47,7 @@ export function useTitles(userId: string | undefined, level: number) {
         level,
         bestStreak: stats?.bestStreak ?? 0,
         provincesDiscovered: stats?.provincesDiscovered ?? 0,
+        stamps: stamps ?? 0,
     };
 
     const equip = useCallback((title: TitleDef) => {
@@ -59,8 +61,10 @@ export function useTitles(userId: string | undefined, level: number) {
 
     // Never show a title the player hasn't earned (e.g. stale storage from another account).
     const equippedTitle = getTitle(equippedId);
+    const reqType = equippedTitle.requirement.type;
+    const statsUnknown = reqType === "stamps" ? stamps === null : stats === null && reqType !== "level";
     const shown =
-        stats === null && equippedTitle.requirement.type !== "level"
+        statsUnknown
             ? equippedTitle
             : isUnlocked(equippedTitle, fullStats)
               ? equippedTitle

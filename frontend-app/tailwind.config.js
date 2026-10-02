@@ -30,6 +30,7 @@ export default {
         'petal-fall': 'petalFall 3.6s ease-in forwards',
         'pop-in': 'popIn 0.45s cubic-bezier(0.34,1.56,0.64,1) both',
         'drill-btn-in': 'drillBtnIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both',
+        'stamp-slam': 'stampSlam 0.55s cubic-bezier(0.22,1.4,0.36,1) both',
       },
       keyframes: {
         titleShine: {
@@ -70,6 +71,11 @@ export default {
         fadeSlideIn: {
           from: { opacity: '0', transform: 'translateY(20px)' },
           to: { opacity: '1', transform: 'translateY(0)' },
+        },
+        stampSlam: {
+          '0%': { opacity: '0', transform: 'scale(2.4) rotate(-28deg)' },
+          '60%': { opacity: '1', transform: 'scale(0.92) rotate(-8deg)' },
+          '100%': { opacity: '1', transform: 'scale(1) rotate(-10deg)' },
         },
         drillBtnIn: {
           from: { opacity: '0', transform: 'translateY(16px) scale(0.9)' },
