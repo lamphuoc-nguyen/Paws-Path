@@ -1,0 +1,346 @@
+{
+  "nav": {
+    "dashboard": "Tổng quan",
+    "courses": "Lớp học",
+    "teachers": "Giáo viên",
+    "students": "Học sinh",
+    "subscription": "Gói đăng ký",
+    "profile": "Hồ sơ trường"
+  },
+  "shell": {
+    "role": "Nhà trường",
+    "fallbackName": "Trường của bạn"
+  },
+  "dashboard": {
+    "loading": "Đang tải bảng điều khiển của trường…",
+    "loadError": "Không thể tải bảng điều khiển của trường."
+  },
+  "comingSoon": "Sắp ra mắt",
+  "chooseFile": "Chọn tệp",
+  "grade": "Khối {{n}}",
+  "noResults": {
+    "title": "Không có kết quả phù hợp",
+    "description": "Hãy thử từ khóa hoặc bộ lọc khác."
+  },
+  "status": {
+    "active": "Đang hoạt động",
+    "notActivated": "Chưa kích hoạt",
+    "pending": "Chờ xác nhận",
+    "inactive": "Ngừng hoạt động"
+  },
+  "roles": {
+    "owner": "Chủ sở hữu",
+    "accountant": "Kế toán",
+    "student": "Học sinh"
+  },
+  "plans": {
+    "SCHOOL": "Gói Trường học"
+  },
+  "overview": {
+    "title": "Tổng quan",
+    "subtitleActive": "Gói Trường học đang hoạt động: không giới hạn học sinh",
+    "subtitlePending": "Gói Trường học đang chờ xác nhận thanh toán",
+    "totalStudents": "Tổng số học sinh",
+    "totalClasses": "Tổng số lớp",
+    "activeReports": "Báo cáo đang hoạt động",
+    "quickActions": "Thao tác nhanh",
+    "addStudents": {
+      "title": "Thêm học sinh",
+      "desc": "Nhập thủ công hoặc nhập danh sách học sinh"
+    },
+    "createClasses": {
+      "title": "Tạo lớp học",
+      "desc": "Sắp xếp học sinh vào các lớp"
+    },
+    "viewReports": {
+      "title": "Xem báo cáo",
+      "desc": "Theo dõi tiến độ học tập toàn trường"
+    },
+    "schoolStats": {
+      "title": "Thống kê toàn trường",
+      "desc": "Tổng quan về mức độ tham gia và kết quả khám phá của học sinh"
+    },
+    "avgHours": "Số giờ tương tác trung bình mỗi tuần",
+    "trend": "{{value}} so với tuần trước",
+    "completion": "Tỷ lệ hoàn thành nhiệm vụ",
+    "mostActive": "Lớp hoạt động nhiều nhất",
+    "mostActiveNote": "{{value}} học sinh hoạt động trong tuần này",
+    "chart": {
+      "title": "Số giờ tương tác bản đồ 3D mỗi ngày",
+      "subtitle": "7 ngày qua",
+      "bar": "{{day}}: {{value}} giờ",
+      "days": {
+        "mon": "T2",
+        "tue": "T3",
+        "wed": "T4",
+        "thu": "T5",
+        "fri": "T6",
+        "sat": "T7",
+        "sun": "CN"
+      }
+    },
+    "top": {
+      "title": "Lớp và giáo viên hoạt động nhiều nhất",
+      "teacher": "Giáo viên: {{name}}"
+    }
+  },
+  "courses": {
+    "title": "Quản lý lớp học",
+    "subtitle": "Tạo lớp và xem tổng quan từng khối.",
+    "new": "Tạo lớp mới",
+    "active": "Các lớp đang hoạt động",
+    "search": "Tìm lớp",
+    "searchPlaceholder": "Tên lớp",
+    "classCount_other": "{{count}} lớp",
+    "viewClass": "Xem chi tiết {{name}}",
+    "unassigned": "Chưa phân công",
+    "back": "Quay lại",
+    "continue": "Tiếp tục",
+    "creating": "Đang tạo…",
+    "empty": {
+      "title": "Chưa có lớp nào",
+      "description": "Hãy tạo lớp đầu tiên để bắt đầu sắp xếp học sinh."
+    },
+    "info": {
+      "title": "Thông tin lớp",
+      "name": "Tên lớp",
+      "grade": "Khối",
+      "students": "Số học sinh",
+      "teacher": "Giáo viên"
+    },
+    "steps": {
+      "label": "Tiến trình tạo lớp",
+      "info": "Thông tin lớp",
+      "review": "Xem lại",
+      "done": "Hoàn tất"
+    },
+    "create": {
+      "title": "Tạo lớp mới",
+      "subtitle": "Thiết lập khối, tên lớp và giáo viên chủ nhiệm.",
+      "submit": "Tạo lớp"
+    },
+    "form": {
+      "title": "Chi tiết lớp",
+      "grade": "Khối",
+      "name": "Tên lớp",
+      "namePlaceholder": "Ví dụ: Lớp 6D",
+      "teacher": "Giáo viên chủ nhiệm"
+    },
+    "review": {
+      "title": "Xem lại và tạo lớp",
+      "desc": "Kiểm tra thông tin bên dưới trước khi tạo lớp."
+    },
+    "upload": {
+      "title": "Tải lên danh sách học sinh",
+      "desc": "Dùng tệp Excel để mời nhiều học sinh cùng lúc. Tài khoản sẽ được tạo tự động.",
+      "heading": "Tải lên tệp Excel",
+      "format": "Danh sách học sinh (.xlsx)"
+    },
+    "done": {
+      "success": "Đã tạo lớp thành công.",
+      "title": "Dữ liệu lớp và tài khoản",
+      "emptyTitle": "Chưa có tài khoản nào",
+      "emptyDesc": "Tài khoản học sinh sẽ xuất hiện tại đây khi được thêm vào lớp.",
+      "exportPdf": "Xuất PDF",
+      "viewClasses": "Xem danh sách lớp"
+    },
+    "accounts": {
+      "name": "Họ và tên",
+      "role": "Vai trò",
+      "code": "Mã liên kết phụ huynh",
+      "qr": "Mã QR"
+    },
+    "errors": {
+      "nameRequired": "Hãy nhập tên lớp."
+    },
+    "toast": {
+      "created": "Đã tạo lớp thành công.",
+      "createFailed": "Không thể tạo lớp. Vui lòng thử lại."
+    }
+  },
+  "teachers": {
+    "title": "Quản lý giáo viên",
+    "subtitle": "Thêm giáo viên, phân công lớp và theo dõi trạng thái tài khoản.",
+    "add": "Thêm giáo viên",
+    "listTitle": "Giáo viên",
+    "search": "Tìm giáo viên",
+    "searchPlaceholder": "Tìm theo tên hoặc email",
+    "columns": {
+      "name": "Họ và tên",
+      "email": "Email",
+      "assigned": "Môn / lớp phụ trách",
+      "status": "Trạng thái",
+      "actions": "Thao tác"
+    },
+    "activate": "Kích hoạt",
+    "deactivate": "Vô hiệu hóa",
+    "activateAria": "Kích hoạt {{name}}",
+    "deactivateAria": "Vô hiệu hóa {{name}}",
+    "empty": {
+      "title": "Chưa có giáo viên nào",
+      "description": "Hãy thêm giáo viên đầu tiên để bắt đầu phân công lớp."
+    },
+    "form": {
+      "title": "Thêm giáo viên",
+      "name": "Họ và tên",
+      "email": "Email",
+      "assigned": "Lớp phụ trách",
+      "assignedHint": "Không bắt buộc. Mặc định là chưa phân công."
+    },
+    "bulk": {
+      "title": "Thêm nhiều giáo viên",
+      "desc": "Dùng tệp Excel để mời nhiều giáo viên cùng lúc. Tài khoản sẽ được tạo tự động.",
+      "upload": "Tải lên tệp Excel",
+      "format": "Danh sách giáo viên (.xlsx)"
+    },
+    "errors": {
+      "nameRequired": "Hãy nhập họ và tên giáo viên.",
+      "emailRequired": "Hãy nhập địa chỉ email.",
+      "emailInvalid": "Địa chỉ email không hợp lệ."
+    },
+    "toast": {
+      "added": "Đã thêm giáo viên thành công.",
+      "addFailed": "Không thể thêm giáo viên. Vui lòng thử lại.",
+      "statusUpdated": "Đã cập nhật trạng thái giáo viên.",
+      "statusFailed": "Không thể cập nhật trạng thái. Vui lòng thử lại."
+    }
+  },
+  "students": {
+    "title": "Quản lý học sinh",
+    "subtitle": "Danh sách đầy đủ học sinh và trạng thái liên kết với phụ huynh.",
+    "add": "Thêm học sinh",
+    "listTitle": "Học sinh",
+    "search": "Tìm học sinh",
+    "searchPlaceholder": "Tên, tên đăng nhập, lớp hoặc phụ huynh",
+    "classFilter": "Lớp",
+    "allClasses": "Tất cả các lớp",
+    "notLinked": "Chưa liên kết",
+    "columns": {
+      "name": "Họ và tên",
+      "username": "Tên đăng nhập",
+      "class": "Lớp",
+      "parent": "Phụ huynh liên kết",
+      "activity": "Hoạt động gần đây",
+      "status": "Trạng thái"
+    },
+    "empty": {
+      "title": "Chưa có học sinh nào",
+      "description": "Hãy thêm học sinh đầu tiên để tạo tài khoản cho em."
+    },
+    "metrics": {
+      "total": "Tổng số học sinh",
+      "linked": "Phụ huynh đã liên kết",
+      "active": "Học sinh đang hoạt động",
+      "share": "{{value}} tổng số học sinh"
+    },
+    "form": {
+      "title": "Thêm học sinh",
+      "name": "Họ và tên học sinh",
+      "class": "Lớp",
+      "noClasses": "Chưa có lớp nào",
+      "birthYear": "Năm sinh"
+    },
+    "credentials": {
+      "title": "Đã tạo tài khoản học sinh",
+      "desc": "Hãy gửi thông tin đăng nhập này cho học sinh. Mật khẩu tạm thời chỉ hiển thị một lần.",
+      "username": "Tên đăng nhập",
+      "password": "Mật khẩu tạm thời"
+    },
+    "errors": {
+      "nameRequired": "Hãy nhập họ và tên học sinh.",
+      "classRequired": "Hãy chọn lớp. Nếu chưa có lớp nào, hãy tạo lớp trước.",
+      "birthYearInvalid": "Hãy nhập năm trong khoảng từ {{min}} đến {{max}}."
+    },
+    "toast": {
+      "added": "Đã thêm học sinh thành công.",
+      "addFailed": "Không thể thêm học sinh. Vui lòng thử lại."
+    }
+  },
+  "payment": {
+    "title": "Thanh toán gói Trường học",
+    "subtitle": "Hoàn tất chuyển khoản ngân hàng để quản trị viên xác nhận và kích hoạt gói Trường học.",
+    "summary": "Tóm tắt gói",
+    "currentPlan": "Gói hiện tại",
+    "status": "Trạng thái",
+    "nextRenewal": "Ngày gia hạn tiếp theo",
+    "copied": "Đã sao chép vào bộ nhớ tạm.",
+    "copyFailed": "Không thể sao chép. Vui lòng sao chép thủ công.",
+    "copyLabel": "Sao chép {{label}}",
+    "bank": {
+      "title": "Thanh toán chuyển khoản ngân hàng",
+      "desc": "Tải lên biên lai chuyển khoản để được xác minh trong vòng 1 đến 2 ngày làm việc."
+    },
+    "details": {
+      "title": "Thông tin chuyển khoản",
+      "bank": "Ngân hàng",
+      "account": "Số tài khoản",
+      "holder": "Chủ tài khoản",
+      "amount": "Số tiền",
+      "content": "Nội dung chuyển khoản"
+    },
+    "upload": {
+      "title": "Tải lên biên lai chuyển khoản",
+      "file": "Tệp biên lai",
+      "hint": "JPG, PNG hoặc PDF, tối đa 10 MB.",
+      "note": "Ghi chú (không bắt buộc)",
+      "notePlaceholder": "Ví dụ: Đã chuyển khoản lúc 14:20",
+      "submit": "Xác nhận thanh toán",
+      "sending": "Đang gửi…"
+    },
+    "errors": {
+      "fileRequired": "Hãy chọn tệp biên lai chuyển khoản.",
+      "fileTooLarge": "Tệp lớn hơn 10 MB."
+    },
+    "toast": {
+      "sent": "Đã gửi biên lai thanh toán. Đang chờ quản trị viên xác nhận.",
+      "failed": "Không thể gửi thanh toán. Vui lòng thử lại."
+    }
+  },
+  "profile": {
+    "title": "Hồ sơ và cài đặt trường",
+    "subtitle": "Quản lý thông tin trường, thanh toán và vai trò quản trị viên.",
+    "details": {
+      "title": "Thông tin trường",
+      "name": "Tên trường",
+      "email": "Email của trường",
+      "address": "Địa chỉ trường",
+      "contact": "Người liên hệ",
+      "phone": "Số điện thoại",
+      "save": "Lưu thay đổi"
+    },
+    "billing": {
+      "title": "Gói và thanh toán",
+      "plan": "Gói hiện tại",
+      "renewal": "Ngày gia hạn tiếp theo",
+      "autoRenewal": "Tự động gia hạn",
+      "view": "Xem chi tiết thanh toán"
+    },
+    "admins": {
+      "title": "Quản trị viên của trường",
+      "name": "Họ và tên",
+      "email": "Email",
+      "role": "Vai trò",
+      "actions": "Thao tác",
+      "remove": "Thu hồi quyền truy cập",
+      "removeAria": "Thu hồi quyền truy cập của {{name}}",
+      "protected": "Không thể thu hồi",
+      "confirmTitle": "Thu hồi quyền quản trị",
+      "confirmBody": "Bạn có chắc muốn thu hồi quyền truy cập của {{name}}?",
+      "emptyTitle": "Chưa có quản trị viên",
+      "emptyDesc": "Các quản trị viên của trường sẽ hiển thị tại đây."
+    },
+    "errors": {
+      "nameRequired": "Hãy nhập tên trường.",
+      "emailRequired": "Hãy nhập địa chỉ email.",
+      "emailInvalid": "Địa chỉ email không hợp lệ."
+    },
+    "toast": {
+      "saved": "Đã cập nhật hồ sơ trường.",
+      "saveFailed": "Không thể lưu hồ sơ. Vui lòng thử lại.",
+      "renewalUpdated": "Đã cập nhật tự động gia hạn.",
+      "renewalFailed": "Không thể cập nhật tự động gia hạn. Vui lòng thử lại.",
+      "adminRemoved": "Đã thu hồi quyền truy cập của quản trị viên.",
+      "adminRemoveFailed": "Không thể thu hồi quyền truy cập. Vui lòng thử lại."
+    }
+  }
+}

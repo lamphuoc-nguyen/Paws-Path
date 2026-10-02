@@ -1,43 +1,10 @@
 import type { ReactNode } from "react";
-import { Copy } from "lucide-react";
+import { Check, Copy } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
-export function PageTitle({
-    title,
-    desc,
-}: {
-    title: string;
-    desc?: string;
-}) {
-    return (
-        <div>
-            <h1 className="text-[40px] font-extrabold text-[#0037B8]">
-                {title}
-            </h1>
+import { Card } from "../../../components/ui/PageHeader";
 
-            {desc && (
-                <p className="mt-1 text-[16px] text-[#A6A6A6]">
-                    {desc}
-                </p>
-            )}
-        </div>
-    );
-}
-
-export function WhitePanel({
-    children,
-    className = "",
-}: {
-    children: ReactNode;
-    className?: string;
-}) {
-    return (
-        <div
-            className={`rounded-[20px] border border-black/15 bg-white ${className}`}
-        >
-            {children}
-        </div>
-    );
-}
+/* ---------- Metric card ---------- */
 
 export function MetricCard({
     title,
@@ -48,200 +15,223 @@ export function MetricCard({
     title: string;
     value: string;
     note?: string;
-    progress?: boolean;
+    /** 0-100: renders a progress bar */
+    progress?: number;
 }) {
     return (
-        <WhitePanel className="flex min-h-[128px] flex-col justify-between px-4 py-6">
+        <Card as="div" className="flex flex-col justify-between gap-4">
             <div>
-                <h3 className="text-[16px] font-extrabold leading-tight">
-                    {title}
-                </h3>
-
-                <div className="mt-4 text-[40px] font-normal leading-none">
-                    {value}
-                </div>
+                <h3 className="text-sm font-bold text-muted">{title}</h3>
+                <p className="mt-2 text-4xl font-extrabold leading-none text-ink">{value}</p>
             </div>
-
-            {note && (
-                <p className="mt-3 text-[16px] leading-none text-[#A6A6A6]">
-                    {note}
-                </p>
-            )}
-
-            {progress && (
-                <div className="mt-4 h-[12px] w-full overflow-hidden rounded-full bg-gray-200 shadow-inner">
-                    <div className="h-full w-[68%] rounded-full bg-gradient-to-r from-[#FF3BFF] to-[#B258F6]" />
-                </div>
-            )}
-        </WhitePanel>
-    );
-}
-
-export function QuickAction({
-    icon,
-    title,
-    desc,
-}: {
-    icon: ReactNode;
-    title: string;
-    desc: string;
-}) {
-    return (
-        <WhitePanel className="flex h-[58px] items-center gap-3 px-4">
-            <div className="text-[#7B4EF6]">{icon}</div>
-
-            <div>
-                <h3 className="text-[16px] font-extrabold">{title}</h3>
-                <p className="text-[10px] text-[#A6A6A6]">{desc}</p>
-            </div>
-        </WhitePanel>
-    );
-}
-
-export function FormSelect({
-    label,
-    value,
-}: {
-    label: string;
-    value: string;
-}) {
-    return (
-        <label>
-            <span className="block text-[10px] font-extrabold text-[#0037B8]">
-                {label}
-            </span>
-
-            <select className="mt-1 h-[30px] w-full rounded-[12px] border border-[#0056FF] bg-transparent px-4 text-[16px] outline-none">
-                <option>{value}</option>
-                <option>Grade 7</option>
-                <option>Grade 8</option>
-                <option>Grade 9</option>
-            </select>
-        </label>
-    );
-}
-
-export function TextField({
-    label,
-    value,
-    onChange,
-}: {
-    label: string;
-    value: string;
-    onChange?: (value: string) => void;
-}) {
-    return (
-        <label>
-            <span className="block text-[10px] font-extrabold text-[#0037B8]">
-                {label}
-            </span>
-
-            <input
-                value={value}
-                onChange={(event) => onChange?.(event.target.value)}
-                className="mt-1 h-[30px] w-full rounded-[12px] border border-[#0056FF] bg-transparent px-4 text-[16px] outline-none"
-            />
-        </label>
-    );
-}
-
-export function QrPlaceholder() {
-    return (
-        <div className="grid h-[28px] w-[28px] grid-cols-3 gap-[2px]">
-            {Array.from({ length: 9 }).map((_, index) => (
+            {typeof progress === "number" && (
                 <div
-                    key={index}
-                    className={`${index % 2 === 0 ? "bg-black" : "bg-white"
-                        } border border-black/40`}
-                />
-            ))}
-        </div>
+                    role="progressbar"
+                    aria-label={title}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={progress}
+                    className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200"
+                >
+                    <div
+                        className="h-full rounded-full bg-gradient-to-r from-brand to-brand-400"
+                        style={{ width: `${progress}%` }}
+                    />
+                </div>
+            )}
+            {note && <p className="text-sm text-muted">{note}</p>}
+        </Card>
     );
 }
+
+/* ---------- Status pill ---------- */
+
+const STATUS: Record<string, { key: string; tone: string }> = {
+    Active: { key: "active", tone: "bg-emerald-50 text-emerald-800 ring-emerald-200" },
+    "Not Activated": { key: "notActivated", tone: "bg-amber-50 text-amber-900 ring-amber-200" },
+    Pending: { key: "pending", tone: "bg-amber-50 text-amber-900 ring-amber-200" },
+    Inactive: { key: "inactive", tone: "bg-slate-100 text-slate-700 ring-slate-300" },
+};
 
 export function StatusPill({ status }: { status: string }) {
-    const active = status === "Active";
-
+    const { t } = useTranslation("school");
+    const known = STATUS[status];
     return (
         <span
-            className={`inline-flex h-[30px] w-[160px] items-center justify-center rounded-full ${active
-                ? "bg-[#DFF7E8] text-[#009245]"
-                : "bg-[#FFF2D8] text-[#DA7B00]"
-                }`}
+            className={`inline-flex min-h-[28px] items-center rounded-full px-3 py-0.5 text-sm font-semibold ring-1 ring-inset ${
+                known?.tone ?? "bg-slate-100 text-slate-700 ring-slate-300"
+            }`}
         >
-            {status}
+            {known ? t(`status.${known.key}`) : status}
         </span>
     );
 }
 
-export function BankRow({
-    label,
-    value,
-    copy,
+/* ---------- Responsive data table (table >= md, stacked cards below) ---------- */
+
+export type Column<T> = {
+    key: string;
+    header: string;
+    cell: (row: T) => ReactNode;
+    /** Action column: header is screen-reader only and the cell is not labelled on small screens. */
+    action?: boolean;
+};
+
+export function DataTable<T>({
+    caption,
+    columns,
+    rows,
+    getKey,
 }: {
-    label: string;
-    value: string;
-    copy?: boolean;
+    caption: string;
+    columns: Column<T>[];
+    rows: T[];
+    getKey: (row: T) => string;
 }) {
+    const [first, ...rest] = columns;
     return (
-        <div className="grid grid-cols-[1fr_1.2fr_40px] border-b pb-2">
-            <span>{label}</span>
+        <>
+            <div className="hidden overflow-x-auto md:block">
+                <table className="w-full min-w-[560px] text-left text-base">
+                    <caption className="sr-only">{caption}</caption>
+                    <thead>
+                        <tr className="border-b border-slate-200 text-sm font-bold text-muted">
+                            {columns.map((col) => (
+                                <th key={col.key} scope="col" className="px-3 py-3 font-bold">
+                                    {col.action ? <span className="sr-only">{col.header}</span> : col.header}
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                        {rows.map((row) => (
+                            <tr key={getKey(row)}>
+                                {columns.map((col) => (
+                                    <td key={col.key} className="px-3 py-3 align-middle">
+                                        {col.cell(row)}
+                                    </td>
+                                ))}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
 
-            <span className="text-right font-extrabold">
-                {value}
-            </span>
-
-            {copy ? (
-                <button className="ml-4 flex items-center gap-1 text-[#0056FF]">
-                    Copy <Copy size={15} />
-                </button>
-            ) : (
-                <span />
-            )}
-        </div>
+            <ul className="space-y-3 md:hidden" aria-label={caption}>
+                {rows.map((row) => (
+                    <li key={getKey(row)} className="rounded-2xl border border-slate-200 bg-surface/60 p-4">
+                        <div className="font-bold text-ink">{first.cell(row)}</div>
+                        <dl className="mt-3 space-y-2 text-sm">
+                            {rest
+                                .filter((col) => !col.action)
+                                .map((col) => (
+                                    <div key={col.key} className="flex items-center justify-between gap-4">
+                                        <dt className="shrink-0 font-semibold text-muted">{col.header}</dt>
+                                        <dd className="min-w-0 break-words text-right text-ink">{col.cell(row)}</dd>
+                                    </div>
+                                ))}
+                        </dl>
+                        {rest.some((col) => col.action) && (
+                            <div className="mt-3 flex flex-wrap justify-end gap-2">
+                                {rest
+                                    .filter((col) => col.action)
+                                    .map((col) => (
+                                        <div key={col.key}>{col.cell(row)}</div>
+                                    ))}
+                            </div>
+                        )}
+                    </li>
+                ))}
+            </ul>
+        </>
     );
 }
 
-export function ProfileInput({
-    label,
-    value,
+/* ---------- Switch ---------- */
+
+export function SwitchControl({
+    checked,
+    onChange,
+    labelledBy,
+    disabled,
 }: {
-    label: string;
-    value: string;
+    checked: boolean;
+    onChange: () => void;
+    labelledBy: string;
+    disabled?: boolean;
 }) {
     return (
-        <label className="mt-2 block">
-            <span className="text-[16px] font-extrabold">
-                {label}
+        <button
+            type="button"
+            role="switch"
+            aria-checked={checked}
+            aria-labelledby={labelledBy}
+            disabled={disabled}
+            onClick={onChange}
+            className="flex h-11 w-16 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+            <span
+                aria-hidden="true"
+                className={`relative h-7 w-14 rounded-full transition ${checked ? "bg-brand" : "bg-slate-500"}`}
+            >
+                <span
+                    className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${
+                        checked ? "left-8" : "left-1"
+                    }`}
+                />
             </span>
-
-            <input
-                defaultValue={value}
-                className="mt-1 h-[58px] w-full rounded-[8px] border px-5 text-[16px] text-[#A6A6A6] outline-none"
-            />
-        </label>
+        </button>
     );
 }
 
-export function BillingRow({
+/* ---------- Key/value rows ---------- */
+
+export function InfoRow({
     label,
     value,
+    copyValue,
+    onCopy,
+    copied,
 }: {
     label: string;
     value: ReactNode;
+    copyValue?: string;
+    onCopy?: (value: string) => void;
+    copied?: boolean;
 }) {
+    const { t } = useTranslation("school");
     return (
-        <div className="flex items-center justify-between">
-            <span>{label}</span>
-            <span>{value}</span>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-slate-100 py-2 last:border-b-0">
+            <dt className="text-sm font-semibold text-muted">{label}</dt>
+            <dd className="flex items-center gap-2 text-right font-bold text-ink">
+                <span className="break-words">{value}</span>
+                {copyValue && onCopy && (
+                    <button
+                        type="button"
+                        onClick={() => onCopy(copyValue)}
+                        aria-label={t("payment.copyLabel", { label })}
+                        className="flex h-11 w-11 items-center justify-center rounded-xl text-brand transition hover:bg-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                    >
+                        {copied ? (
+                            <Check className="h-4 w-4" aria-hidden="true" />
+                        ) : (
+                            <Copy className="h-4 w-4" aria-hidden="true" />
+                        )}
+                    </button>
+                )}
+            </dd>
         </div>
     );
 }
 
-export function ToggleSwitch() {
+/* ---------- Decorative QR placeholder ---------- */
+
+export function QrPlaceholder() {
     return (
-        <button className="relative h-[20px] w-[36px] rounded-full bg-gradient-to-r from-[#FB50DA] to-[#A95AF7]">
-            <span className="absolute right-[2px] top-[2px] h-[16px] w-[16px] rounded-full bg-white" />
-        </button>
+        <div aria-hidden="true" className="grid h-8 w-8 grid-cols-3 gap-0.5">
+            {Array.from({ length: 9 }).map((_, index) => (
+                <div key={index} className={index % 2 === 0 ? "bg-ink" : "bg-slate-200"} />
+            ))}
+        </div>
     );
 }

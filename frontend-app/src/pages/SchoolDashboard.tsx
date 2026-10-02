@@ -1,20 +1,12 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-    BookOpen,
-    ClipboardList,
-    Home,
-    Settings,
-    UserRoundCog,
-    UsersRound,
-} from "lucide-react";
+import { BookOpen, ClipboardList, Home, Settings, UserRoundCog, UsersRound } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
-import DashboardLayout from "../layouts/DashboardLayout";
-import DashboardSidebar, {
-    type SidebarItem,
-} from "../components/layout/DashboardSidebar";
+import AppShell from "../layouts/AppShell";
+import type { ShellNavItem } from "../layouts/AppShell";
+import { ErrorState, LoadingState } from "../components/ui/States";
 import { useAuth } from "../context/AuthContext";
-
 import { schoolAdminService } from "../services/schoolAdminService";
 
 import type {
@@ -36,93 +28,66 @@ import StudentManagementPage from "./school/pages/StudentManagementPage";
 import SchoolPlanPaymentPage from "./school/pages/SchoolPlanPaymentPage";
 import SchoolProfilePage from "./school/pages/SchoolProfilePage";
 
-const schoolSidebarItems: SidebarItem<SchoolTab>[] = [
-    {
-        key: "dashboard",
-        label: "Dashboard",
-        icon: <Home size={24} className="text-orange-400" />,
-    },
-    {
-        key: "courses",
-        label: "Courses",
-        icon: <BookOpen size={24} className="text-cyan-300" />,
-    },
-    {
-        key: "teachers",
-        label: "Teacher",
-        icon: <UserRoundCog size={24} className="text-yellow-300" />,
-    },
-    {
-        key: "students",
-        label: "Student",
-        icon: <UsersRound size={24} className="text-lime-300" />,
-    },
-    {
-        key: "subscription",
-        label: "Subscription",
-        icon: <ClipboardList size={24} className="text-blue-300" />,
-    },
-    {
-        key: "profile",
-        label: "School Profile",
-        icon: <Settings size={24} className="text-emerald-300" />,
-    },
-];
+const TAB_ICONS: Record<SchoolTab, ShellNavItem["icon"]> = {
+    dashboard: <Home />,
+    courses: <BookOpen />,
+    teachers: <UserRoundCog />,
+    students: <UsersRound />,
+    subscription: <ClipboardList />,
+    profile: <Settings />,
+};
+const TAB_ORDER: SchoolTab[] = ["dashboard", "courses", "teachers", "students", "subscription", "profile"];
 
 export default function SchoolDashboard() {
     const navigate = useNavigate();
     const { user, logout } = useAuth();
+    const { t } = useTranslation("school");
 
-    const [activeTab, setActiveTab] =
-        useState<SchoolTab>("dashboard");
-
-    const [courseView, setCourseView] =
-        useState<CourseView>("list");
-
-    const [dashboard, setDashboard] =
-        useState<SchoolDashboardData | null>(null);
-
+    const [activeTab, setActiveTab] = useState<SchoolTab>("dashboard");
+    const [courseView, setCourseView] = useState<CourseView>("list");
+    const [dashboard, setDashboard] = useState<SchoolDashboardData | null>(null);
     const [loading, setLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
 
-    useEffect(() => {
-        loadDashboard();
-    }, []);
-
-    async function loadDashboard() {
+    const loadDashboard = useCallback(async () => {
         setLoading(true);
-
+        setFailed(false);
         try {
-            const data = await schoolAdminService.getDashboard();
-            setDashboard(data);
+            setDashboard(await schoolAdminService.getDashboard());
+        } catch {
+            setFailed(true);
         } finally {
             setLoading(false);
         }
-    }
+    }, []);
+
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        void loadDashboard();
+    }, [loadDashboard]);
 
     function handleLogout() {
         logout();
         navigate("/login");
     }
 
+    function openTab(tab: SchoolTab, view: CourseView = "list") {
+        setActiveTab(tab);
+        if (tab === "courses") setCourseView(view);
+        window.scrollTo({ top: 0 });
+    }
+
+    // The backend returns the whole dashboard after each mutation. Errors propagate to the page, which toasts them.
     async function handleCreateClass(payload: ClassCreatePayload) {
-        const data = await schoolAdminService.createClass(payload);
-        setDashboard(data);
+        setDashboard(await schoolAdminService.createClass(payload));
     }
 
     async function handleAddTeacher(payload: TeacherCreatePayload) {
-        const data = await schoolAdminService.addTeacher(payload);
-        setDashboard(data);
+        setDashboard(await schoolAdminService.addTeacher(payload));
     }
 
-    async function handleUpdateTeacherStatus(
-        teacherId: string,
-        status: TeacherStatus
-    ) {
-        const data = await schoolAdminService.updateTeacherStatus(
-            teacherId,
-            status
-        );
-        setDashboard(data);
+    async function handleUpdateTeacherStatus(teacherId: string, status: TeacherStatus) {
+        setDashboard(await schoolAdminService.updateTeacherStatus(teacherId, status));
     }
 
     async function handleAddStudent(payload: StudentCreatePayload) {
@@ -132,111 +97,105 @@ export default function SchoolDashboard() {
     }
 
     async function handleConfirmPayment(payload: SchoolPaymentPayload) {
-        const data = await schoolAdminService.confirmSchoolPayment(payload);
-        setDashboard(data);
+        setDashboard(await schoolAdminService.confirmSchoolPayment(payload));
     }
 
     async function handleSaveProfile(profile: SchoolProfile) {
-        const data = await schoolAdminService.saveSchoolProfile(profile);
-        setDashboard(data);
+        setDashboard(await schoolAdminService.saveSchoolProfile(profile));
     }
 
     async function handleToggleAutoRenewal(value: boolean) {
-        const data = await schoolAdminService.toggleAutoRenewal(value);
-        setDashboard(data);
+        setDashboard(await schoolAdminService.toggleAutoRenewal(value));
     }
 
     async function handleRemoveAdmin(adminId: string) {
-        const data = await schoolAdminService.removeAdmin(adminId);
-        setDashboard(data);
+        setDashboard(await schoolAdminService.removeAdmin(adminId));
     }
 
-    if (loading || !dashboard) {
-        return (
-            <div className="flex min-h-screen items-center justify-center text-[28px] font-extrabold text-[#0037B8]">
-                Loading school dashboard...
-            </div>
+    const items: ShellNavItem[] = TAB_ORDER.map((key) => ({ key, label: t(`nav.${key}`), icon: TAB_ICONS[key] }));
+
+    const schoolName = dashboard?.profile.schoolName || user?.schoolName || user?.fullName || t("shell.fallbackName");
+
+    let content;
+    if (loading && !dashboard) {
+        content = <LoadingState label={t("dashboard.loading")} />;
+    } else if (!dashboard) {
+        content = (
+            <ErrorState
+                message={failed ? t("dashboard.loadError") : undefined}
+                onRetry={() => void loadDashboard()}
+                className="mx-auto mt-10 max-w-xl"
+            />
+        );
+    } else {
+        content = (
+            <>
+                {activeTab === "dashboard" && (
+                    <OverviewPage
+                        stats={dashboard.stats}
+                        billing={dashboard.billing}
+                        onAddStudents={() => openTab("students")}
+                        onCreateClass={() => openTab("courses", "create-step-1")}
+                    />
+                )}
+
+                {activeTab === "courses" && (
+                    <CoursesPage
+                        courseView={courseView}
+                        setCourseView={setCourseView}
+                        gradeGroups={dashboard.gradeGroups}
+                        teachers={dashboard.teachers}
+                        recentClassAccounts={dashboard.recentClassAccounts}
+                        onCreateClass={handleCreateClass}
+                    />
+                )}
+
+                {activeTab === "teachers" && (
+                    <TeacherManagementPage
+                        teachers={dashboard.teachers}
+                        onAddTeacher={handleAddTeacher}
+                        onUpdateTeacherStatus={handleUpdateTeacherStatus}
+                    />
+                )}
+
+                {activeTab === "students" && (
+                    <StudentManagementPage
+                        students={dashboard.students}
+                        gradeGroups={dashboard.gradeGroups}
+                        onAddStudent={handleAddStudent}
+                    />
+                )}
+
+                {activeTab === "subscription" && (
+                    <SchoolPlanPaymentPage billing={dashboard.billing} onConfirmPayment={handleConfirmPayment} />
+                )}
+
+                {activeTab === "profile" && (
+                    <SchoolProfilePage
+                        profile={dashboard.profile}
+                        billing={dashboard.billing}
+                        admins={dashboard.admins}
+                        onSaveProfile={handleSaveProfile}
+                        onToggleAutoRenewal={handleToggleAutoRenewal}
+                        onRemoveAdmin={handleRemoveAdmin}
+                        onViewBilling={() => openTab("subscription")}
+                    />
+                )}
+            </>
         );
     }
 
-    const schoolName =
-        dashboard.profile.schoolName ||
-        user?.schoolName ||
-        user?.fullName ||
-        "FPT University";
-
     return (
-        <DashboardLayout
-            sidebar={
-                <DashboardSidebar<SchoolTab>
-                    items={schoolSidebarItems}
-                    activeKey={activeTab}
-                    onChange={(tab) => {
-                        setActiveTab(tab);
-
-                        if (tab === "courses") {
-                            setCourseView("list");
-                        }
-                    }}
-                    profileName={schoolName}
-                    profileRole="School"
-                    avatarText="F"
-                    onLogout={handleLogout}
-                />
-            }
+        <AppShell
+            items={items}
+            activeKey={activeTab}
+            onSelect={(key) => openTab(key as SchoolTab)}
+            profileName={schoolName}
+            profileRole={t("shell.role")}
+            onLogout={handleLogout}
+            title={t(`nav.${activeTab}`)}
         >
-            <div className="mb-4 flex justify-end">
-                {/* Mock data reset removed as we are using real DB now */}
-            </div>
-
-            {activeTab === "dashboard" && (
-                <OverviewPage stats={dashboard.stats} />
-            )}
-
-            {activeTab === "courses" && (
-                <CoursesPage
-                    courseView={courseView}
-                    setCourseView={setCourseView}
-                    gradeGroups={dashboard.gradeGroups}
-                    teachers={dashboard.teachers}
-                    recentClassAccounts={dashboard.recentClassAccounts}
-                    onCreateClass={handleCreateClass}
-                />
-            )}
-
-            {activeTab === "teachers" && (
-                <TeacherManagementPage
-                    teachers={dashboard.teachers}
-                    onAddTeacher={handleAddTeacher}
-                    onUpdateTeacherStatus={handleUpdateTeacherStatus}
-                />
-            )}
-
-            {activeTab === "students" && (
-                <StudentManagementPage
-                    students={dashboard.students}
-                    gradeGroups={dashboard.gradeGroups}
-                    onAddStudent={handleAddStudent}
-                />
-            )}
-
-            {activeTab === "subscription" && (
-                <SchoolPlanPaymentPage
-                    billing={dashboard.billing}
-                    onConfirmPayment={handleConfirmPayment}
-                />
-            )}
-
-            {activeTab === "profile" && (
-                <SchoolProfilePage
-                    profile={dashboard.profile}
-                    billing={dashboard.billing}
-                    admins={dashboard.admins}
-                    onSaveProfile={handleSaveProfile}
-                    onToggleAutoRenewal={handleToggleAutoRenewal}
-                    onRemoveAdmin={handleRemoveAdmin}
-                />
-            )}
-        </DashboardLayout>
+            {content}
+        </AppShell>
     );
 }

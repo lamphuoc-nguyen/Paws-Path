@@ -1,18 +1,23 @@
 import { useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import { Plus } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
+import Button from "../../../components/ui/Button";
+import Field from "../../../components/ui/Field";
+import Modal from "../../../components/ui/Modal";
+import { Card, PageHeader } from "../../../components/ui/PageHeader";
+import { EmptyState } from "../../../components/ui/States";
+import { useToast } from "../../../components/ui/Toast";
+import { apiErrorMessage, useFormat } from "../schoolUtils";
 import type {
     GradeGroup,
     SchoolStudent,
     StudentCreatePayload,
     StudentCreateResponse,
 } from "../schoolTypes";
-
-import {
-    MetricCard,
-    PageTitle,
-    WhitePanel,
-} from "../components/SchoolUI";
+import { DataTable, InfoRow, MetricCard, StatusPill } from "../components/SchoolUI";
+import type { Column } from "../components/SchoolUI";
 
 type StudentManagementPageProps = {
     students: SchoolStudent[];
@@ -20,269 +25,237 @@ type StudentManagementPageProps = {
     onAddStudent: (payload: StudentCreatePayload) => Promise<StudentCreateResponse>;
 };
 
-export default function StudentManagementPage({
-    students,
-    gradeGroups,
-    onAddStudent,
-}: StudentManagementPageProps) {
+/** Value stored by the backend when no parent is linked. */
+const NOT_LINKED = "Not linked";
+const ALL = "__all__";
+
+type FormErrors = { name?: string; className?: string; birthYear?: string };
+
+function defaultBirthYear() {
+    return new Date().getFullYear() - 11;
+}
+
+export default function StudentManagementPage({ students, gradeGroups, onAddStudent }: StudentManagementPageProps) {
+    const { t } = useTranslation("school");
+    const toast = useToast();
+    const fmt = useFormat();
+
     const [keyword, setKeyword] = useState("");
-    const [classFilter, setClassFilter] = useState("All Classes");
-    const [showAddForm, setShowAddForm] = useState(false);
+    const [classFilter, setClassFilter] = useState(ALL);
+    const [formOpen, setFormOpen] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const [errors, setErrors] = useState<FormErrors>({});
+    const [credentials, setCredentials] = useState<StudentCreateResponse["student"] | null>(null);
 
-    const defaultClassName = gradeGroups[0]?.classes[0]?.name || "";
+    const classNames = useMemo(
+        () => gradeGroups.flatMap((group) => group.classes).map((c) => c.name),
+        [gradeGroups]
+    );
+    const [form, setForm] = useState({ name: "", className: "", birthYear: String(defaultBirthYear()) });
+    // Fall back to the first class when nothing (or a stale class) is selected.
+    const selectedClass = classNames.includes(form.className) ? form.className : (classNames[0] ?? "");
 
-    const [form, setForm] = useState<StudentCreatePayload>({
-        name: "",
-        className: defaultClassName,
-        birthYear: new Date().getFullYear() - 11,
-        linkedParent: "Not linked",
-    });
+    const classOptions = useMemo(() => Array.from(new Set(students.map((s) => s.className))), [students]);
 
-    // Sync if defaultClassName changes and current className is empty or not in the list
-    useMemo(() => {
-        const allClassNames = gradeGroups.flatMap((g) => g.classes).map((c) => c.name);
-        if (!allClassNames.includes(form.className) && defaultClassName) {
-            setForm((prev) => ({ ...prev, className: defaultClassName }));
-        }
-    }, [gradeGroups, defaultClassName]);
-
-    const [message, setMessage] = useState("");
-    const [error, setError] = useState("");
-
-    const classOptions = useMemo(() => {
-        const uniqueClasses = Array.from(
-            new Set(students.map((student) => student.className))
-        );
-
-        return ["All Classes", ...uniqueClasses];
-    }, [students]);
-
-    const filteredStudents = useMemo(() => {
+    const filtered = useMemo(() => {
+        const q = keyword.trim().toLowerCase();
         return students.filter((student) => {
-            const text = `${student.name} ${student.className} ${student.linkedParent}`;
-
-            const matchKeyword = text
-                .toLowerCase()
-                .includes(keyword.toLowerCase());
-
-            const matchClass =
-                classFilter === "All Classes" ||
-                student.className === classFilter;
-
-            return matchKeyword && matchClass;
+            const text = `${student.name} ${student.username} ${student.className} ${student.linkedParent}`;
+            return text.toLowerCase().includes(q) && (classFilter === ALL || student.className === classFilter);
         });
     }, [students, keyword, classFilter]);
 
-    const linkedParentCount = students.filter(
-        (student) => student.linkedParent !== "Not linked"
-    ).length;
+    const linkedCount = students.filter((s) => s.linkedParent !== NOT_LINKED).length;
+    const activeCount = students.filter((s) => s.status === "Active").length;
+    const share = (n: number) => fmt.percent((n / Math.max(students.length, 1)) * 100);
 
-    const activeStudentCount = students.filter(
-        (student) => student.status === "Active"
-    ).length;
+    function openForm() {
+        setErrors({});
+        setFormOpen(true);
+    }
 
-    async function handleAddStudent() {
-        setMessage("");
-        setError("");
+    async function handleSubmit(event: FormEvent) {
+        event.preventDefault();
+        const year = Number(form.birthYear);
+        const next: FormErrors = {};
+        if (!form.name.trim()) next.name = t("students.errors.nameRequired");
+        if (!selectedClass) next.className = t("students.errors.classRequired");
+        if (!Number.isInteger(year) || year < 1990 || year > new Date().getFullYear()) {
+            next.birthYear = t("students.errors.birthYearInvalid", { min: 1990, max: new Date().getFullYear() });
+        }
+        setErrors(next);
+        if (next.name || next.className || next.birthYear) return;
 
+        setSaving(true);
         try {
-            const res = await onAddStudent(form);
-
-            setForm({
-                name: "",
-                className: defaultClassName,
-                birthYear: new Date().getFullYear() - 11,
-                linkedParent: "Not linked",
+            const res = await onAddStudent({
+                name: form.name.trim(),
+                className: selectedClass,
+                birthYear: year,
+                linkedParent: NOT_LINKED,
             });
-
-            setShowAddForm(false);
-            setMessage(`Student added successfully! Username: ${res.student.username}, Password: ${res.student.temporaryPassword}`);
+            setForm({ name: "", className: selectedClass, birthYear: String(defaultBirthYear()) });
+            setFormOpen(false);
+            setCredentials(res.student);
+            toast.success(t("students.toast.added"));
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Failed to add student."
-            );
+            toast.error(apiErrorMessage(err, t("students.toast.addFailed")));
+        } finally {
+            setSaving(false);
         }
     }
 
+    const columns: Column<SchoolStudent>[] = [
+        { key: "name", header: t("students.columns.name"), cell: (row) => row.name },
+        { key: "username", header: t("students.columns.username"), cell: (row) => row.username },
+        { key: "class", header: t("students.columns.class"), cell: (row) => row.className },
+        {
+            key: "parent",
+            header: t("students.columns.parent"),
+            cell: (row) => (row.linkedParent === NOT_LINKED ? t("students.notLinked") : row.linkedParent),
+        },
+        { key: "activity", header: t("students.columns.activity"), cell: (row) => row.recentActivity },
+        { key: "status", header: t("students.columns.status"), cell: (row) => <StatusPill status={row.status} /> },
+    ];
+
     return (
         <section>
-            <PageTitle
-                title="Student Management"
-                desc="A comprehensive list of all students, parent connection status, and subscription plans."
+            <PageHeader
+                title={t("students.title")}
+                subtitle={t("students.subtitle")}
+                actions={
+                    <Button onClick={openForm}>
+                        <Plus className="h-4 w-4" aria-hidden="true" />
+                        {t("students.add")}
+                    </Button>
+                }
             />
 
-            {message && (
-                <p className="mt-5 rounded-xl bg-green-100 px-5 py-3 text-green-700">
-                    {message}
-                </p>
-            )}
-
-            {error && (
-                <p className="mt-5 rounded-xl bg-red-100 px-5 py-3 text-red-700">
-                    {error}
-                </p>
-            )}
-
-            <WhitePanel className="mt-14 px-4 py-7">
-                <div className="grid grid-cols-[1fr_180px_165px] gap-6">
-                    <div>
-                        <label className="text-[16px] font-extrabold">
-                            Search Student
-                        </label>
-
-                        <input
-                            value={keyword}
-                            onChange={(event) => setKeyword(event.target.value)}
-                            className="mt-4 h-[67px] w-full rounded-[20px] border px-6 text-[16px] outline-none placeholder:text-[#A6A6A6]"
-                            placeholder="Search by name, class or parent"
-                        />
-                    </div>
-
-                    <div>
-                        <label className="text-[16px] font-extrabold">
-                            Class
-                        </label>
-
-                        <select
-                            value={classFilter}
-                            onChange={(event) => setClassFilter(event.target.value)}
-                            className="mt-4 h-[67px] w-full rounded-[20px] border px-5 text-[#A6A6A6] outline-none"
-                        >
-                            {classOptions.map((className) => (
-                                <option key={className}>{className}</option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <button
-                        type="button"
-                        onClick={() => setShowAddForm(!showAddForm)}
-                        className="mt-[36px] h-[67px] rounded-[20px] border text-[16px] text-[#A6A6A6] transition hover:border-[#0037B8] hover:text-[#0037B8]"
+            <Card>
+                <h2 className="text-lg font-extrabold text-ink">{t("students.listTitle")}</h2>
+                <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_220px]">
+                    <Field
+                        label={t("students.search")}
+                        type="search"
+                        value={keyword}
+                        onChange={(event) => setKeyword(event.target.value)}
+                        placeholder={t("students.searchPlaceholder")}
+                    />
+                    <Field
+                        as="select"
+                        label={t("students.classFilter")}
+                        value={classFilter}
+                        onChange={(event) => setClassFilter(event.target.value)}
                     >
-                        <Plus className="mr-2 inline text-[#7B4EF6]" />
-                        Add Student
-                    </button>
+                        <option value={ALL}>{t("students.allClasses")}</option>
+                        {classOptions.map((name) => (
+                            <option key={name} value={name}>
+                                {name}
+                            </option>
+                        ))}
+                    </Field>
                 </div>
 
-                {showAddForm && (
-                    <div className="mt-6 grid grid-cols-[1fr_120px_120px_1fr_150px] gap-4">
-                        <input
-                            value={form.name}
-                            onChange={(event) =>
-                                setForm({
-                                    ...form,
-                                    name: event.target.value,
-                                })
-                            }
-                            placeholder="Student full name"
-                            className="h-[48px] rounded-[14px] border px-4 outline-none"
+                <div className="mt-5">
+                    {students.length === 0 ? (
+                        <EmptyState
+                            title={t("students.empty.title")}
+                            description={t("students.empty.description")}
+                            action={<Button onClick={openForm}>{t("students.add")}</Button>}
                         />
-
-                        <select
-                            value={form.className}
-                            onChange={(event) =>
-                                setForm({
-                                    ...form,
-                                    className: event.target.value,
-                                })
-                            }
-                            className="h-[48px] rounded-[14px] border px-4 outline-none bg-transparent"
-                        >
-                            {gradeGroups.flatMap((g) => g.classes).map((c) => (
-                                <option key={c.id} value={c.name}>
-                                    {c.name}
-                                </option>
-                            ))}
-                        </select>
-
-                        <input
-                            type="number"
-                            value={form.birthYear}
-                            onChange={(event) =>
-                                setForm({
-                                    ...form,
-                                    birthYear: parseInt(event.target.value) || (new Date().getFullYear() - 11),
-                                })
-                            }
-                            placeholder="Birth year"
-                            className="h-[48px] rounded-[14px] border px-4 outline-none"
+                    ) : filtered.length === 0 ? (
+                        <EmptyState title={t("noResults.title")} description={t("noResults.description")} />
+                    ) : (
+                        <DataTable
+                            caption={t("students.listTitle")}
+                            columns={columns}
+                            rows={filtered}
+                            getKey={(row) => row.id}
                         />
+                    )}
+                </div>
+            </Card>
 
-                        <input
-                            value={form.linkedParent}
-                            onChange={(event) =>
-                                setForm({
-                                    ...form,
-                                    linkedParent: event.target.value,
-                                })
-                            }
-                            placeholder="Linked parent"
-                            className="h-[48px] rounded-[14px] border px-4 outline-none"
-                        />
-
-                        <button
-                            type="button"
-                            onClick={handleAddStudent}
-                            className="h-[48px] rounded-[14px] bg-[#0037B8] text-white"
-                        >
-                            Save
-                        </button>
-                    </div>
-                )}
-
-                <table className="mt-5 w-full text-left text-[16px]">
-                    <thead>
-                        <tr className="font-extrabold">
-                            <th>FULL NAME</th>
-                            <th>USERNAME</th>
-                            <th>CLASS</th>
-                            <th>LINKED PARENTS</th>
-                            <th>RECENT ACTIVITY</th>
-                            <th>STATUS</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {filteredStudents.map((student) => (
-                            <tr key={student.id} className="h-[40px]">
-                                <td>{student.name}</td>
-                                <td className="text-gray-500">{student.username}</td>
-                                <td>{student.className}</td>
-                                <td>{student.linkedParent}</td>
-                                <td>{student.recentActivity}</td>
-                                <td>
-                                    <span className="rounded-full bg-[#DFF7E8] px-4 py-1 text-[#009245]">
-                                        {student.status}
-                                    </span>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </WhitePanel>
-
-            <div className="mt-14 grid grid-cols-3 gap-5">
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <MetricCard title={t("students.metrics.total")} value={fmt.number(students.length)} />
                 <MetricCard
-                    title="Total Students"
-                    value={String(students.length)}
+                    title={t("students.metrics.linked")}
+                    value={fmt.number(linkedCount)}
+                    note={t("students.metrics.share", { value: share(linkedCount) })}
                 />
-
                 <MetricCard
-                    title="Linked Parents"
-                    value={String(linkedParentCount)}
-                    note={`${Math.round(
-                        (linkedParentCount / Math.max(students.length, 1)) * 100
-                    )}% of all students`}
-                />
-
-                <MetricCard
-                    title="Active Students"
-                    value={String(activeStudentCount)}
-                    note={`${Math.round(
-                        (activeStudentCount / Math.max(students.length, 1)) * 100
-                    )}% of all students`}
+                    title={t("students.metrics.active")}
+                    value={fmt.number(activeCount)}
+                    note={t("students.metrics.share", { value: share(activeCount) })}
                 />
             </div>
+
+            <Modal
+                open={formOpen}
+                onClose={() => !saving && setFormOpen(false)}
+                title={t("students.form.title")}
+                footer={
+                    <>
+                        <Button variant="secondary" onClick={() => setFormOpen(false)} disabled={saving}>
+                            {t("cancel", { ns: "common" })}
+                        </Button>
+                        <Button type="submit" form="student-form" loading={saving}>
+                            {t("save", { ns: "common" })}
+                        </Button>
+                    </>
+                }
+            >
+                <form id="student-form" onSubmit={handleSubmit} noValidate className="space-y-4">
+                    <Field
+                        label={t("students.form.name")}
+                        required
+                        autoComplete="off"
+                        value={form.name}
+                        error={errors.name}
+                        onChange={(event) => setForm({ ...form, name: event.target.value })}
+                    />
+                    <Field
+                        as="select"
+                        label={t("students.form.class")}
+                        required
+                        value={selectedClass}
+                        error={errors.className}
+                        onChange={(event) => setForm({ ...form, className: event.target.value })}
+                    >
+                        {classNames.length === 0 && <option value="">{t("students.form.noClasses")}</option>}
+                        {classNames.map((name) => (
+                            <option key={name} value={name}>
+                                {name}
+                            </option>
+                        ))}
+                    </Field>
+                    <Field
+                        label={t("students.form.birthYear")}
+                        type="number"
+                        inputMode="numeric"
+                        required
+                        value={form.birthYear}
+                        error={errors.birthYear}
+                        onChange={(event) => setForm({ ...form, birthYear: event.target.value })}
+                    />
+                </form>
+            </Modal>
+
+            <Modal
+                open={credentials !== null}
+                onClose={() => setCredentials(null)}
+                title={t("students.credentials.title")}
+                size="sm"
+                footer={<Button onClick={() => setCredentials(null)}>{t("close", { ns: "common" })}</Button>}
+            >
+                <p className="text-sm text-muted">{t("students.credentials.desc")}</p>
+                <dl className="mt-4">
+                    <InfoRow label={t("students.credentials.username")} value={credentials?.username ?? ""} />
+                    {credentials?.temporaryPassword && (
+                        <InfoRow label={t("students.credentials.password")} value={credentials.temporaryPassword} />
+                    )}
+                </dl>
+            </Modal>
         </section>
     );
 }

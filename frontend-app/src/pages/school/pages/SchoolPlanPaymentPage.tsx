@@ -1,56 +1,61 @@
 import { useState } from "react";
-import {
-    Building2,
-    ClipboardList,
-} from "lucide-react";
+import type { FormEvent } from "react";
+import { Building2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
-import type {
-    SchoolBilling,
-    SchoolPaymentPayload,
-} from "../schoolTypes";
-
-import {
-    BankRow,
-    PageTitle,
-    WhitePanel,
-} from "../components/SchoolUI";
+import Button from "../../../components/ui/Button";
+import Field from "../../../components/ui/Field";
+import { Card, PageHeader } from "../../../components/ui/PageHeader";
+import { useToast } from "../../../components/ui/Toast";
+import { apiErrorMessage, useFormat } from "../schoolUtils";
+import type { SchoolBilling, SchoolPaymentPayload } from "../schoolTypes";
+import { InfoRow, StatusPill } from "../components/SchoolUI";
 
 type SchoolPlanPaymentPageProps = {
     billing: SchoolBilling;
-    onConfirmPayment: (
-        payload: SchoolPaymentPayload
-    ) => Promise<void>;
+    onConfirmPayment: (payload: SchoolPaymentPayload) => Promise<void>;
 };
 
-export default function SchoolPlanPaymentPage({
-    billing,
-    onConfirmPayment,
-}: SchoolPlanPaymentPageProps) {
+const MAX_RECEIPT_BYTES = 10 * 1024 * 1024;
+const PLAN_PRICE_VND = 50_000_000;
+
+export default function SchoolPlanPaymentPage({ billing, onConfirmPayment }: SchoolPlanPaymentPageProps) {
+    const { t } = useTranslation("school");
+    const toast = useToast();
+    const fmt = useFormat();
+
     const [receiptFileName, setReceiptFileName] = useState("");
+    const [fileKey, setFileKey] = useState(0);
     const [note, setNote] = useState("");
-
-    const [message, setMessage] = useState("");
-    const [error, setError] = useState("");
+    const [fileError, setFileError] = useState("");
     const [submitting, setSubmitting] = useState(false);
+    const [copiedValue, setCopiedValue] = useState<string | null>(null);
 
-    async function handleConfirmPayment() {
-        setMessage("");
-        setError("");
-        setSubmitting(true);
-
+    async function copy(value: string) {
         try {
-            await onConfirmPayment({
-                receiptFileName,
-                note,
-            });
+            await navigator.clipboard.writeText(value);
+            setCopiedValue(value);
+            toast.success(t("payment.copied"));
+        } catch {
+            toast.error(t("payment.copyFailed"));
+        }
+    }
 
-            setMessage(
-                "Payment receipt sent. Status is pending admin confirmation."
-            );
+    async function handleSubmit(event: FormEvent) {
+        event.preventDefault();
+        if (!receiptFileName) {
+            setFileError(t("payment.errors.fileRequired"));
+            return;
+        }
+        setSubmitting(true);
+        try {
+            await onConfirmPayment({ receiptFileName, note });
+            setReceiptFileName("");
+            setNote("");
+            setFileKey((k) => k + 1);
+            toast.success(t("payment.toast.sent"));
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Failed to submit payment."
-            );
+            toast.error(apiErrorMessage(err, t("payment.toast.failed")));
         } finally {
             setSubmitting(false);
         }
@@ -58,154 +63,86 @@ export default function SchoolPlanPaymentPage({
 
     return (
         <section>
-            <PageTitle
-                title="Pay for School Plan"
-                desc="Complete the bank transfer so the admin can confirm and activate the School Plan."
-            />
+            <PageHeader title={t("payment.title")} subtitle={t("payment.subtitle")} />
 
-            <div className="mt-5 rounded-[18px] border border-[#0037B8]/20 bg-white px-6 py-4">
-                <p className="text-[16px] text-black">
-                    Current Plan:{" "}
-                    <b className="text-[#0037B8]">{billing.currentPlan}</b>
-                </p>
+            <Card as="div" className="mb-6">
+                <h2 className="sr-only">{t("payment.summary")}</h2>
+                <dl className="grid gap-x-8 sm:grid-cols-3">
+                    <InfoRow
+                        label={t("payment.currentPlan")}
+                        value={t(`plans.${billing.currentPlan}`, { defaultValue: billing.currentPlan })}
+                    />
+                    <InfoRow label={t("payment.status")} value={<StatusPill status={billing.status} />} />
+                    <InfoRow label={t("payment.nextRenewal")} value={fmt.date(billing.nextRenewal)} />
+                </dl>
+            </Card>
 
-                <p className="mt-1 text-[16px] text-black">
-                    Status:{" "}
-                    <span
-                        className={`rounded-full px-4 py-1 ${billing.status === "Active"
-                                ? "bg-[#DFF7E8] text-[#009245]"
-                                : "bg-yellow-100 text-yellow-700"
-                            }`}
-                    >
-                        {billing.status}
-                    </span>
-                </p>
-
-                <p className="mt-1 text-[16px] text-black">
-                    Next Renewal: <b>{billing.nextRenewal}</b>
-                </p>
-            </div>
-
-            {message && (
-                <p className="mt-5 rounded-xl bg-green-100 px-5 py-3 text-green-700">
-                    {message}
-                </p>
-            )}
-
-            {error && (
-                <p className="mt-5 rounded-xl bg-red-100 px-5 py-3 text-red-700">
-                    {error}
-                </p>
-            )}
-
-            <div className="mt-[38px] flex h-[75px] items-center gap-7 rounded-[20px] bg-[#E2F0FF] px-6">
-                <Building2 className="text-gray-500" />
-
+            <div className="mb-6 flex items-start gap-4 rounded-3xl bg-brand/10 p-5">
+                <Building2 className="mt-0.5 h-6 w-6 shrink-0 text-brand" aria-hidden="true" />
                 <div>
-                    <h3 className="text-[16px] font-extrabold text-[#0037B8]">
-                        Bank Transfer Payment
-                    </h3>
-
-                    <p className="text-[16px] text-[#0056FF]">
-                        Upload your transfer receipt for verification within 1–2
-                        business days.
-                    </p>
+                    <h2 className="font-extrabold text-brand">{t("payment.bank.title")}</h2>
+                    <p className="mt-1 text-sm text-ink">{t("payment.bank.desc")}</p>
                 </div>
             </div>
 
-            <div className="mt-10 grid grid-cols-[525px_315px] gap-[86px]">
-                <WhitePanel className="h-[481px] px-6 py-7">
-                    <h2 className="text-[16px] font-extrabold">
-                        Bank Transfer Details
-                    </h2>
-
-                    <div className="mt-9 space-y-5 text-[16px]">
-                        <BankRow
-                            label="Bank"
-                            value="Vietcombank - CN Ha Noi"
-                        />
-
-                        <BankRow
-                            label="Account Number"
+            <div className="grid gap-6 lg:grid-cols-2">
+                <Card>
+                    <h2 className="text-lg font-extrabold text-ink">{t("payment.details.title")}</h2>
+                    <dl className="mt-3">
+                        <InfoRow label={t("payment.details.bank")} value="Vietcombank - CN Ha Noi" />
+                        <InfoRow
+                            label={t("payment.details.account")}
                             value="0123 456 789"
-                            copy
+                            copyValue="0123456789"
+                            onCopy={copy}
+                            copied={copiedValue === "0123456789"}
                         />
-
-                        <BankRow
-                            label="Account Holder"
-                            value="CÔNG TY PAWS&PATH"
-                        />
-
-                        <BankRow
-                            label="Amount"
-                            value="50.000.000đ"
-                        />
-
-                        <BankRow
-                            label="Transfer Content"
+                        <InfoRow label={t("payment.details.holder")} value="CÔNG TY PAWS&PATH" />
+                        <InfoRow label={t("payment.details.amount")} value={fmt.vnd(PLAN_PRICE_VND)} />
+                        <InfoRow
+                            label={t("payment.details.content")}
                             value="SCHOOL FPTU"
-                            copy
+                            copyValue="SCHOOL FPTU"
+                            onCopy={copy}
+                            copied={copiedValue === "SCHOOL FPTU"}
                         />
-                    </div>
-                </WhitePanel>
+                    </dl>
+                </Card>
 
-                <WhitePanel className="h-[481px] px-4 py-10">
-                    <h2 className="text-[16px] font-extrabold">
-                        Upload Transfer Receipt
-                    </h2>
-
-                    <label className="mt-[44px] flex h-[192px] cursor-pointer flex-col items-center justify-center rounded-[18px] bg-[#FFF0F0]">
-                        <ClipboardList size={44} className="text-blue-500" />
-
-                        <h3 className="mt-4 text-center text-[16px] font-extrabold">
-                            Drag and drop or choose a file
-                        </h3>
-
-                        <p className="mt-4 text-[10px] text-[#A6A6A6]">
-                            Supports JPG, PNG, PDF – up to 10MB
-                        </p>
-
-                        <span className="mt-5 rounded-full border bg-white px-5 py-1 text-[16px] transition hover:bg-gray-100">
-                            Choose File
-                        </span>
-
-                        <input
+                <Card>
+                    <h2 className="text-lg font-extrabold text-ink">{t("payment.upload.title")}</h2>
+                    <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
+                        <Field
+                            key={fileKey}
+                            label={t("payment.upload.file")}
+                            hint={t("payment.upload.hint")}
                             type="file"
                             accept=".jpg,.jpeg,.png,.pdf"
-                            className="hidden"
+                            required
+                            error={fileError}
                             onChange={(event) => {
                                 const file = event.target.files?.[0];
+                                if (file && file.size > MAX_RECEIPT_BYTES) {
+                                    event.target.value = "";
+                                    setReceiptFileName("");
+                                    setFileError(t("payment.errors.fileTooLarge"));
+                                    return;
+                                }
+                                setFileError("");
                                 setReceiptFileName(file?.name ?? "");
                             }}
                         />
-                    </label>
-
-                    {receiptFileName && (
-                        <p className="mt-3 truncate text-[12px] text-[#0037B8]">
-                            Selected: {receiptFileName}
-                        </p>
-                    )}
-
-                    <label className="mt-4 block text-[10px]">
-                        Note (Optional)
-                    </label>
-
-                    <input
-                        value={note}
-                        onChange={(event) => setNote(event.target.value)}
-                        className="mt-2 h-[37px] w-full rounded-[6px] border px-4 text-[10px] outline-none"
-                        placeholder="E.g. Transfer completed at 14:20 – 05/12/2026"
-                    />
-
-                    <button
-                        type="button"
-                        disabled={submitting}
-                        onClick={handleConfirmPayment}
-                        className="mt-3 h-[27px] w-full rounded-full bg-[#C2FE47] text-[16px] font-extrabold transition hover:brightness-95 disabled:opacity-60"
-                    >
-                        {submitting ? "Sending..." : "Confirm Payment"}
-                    </button>
-                </WhitePanel>
+                        <Field
+                            label={t("payment.upload.note")}
+                            value={note}
+                            onChange={(event) => setNote(event.target.value)}
+                            placeholder={t("payment.upload.notePlaceholder")}
+                        />
+                        <Button type="submit" variant="accent" loading={submitting} className="w-full">
+                            {submitting ? t("payment.upload.sending") : t("payment.upload.submit")}
+                        </Button>
+                    </form>
+                </Card>
             </div>
         </section>
     );

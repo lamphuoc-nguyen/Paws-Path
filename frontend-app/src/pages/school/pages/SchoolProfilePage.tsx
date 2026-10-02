@@ -1,16 +1,17 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 
-import type {
-    SchoolAdmin,
-    SchoolBilling,
-    SchoolProfile,
-} from "../schoolTypes";
-
-import {
-    BillingRow,
-    PageTitle,
-    WhitePanel,
-} from "../components/SchoolUI";
+import Button from "../../../components/ui/Button";
+import Field from "../../../components/ui/Field";
+import Modal from "../../../components/ui/Modal";
+import { Card, PageHeader } from "../../../components/ui/PageHeader";
+import { EmptyState } from "../../../components/ui/States";
+import { useToast } from "../../../components/ui/Toast";
+import { apiErrorMessage, isValidEmail, useFormat } from "../schoolUtils";
+import type { SchoolAdmin, SchoolBilling, SchoolProfile } from "../schoolTypes";
+import { DataTable, InfoRow, StatusPill, SwitchControl } from "../components/SchoolUI";
+import type { Column } from "../components/SchoolUI";
 
 type SchoolProfilePageProps = {
     profile: SchoolProfile;
@@ -19,7 +20,10 @@ type SchoolProfilePageProps = {
     onSaveProfile: (profile: SchoolProfile) => Promise<void>;
     onToggleAutoRenewal: (value: boolean) => Promise<void>;
     onRemoveAdmin: (adminId: string) => Promise<void>;
+    onViewBilling: () => void;
 };
+
+type FormErrors = { schoolName?: string; schoolEmail?: string };
 
 export default function SchoolProfilePage({
     profile,
@@ -28,286 +32,219 @@ export default function SchoolProfilePage({
     onSaveProfile,
     onToggleAutoRenewal,
     onRemoveAdmin,
+    onViewBilling,
 }: SchoolProfilePageProps) {
+    const { t } = useTranslation("school");
+    const toast = useToast();
+    const fmt = useFormat();
+
     const [form, setForm] = useState<SchoolProfile>(profile);
+    const [errors, setErrors] = useState<FormErrors>({});
+    const [saving, setSaving] = useState(false);
+    const [renewing, setRenewing] = useState(false);
+    const [removeTarget, setRemoveTarget] = useState<SchoolAdmin | null>(null);
+    const [removing, setRemoving] = useState(false);
 
-    const [message, setMessage] = useState("");
-    const [error, setError] = useState("");
-
-    useEffect(() => {
+    // Re-sync when the server sends a fresh profile (e.g. after saving).
+    const [syncedProfile, setSyncedProfile] = useState(profile);
+    if (syncedProfile !== profile) {
+        setSyncedProfile(profile);
         setForm(profile);
-    }, [profile]);
+    }
 
-    async function handleSaveProfile() {
-        setMessage("");
-        setError("");
+    async function handleSave(event: FormEvent) {
+        event.preventDefault();
+        const next: FormErrors = {};
+        if (!form.schoolName.trim()) next.schoolName = t("profile.errors.nameRequired");
+        if (!form.schoolEmail.trim()) next.schoolEmail = t("profile.errors.emailRequired");
+        else if (!isValidEmail(form.schoolEmail)) next.schoolEmail = t("profile.errors.emailInvalid");
+        setErrors(next);
+        if (next.schoolName || next.schoolEmail) return;
 
+        setSaving(true);
         try {
             await onSaveProfile(form);
-            setMessage("School profile updated successfully.");
+            toast.success(t("profile.toast.saved"));
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Update failed."
-            );
+            toast.error(apiErrorMessage(err, t("profile.toast.saveFailed")));
+        } finally {
+            setSaving(false);
         }
     }
 
-    async function handleToggleAutoRenewal() {
-        setMessage("");
-        setError("");
-
+    async function handleToggleRenewal() {
+        setRenewing(true);
         try {
             await onToggleAutoRenewal(!billing.autoRenewal);
-            setMessage("Auto-Renewal updated successfully.");
+            toast.success(t("profile.toast.renewalUpdated"));
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Update failed."
-            );
+            toast.error(apiErrorMessage(err, t("profile.toast.renewalFailed")));
+        } finally {
+            setRenewing(false);
         }
     }
 
-    async function handleRemoveAdmin(admin: SchoolAdmin) {
-        const confirmed = window.confirm(
-            `Are you sure you want to remove access for ${admin.fullName}?`
-        );
-
-        if (!confirmed) return;
-
-        setMessage("");
-        setError("");
-
+    async function handleRemove() {
+        if (!removeTarget) return;
+        setRemoving(true);
         try {
-            await onRemoveAdmin(admin.id);
-            setMessage("Admin access removed.");
+            await onRemoveAdmin(removeTarget.id);
+            setRemoveTarget(null);
+            toast.success(t("profile.toast.adminRemoved"));
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Failed to remove admin."
-            );
+            toast.error(apiErrorMessage(err, t("profile.toast.adminRemoveFailed")));
+        } finally {
+            setRemoving(false);
         }
     }
+
+    const setField = (key: keyof SchoolProfile) => (event: { target: { value: string } }) =>
+        setForm({ ...form, [key]: event.target.value });
+
+    const columns: Column<SchoolAdmin>[] = [
+        { key: "name", header: t("profile.admins.name"), cell: (row) => row.fullName },
+        { key: "email", header: t("profile.admins.email"), cell: (row) => row.email },
+        {
+            key: "role",
+            header: t("profile.admins.role"),
+            cell: (row) => t(`roles.${row.role.toLowerCase()}`, { defaultValue: row.role }),
+        },
+        {
+            key: "actions",
+            header: t("profile.admins.actions"),
+            action: true,
+            cell: (row) =>
+                row.removable ? (
+                    <Button
+                        variant="secondary"
+                        onClick={() => setRemoveTarget(row)}
+                        aria-label={t("profile.admins.removeAria", { name: row.fullName })}
+                    >
+                        {t("profile.admins.remove")}
+                    </Button>
+                ) : (
+                    <span className="text-sm text-muted">{t("profile.admins.protected")}</span>
+                ),
+        },
+    ];
 
     return (
         <section>
-            <PageTitle
-                title="School Profile & Settings"
-                desc="Manage school details, billing, and administrator roles."
-            />
+            <PageHeader title={t("profile.title")} subtitle={t("profile.subtitle")} />
 
-            {message && (
-                <p className="mt-5 rounded-xl bg-green-100 px-5 py-3 text-green-700">
-                    {message}
-                </p>
-            )}
+            <div className="grid gap-6 lg:grid-cols-2">
+                <Card>
+                    <h2 className="text-lg font-extrabold text-ink">{t("profile.details.title")}</h2>
+                    <form onSubmit={handleSave} noValidate className="mt-4 space-y-4">
+                        <Field
+                            label={t("profile.details.name")}
+                            required
+                            autoComplete="organization"
+                            value={form.schoolName}
+                            error={errors.schoolName}
+                            onChange={setField("schoolName")}
+                        />
+                        <Field
+                            label={t("profile.details.email")}
+                            type="email"
+                            required
+                            autoComplete="email"
+                            value={form.schoolEmail}
+                            error={errors.schoolEmail}
+                            onChange={setField("schoolEmail")}
+                        />
+                        <Field
+                            label={t("profile.details.address")}
+                            autoComplete="street-address"
+                            value={form.schoolAddress}
+                            onChange={setField("schoolAddress")}
+                        />
+                        <Field
+                            label={t("profile.details.contact")}
+                            autoComplete="name"
+                            value={form.contactPerson}
+                            onChange={setField("contactPerson")}
+                        />
+                        <Field
+                            label={t("profile.details.phone")}
+                            type="tel"
+                            autoComplete="tel"
+                            value={form.phone}
+                            onChange={setField("phone")}
+                        />
+                        <Button type="submit" loading={saving}>
+                            {t("profile.details.save")}
+                        </Button>
+                    </form>
+                </Card>
 
-            {error && (
-                <p className="mt-5 rounded-xl bg-red-100 px-5 py-3 text-red-700">
-                    {error}
-                </p>
-            )}
-
-            <div className="mt-[46px] grid grid-cols-[420px_420px] gap-[85px]">
-                <WhitePanel className="px-4 py-7">
-                    <h2 className="text-[24px] font-extrabold">
-                        School Details
-                    </h2>
-
-                    <SchoolProfileInput
-                        label="School Name"
-                        value={form.schoolName}
-                        onChange={(value) =>
-                            setForm({
-                                ...form,
-                                schoolName: value,
-                            })
-                        }
-                    />
-
-                    <SchoolProfileInput
-                        label="School Email Address"
-                        value={form.schoolEmail}
-                        onChange={(value) =>
-                            setForm({
-                                ...form,
-                                schoolEmail: value,
-                            })
-                        }
-                    />
-
-                    <SchoolProfileInput
-                        label="School Address"
-                        value={form.schoolAddress}
-                        onChange={(value) =>
-                            setForm({
-                                ...form,
-                                schoolAddress: value,
-                            })
-                        }
-                    />
-
-                    <SchoolProfileInput
-                        label="Contact Person"
-                        value={form.contactPerson}
-                        onChange={(value) =>
-                            setForm({
-                                ...form,
-                                contactPerson: value,
-                            })
-                        }
-                    />
-
-                    <SchoolProfileInput
-                        label="Phone"
-                        value={form.phone}
-                        onChange={(value) =>
-                            setForm({
-                                ...form,
-                                phone: value,
-                            })
-                        }
-                    />
-
-                    <button
-                        type="button"
-                        onClick={handleSaveProfile}
-                        className="mt-2 h-[30px] rounded-full bg-[#2E88F5] px-5 text-[16px] text-white transition hover:bg-[#1D73DB]"
-                    >
-                        Save Changes
-                    </button>
-                </WhitePanel>
-
-                <WhitePanel className="px-4 py-7">
-                    <h2 className="text-[24px] font-extrabold">
-                        Plan & Billing
-                    </h2>
-
-                    <div className="mt-7 space-y-8 text-[16px]">
-                        <BillingRow
-                            label="Current Plan"
+                <Card>
+                    <h2 className="text-lg font-extrabold text-ink">{t("profile.billing.title")}</h2>
+                    <dl className="mt-3">
+                        <InfoRow
+                            label={t("profile.billing.plan")}
                             value={
-                                <span
-                                    className={`rounded-full px-4 py-2 ${billing.status === "Active"
-                                            ? "bg-[#C2FE47] text-green-700"
-                                            : "bg-yellow-100 text-yellow-700"
-                                        }`}
-                                >
-                                    {billing.currentPlan} - {billing.status}
+                                <span className="flex flex-wrap items-center justify-end gap-2">
+                                    {t(`plans.${billing.currentPlan}`, { defaultValue: billing.currentPlan })}
+                                    <StatusPill status={billing.status} />
                                 </span>
                             }
                         />
-
-                        <BillingRow
-                            label="Next Renewal"
-                            value={billing.nextRenewal}
-                        />
-
-                        <BillingRow
-                            label="Auto-Renewal"
-                            value={
-                                <SchoolToggleSwitch
+                        <InfoRow label={t("profile.billing.renewal")} value={fmt.date(billing.nextRenewal)} />
+                        <div className="flex items-center justify-between gap-4 py-1">
+                            <dt id="auto-renewal-label" className="text-sm font-semibold text-muted">
+                                {t("profile.billing.autoRenewal")}
+                            </dt>
+                            <dd>
+                                <SwitchControl
                                     checked={billing.autoRenewal}
-                                    onChange={handleToggleAutoRenewal}
+                                    onChange={handleToggleRenewal}
+                                    labelledBy="auto-renewal-label"
+                                    disabled={renewing}
                                 />
-                            }
-                        />
-                    </div>
-
-                    <button
-                        type="button"
-                        className="mt-5 h-[30px] rounded-full border border-black px-5 text-[16px] font-extrabold transition hover:bg-black hover:text-white"
-                    >
-                        View Billing Details
-                    </button>
-                </WhitePanel>
+                            </dd>
+                        </div>
+                    </dl>
+                    <Button variant="secondary" className="mt-5" onClick={onViewBilling}>
+                        {t("profile.billing.view")}
+                    </Button>
+                </Card>
             </div>
 
-            <WhitePanel className="mt-8 px-4 py-7">
-                <h2 className="text-[16px] font-extrabold">
-                    School Admin
-                </h2>
+            <Card className="mt-6">
+                <h2 className="text-lg font-extrabold text-ink">{t("profile.admins.title")}</h2>
+                <div className="mt-4">
+                    {admins.length === 0 ? (
+                        <EmptyState title={t("profile.admins.emptyTitle")} description={t("profile.admins.emptyDesc")} />
+                    ) : (
+                        <DataTable
+                            caption={t("profile.admins.title")}
+                            columns={columns}
+                            rows={admins}
+                            getKey={(row) => row.id}
+                        />
+                    )}
+                </div>
+            </Card>
 
-                <table className="mt-5 w-full text-left text-[16px]">
-                    <thead>
-                        <tr className="font-extrabold">
-                            <th>FULL NAME</th>
-                            <th>EMAIL</th>
-                            <th>ROLE</th>
-                            <th />
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {admins.map((admin) => (
-                            <tr key={admin.id} className="h-[42px]">
-                                <td>{admin.fullName}</td>
-                                <td>{admin.email}</td>
-                                <td>{admin.role}</td>
-
-                                <td>
-                                    {admin.removable ? (
-                                        <button
-                                            type="button"
-                                            onClick={() => handleRemoveAdmin(admin)}
-                                            className="h-[30px] rounded-full border border-black px-7 transition hover:bg-black hover:text-white"
-                                        >
-                                            Remove Access
-                                        </button>
-                                    ) : (
-                                        <span>------</span>
-                                    )}
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </WhitePanel>
+            <Modal
+                open={removeTarget !== null}
+                onClose={() => !removing && setRemoveTarget(null)}
+                title={t("profile.admins.confirmTitle")}
+                size="sm"
+                footer={
+                    <>
+                        <Button variant="secondary" onClick={() => setRemoveTarget(null)} disabled={removing}>
+                            {t("cancel", { ns: "common" })}
+                        </Button>
+                        <Button variant="danger" loading={removing} onClick={handleRemove}>
+                            {t("profile.admins.remove")}
+                        </Button>
+                    </>
+                }
+            >
+                <p className="text-ink">{t("profile.admins.confirmBody", { name: removeTarget?.fullName ?? "" })}</p>
+            </Modal>
         </section>
-    );
-}
-
-function SchoolProfileInput({
-    label,
-    value,
-    onChange,
-}: {
-    label: string;
-    value: string;
-    onChange: (value: string) => void;
-}) {
-    return (
-        <label className="mt-5 block">
-            <span className="block text-[16px] text-black">
-                {label}
-            </span>
-
-            <input
-                value={value}
-                onChange={(event) => onChange(event.target.value)}
-                className="mt-2 h-[37px] w-full rounded-[6px] bg-[#E9E9E9] px-4 text-[12px] outline-none"
-            />
-        </label>
-    );
-}
-
-function SchoolToggleSwitch({
-    checked,
-    onChange,
-}: {
-    checked: boolean;
-    onChange: () => void;
-}) {
-    return (
-        <button
-            type="button"
-            onClick={onChange}
-            className={`relative h-[24px] w-[58px] rounded-full transition ${checked
-                    ? "bg-gradient-to-r from-[#FB50DA] to-[#AA65F8]"
-                    : "bg-gray-300"
-                }`}
-        >
-            <span
-                className={`absolute top-1 h-4 w-4 rounded-full bg-white transition ${checked ? "right-1" : "left-1"
-                    }`}
-            />
-        </button>
     );
 }
