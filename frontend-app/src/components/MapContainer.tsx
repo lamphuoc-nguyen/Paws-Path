@@ -21,6 +21,10 @@ import StyleSwitcher, { type MapVariant } from './HUD/StyleSwitcher';
 import MapOverlays from './HUD/MapOverlays';
 import PlayerHud from './PlayerHud';
 import GameLobbyOverlay from './HUD/GameLobbyOverlay';
+import TitleGallery from './titles/TitleGallery';
+import { useTitles } from '../hooks/useTitles';
+import { useToast } from './ui/Toast';
+import { useTranslation } from 'react-i18next';
 import { earthService } from '../services/earthService';
 import { recordMapDiscovery, fetchUserProgress } from '../services/progressApi';
 import { useSearchParams, useNavigate } from 'react-router-dom';
@@ -63,6 +67,20 @@ export default function MapContainer() {
 
   // ── Player Progression State ─────────────────────────────────────────────────
   const { level, xp, maxXp, addXp, setProgress } = usePlayerProgression(1, 0, 1000);
+
+  // ── Titles (danh hiệu) ───────────────────────────────────────────────────────
+  const titles = useTitles(user?.id, level);
+  const { loadStats: loadTitleStats } = titles;
+  const [titlesOpen, setTitlesOpen] = useState(false);
+  const toast = useToast();
+  const { t: tTitles } = useTranslation('titles');
+  useEffect(() => {
+    void loadTitleStats();
+  }, [loadTitleStats]);
+  const openTitles = useCallback(() => {
+    setTitlesOpen(true);
+    void loadTitleStats();
+  }, [loadTitleStats]);
   const [xpPopups, setXpPopups] = useState<Array<{ id: number; lng: number; lat: number }>>([]);
 
   useEffect(() => {
@@ -729,6 +747,8 @@ export default function MapContainer() {
           onPlayNow={handlePlayNow} 
           username={user?.username || user?.fullName} 
           level={level} 
+          title={titles.equipped}
+          onOpenTitles={openTitles}
           onProgress={(progress) => {
             const newMax = progress.xpRequiredForNextLevel === -1 ? progress.totalXp : progress.xpRequiredForNextLevel;
             setProgress(progress.currentLevel, progress.totalXp, newMax);
@@ -902,12 +922,25 @@ export default function MapContainer() {
               level={level}
               xp={xp}
               maxXp={maxXp}
-              title="Falling Blossom"
-              titleEffect="blossom"
+              title={titles.equipped}
+              onTitleClick={openTitles}
             />
           )}
         </>
       )}
+      <TitleGallery
+        open={titlesOpen}
+        onClose={() => setTitlesOpen(false)}
+        titles={titles.titles}
+        equippedId={titles.equipped.id}
+        stats={titles.stats}
+        loadingStats={titles.loadingStats}
+        statsError={titles.statsError}
+        onEquip={(title) => {
+          titles.equip(title);
+          toast.success(tTitles('equippedToast', { name: tTitles(`names.${title.id}`) }));
+        }}
+      />
     </div>
   );
 }

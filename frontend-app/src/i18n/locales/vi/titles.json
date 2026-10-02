@@ -1,0 +1,35 @@
+{
+  "gallery": "Danh hiệu",
+  "gallerySubtitle": "Nhận danh hiệu bằng cách khám phá, lên cấp và giữ chuỗi điểm danh. Trang bị một danh hiệu để hiển thị trên HUD.",
+  "change": "Đổi danh hiệu",
+  "equip": "Trang bị",
+  "equipped": "Đang dùng",
+  "unlocked": "Đã mở khóa",
+  "locked": "Chưa mở khóa",
+  "equippedToast": "Đã trang bị danh hiệu: {{name}}",
+  "progress": "{{current}} / {{target}}",
+  "loadingStats": "Đang kiểm tra tiến độ…",
+  "statsError": "Không tải được tiến độ, một số danh hiệu có thể hiển thị là chưa mở khóa.",
+  "rarity": {
+    "common": "Thường",
+    "rare": "Hiếm",
+    "epic": "Sử thi",
+    "legendary": "Huyền thoại"
+  },
+  "req": {
+    "default": "Có sẵn từ đầu",
+    "level": "Đạt cấp {{value}}",
+    "streak": "Điểm danh {{value}} ngày liên tiếp",
+    "provinces": "Khám phá ở {{value}} tỉnh thành"
+  },
+  "names": {
+    "rookie": "Tân Binh Thám Hiểm",
+    "geologist": "Nhà Địa Chất Nhí",
+    "harvest": "Bậc Thầy Nông Sản",
+    "blossom": "Hoa Đào Rơi",
+    "mineralKing": "Vua Khoáng Sản",
+    "skyWanderer": "Lữ Khách Bầu Trời",
+    "unbreakable": "Chiến Binh Bền Bỉ",
+    "legend": "Huyền Thoại Paws & Path"
+  }
+}

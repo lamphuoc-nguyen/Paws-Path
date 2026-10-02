@@ -7,6 +7,8 @@ import type { DailyQuestCode } from '../../services/dailyApi';
 import type { ProgressResponse } from '../../services/progressApi';
 import DailyPanel from './daily/DailyPanel';
 import DailyLoginModal from './daily/DailyLoginModal';
+import TitleBadge from '../titles/TitleBadge';
+import type { TitleDef } from '../titles/titleCatalog';
 
 interface GameLobbyOverlayProps {
   onPlayNow: () => void;
@@ -14,11 +16,15 @@ interface GameLobbyOverlayProps {
   level?: number;
   /** Called with the new XP/level after a daily reward is claimed. */
   onProgress?: (progress: ProgressResponse) => void;
+  /** Equipped title shown next to the profile; click opens the title gallery. */
+  title?: TitleDef;
+  onOpenTitles?: () => void;
 }
 
 const LOGIN_PROMPT_KEY = 'pawpaths_daily_login_prompt';
 
-export default function GameLobbyOverlay({ onPlayNow, username, level, onProgress }: GameLobbyOverlayProps) {
+export default function GameLobbyOverlay({ onPlayNow, username, level, onProgress, title, onOpenTitles }: GameLobbyOverlayProps) {
+  const { t: tTitles } = useTranslation('titles');
   const { t } = useTranslation('game');
   const toast = useToast();
   const daily = useDailyRewards(onProgress);
@@ -79,7 +85,17 @@ export default function GameLobbyOverlay({ onPlayNow, username, level, onProgres
         </div>
 
         {/* Right: Search & User Profile Profile Card */}
-        <div className="flex items-center gap-6 pointer-events-auto">
+        <div className="flex items-center gap-4 pointer-events-auto">
+          {title && onOpenTitles && (
+            <button
+              type="button"
+              onClick={onOpenTitles}
+              aria-label={`${tTitles(`names.${title.id}`)} · ${tTitles('change')}`}
+              className="hidden rounded-full transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:inline-flex"
+            >
+              <TitleBadge title={title} size="sm" />
+            </button>
+          )}
           <div className="flex items-center gap-3 bg-slate-900/40 border border-white/5 pl-2 pr-4 py-1 rounded-full backdrop-blur-sm">
             <div className="relative w-8 h-8 rounded-full bg-slate-700 border border-white/20 overflow-hidden flex items-center justify-center text-sm">
               <img 

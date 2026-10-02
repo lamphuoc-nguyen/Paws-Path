@@ -1,0 +1,35 @@
+{
+  "gallery": "Titles",
+  "gallerySubtitle": "Earn titles by exploring, leveling up and keeping your login streak. Equip one to show it on your HUD.",
+  "change": "Change title",
+  "equip": "Equip",
+  "equipped": "Equipped",
+  "unlocked": "Unlocked",
+  "locked": "Locked",
+  "equippedToast": "Title equipped: {{name}}",
+  "progress": "{{current}} / {{target}}",
+  "loadingStats": "Checking your progress…",
+  "statsError": "Couldn't load your progress, so some titles may show as locked.",
+  "rarity": {
+    "common": "Common",
+    "rare": "Rare",
+    "epic": "Epic",
+    "legendary": "Legendary"
+  },
+  "req": {
+    "default": "Unlocked from the start",
+    "level": "Reach level {{value}}",
+    "streak": "Log in {{value}} days in a row",
+    "provinces": "Make discoveries in {{value}} provinces"
+  },
+  "names": {
+    "rookie": "Rookie Explorer",
+    "geologist": "Young Geologist",
+    "harvest": "Harvest Master",
+    "blossom": "Falling Blossom",
+    "mineralKing": "Mineral King",
+    "skyWanderer": "Sky Wanderer",
+    "unbreakable": "Unbreakable",
+    "legend": "Paws & Path Legend"
+  }
+}
