@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from "react";
+import { createPortal } from "react-dom";
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -10,6 +11,8 @@ type ModalProps = {
     children: ReactNode;
     footer?: ReactNode;
     size?: "sm" | "md" | "lg";
+    /** "dark" matches the in-game HUD panels. */
+    tone?: "light" | "dark";
 };
 
 const SIZES = { sm: "max-w-md", md: "max-w-xl", lg: "max-w-3xl" };
@@ -17,7 +20,8 @@ const FOCUSABLE =
     'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
 /** Accessible dialog: role=dialog, labelled, Esc/backdrop close, focus trap + restore. */
-export default function Modal({ open, title, onClose, children, footer, size = "md" }: ModalProps) {
+export default function Modal({ open, title, onClose, children, footer, size = "md", tone = "light" }: ModalProps) {
+    const dark = tone === "dark";
     const { t } = useTranslation();
     const titleId = useId();
     const panelRef = useRef<HTMLDivElement>(null);
@@ -64,7 +68,9 @@ export default function Modal({ open, title, onClose, children, footer, size = "
 
     if (!open) return null;
 
-    return (
+    // Portal to <body> so a dialog opened from inside an overlay (e.g. pointer-events-none HUD)
+    // still receives input and sits above everything else.
+    return createPortal(
         <div
             className="fixed inset-0 z-[100] flex items-end justify-center bg-ink/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
             onMouseDown={(event) => {
@@ -77,28 +83,31 @@ export default function Modal({ open, title, onClose, children, footer, size = "
                 aria-modal="true"
                 aria-labelledby={titleId}
                 tabIndex={-1}
-                className={`flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl outline-none sm:rounded-3xl ${SIZES[size]}`}
+                className={`flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl shadow-2xl outline-none sm:rounded-3xl ${SIZES[size]} ${
+                    dark ? "border border-white/10 bg-slate-900 text-white" : "bg-white"
+                }`}
             >
-                <div className="flex items-center justify-between gap-4 border-b border-slate-100 px-6 py-4">
-                    <h2 id={titleId} className="text-lg font-extrabold text-ink">
+                <div className={`flex items-center justify-between gap-4 border-b px-6 py-4 ${dark ? "border-white/10" : "border-slate-100"}`}>
+                    <h2 id={titleId} className={`text-lg font-extrabold ${dark ? "text-white" : "text-ink"}`}>
                         {title}
                     </h2>
                     <button
                         type="button"
                         onClick={onClose}
                         aria-label={t("close")}
-                        className="flex h-11 w-11 items-center justify-center rounded-full text-muted transition hover:bg-slate-100"
+                        className={`flex h-11 w-11 items-center justify-center rounded-full transition ${dark ? "text-slate-300 hover:bg-white/10" : "text-muted hover:bg-slate-100"}`}
                     >
                         <X className="h-5 w-5" aria-hidden="true" />
                     </button>
                 </div>
                 <div className="overflow-y-auto px-6 py-5">{children}</div>
                 {footer && (
-                    <div className="flex flex-col-reverse gap-3 border-t border-slate-100 px-6 py-4 sm:flex-row sm:justify-end">
+                    <div className={`flex flex-col-reverse gap-3 border-t px-6 py-4 sm:flex-row sm:justify-end ${dark ? "border-white/10" : "border-slate-100"}`}>
                         {footer}
                     </div>
                 )}
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }
