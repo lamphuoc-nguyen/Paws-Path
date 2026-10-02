@@ -58,5 +58,27 @@
     "xp": "{{current}} / {{target}} XP",
     "max": "MAX",
     "xpLabel": "Kinh nghiệm"
+  },
+  "lobby": {
+    "nav": {
+      "single": "Chơi đơn",
+      "multi": "Nhiều người",
+      "party": "Tổ đội",
+      "quiz": "Đố vui",
+      "community": "Cộng đồng",
+      "shop": "Cửa hàng",
+      "comingSoon": "Sắp ra mắt",
+      "label": "Chế độ chơi"
+    },
+    "promoTitle": "Chơi không giới hạn!",
+    "promo": [
+      "Không quảng cáo, chơi thoả thích",
+      "Hàng nghìn loài đặc trưng vùng miền",
+      "Khám phá khoáng sản công nghiệp"
+    ],
+    "viewPlans": "Xem gói",
+    "hint": "Nhấn Chơi ngay để xoay địa cầu và bắt đầu khám phá",
+    "profile": "Hồ sơ người chơi",
+    "guest": "Khách"
   }
 }

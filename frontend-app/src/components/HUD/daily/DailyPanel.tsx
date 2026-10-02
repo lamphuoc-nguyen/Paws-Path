@@ -1,8 +1,12 @@
 import { useEffect, useState } from "react";
-import { Check, Flame, Gift } from "lucide-react";
+import { Flame } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { DailyQuest, DailyQuestCode, DailyState } from "../../../services/dailyApi";
+import GameButton from "../skin/GameButton";
+import GamePanel, { GameWell } from "../skin/GamePanel";
+import SkinFrame, { skinStyle } from "../skin/SkinFrame";
+import { UI_SPRITES } from "../skin/uiSkin";
 import ChestIcon from "./ChestIcon";
 import { DayTile } from "./DailyLoginModal";
 import { QUEST_ICONS, formatCountdown } from "./dailyAssets";
@@ -44,87 +48,81 @@ function Countdown({ seconds, onZero }: { seconds: number; onZero: () => void })
         return () => window.clearInterval(id);
     }, [seconds, onZero]);
 
-    return <span className="font-mono font-bold tracking-wider text-orange-300">{formatCountdown(left)}</span>;
+    return <span className="font-bold tabular-nums text-[#b45309]">{formatCountdown(left)}</span>;
 }
 
-function QuestRow({
-    quest,
-    claiming,
-    onClaim,
-}: {
-    quest: DailyQuest;
-    claiming: boolean;
-    onClaim: () => void;
-}) {
+/** Thin pack progress bar (input field track + glossy yellow fill). */
+function MiniBar({ value, max, label }: { value: number; max: number; label: string }) {
+    const pct = Math.min(100, Math.round((value / Math.max(1, max)) * 100));
+    return (
+        <SkinFrame
+            skin="barTrack"
+            role="progressbar"
+            aria-label={label}
+            aria-valuemin={0}
+            aria-valuemax={max}
+            aria-valuenow={value}
+            className="relative h-[22px] w-full"
+        >
+            {pct > 0 && (
+                <div
+                    aria-hidden="true"
+                    className="absolute inset-y-0 left-0 transition-[width] duration-500"
+                    style={{ ...skinStyle("barFill"), width: `${pct}%`, minWidth: 8 }}
+                />
+            )}
+        </SkinFrame>
+    );
+}
+
+function Claimed({ label }: { label: string }) {
+    return (
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center" title={label}>
+            <img src={UI_SPRITES.checkGreen} alt="" aria-hidden="true" className="h-8 w-8" />
+            <span className="sr-only">{label}</span>
+        </span>
+    );
+}
+
+function QuestRow({ quest, claiming, onClaim }: { quest: DailyQuest; claiming: boolean; onClaim: () => void }) {
     const { t } = useTranslation("game");
-    const pct = Math.min(100, Math.round((quest.progress / quest.target) * 100));
-    const count = quest.target;
+    const title = t(`daily.quests.${quest.code}.title`, { count: quest.target });
 
     return (
-        <li className="flex items-center gap-3 rounded-xl border border-white/10 bg-slate-950/40 p-3">
-            <span
+        <GameWell as="li" className="flex items-center gap-2 py-1 pl-1 pr-1">
+            <img
+                src={QUEST_ICONS[quest.code]}
+                alt=""
                 aria-hidden="true"
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
-                    quest.claimed ? "bg-emerald-500/15" : "bg-white/5"
-                }`}
-            >
-                <img
-                    src={QUEST_ICONS[quest.code]}
-                    alt=""
-                    width={32}
-                    height={32}
-                    loading="lazy"
-                    decoding="async"
-                    className={`h-8 w-8 object-contain ${quest.claimed ? "opacity-50" : ""}`}
-                />
-            </span>
-
+                width={36}
+                height={36}
+                className={`h-9 w-9 shrink-0 object-contain ${quest.claimed ? "opacity-50" : ""}`}
+            />
             <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold leading-snug text-white">{t(`daily.quests.${quest.code}.title`, { count })}</p>
-                <div className="mt-1.5 flex items-center gap-2">
-                    <div
-                        role="progressbar"
-                        aria-valuemin={0}
-                        aria-valuemax={quest.target}
-                        aria-valuenow={quest.progress}
-                        aria-label={t(`daily.quests.${quest.code}.title`, { count })}
-                        className="h-2 flex-1 overflow-hidden rounded-full bg-slate-800"
-                    >
-                        <div
-                            className={`h-full rounded-full transition-[width] duration-500 ${
-                                quest.completed ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" : "bg-sky-400"
-                            }`}
-                            style={{ width: `${pct}%` }}
-                        />
-                    </div>
-                    <span className="w-10 shrink-0 text-right text-[11px] font-bold text-slate-300">
+                <p className="text-sm font-bold leading-snug">{title}</p>
+                <div className="mt-1 flex items-center gap-2">
+                    <MiniBar value={quest.progress} max={quest.target} label={title} />
+                    <span className="w-9 shrink-0 text-right text-xs font-bold tabular-nums text-[#3b3f58]">
                         {t("daily.progress", { current: quest.progress, target: quest.target })}
                     </span>
                 </div>
             </div>
-
             {quest.claimed ? (
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center text-emerald-400" title={t("daily.claimed")}>
-                    <Check className="h-5 w-5" strokeWidth={3} aria-hidden="true" />
-                    <span className="sr-only">{t("daily.claimed")}</span>
-                </span>
+                <Claimed label={t("daily.claimed")} />
             ) : (
-                <button
-                    type="button"
-                    disabled={!quest.completed || claiming}
-                    aria-busy={claiming || undefined}
-                    aria-label={`${t(`daily.quests.${quest.code}.title`, { count })}: ${t("daily.claim", { xp: quest.rewardXp })}`}
+                <GameButton
+                    size="sm"
+                    color="green"
+                    disabled={!quest.completed}
+                    loading={claiming}
                     onClick={onClaim}
-                    className={`min-h-[44px] shrink-0 rounded-xl px-3 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${
-                        quest.completed
-                            ? "bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/30 hover:bg-amber-300"
-                            : "bg-white/5 text-slate-400"
-                    } disabled:cursor-not-allowed`}
+                    aria-label={`${title}: ${t("daily.claim", { xp: quest.rewardXp })}`}
+                    className="min-w-[64px] shrink-0"
                 >
                     {quest.completed ? t("daily.collect") : `+${quest.rewardXp}`}
-                </button>
+                </GameButton>
             )}
-        </li>
+        </GameWell>
     );
 }
 
@@ -141,54 +139,56 @@ export default function DailyPanel({
 }: Props) {
     const { t } = useTranslation("game");
 
-    return (
-        <div className="pointer-events-auto order-first col-span-12 flex flex-col gap-4 self-center lg:order-none lg:max-h-[calc(100dvh-8.5rem)] lg:overflow-y-auto rounded-2xl border border-white/10 bg-slate-900/70 p-5 shadow-2xl backdrop-blur-md lg:col-span-3">
-            <div className="flex items-center justify-between gap-2">
-                <h3 className="flex items-center gap-2 text-sm font-bold tracking-wide text-slate-100">
-                    <Gift className="h-4 w-4 text-amber-300" aria-hidden="true" />
-                    {t("daily.title")}
-                </h3>
-                {state && (
-                    <span className="flex items-center gap-1 rounded-md border border-orange-500/30 bg-orange-500/10 px-2 py-0.5 text-xs font-bold text-orange-300">
-                        <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-                        {state.login.streak > 0 ? t("daily.streak", { count: state.login.streak }) : t("daily.noStreak")}
-                    </span>
-                )}
-            </div>
+    const streakText = state
+        ? state.login.streak > 0
+            ? t("daily.streak", { count: state.login.streak })
+            : t("daily.noStreak")
+        : "";
+    // Compact chip (flame + number) so the panel title isn't truncated; full text for AT + tooltip.
+    const streakChip = state && (
+        <span
+            role="img"
+            aria-label={streakText}
+            title={streakText}
+            className="flex shrink-0 items-center gap-1 rounded-md bg-white/90 px-2 py-0.5 text-sm font-extrabold tabular-nums text-[#b45309]"
+        >
+            <Flame className="h-4 w-4" aria-hidden="true" />
+            {state.login.streak}
+        </span>
+    );
 
+    return (
+        <GamePanel
+            as="aside"
+            title={t("daily.title")}
+            headerExtra={streakChip}
+            className="pointer-events-auto order-first col-span-12 self-center lg:order-none lg:col-span-3 lg:max-h-[calc(100dvh-8.5rem)]"
+            bodyClassName="flex flex-col gap-3 lg:overflow-y-auto"
+        >
             {loading && (
-                <p role="status" className="py-10 text-center text-sm text-slate-300">
+                <p role="status" className="py-10 text-center text-sm font-semibold">
                     {t("daily.loading")}
                 </p>
             )}
 
             {!loading && error && (
                 <div role="alert" className="flex flex-col items-center gap-3 py-8 text-center">
-                    <p className="text-sm font-semibold text-red-300">{t("daily.error")}</p>
-                    <button
-                        type="button"
-                        onClick={onRetry}
-                        className="min-h-[44px] rounded-xl border border-white/20 px-4 text-sm font-bold text-white hover:bg-white/10"
-                    >
+                    <p className="text-sm font-bold text-[#b91c1c]">{t("daily.error")}</p>
+                    <GameButton color="blue" size="sm" onClick={onRetry}>
                         {t("retry", { ns: "common" })}
-                    </button>
+                    </GameButton>
                 </div>
             )}
 
             {state && !loading && (
                 <>
-                    {/* Login streak strip */}
                     <section aria-label={t("daily.loginTitle")}>
-                        <div className="mb-2 flex items-center justify-between">
-                            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">{t("daily.loginTitle")}</h4>
+                        <div className="mb-1.5 flex items-center justify-between gap-2">
+                            <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#3b3f58]">{t("daily.loginTitle")}</h4>
                             {state.login.canClaim && (
-                                <button
-                                    type="button"
-                                    onClick={onOpenLogin}
-                                    className="min-h-[44px] rounded-lg bg-amber-400 px-3 text-xs font-extrabold text-slate-950 shadow-lg shadow-amber-500/30 hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
-                                >
+                                <GameButton size="sm" color="yellow" onClick={onOpenLogin}>
                                     {t("daily.claimLogin")}
-                                </button>
+                                </GameButton>
                             )}
                         </div>
                         <ul className="grid grid-cols-7 gap-1">
@@ -198,72 +198,48 @@ export default function DailyPanel({
                         </ul>
                     </section>
 
-                    {/* Quests */}
                     <section aria-label={t("daily.questsTitle")}>
-                        <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">{t("daily.questsTitle")}</h4>
-                        <ul className="flex flex-col gap-2">
+                        <h4 className="mb-1.5 text-xs font-extrabold uppercase tracking-wider text-[#3b3f58]">{t("daily.questsTitle")}</h4>
+                        <ul className="flex flex-col gap-1.5">
                             {state.quests.map((q) => (
-                                <QuestRow
-                                    key={q.code}
-                                    quest={q}
-                                    claiming={claiming === q.code}
-                                    onClaim={() => onClaimQuest(q.code)}
-                                />
+                                <QuestRow key={q.code} quest={q} claiming={claiming === q.code} onClaim={() => onClaimQuest(q.code)} />
                             ))}
 
-                            <li
-                                className={`flex items-center gap-3 rounded-xl border p-3 ${
-                                    state.bonus.claimable
-                                        ? "border-amber-300/60 bg-amber-400/10 shadow-[0_0_16px_rgba(251,191,36,0.25)]"
-                                        : "border-white/10 bg-slate-950/40"
-                                }`}
-                            >
-                                <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/5">
-                                    <ChestIcon open={state.bonus.claimed} className="h-9 w-9" />
-                                </span>
+                            <GameWell as="li" className="flex items-center gap-2 py-1 pl-1 pr-1">
+                                <ChestIcon open={state.bonus.claimed} className="h-9 w-9 shrink-0" />
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-sm font-bold leading-snug text-white">{t("daily.bonusTitle")}</p>
-                                    <p className="text-[11px] text-slate-400">{t("daily.bonusDesc")}</p>
+                                    <p className="text-sm font-bold leading-snug">{t("daily.bonusTitle")}</p>
+                                    <p className="text-xs text-[#3b3f58]">{t("daily.bonusDesc")}</p>
                                 </div>
                                 {state.bonus.claimed ? (
-                                    <span className="flex h-11 w-11 shrink-0 items-center justify-center text-emerald-400">
-                                        <Check className="h-5 w-5" strokeWidth={3} aria-hidden="true" />
-                                        <span className="sr-only">{t("daily.claimed")}</span>
-                                    </span>
+                                    <Claimed label={t("daily.claimed")} />
                                 ) : (
-                                    <button
-                                        type="button"
-                                        disabled={!state.bonus.claimable || claiming === "BONUS"}
-                                        aria-busy={claiming === "BONUS" || undefined}
-                                        aria-label={`${t("daily.bonusTitle")}: ${t("daily.claim", { xp: state.bonus.rewardXp })}`}
+                                    <GameButton
+                                        size="sm"
+                                        color="yellow"
+                                        disabled={!state.bonus.claimable}
+                                        loading={claiming === "BONUS"}
                                         onClick={() => onClaimQuest("BONUS")}
-                                        className={`min-h-[44px] shrink-0 rounded-xl px-3 text-xs font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${
-                                            state.bonus.claimable
-                                                ? "bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/30 hover:bg-amber-300"
-                                                : "bg-white/5 text-slate-400"
-                                        } disabled:cursor-not-allowed`}
+                                        aria-label={`${t("daily.bonusTitle")}: ${t("daily.claim", { xp: state.bonus.rewardXp })}`}
+                                        className="min-w-[64px] shrink-0"
                                     >
                                         {state.bonus.claimable ? t("daily.collect") : `+${state.bonus.rewardXp}`}
-                                    </button>
+                                    </GameButton>
                                 )}
-                            </li>
+                            </GameWell>
                         </ul>
                     </section>
 
-                    <div className="flex items-center justify-between px-1 text-xs text-slate-400">
+                    <div className="flex items-center justify-between px-1 text-xs font-semibold text-[#3b3f58]">
                         <span>{t("daily.resetsIn")}</span>
                         <Countdown seconds={state.secondsUntilReset} onZero={onNewDay} />
                     </div>
                 </>
             )}
 
-            <button
-                type="button"
-                onClick={onPlayNow}
-                className="min-h-[52px] w-full rounded-xl bg-emerald-500 text-base font-black tracking-widest text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:-translate-y-0.5 hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 active:translate-y-0"
-            >
+            <GameButton color="green" size="lg" className="w-full" onClick={onPlayNow}>
                 {t("daily.playNow")}
-            </button>
-        </div>
+            </GameButton>
+        </GamePanel>
     );
 }

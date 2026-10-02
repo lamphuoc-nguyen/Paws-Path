@@ -13,7 +13,7 @@ type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "color"> & {
     sound?: boolean;
 };
 
-/** Round glossy pack button holding an icon (close, settings, back…). */
+/** Round glossy pack button holding an icon (close, settings, back…). Position it via className (e.g. "absolute …"). */
 export default function GameIconButton({
     label,
     color = "blue",
@@ -37,7 +37,7 @@ export default function GameIconButton({
                 if (sound) playUiSound("tap");
                 onClick?.(e);
             }}
-            className={`relative inline-flex shrink-0 items-center justify-center rounded-full transition-[transform,filter] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300/70 enabled:hover:brightness-105 enabled:active:translate-y-0.5 disabled:cursor-not-allowed ${className}`}
+            className={`inline-flex shrink-0 items-center justify-center rounded-full transition-[transform,filter] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300/70 enabled:hover:brightness-105 enabled:active:translate-y-0.5 disabled:cursor-not-allowed ${className}`}
             style={{
                 width: size,
                 height: size,

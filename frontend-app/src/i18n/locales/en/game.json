@@ -58,5 +58,27 @@
     "xp": "{{current}} / {{target}} XP",
     "max": "MAX",
     "xpLabel": "Experience"
+  },
+  "lobby": {
+    "nav": {
+      "single": "Singleplayer",
+      "multi": "Multiplayer",
+      "party": "Party",
+      "quiz": "Quiz",
+      "community": "Community",
+      "shop": "Shop",
+      "comingSoon": "Coming soon",
+      "label": "Game modes"
+    },
+    "promoTitle": "Play without limits!",
+    "promo": [
+      "Ad-free, unlimited play",
+      "Thousands of regional species",
+      "Discover industrial minerals"
+    ],
+    "viewPlans": "View plans",
+    "hint": "Press Play to spin the globe and start exploring",
+    "profile": "Player profile",
+    "guest": "Guest"
   }
 }

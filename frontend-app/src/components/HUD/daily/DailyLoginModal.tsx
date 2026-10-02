@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
 import type { CSSProperties } from "react";
-import { Check, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import Button from "../../ui/Button";
+import GameButton from "../skin/GameButton";
+import { skinStyle } from "../skin/SkinFrame";
+import { buttonPiece, UI_SPRITES } from "../skin/uiSkin";
 import Modal from "../../ui/Modal";
 import type { DailyState } from "../../../services/dailyApi";
 import ChestIcon from "./ChestIcon";
@@ -63,32 +65,29 @@ export function DayTile({ day, rewardXp, status, large = false }: { day: number;
     const isToday = status === "TODAY";
     const claimed = status === "CLAIMED";
     const isChest = day === 7;
+    // Pack tiles: today = glossy yellow, claimed = green, upcoming = grey.
+    const piece = buttonPiece(isToday ? "yellow" : claimed ? "green" : "grey", "square", isToday ? "depth_gloss" : "depth_flat", large ? 0.5 : 0.35);
 
     return (
         <li
             aria-label={`${t("daily.day", { n: day })}, ${t("daily.xp", { xp: rewardXp })}, ${t(`daily.dayStatus.${status}`)}`}
             className={[
-                "relative flex flex-col items-center rounded-2xl border px-1 py-2 text-center transition",
-                large ? "min-h-[116px] px-2 py-3" : "min-h-[84px]",
+                "relative flex flex-col items-center text-center",
+                large ? "min-h-[116px]" : "min-h-[78px]",
                 isChest && large ? "col-span-3 sm:col-span-1" : "",
-                isToday
-                    ? "border-amber-300/70 bg-gradient-to-b from-amber-400/25 to-amber-600/10 shadow-[0_0_18px_rgba(251,191,36,0.35)] ring-1 ring-amber-300/40"
-                    : claimed
-                      ? "border-emerald-400/30 bg-emerald-500/10"
-                      : "border-white/10 bg-white/5",
+                isToday ? "-translate-y-0.5" : "",
             ].join(" ")}
+            style={skinStyle(piece)}
         >
             <span
                 aria-hidden="true"
-                className={`whitespace-nowrap text-[11px] font-bold uppercase tracking-wide ${isToday ? "text-amber-200" : "text-slate-300"}`}
+                className={`whitespace-nowrap font-extrabold uppercase leading-none ${large ? "text-xs" : "text-[11px]"} ${
+                    isToday ? "text-[#4a2c00]" : claimed ? "text-[#0b3d22]" : "text-[#3b3f58]"
+                }`}
             >
                 {large ? t("daily.day", { n: day }) : day}
             </span>
-            <span
-                className={`flex w-full flex-1 items-center justify-center rounded-xl bg-[radial-gradient(circle,rgba(255,255,255,0.22),rgba(255,255,255,0)_70%)] ${
-                    claimed ? "opacity-60" : ""
-                }`}
-            >
+            <span className={`flex w-full flex-1 items-center justify-center ${claimed ? "opacity-70" : ""}`}>
                 {icon ? (
                     <img
                         src={icon}
@@ -96,24 +95,25 @@ export function DayTile({ day, rewardXp, status, large = false }: { day: number;
                         decoding="async"
                         width={48}
                         height={48}
-                        className={`${large ? "h-12 w-12" : "h-8 w-8"} object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]`}
+                        className={`${large ? "h-12 w-12" : "h-7 w-7"} object-contain drop-shadow-[0_2px_2px_rgba(0,0,0,0.35)]`}
                     />
                 ) : (
-                    <ChestIcon open={claimed} className={large ? "h-14 w-14" : "h-10 w-10"} />
+                    <ChestIcon open={claimed} className={large ? "h-14 w-14" : "h-8 w-8"} />
                 )}
             </span>
-            <span aria-hidden="true" className={`text-[11px] font-extrabold ${isToday ? "text-amber-200" : "text-slate-200"}`}>
+            <span
+                aria-hidden="true"
+                className={`font-extrabold leading-none tabular-nums ${large ? "text-xs" : "text-[11px]"} ${
+                    isToday ? "text-[#4a2c00]" : claimed ? "text-[#0b3d22]" : "text-[#3b3f58]"
+                }`}
+            >
                 +{rewardXp}
             </span>
             {claimed && (
-                <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-slate-950">
-                    <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
-                </span>
+                <img src={UI_SPRITES.checkGreen} alt="" aria-hidden="true" className="absolute -right-1.5 -top-1.5 h-5 w-5" />
             )}
             {status === "UPCOMING" && (
-                <span className="absolute right-1 top-1 text-slate-400">
-                    <Lock className="h-3 w-3" aria-hidden="true" />
-                </span>
+                <Lock className="absolute right-0 top-0 h-3 w-3 text-[#6b7084]" aria-hidden="true" />
             )}
         </li>
     );
@@ -144,20 +144,20 @@ export default function DailyLoginModal({ open, state, claiming, onClaim, onClos
             title={t(claimedNow ? "daily.modal.claimedTitle" : "daily.modal.title")}
             onClose={onClose}
             size="lg"
-            tone="dark"
+            tone="game"
             footer={
                 claimedNow ? (
-                    <Button variant="accent" onClick={onClose}>
+                    <GameButton color="green" onClick={onClose}>
                         {t("daily.modal.continue")}
-                    </Button>
+                    </GameButton>
                 ) : (
                     <>
-                        <Button variant="ghost" className="text-slate-300 hover:bg-white/10" onClick={onClose}>
+                        <GameButton color="grey" onClick={onClose}>
                             {t("daily.modal.later")}
-                        </Button>
-                        <Button variant="accent" loading={claiming} disabled={!state.login.canClaim} onClick={() => void handleClaim()}>
+                        </GameButton>
+                        <GameButton color="yellow" loading={claiming} disabled={!state.login.canClaim} onClick={() => void handleClaim()}>
                             {t("daily.claim", { xp: state.login.todayRewardXp })}
-                        </Button>
+                        </GameButton>
                     </>
                 )
             }
@@ -171,17 +171,17 @@ export default function DailyLoginModal({ open, state, claiming, onClaim, onClos
                         alt=""
                         width={120}
                         height={148}
-                        className="h-[148px] w-[120px] shrink-0 object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.5)]"
+                        className="h-[148px] w-[120px] shrink-0 object-contain drop-shadow-[0_4px_6px_rgba(0,0,0,0.25)]"
                     />
                     <div className="text-center sm:text-left">
-                        <p className="text-lg font-extrabold text-white">{t("daily.modal.greeting")}</p>
-                        <p className="mt-1 text-sm text-slate-300">{t("daily.loginSubtitle")}</p>
+                        <p className="text-lg font-extrabold">{t("daily.modal.greeting")}</p>
+                        <p className="mt-1 text-sm text-[#3b3f58]">{t("daily.loginSubtitle")}</p>
                         {claimedNow ? (
-                            <p className="mt-3 inline-block animate-pop-in rounded-full bg-amber-400/20 px-4 py-1.5 text-xl font-black text-amber-200 ring-1 ring-amber-300/40">
+                            <p className="mt-3 inline-block animate-pop-in px-4 py-1.5 text-xl font-black text-[#4a2c00]" style={skinStyle(buttonPiece("yellow", "rectangle", "depth_gloss"))}>
                                 {t("daily.modal.gained", { xp: reward })}
                             </p>
                         ) : (
-                            <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-orange-500/15 px-3 py-1 text-sm font-bold text-orange-300 ring-1 ring-orange-400/30">
+                            <p className="mt-3 inline-flex items-center gap-2 px-3 py-0.5 text-sm font-bold text-[#b45309]" style={skinStyle("field")}>
                                 {streak > 0 ? t("daily.streak", { count: streak }) : t("daily.noStreak")}
                             </p>
                         )}
@@ -195,12 +195,12 @@ export default function DailyLoginModal({ open, state, claiming, onClaim, onClos
                 </ul>
 
                 {claimedNow && (
-                    <p role="status" className="mt-4 text-center text-sm text-slate-300">
+                    <p role="status" className="mt-4 text-center text-sm font-semibold text-[#3b3f58]">
                         {t("daily.modal.streakNow", { count: state.login.streak, next: (state.login.streak % 7) + 1 })}
                     </p>
                 )}
                 {error && (
-                    <p role="alert" className="mt-4 text-center text-sm font-semibold text-red-300">
+                    <p role="alert" className="mt-4 text-center text-sm font-bold text-[#b91c1c]">
                         {t("daily.claimError")}
                     </p>
                 )}
