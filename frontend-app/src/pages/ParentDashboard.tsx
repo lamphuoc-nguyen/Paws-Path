@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { BarChart3, CreditCard, UserRound, Users } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
-import SiteFooter from "../components/layout/SiteFooter";
-
-import ParentDashboardHeader from "./parent/components/ParentDashboardHeader";
-import ParentTabs from "./parent/components/ParentTabs";
+import { ErrorState, Skeleton } from "../components/ui/States";
+import { useToast } from "../components/ui/Toast";
+import { useAuth } from "../context/AuthContext";
+import AppShell from "../layouts/AppShell";
+import type { ShellNavItem } from "../layouts/AppShell";
 
 import ChildrenPage from "./parent/pages/ChildrenPage";
 import ReportsPage from "./parent/pages/ReportsPage";
@@ -24,166 +27,156 @@ import type {
     SubscriptionView,
 } from "./parent/parentTypes";
 
+const TAB_KEYS: ParentTab[] = ["children", "reports", "subscription", "profile"];
+
 export default function ParentDashboard() {
+    const { t } = useTranslation("parent");
+    const { t: tc } = useTranslation();
+    const toast = useToast();
+    const navigate = useNavigate();
+    const { logout } = useAuth();
+
     const [activeTab, setActiveTab] = useState<ParentTab>("children");
-    const [subscriptionView, setSubscriptionView] =
-        useState<SubscriptionView>("plans");
+    const [subscriptionView, setSubscriptionView] = useState<SubscriptionView>("plans");
+    const [selectedStudentId, setSelectedStudentId] = useState("");
+    const [selectedPlanId, setSelectedPlanId] = useState<Exclude<PlanId, "free">>("monthly");
 
-    const [selectedStudentId, setSelectedStudentId] =
-        useState<string>("student-b");
-
-    const [selectedPlanId, setSelectedPlanId] =
-        useState<Exclude<PlanId, "free">>("monthly");
-
-    const [dashboard, setDashboard] =
-        useState<ParentDashboardData | null>(null);
-
+    const [dashboard, setDashboard] = useState<ParentDashboardData | null>(null);
     const [loading, setLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
 
-    useEffect(() => {
-        loadDashboard();
-    }, []);
-
-    async function loadDashboard() {
+    const loadDashboard = useCallback(async () => {
         setLoading(true);
-
+        setFailed(false);
         try {
-            const data = await parentService.getDashboard();
-            setDashboard(data);
-
-            if (data.students.length > 0 && !data.students.find(s => s.id === selectedStudentId)) {
-                setSelectedStudentId(data.students[0].id);
-            }
+            setDashboard(await parentService.getDashboard());
+        } catch {
+            setFailed(true);
         } finally {
             setLoading(false);
         }
+    }, []);
+
+    useEffect(() => {
+        let cancelled = false;
+        parentService
+            .getDashboard()
+            .then((data) => !cancelled && setDashboard(data))
+            .catch(() => !cancelled && setFailed(true))
+            .finally(() => !cancelled && setLoading(false));
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    const selectedStudent = useMemo(
+        () => dashboard?.students.find((s) => s.id === selectedStudentId) ?? dashboard?.students[0],
+        [dashboard, selectedStudentId]
+    );
+
+    const selectedPlan = useMemo(
+        () => dashboard?.plans.find((plan) => plan.id === selectedPlanId),
+        [dashboard, selectedPlanId]
+    );
+
+    function changeTab(tab: ParentTab) {
+        setActiveTab(tab);
+        if (tab === "subscription") setSubscriptionView("plans");
+        window.scrollTo({ top: 0 });
     }
-
-    const selectedStudent = useMemo(() => {
-        return dashboard?.students.find(
-            (student) => student.id === selectedStudentId
-        );
-    }, [dashboard, selectedStudentId]);
-
-    const selectedPlan = useMemo(() => {
-        return dashboard?.plans.find((plan) => plan.id === selectedPlanId);
-    }, [dashboard, selectedPlanId]);
 
     function openSubscription(studentId: string, planId: Exclude<PlanId, "free"> = "monthly") {
         setSelectedStudentId(studentId);
         setSelectedPlanId(planId);
-        setActiveTab("subscription");
-        setSubscriptionView("plans");
+        changeTab("subscription");
     }
 
     function openReport(studentId: string) {
         setSelectedStudentId(studentId);
-        setActiveTab("reports");
+        changeTab("reports");
     }
 
     async function handleLinkStudent(username: string, inviteCode: string) {
-        const data = await parentService.linkStudent(username, inviteCode);
-        setDashboard(data);
-        if (data.students.length > 0 && !data.students.find(s => s.id === selectedStudentId)) {
-            setSelectedStudentId(data.students[data.students.length - 1].id);
-        }
+        setDashboard(await parentService.linkStudent(username, inviteCode));
     }
 
     async function handleCreateStudent(fullName: string, birthYear: number, username?: string) {
-        const data = await parentService.createStudent(fullName, birthYear, username);
-        setDashboard(data);
-        if (data.students.length > 0 && !data.students.find(s => s.id === selectedStudentId)) {
-            setSelectedStudentId(data.students[data.students.length - 1].id);
-        }
+        setDashboard(await parentService.createStudent(fullName, birthYear, username));
     }
 
     async function handleUnlinkStudent(studentId: string) {
-        const data = await parentService.unlinkStudent(studentId);
-        setDashboard(data);
-
-        if (studentId === selectedStudentId) {
-            setSelectedStudentId(data.students[0]?.id ?? "");
-        }
+        setDashboard(await parentService.unlinkStudent(studentId));
     }
 
-    function handleStartPayment(
-        studentId: string,
-        planId: Exclude<PlanId, "free">
-    ) {
+    function handleStartPayment(studentId: string, planId: Exclude<PlanId, "free">) {
         setSelectedStudentId(studentId);
         setSelectedPlanId(planId);
         setSubscriptionView(planId === "yearly" ? "payment-year" : "payment-month");
+        window.scrollTo({ top: 0 });
     }
 
     async function handleConfirmPayment(payload: PaymentPayload) {
         const data = await parentService.purchasePlan(payload);
         setDashboard(data);
-
-        setSubscriptionView(
-            payload.planId === "yearly" ? "success-year" : "success-month"
-        );
+        setSubscriptionView(payload.planId === "yearly" ? "success-year" : "success-month");
+        toast.success(t("subscription.pay.successToast"));
+        window.scrollTo({ top: 0 });
     }
 
     async function handleSaveProfile(profile: ParentProfile) {
-        const data = await parentService.saveProfile(profile);
-        setDashboard(data);
+        setDashboard(await parentService.saveProfile(profile));
     }
 
     async function handleChangePassword(payload: ChangePasswordPayload) {
         await parentService.changePassword(payload);
     }
 
-    async function handleUpdateNotifications(
-        notifications: NotificationSettings
-    ) {
-        const data = await parentService.updateNotifications(notifications);
-        setDashboard(data);
+    async function handleUpdateNotifications(notifications: NotificationSettings) {
+        setDashboard(await parentService.updateNotifications(notifications));
     }
 
-    if (loading || !dashboard) {
-        return (
-            <div className="flex min-h-screen items-center justify-center text-[28px] font-extrabold text-[#002DAC]">
-                Loading parent dashboard...
+    function handleLogout() {
+        logout();
+        navigate("/login");
+    }
+
+    const icons: Record<ParentTab, ShellNavItem["icon"]> = {
+        children: <Users />,
+        reports: <BarChart3 />,
+        subscription: <CreditCard />,
+        profile: <UserRound />,
+    };
+    const items: ShellNavItem[] = TAB_KEYS.map((key) => ({
+        key,
+        label: t(`tabs.${key}`),
+        icon: icons[key],
+    }));
+
+    let content;
+    if (loading && !dashboard) {
+        content = (
+            <div role="status" aria-live="polite">
+                <span className="sr-only">{t("state.loading")}</span>
+                <Skeleton className="mb-6 h-10 w-2/3 max-w-md" />
+                <div className="grid gap-4 lg:grid-cols-2">
+                    <Skeleton className="h-52 rounded-3xl" />
+                    <Skeleton className="h-52 rounded-3xl" />
+                </div>
             </div>
         );
-    }
-
-    return (
-        <div className="min-h-screen bg-white text-[#061C5F]">
-            <ParentDashboardHeader
-                fullName={dashboard.profile.fullName}
-                avatarText={dashboard.profile.avatarText}
+    } else if (!dashboard) {
+        content = (
+            <ErrorState
+                message={failed ? t("state.loadError") : tc("errors.load")}
+                onRetry={() => void loadDashboard()}
             />
-
-            <main className="mx-auto w-full max-w-[1440px] px-8 pb-12">
-                {activeTab === "subscription" && subscriptionView !== "plans" && (
-                    <button
-                        type="button"
-                        onClick={() => setSubscriptionView("plans")}
-                        className="mt-10 flex items-center gap-3 text-[20px] font-medium text-black"
-                    >
-                        <ChevronLeft size={42} fill="black" strokeWidth={0} />
-                        Back
-                    </button>
-                )}
-
-                <h1 className="mt-10 text-center text-[40px] font-extrabold text-[#002DAC]">
-                    Welcome , {dashboard.profile.fullName}
-                </h1>
-
-                <ParentTabs
-                    activeTab={activeTab}
-                    onChange={(tab) => {
-                        setActiveTab(tab);
-
-                        if (tab === "subscription") {
-                            setSubscriptionView("plans");
-                        }
-                    }}
-                />
-
+        );
+    } else {
+        content = (
+            <>
                 {activeTab === "children" && (
                     <ChildrenPage
+                        parentName={dashboard.profile.fullName}
                         students={dashboard.students}
                         onUpgrade={openSubscription}
                         onViewReport={openReport}
@@ -194,11 +187,14 @@ export default function ParentDashboard() {
 
                 {activeTab === "reports" && (
                     <ReportsPage
-                        student={selectedStudent ?? dashboard.students[0]}
+                        students={dashboard.students}
+                        student={selectedStudent}
                         diary={dashboard.diary}
                         activities={dashboard.activities}
                         badges={dashboard.badges}
+                        onSelectStudent={setSelectedStudentId}
                         onUpgrade={openSubscription}
+                        onGoToChildren={() => changeTab("children")}
                     />
                 )}
 
@@ -207,12 +203,14 @@ export default function ParentDashboard() {
                         view={subscriptionView}
                         students={dashboard.students}
                         plans={dashboard.plans}
-                        selectedStudent={selectedStudent ?? dashboard.students[0]}
+                        selectedStudent={selectedStudent}
                         selectedPlan={selectedPlan}
                         selectedPlanId={selectedPlanId}
                         setView={setSubscriptionView}
+                        onSelectStudent={setSelectedStudentId}
                         onStartPayment={handleStartPayment}
                         onConfirmPayment={handleConfirmPayment}
+                        onGoToChildren={() => changeTab("children")}
                     />
                 )}
 
@@ -227,9 +225,21 @@ export default function ParentDashboard() {
                         onUnlinkStudent={handleUnlinkStudent}
                     />
                 )}
-            </main>
+            </>
+        );
+    }
 
-            <SiteFooter variant="simple" />
-        </div>
+    return (
+        <AppShell
+            items={items}
+            activeKey={activeTab}
+            onSelect={(key) => changeTab(key as ParentTab)}
+            profileName={dashboard?.profile.fullName ?? ""}
+            profileRole={t("role")}
+            onLogout={handleLogout}
+            title={t(`tabs.${activeTab}`)}
+        >
+            {content}
+        </AppShell>
     );
 }
