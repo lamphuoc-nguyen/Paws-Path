@@ -1,3 +1,10 @@
+/* Kenney Future (CC0, /public/ui-pack/Font). Latin only: use for digits/labels, not Vietnamese text. */
+@font-face {
+  font-family: "Kenney Future";
+  src: url("/ui-pack/Font/Kenney%20Future.ttf") format("truetype");
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

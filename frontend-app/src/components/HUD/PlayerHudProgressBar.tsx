@@ -1,14 +1,13 @@
 import { useTranslation } from 'react-i18next';
 
 import type { ProgressResponse } from '../../services/progressApi';
-import { pixelFrameStyle } from './pixel/PixelFrame';
-import { BAR_TRACK_INSET, PIXEL_SKINS } from './pixel/pixelSkin';
+import SkinFrame, { skinStyle } from './skin/SkinFrame';
 
 interface PlayerHudProgressBarProps {
   progressData: ProgressResponse;
 }
 
-/** Pixel-art XP bar: gold housing sprite with a segmented amber fill inside the track. */
+/** XP bar from the UI pack: white input field as the track, glossy yellow bar as the fill. */
 export default function PlayerHudProgressBar({ progressData }: PlayerHudProgressBarProps) {
   const { t } = useTranslation('game');
   const {
@@ -34,45 +33,36 @@ export default function PlayerHudProgressBar({ progressData }: PlayerHudProgress
     progressPercentage = Math.min(Math.max(rawPercentage, 0), 100);
   }
 
-  const { scale } = PIXEL_SKINS.bar;
-  const inset = BAR_TRACK_INSET * scale;
   const label = isMaxLevel ? t('hud.max') : t('hud.xp', { current: currentTierXp, target: nextTierXp });
 
   return (
     <div className="flex w-full flex-col gap-1">
-      <div className="flex items-end justify-between px-0.5 font-pixel leading-none">
-        <span className="text-xs font-bold tracking-wide text-[#ffe28a] [text-shadow:1px_1px_0_#1b1530]">
+      <div className="flex items-end justify-between px-0.5 leading-none">
+        <span className="font-game text-xs text-[#9a4a06]">
           {t('hud.lv')} {currentLevel}
         </span>
-        <span className="text-xs font-medium tracking-wide text-white [text-shadow:1px_1px_0_#1b1530]">{label}</span>
+        {/* Inter, not Kenney Future: in that font "XP" reads as "HP" and 5 looks like S */}
+        <span className="text-xs font-bold tabular-nums text-[#3b3f58]">{label}</span>
       </div>
 
-      <div
+      <SkinFrame
+        skin="barTrack"
         role="progressbar"
         aria-label={t('hud.xpLabel')}
         aria-valuemin={0}
         aria-valuemax={isMaxLevel ? 100 : nextTierXp}
         aria-valuenow={isMaxLevel ? 100 : currentTierXp}
         aria-valuetext={label}
-        className="relative h-5 w-full"
+        className="relative h-[26px] w-full"
       >
-        {/* Housing sprite (decorative) */}
-        <div aria-hidden="true" className="absolute inset-0" style={pixelFrameStyle('bar')} />
-
-        {/* Fill, clipped to the sprite's inner track */}
-        <div aria-hidden="true" className="absolute overflow-hidden" style={{ top: inset, bottom: inset, left: inset, right: inset }}>
+        {progressPercentage > 0 && (
           <div
-            className="h-full transition-[width] duration-500 ease-out"
-            style={{
-              width: `${progressPercentage}%`,
-              // 3 flat bands (highlight / body / shade) + dark 2px notches every 8px: reads as pixel blocks
-              backgroundImage:
-                'repeating-linear-gradient(90deg, transparent 0 6px, rgba(27,21,48,0.35) 6px 8px),' +
-                'linear-gradient(180deg, #ffe28a 0 30%, #f2b33d 30% 75%, #b06a1f 75% 100%)',
-            }}
+            aria-hidden="true"
+            className="absolute inset-y-0 left-0 transition-[width] duration-500 ease-out"
+            style={{ ...skinStyle('barFill'), width: `${progressPercentage}%`, minWidth: 8 }}
           />
-        </div>
-      </div>
+        )}
+      </SkinFrame>
     </div>
   );
 }
