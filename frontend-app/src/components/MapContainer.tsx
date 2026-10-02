@@ -38,8 +38,7 @@ import { buttonPiece, ON_COLOR } from './HUD/skin/uiSkin';
 import GameIcon from './HUD/skin/GameIcon';
 import BaseMapLayers from './MapLayers/BaseMapLayers';
 import ProvincesLayer from './MapLayers/ProvincesLayer';
-import LandmarksLayer, { LANDMARK_CLUSTER_LAYER_ID, LANDMARK_LAYER_ID, LANDMARK_SOURCE_ID } from './MapLayers/LandmarksLayer';
-import type { GeoJSONSource } from 'maplibre-gl';
+import LandmarksLayer, { LANDMARK_LAYER_ID } from './MapLayers/LandmarksLayer';
 import LandmarkCard from './HUD/LandmarkCard';
 import { useLandmarks, useLandmark3DView } from '../hooks/useLandmarks';
 import FogOfWarLayer from './MapLayers/FogOfWarLayer';
@@ -450,30 +449,28 @@ export default function MapContainer() {
   }, [landmark3D.active, exitLandmark3D, clearLandmark, clearCardStamp, flyToLandmark]);
   const landmarkIsos = useMemo(() => landmarkState.landmarks.map((l) => l.countryIso2), [landmarkState.landmarks]);
 
+  // Open a landmark from its gold pin (stamped) or its sparkle (still hidden).
+  const openLandmarkAt = useCallback((id: string, lng: number, lat: number) => {
+    if (openWonder) closeWonder(false);
+    closeWeatherProbe();
+    selectLandmark(id);
+    const map = mapRef.current?.getMap();
+    map?.flyTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 5), duration: 1800, essential: true });
+  }, [openWonder, closeWonder, closeWeatherProbe, selectLandmark]);
+
+  const handleLandmarkSparkle = useCallback((l: LandmarkSummary) => {
+    playSfx('reward', 0.4);
+    openLandmarkAt(l.id, l.longitude, l.latitude);
+  }, [openLandmarkAt]);
+
+  const stampedLandmarkIds = useMemo(() => new Set(passport.stamps.keys()), [passport.stamps]);
+
   const onGlobalMapClick = useCallback((evt: MapLayerMouseEvent) => {
-    // A cluster bubble: zoom in until it splits into individual landmarks.
-    const cluster = evt.features?.find((f) => f.layer?.id === LANDMARK_CLUSTER_LAYER_ID);
-    if (cluster) {
-      const map = mapRef.current?.getMap();
-      const source = map?.getSource(LANDMARK_SOURCE_ID) as GeoJSONSource | undefined;
-      const [lng, lat] = (cluster.geometry as GeoJSON.Point).coordinates;
-      source
-        ?.getClusterExpansionZoom(cluster.properties?.cluster_id as number)
-        .then((zoom) => map?.flyTo({ center: [lng, lat], zoom: zoom + 0.3, duration: 1200, essential: true }))
-        .catch(() => undefined);
-      return;
-    }
     const landmark = evt.features?.find((f) => f.layer?.id === LANDMARK_LAYER_ID);
     if (landmark) {
-      if (openWonder) closeWonder(false);
-      closeWeatherProbe();
       const id = landmark.properties?.id as string | undefined;
-      const map = mapRef.current?.getMap();
-      if (id) {
-        selectLandmark(id);
-        const [lng, lat] = (landmark.geometry as GeoJSON.Point).coordinates;
-        map?.flyTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 5), duration: 1800, essential: true });
-      }
+      const [lng, lat] = (landmark.geometry as GeoJSON.Point).coordinates;
+      if (id) openLandmarkAt(id, lng, lat);
       return;
     }
     // Weather on: a tap shows the weather at that spot instead of zooming into the country.
@@ -486,13 +483,13 @@ export default function MapContainer() {
     }
     handleMapClick(evt);
     handleLayerClick(evt);
-  }, [handleMapClick, handleLayerClick, selectLandmark, openWonder, closeWonder, closeWeatherProbe, weatherLayer, viewMode, landmarkState.selectedId, closeLandmark, probeWeather]);
+  }, [handleMapClick, handleLayerClick, openLandmarkAt, openWonder, closeWonder, weatherLayer, viewMode, landmarkState.selectedId, closeLandmark, probeWeather]);
 
   const onGlobalMouseMove = useCallback((evt: MapLayerMouseEvent) => {
     handleMouseMove(evt);
     const canvas = mapRef.current?.getMap().getCanvas();
     if (!canvas) return;
-    if (evt.features?.some((f) => f.layer?.id === LANDMARK_LAYER_ID || f.layer?.id === LANDMARK_CLUSTER_LAYER_ID)) {
+    if (evt.features?.some((f) => f.layer?.id === LANDMARK_LAYER_ID)) {
       canvas.style.cursor = 'pointer';
     } else if (weatherLayer !== 'none' && viewMode === 'GLOBE') {
       // Taps probe the weather, not the country: drop the country "pointer" for the game crosshair.
@@ -934,7 +931,7 @@ export default function MapContainer() {
   const interactiveLayerIds = useMemo(() => [
     ...(!selectedCountry ? ['countries-hover-fill'] : []),
     ...(selectedCountry && currentZoom >= CROSS_SECTION_ZOOM_THRESHOLD - 2 ? ['provinces-fill'] : []),
-    ...(landmarkState.landmarks.length > 0 ? [LANDMARK_LAYER_ID, LANDMARK_CLUSTER_LAYER_ID] : [])
+    ...(landmarkState.landmarks.length > 0 ? [LANDMARK_LAYER_ID] : [])
   ], [selectedCountry, currentZoom, landmarkState.landmarks.length]);
 
   return (
@@ -1003,8 +1000,11 @@ export default function MapContainer() {
             {viewMode === 'GLOBE' && landmarkState.landmarks.length > 0 && (
               <LandmarksLayer
                 landmarks={landmarkState.landmarks}
+                stampedIds={stampedLandmarkIds}
+                zoom={currentZoom}
                 selectedId={landmarkState.selectedId}
                 selected={landmarkState.detail}
+                onSparkleClick={handleLandmarkSparkle}
                 showNames={mapVariant !== 'pixel'}
               />
             )}

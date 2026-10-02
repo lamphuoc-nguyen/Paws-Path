@@ -60,7 +60,8 @@ function toggleMapClutter(mlMap: any, isWeatherActive: boolean, weatherLayer: st
     const isCity = lowerId.includes('city') || lowerId.includes('town') ||
       lowerId.includes('village') || lowerId.includes('suburb');
 
-    if (layer.type === 'symbol' && layer.id !== 'city-weather-labels') {
+    // Our own landmark pins stay visible: they are game content, not basemap clutter.
+    if (layer.type === 'symbol' && layer.id !== 'city-weather-labels' && !layer.id.startsWith('landmarks')) {
       if (isMacro) {
         try {
           mlMap.setLayoutProperty(layer.id, 'visibility', 'visible');

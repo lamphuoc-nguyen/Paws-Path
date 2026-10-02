@@ -18,5 +18,6 @@
     "loading": "Loading landmark…",
     "error": "Couldn't load this landmark.",
     "orbit": "Rotate around the landmark"
-  }
+  },
+  "sparkle": "Something sparkles here! Open the hidden landmark"
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Layer, Marker, Source, useMap } from 'react-map-gl/maplibre';
 import type { MapStyleImageMissingEvent } from 'maplibre-gl';
 import { useTranslation } from 'react-i18next';
@@ -7,10 +7,12 @@ import { localized } from '../../services/landmarkApi';
 import type { LandmarkDetail, LandmarkSummary } from '../../services/landmarkApi';
 
 export const LANDMARK_LAYER_ID = 'landmarks-icons';
-/** Numbered bubbles for nearby landmarks when zoomed out; clicking one zooms in to split it. */
-export const LANDMARK_CLUSTER_LAYER_ID = 'landmarks-clusters';
-export const LANDMARK_SOURCE_ID = 'landmarks';
+const LANDMARK_SOURCE_ID = 'landmarks';
 const ICON_ID = 'landmark-monument';
+
+/** Landmarks not stamped yet stay hidden; they only sparkle when zoomed in this close (a country fills the screen). */
+export const LANDMARK_SPARKLE_MIN_ZOOM = 5;
+const SPARKLE_SRC = '/vfx/landmark-sparkle.svg';
 
 /** Gold monument badge (classical temple glyph), drawn at 2x for crisp rendering. */
 const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="72" viewBox="0 0 64 72">
@@ -37,21 +39,40 @@ function loadIcon(): Promise<HTMLImageElement> {
 
 type Props = {
     landmarks: LandmarkSummary[];
+    /** Landmarks already in the passport: they keep a gold pin at every zoom. */
+    stampedIds: ReadonlySet<string>;
+    zoom: number;
     selectedId: string | null;
     selected: LandmarkDetail | null;
+    /** Opens a hidden landmark from its sparkle. */
+    onSparkleClick: (landmark: LandmarkSummary) => void;
     /** Pin names under the icons (off for the pixel globe, where small text is unreadable). */
     showNames?: boolean;
 };
 
 /**
- * World landmarks: a decluttered symbol layer (WebGL, occluded on the far side of the globe)
- * plus a "3D" highlight for the selected landmark — an upright photo pin that stays facing the
- * viewer and a pulsing ground ring that lies flat on the map, so it reads as 3D when tilted.
+ * World landmarks are a hunt: ones the player hasn't stamped are invisible on the zoomed-out globe
+ * and only sparkle once the player zooms in near them (only on-screen sparkles are rendered, so
+ * they can't be found by tabbing through the page). Stamped landmarks keep a gold pin (WebGL
+ * symbol layer, occluded on the far side of the globe). The selected landmark gets a "3D"
+ * highlight — an upright photo pin facing the viewer and a pulsing ground ring lying on the map.
  */
-export default function LandmarksLayer({ landmarks, selectedId, selected, showNames = true }: Props) {
+export default function LandmarksLayer({ landmarks, stampedIds, zoom, selectedId, selected, onSparkleClick, showNames = true }: Props) {
     const { current: mapRef } = useMap();
-    const { i18n } = useTranslation();
+    const { t, i18n } = useTranslation('landmarks');
     const lang = i18n.language;
+    const [, setViewVersion] = useState(0);
+
+    // Re-check which sparkles are on screen after each pan/zoom.
+    useEffect(() => {
+        const map = mapRef?.getMap();
+        if (!map) return;
+        const onMoveEnd = () => setViewVersion((v) => v + 1);
+        map.on('moveend', onMoveEnd);
+        return () => {
+            map.off('moveend', onMoveEnd);
+        };
+    }, [mapRef]);
 
     // Register the icon, and re-register whenever a style change drops it.
     useEffect(() => {
@@ -77,55 +98,30 @@ export default function LandmarksLayer({ landmarks, selectedId, selected, showNa
     const geojson = useMemo<GeoJSON.FeatureCollection<GeoJSON.Point>>(
         () => ({
             type: 'FeatureCollection',
-            features: landmarks.map((l) => ({
+            features: landmarks.filter((l) => stampedIds.has(l.id)).map((l) => ({
                 type: 'Feature',
                 geometry: { type: 'Point', coordinates: [l.longitude, l.latitude] },
                 properties: { id: l.id, name: localized(lang, l.nameVi, l.nameEn) },
             })),
         }),
-        [landmarks, lang]
+        [landmarks, stampedIds, lang]
     );
+
+    const bounds = zoom >= LANDMARK_SPARKLE_MIN_ZOOM ? mapRef?.getMap().getBounds() : null;
+    const sparkles = bounds
+        ? landmarks.filter((l) => !stampedIds.has(l.id) && l.id !== selectedId && bounds.contains([l.longitude, l.latitude]))
+        : [];
 
     const selectedName = selected ? localized(lang, selected.nameVi, selected.nameEn) : '';
 
     return (
         <>
-            {/* Clustered so pins never pile up, which lets them skip label collisions entirely:
-                country and city names always stay visible underneath. */}
-            <Source id={LANDMARK_SOURCE_ID} type="geojson" data={geojson} cluster clusterRadius={42} clusterMaxZoom={5}>
-                <Layer
-                    id={LANDMARK_CLUSTER_LAYER_ID}
-                    type="circle"
-                    minzoom={1.6}
-                    filter={['has', 'point_count']}
-                    paint={{
-                        'circle-color': '#f5b301',
-                        'circle-stroke-color': '#7c4a03',
-                        'circle-stroke-width': 3,
-                        'circle-radius': ['step', ['get', 'point_count'], 13, 5, 16, 15, 20],
-                        'circle-opacity': ['interpolate', ['linear'], ['zoom'], 1.6, 0, 2, 1],
-                        'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 1.6, 0, 2, 1],
-                    }}
-                />
-                <Layer
-                    id="landmarks-cluster-count"
-                    type="symbol"
-                    minzoom={1.6}
-                    filter={['has', 'point_count']}
-                    layout={{
-                        'text-field': ['get', 'point_count_abbreviated'],
-                        'text-font': ['Noto Sans Regular', 'Arial Unicode MS Regular'],
-                        'text-size': 13,
-                        'text-allow-overlap': true,
-                        'text-ignore-placement': true,
-                    }}
-                    paint={{ 'text-color': '#4a2c00', 'text-opacity': ['interpolate', ['linear'], ['zoom'], 1.6, 0, 2, 1] }}
-                />
+            <Source id={LANDMARK_SOURCE_ID} type="geojson" data={geojson}>
                 <Layer
                     id={LANDMARK_LAYER_ID}
                     type="symbol"
                     minzoom={1.6}
-                    filter={['all', ['!', ['has', 'point_count']], ['!=', ['get', 'id'], selectedId ?? '']]}
+                    filter={['!=', ['get', 'id'], selectedId ?? '']}
                     layout={{
                         'icon-image': ICON_ID,
                         'icon-anchor': 'bottom',
@@ -150,6 +146,30 @@ export default function LandmarksLayer({ landmarks, selectedId, selected, showNa
                     }}
                 />
             </Source>
+
+            {sparkles.map((l) => (
+                <Marker key={l.id} longitude={l.longitude} latitude={l.latitude} anchor="center">
+                    <button
+                        type="button"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onSparkleClick(l);
+                        }}
+                        aria-label={t('sparkle')}
+                        title={t('sparkle')}
+                        className="relative block h-12 w-12 rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300"
+                    >
+                        {/* The artwork only fills the middle of its canvas: draw it larger than the click target. */}
+                        <img
+                            src={SPARKLE_SRC}
+                            alt=""
+                            aria-hidden="true"
+                            draggable={false}
+                            className="pointer-events-none absolute left-1/2 top-1/2 h-36 w-36 max-w-none -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_0_6px_rgba(255,255,255,0.9)]"
+                        />
+                    </button>
+                </Marker>
+            ))}
 
             {selected && selected.id === selectedId && (
                 <>
