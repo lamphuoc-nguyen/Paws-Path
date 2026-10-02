@@ -3,6 +3,7 @@ package com.pawspath.features.user.service;
 import com.pawspath.common.exception.AppException;
 import com.pawspath.features.earth.repository.LandmarkRepository;
 import com.pawspath.features.earth.repository.ProvinceRepository;
+import com.pawspath.features.earth.repository.WonderRepository;
 import com.pawspath.features.user.dto.AdvancementDtos;
 import com.pawspath.features.user.dto.ProgressResponseDTO;
 import com.pawspath.features.user.entity.UserDailyLogin;
@@ -32,7 +33,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class AdvancementService {
 
-    public enum Metric { STAMPS, PROVINCES, DISCOVERIES, NATURE, FLORA, FAUNA, MINERALS, LAYERS, LOGIN_DAYS, BEST_STREAK, SHIELDS_USED, LEVEL, MEDALS }
+    public enum Metric { WONDERS, STAMPS, PROVINCES, DISCOVERIES, NATURE, FLORA, FAUNA, MINERALS, LAYERS, LOGIN_DAYS, BEST_STREAK, SHIELDS_USED, LEVEL, MEDALS }
 
     /** target == null means "all of them" (resolved from the catalog at runtime). */
     record Def(String code, String tab, String parent, String frame, Metric metric, Integer target, int xp) {}
@@ -46,6 +47,9 @@ public class AdvancementService {
             new Def("EXP_STAMPS_10", "EXPLORER", "EXP_FIRST_STAMP", "TASK", Metric.STAMPS, 10, 50),
             new Def("EXP_STAMPS_50", "EXPLORER", "EXP_STAMPS_10", "GOAL", Metric.STAMPS, 50, 100),
             new Def("EXP_STAMPS_ALL", "EXPLORER", "EXP_STAMPS_50", "CHALLENGE", Metric.STAMPS, null, 300),
+            new Def("EXP_WONDER_1", "EXPLORER", "EXP_FIRST_STAMP", "TASK", Metric.WONDERS, 1, 40),
+            new Def("EXP_WONDERS_10", "EXPLORER", "EXP_WONDER_1", "GOAL", Metric.WONDERS, 10, 120),
+            new Def("EXP_WONDERS_ALL", "EXPLORER", "EXP_WONDERS_10", "CHALLENGE", Metric.WONDERS, null, 300),
             new Def("EXP_PROVINCE_1", "EXPLORER", "EXP_FIRST_STAMP", "TASK", Metric.PROVINCES, 1, 20),
             new Def("EXP_PROVINCES_10", "EXPLORER", "EXP_PROVINCE_1", "GOAL", Metric.PROVINCES, 10, 80),
             new Def("EXP_PROVINCES_ALL", "EXPLORER", "EXP_PROVINCES_10", "CHALLENGE", Metric.PROVINCES, null, 250),
@@ -81,6 +85,7 @@ public class AdvancementService {
     private final UserMasteryClaimRepository medalRepository;
     private final UserAdvancementClaimRepository claimRepository;
     private final LandmarkRepository landmarkRepository;
+    private final WonderRepository wonderRepository;
     private final ProvinceRepository provinceRepository;
     private final DiscoveryBookService discoveryBookService;
     private final UserProgressService userProgressService;
@@ -131,6 +136,7 @@ public class AdvancementService {
         Map<String, Integer> catalog = discoveryBookService.catalogCountByType();
         Map<Metric, Integer> t = new EnumMap<>(Metric.class);
         t.put(Metric.STAMPS, (int) landmarkRepository.count());
+        t.put(Metric.WONDERS, (int) wonderRepository.count());
         t.put(Metric.PROVINCES, (int) provinceRepository.count());
         t.put(Metric.FLORA, catalog.getOrDefault("FLORA", 0));
         t.put(Metric.FAUNA, catalog.getOrDefault("FAUNA", 0));
@@ -144,6 +150,7 @@ public class AdvancementService {
         UserDailyLogin login = loginRepository.findById(userId).orElse(null);
         Map<Metric, Integer> m = new EnumMap<>(Metric.class);
         m.put(Metric.STAMPS, (int) stampRepository.countByUserId(userId));
+        m.put(Metric.WONDERS, (int) wonderRepository.countFinds(userId));
         m.put(Metric.PROVINCES, (int) discoveryRepository.countDistinctProvincesForUser(userId));
         m.put(Metric.DISCOVERIES, (int) discoveryRepository.countAllForUser(userId));
         m.put(Metric.FLORA, found.getOrDefault("FLORA", 0));

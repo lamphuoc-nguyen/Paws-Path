@@ -3,6 +3,7 @@ package com.pawspath.features.user.service;
 import com.pawspath.common.exception.AppException;
 import com.pawspath.features.earth.repository.LandmarkRepository;
 import com.pawspath.features.earth.repository.ProvinceRepository;
+import com.pawspath.features.earth.repository.WonderRepository;
 import com.pawspath.features.user.dto.AdvancementDtos;
 import com.pawspath.features.user.dto.ProgressResponseDTO;
 import com.pawspath.features.user.repository.UserAdvancementClaimRepository;
@@ -45,6 +46,7 @@ class AdvancementServiceTest {
     @Mock private UserMasteryClaimRepository medalRepository;
     @Mock private UserAdvancementClaimRepository claimRepository;
     @Mock private LandmarkRepository landmarkRepository;
+    @Mock private WonderRepository wonderRepository;
     @Mock private ProvinceRepository provinceRepository;
     @Mock private DiscoveryBookService discoveryBookService;
     @Mock private UserProgressService userProgressService;
@@ -70,6 +72,8 @@ class AdvancementServiceTest {
         when(medalRepository.countByUserId(userId)).thenReturn(0L);
         when(landmarkRepository.count()).thenReturn(195L);
         when(provinceRepository.count()).thenReturn(34L);
+        when(wonderRepository.count()).thenReturn(25L);
+        when(wonderRepository.countFinds(userId)).thenReturn(0L);
         when(claimRepository.findCodesByUserId(userId)).thenReturn(List.of());
     }
 
@@ -100,6 +104,8 @@ class AdvancementServiceTest {
 
         assertThat(byCode.get("EXP_STAMPS_ALL").target()).isEqualTo(195);
         assertThat(byCode.get("NAT_FLORA_ALL").target()).isEqualTo(21);
+        assertThat(byCode.get("EXP_WONDERS_ALL").target()).isEqualTo(25);
+        assertThat(byCode.get("EXP_WONDER_1").unlocked()).isTrue();
         assertThat(byCode.get("EXP_FIRST_STAMP").reached()).isTrue();
         assertThat(byCode.get("EXP_STAMPS_10").unlocked()).isTrue();   // parent reached
         assertThat(byCode.get("EXP_STAMPS_10").value()).isEqualTo(3);
