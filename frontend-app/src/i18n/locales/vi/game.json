@@ -51,5 +51,12 @@
       "continue": "Cùng khám phá"
     },
     "levelUp": "Cấp {{level}}"
+  },
+  "hud": {
+    "aria": "Người chơi {{name}}, cấp {{level}}",
+    "lv": "LV",
+    "xp": "{{current}} / {{target}} XP",
+    "max": "MAX",
+    "xpLabel": "Kinh nghiệm"
   }
 }

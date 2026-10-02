@@ -1,5 +1,8 @@
 import { useEffect, useState, memo } from 'react';
+import { useTranslation } from 'react-i18next';
 import PlayerHudProgressBar from './HUD/PlayerHudProgressBar';
+import PixelFrame from './HUD/pixel/PixelFrame';
+import { PIXEL_SPRITES } from './HUD/pixel/pixelSkin';
 
 export interface PlayerHudProps {
   name: string;
@@ -172,6 +175,7 @@ const PlayerHud = memo(function PlayerHud({
   title = "Falling Blossom",
   titleEffect = "blossom",
 }: PlayerHudProps) {
+  const { t } = useTranslation('game');
 
   const [vfxPhase, setVfxPhase] = useState<'intro' | 'idle'>('intro');
 
@@ -201,81 +205,53 @@ const PlayerHud = memo(function PlayerHud({
   const safeMaxXp = Math.max(1, maxXp);
   const progressPercent = Math.min(100, (safeXp / safeMaxXp) * 100);
 
-  // 100.5 is approx circumference of r=16 (2 * Math.PI * 16 = 100.53)
-  const ringDasharray = `${(progressPercent / 100) * 100.5} 100.5`;
-
   const finalAvatarUrl = avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${avatarSeed || name}&backgroundColor=1e293b`;
 
   return (
-    <div
+    <PixelFrame
+      skin="panel"
       role="group"
-      aria-label={`Player HUD for ${name}, Level ${level}`}
-      className="fixed top-6 left-6 z-50 bg-slate-900/80 backdrop-blur-md border border-white/10 rounded-2xl p-3 flex items-center gap-4 shadow-2xl"
+      aria-label={t('hud.aria', { name, level })}
+      className="fixed left-3 top-3 z-50 flex items-center gap-3 pr-1 drop-shadow-[0_6px_0_rgba(27,21,48,0.45)] sm:left-6 sm:top-6"
     >
-      {/* Avatar & Level Ring */}
-      <div className="relative flex-shrink-0">
-        <div className="relative w-16 h-16">
-          {/* SVG Circular Progress Ring */}
-          <svg aria-hidden="true" className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 36 36">
-            <circle
-              cx="18"
-              cy="18"
-              r="16"
-              fill="none"
-              className="stroke-slate-700/50"
-              strokeWidth="2.5"
-            />
-            <circle
-              cx="18"
-              cy="18"
-              r="16"
-              fill="none"
-              className="stroke-cyan-400 drop-shadow-[0_0_3px_rgba(34,211,238,0.8)] transition-all duration-1000 ease-out"
-              strokeWidth="2.5"
-              strokeDasharray={ringDasharray}
-              strokeLinecap="round"
-            />
-          </svg>
+      {/* Portrait: avatar inside a gem-cornered frame, level badge pinned below */}
+      <div className="relative shrink-0">
+        <PixelFrame skin="portrait" className="h-[76px] w-[76px] bg-[#1e2647]">
+          <img src={finalAvatarUrl} alt="" className="h-full w-full object-cover" />
+        </PixelFrame>
 
-          {/* Avatar Image */}
-          <div className="absolute inset-1.5 rounded-full overflow-hidden border-[1.5px] border-slate-800 bg-slate-800 shadow-inner">
-            <img
-              src={finalAvatarUrl}
-              alt=""
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </div>
-        {/* Gamified Level Badge */}
-        <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-8 h-8 flex items-center justify-center bg-gradient-to-br from-amber-400 to-orange-600 rounded-lg shadow-[0_0_10px_rgba(251,146,60,0.6)] border border-orange-300/50 transform rotate-3 transition-transform hover:scale-110 hover:rotate-6 cursor-default z-20">
+        <div className="absolute -bottom-3 left-1/2 flex h-[34px] w-[34px] -translate-x-1/2 items-center justify-center">
+          <img
+            src={PIXEL_SPRITES.badge.src}
+            alt=""
+            aria-hidden="true"
+            width={PIXEL_SPRITES.badge.width * 2}
+            height={PIXEL_SPRITES.badge.height * 2}
+            className="absolute inset-0 h-full w-full [image-rendering:pixelated]"
+          />
           {progressPercent > 90 && (
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-yellow-300 rounded-full animate-ping opacity-75"></span>
+            <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 h-2 w-2 animate-ping bg-[#ffe28a]" />
           )}
-          <span className="text-white font-black text-sm drop-shadow-md z-10">{level}</span>
-          <div className="absolute inset-0 bg-white/20 rounded-lg" style={{ clipPath: 'polygon(0 0, 100% 0, 0 100%)' }}></div>
+          <span className="relative font-pixel text-base font-bold leading-none text-[#1b1530]">{level}</span>
         </div>
       </div>
 
-      {/* User Details & Title */}
-      <div className="flex flex-col min-w-[160px]">
-        {/* Animated Title */}
-        {/* CHANGED: Using w-fit and inline-flex so the container is exactly the size of the text */}
-        <div className="relative w-fit inline-flex items-center justify-center min-h-[32px] overflow-visible mb-0.5">
-
+      {/* Title ribbon, name and XP */}
+      <div className="flex min-w-[180px] flex-col gap-1.5">
+        <PixelFrame skin="ribbon" className="relative inline-flex h-6 w-fit items-center self-start">
           {currentVfx === 'blossom' ? (
-            <div className="absolute -inset-x-4 -top-1 -bottom-2 overflow-hidden pointer-events-none z-0 mix-blend-screen">
+            <div className="pointer-events-none absolute -inset-x-4 -bottom-2 -top-1 z-0 overflow-hidden mix-blend-screen">
               {BLOSSOM_PETALS.map((petal, i) => (
                 <img
                   key={i}
-                  // Dynamically inject the file number based on the array
                   src={`/vfx/blossom-${petal.imgNum}.png`}
                   alt=""
-                  className="phud-animate-petal w-3 h-3 object-contain opacity-80 drop-shadow-sm"
+                  className="phud-animate-petal h-3 w-3 object-contain opacity-80 drop-shadow-sm"
                   style={{
                     left: petal.left,
-                    // Uses two distinct durations for falling vs swaying to look organic
+                    // Two durations (fall vs sway) so the motion looks organic
                     animationDuration: `${petal.durFall}, ${petal.durSway}`,
-                    animationDelay: `${petal.delay}, ${petal.delay}`
+                    animationDelay: `${petal.delay}, ${petal.delay}`,
                   }}
                   aria-hidden="true"
                 />
@@ -284,36 +260,32 @@ const PlayerHud = memo(function PlayerHud({
           ) : (
             <img
               src={currentVfx}
-              alt="vfx aura"
-              className={`w-[250%] h-[250%] max-w-none object-contain absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 mix-blend-screen pointer-events-none z-0 transition-opacity duration-500 ${vfxPhase === 'intro' ? 'opacity-100' : 'opacity-80'}`}
+              alt=""
+              className={`pointer-events-none absolute left-1/2 top-1/2 z-0 h-[250%] w-[250%] max-w-none -translate-x-1/2 -translate-y-1/2 object-contain mix-blend-screen transition-opacity duration-500 ${vfxPhase === 'intro' ? 'opacity-100' : 'opacity-80'}`}
               aria-hidden="true"
             />
           )}
-
-          {/* Added px-1 here instead of the parent so the text box remains tight */}
-          <span className={`${effectClass} px-1 font-extrabold text-[11px] uppercase tracking-widest relative z-10 transition-opacity duration-700 ease-in ${vfxPhase === 'intro' ? 'opacity-0' : 'opacity-100'}`}>
+          <span
+            className={`${effectClass} relative z-10 whitespace-nowrap px-1 text-[11px] font-extrabold uppercase tracking-widest transition-opacity duration-700 ease-in ${vfxPhase === 'intro' ? 'opacity-0' : 'opacity-100'}`}
+          >
             {title}
           </span>
+        </PixelFrame>
 
-        </div>
+        <h2 className="max-w-[220px] truncate text-sm font-bold tracking-wide text-white [text-shadow:1px_1px_0_#1b1530]">
+          {name}
+        </h2>
 
-        {/* Name */}
-        <h2 className="text-white font-medium text-sm tracking-wide shadow-sm">{name}</h2>
-
-        {/* XP Bar */}
-        <div className="mt-3 w-full">
-          <PlayerHudProgressBar 
-            progressData={{
-              currentLevel: level,
-              totalXp: safeXp,
-              xpRequiredForCurrentLevel: 0,
-              xpRequiredForNextLevel: safeMaxXp
-            }} 
-          />
-        </div>
-
+        <PlayerHudProgressBar
+          progressData={{
+            currentLevel: level,
+            totalXp: safeXp,
+            xpRequiredForCurrentLevel: 0,
+            xpRequiredForNextLevel: safeMaxXp,
+          }}
+        />
       </div>
-    </div>
+    </PixelFrame>
   );
 });
 

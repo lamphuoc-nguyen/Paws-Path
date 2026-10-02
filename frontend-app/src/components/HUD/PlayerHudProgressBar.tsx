@@ -1,10 +1,16 @@
+import { useTranslation } from 'react-i18next';
+
 import type { ProgressResponse } from '../../services/progressApi';
+import { pixelFrameStyle } from './pixel/PixelFrame';
+import { BAR_TRACK_INSET, PIXEL_SKINS } from './pixel/pixelSkin';
 
 interface PlayerHudProgressBarProps {
   progressData: ProgressResponse;
 }
 
+/** Pixel-art XP bar: gold housing sprite with a segmented amber fill inside the track. */
 export default function PlayerHudProgressBar({ progressData }: PlayerHudProgressBarProps) {
+  const { t } = useTranslation('game');
   const {
     currentLevel,
     totalXp,
@@ -22,43 +28,51 @@ export default function PlayerHudProgressBar({ progressData }: PlayerHudProgress
   if (!isMaxLevel) {
     currentTierXp = totalXp - xpRequiredForCurrentLevel;
     nextTierXp = xpRequiredForNextLevel - xpRequiredForCurrentLevel;
-    
+
     // Bounds check to ensure rendering stays between 0 and 100 percent
-    const rawPercentage = (currentTierXp / nextTierXp) * 100;
+    const rawPercentage = nextTierXp > 0 ? (currentTierXp / nextTierXp) * 100 : 0;
     progressPercentage = Math.min(Math.max(rawPercentage, 0), 100);
   }
 
+  const { scale } = PIXEL_SKINS.bar;
+  const inset = BAR_TRACK_INSET * scale;
+  const label = isMaxLevel ? t('hud.max') : t('hud.xp', { current: currentTierXp, target: nextTierXp });
+
   return (
-    <div className="flex items-center gap-4 w-full">
-
-      {/* ── Progress Track ── */}
-      <div className="flex-1 flex flex-col justify-center gap-1.5">
-        
-        {/* Text Headers */}
-        <div className="flex justify-between items-end px-0.5">
-          <span className="text-xs font-bold text-slate-200 tracking-wide uppercase">
-            Level {currentLevel}
-          </span>
-          <span className="text-[10px] font-mono font-bold text-amber-400 tracking-widest drop-shadow-sm">
-            {isMaxLevel ? 'MAX LEVEL' : `${currentTierXp} / ${nextTierXp} XP`}
-          </span>
-        </div>
-        
-        {/* Progress Bar Container */}
-        <div className="relative h-2.5 w-full bg-slate-950 rounded-full overflow-hidden shadow-inner border border-white/5">
-          
-          {/* Animated Fill Bar */}
-          <div 
-            className="absolute top-0 left-0 h-full bg-gradient-to-r from-amber-500 via-orange-400 to-yellow-400 rounded-full transition-all duration-500 ease-out"
-            style={{ width: `${progressPercentage}%` }}
-          >
-            {/* Glossy top highlight inside the bar */}
-            <div className="absolute top-0 left-0 right-0 h-1/2 bg-white/30 rounded-t-full"></div>
-          </div>
-
-        </div>
+    <div className="flex w-full flex-col gap-1">
+      <div className="flex items-end justify-between px-0.5 font-pixel leading-none">
+        <span className="text-xs font-bold tracking-wide text-[#ffe28a] [text-shadow:1px_1px_0_#1b1530]">
+          {t('hud.lv')} {currentLevel}
+        </span>
+        <span className="text-xs font-medium tracking-wide text-white [text-shadow:1px_1px_0_#1b1530]">{label}</span>
       </div>
 
+      <div
+        role="progressbar"
+        aria-label={t('hud.xpLabel')}
+        aria-valuemin={0}
+        aria-valuemax={isMaxLevel ? 100 : nextTierXp}
+        aria-valuenow={isMaxLevel ? 100 : currentTierXp}
+        aria-valuetext={label}
+        className="relative h-5 w-full"
+      >
+        {/* Housing sprite (decorative) */}
+        <div aria-hidden="true" className="absolute inset-0" style={pixelFrameStyle('bar')} />
+
+        {/* Fill, clipped to the sprite's inner track */}
+        <div aria-hidden="true" className="absolute overflow-hidden" style={{ top: inset, bottom: inset, left: inset, right: inset }}>
+          <div
+            className="h-full transition-[width] duration-500 ease-out"
+            style={{
+              width: `${progressPercentage}%`,
+              // 3 flat bands (highlight / body / shade) + dark 2px notches every 8px: reads as pixel blocks
+              backgroundImage:
+                'repeating-linear-gradient(90deg, transparent 0 6px, rgba(27,21,48,0.35) 6px 8px),' +
+                'linear-gradient(180deg, #ffe28a 0 30%, #f2b33d 30% 75%, #b06a1f 75% 100%)',
+            }}
+          />
+        </div>
+      </div>
     </div>
   );
 }
