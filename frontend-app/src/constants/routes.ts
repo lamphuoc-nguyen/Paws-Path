@@ -6,7 +6,7 @@ import type { UserRole } from "../types/auth";
 export const roleRedirectMap: Record<UserRole, string> = {
   PARENT: "/parent",
   SCHOOL: "/school",
-  TEACHER: "/teacher",
+  TEACHER: "/teacher-dashboard",
   STUDENT: "/map",
-  ADMIN: "/admin",
+  ADMIN: "/",
 };
