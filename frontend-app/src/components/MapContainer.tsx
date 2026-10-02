@@ -60,6 +60,9 @@ import type { Advancement } from '../services/booksApi';
 import WondersLayer from './MapLayers/WondersLayer';
 import WonderCard from './HUD/WonderCard';
 import WonderRadar from './HUD/WonderRadar';
+import WeatherProbeCard from './HUD/WeatherProbeCard';
+import WeatherProbePin from './MapLayers/WeatherProbePin';
+import { useWeatherProbe } from '../hooks/useWeatherProbe';
 import { useWonders, useWonder3D } from '../hooks/useWonders';
 import type { Wonder } from '../services/wondersApi';
 import DensityHeatmapLayer from './MapLayers/DensityHeatmapLayer';
@@ -182,6 +185,13 @@ export default function MapContainer() {
   // i18n key (namespace `mapui`) of the last stop-session error, if any.
   const [monitorError, setMonitorError] = useState<string | null>(null);
   const { t: tMap, i18n } = useTranslation('mapui');
+  // Tap-the-map weather card (only while a weather layer is on).
+  const weatherProbe = useWeatherProbe(i18n.language);
+  const { probe: probeWeather, close: closeWeatherProbe } = weatherProbe;
+  const changeWeatherLayer = useCallback((layer: WeatherLayer) => {
+    setWeatherLayer(layer);
+    if (layer === 'none') closeWeatherProbe();
+  }, [closeWeatherProbe]);
 
   // Live STOMP connection to the presentation channel. Only active when classId
   // is present. Cleanup on unmount deactivates the socket so the backend's
@@ -443,6 +453,7 @@ export default function MapContainer() {
     const landmark = evt.features?.find((f) => f.layer?.id === LANDMARK_LAYER_ID);
     if (landmark) {
       if (openWonder) closeWonder(false);
+      closeWeatherProbe();
       const id = landmark.properties?.id as string | undefined;
       const map = mapRef.current?.getMap();
       if (id) {
@@ -452,17 +463,28 @@ export default function MapContainer() {
       }
       return;
     }
+    // Weather on: a tap shows the weather at that spot instead of zooming into the country.
+    if (weatherLayer !== 'none' && viewMode === 'GLOBE') {
+      if (openWonder) closeWonder(false);
+      if (landmarkState.selectedId) closeLandmark();
+      playSfx('pop', 0.3);
+      probeWeather(evt.lngLat.lng, evt.lngLat.lat);
+      return;
+    }
     handleMapClick(evt);
     handleLayerClick(evt);
-  }, [handleMapClick, handleLayerClick, selectLandmark, openWonder, closeWonder]);
+  }, [handleMapClick, handleLayerClick, selectLandmark, openWonder, closeWonder, closeWeatherProbe, weatherLayer, viewMode, landmarkState.selectedId, closeLandmark, probeWeather]);
 
   const onGlobalMouseMove = useCallback((evt: MapLayerMouseEvent) => {
     handleMouseMove(evt);
+    const canvas = mapRef.current?.getMap().getCanvas();
+    if (!canvas) return;
     if (evt.features?.some((f) => f.layer?.id === LANDMARK_LAYER_ID || f.layer?.id === LANDMARK_CLUSTER_LAYER_ID)) {
-      const canvas = mapRef.current?.getMap().getCanvas();
-      if (canvas) canvas.style.cursor = 'pointer';
+      canvas.style.cursor = 'pointer';
+    } else if (weatherLayer !== 'none' && viewMode === 'GLOBE') {
+      canvas.style.cursor = 'crosshair';
     }
-  }, [handleMouseMove]);
+  }, [handleMouseMove, weatherLayer, viewMode]);
 
   // ── Weather hook ────────────────────────────────────────────────────────────
   // Owns the entire MapTiler weather layer lifecycle + legend canvas rendering.
@@ -990,6 +1012,10 @@ export default function MapContainer() {
               mapRef={mapRef}
             />
 
+            {viewMode === 'GLOBE' && weatherLayer !== 'none' && weatherProbe.point && (
+              <WeatherProbePin lng={weatherProbe.point.lng} lat={weatherProbe.point.lat} />
+            )}
+
             {xpPopups.map(popup => (
               <Popup
                 key={popup.id}
@@ -1191,6 +1217,8 @@ export default function MapContainer() {
           isTransitioning={isTransitioning}
           isInteractiveHover={isInteractiveHover}
           interactiveCountries={INTERACTIVE_COUNTRIES}
+          weatherMode={weatherLayer !== 'none'}
+          hideIdleHint={!!weatherProbe.point}
         />
       )}
 
@@ -1202,7 +1230,7 @@ export default function MapContainer() {
             graphicsTier={graphicsTier}
             onGraphicsChange={handleGraphicsChange}
             weatherLayer={weatherLayer}
-            setWeatherLayer={setWeatherLayer}
+            setWeatherLayer={changeWeatherLayer}
             weatherStatus={weatherStatus}
             legendCanvasRef={legendCanvasRef}
             showWindOverlay={showWindOverlay}
@@ -1315,6 +1343,14 @@ export default function MapContainer() {
           }}
           onExit3D={() => exitWonder3D(true)}
           onResumeOrbit={wonder3D.startOrbit}
+        />
+      )}
+      {viewMode === 'GLOBE' && weatherLayer !== 'none' && !landmarkState.selectedId && !openWonder && (
+        <WeatherProbeCard
+          probe={weatherProbe}
+          focus={weatherLayer}
+          onClose={closeWeatherProbe}
+          onRetry={() => weatherProbe.point && probeWeather(weatherProbe.point.lng, weatherProbe.point.lat)}
         />
       )}
       {viewMode === 'GLOBE' && wonders.tracked && (
