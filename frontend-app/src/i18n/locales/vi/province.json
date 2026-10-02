@@ -1,0 +1,73 @@
+{
+  "panel": {
+    "aria": "Thông tin về {{name}}",
+    "close": "Đóng thông tin tỉnh",
+    "city": "Thành phố",
+    "province": "Tỉnh",
+    "imageAlt": "{{name}}, ảnh {{index}}",
+    "prevImage": "Ảnh trước",
+    "nextImage": "Ảnh tiếp theo",
+    "imageStatus": "Ảnh {{index}} / {{total}}",
+    "population": "Dân số",
+    "noData": "Chưa có dữ liệu",
+    "heatMap": {
+      "show": "Bản đồ nhiệt",
+      "hide": "Tắt",
+      "loading": "Đang tải…",
+      "showTitle": "Hiện bản đồ nhiệt mật độ dân số",
+      "hideTitle": "Tắt bản đồ nhiệt mật độ dân số",
+      "loadingTitle": "Đang tải bản đồ nhiệt…"
+    },
+    "about": "Giới thiệu",
+    "funFacts": "Điều thú vị",
+    "showLess": "Thu gọn",
+    "showMore_one": "Xem thêm {{count}} điều",
+    "showMore_other": "Xem thêm {{count}} điều",
+    "formedFrom": "Được hợp nhất từ:",
+    "minerals": "Khoáng sản",
+    "species": "Sinh vật",
+    "speciesType": {
+      "FLORA": "Thực vật",
+      "FAUNA": "Động vật",
+      "MINERAL": "Khoáng vật"
+    },
+    "explore": "Khám phá",
+    "lookForward": "Nhìn vào lòng đất",
+    "lookForwardHint": "Xem các lớp đất đá bên dưới tỉnh",
+    "layers": "Lớp hữu cơ · Tầng mặt · Tầng dưới · Đá gốc"
+  },
+  "weather": {
+    "heading": "Thời tiết",
+    "layers": {
+      "none": "Không",
+      "clouds": "Mây",
+      "precipitation": "Mưa",
+      "temp": "Nhiệt độ",
+      "wind": "Gió"
+    },
+    "cloudsDisabled": "Lớp mây bị tắt ở mức đồ họa Thấp",
+    "static": "tĩnh",
+    "particleOverlay": "Hiệu ứng hạt gió",
+    "on": "Bật",
+    "off": "Tắt",
+    "legendAria": "Thang màu",
+    "legend": {
+      "tempMin": "{{value}}°C",
+      "tempMax": "{{value}}°C",
+      "rainMin": "{{value}}",
+      "rainMax": "{{value}}+ mm/h"
+    },
+    "status": {
+      "loading": "Đang tải lớp…",
+      "animating": "Đang chuyển động",
+      "loaded": "Đã tải xong",
+      "error": "Lỗi tải lớp, hãy xem console"
+    }
+  },
+  "map": {
+    "clickToZoom": "Nhấn để phóng to",
+    "idleHint": "Di chuột lên một quốc gia · Nhấn để phóng to",
+    "flyingTo": "Đang bay tới {{name}}…",
+    "countryFallback": "quốc gia"
+  }
+}

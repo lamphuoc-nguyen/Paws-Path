@@ -1,6 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { GitMerge, Map as MapIcon, Telescope, Users, X } from 'lucide-react';
+
 import { useProvinceGeoData } from '../../hooks/useProvinceGeoData';
+import type { ProvinceMineral, ProvinceSpecies } from '../../hooks/useProvinceGeoData';
 import { getProvinceImages } from '../../utils/provinceImages';
+import GameButton from './skin/GameButton';
+import GameIconButton from './skin/GameIconButton';
+import GamePanel, { GameWell } from './skin/GamePanel';
+import SkinFrame from './skin/SkinFrame';
+import { buttonPiece, ON_COLOR, roundButtonSrc, UI_SPRITES } from './skin/uiSkin';
 
 // ─── ProvinceDetailsPanel ─────────────────────────────────────────────────────
 
@@ -14,6 +24,11 @@ interface ProvinceDetailsPanelProps {
   densityLoaded?: boolean;
 }
 
+const CITY_SLUGS = ['ha-noi', 'tp-ho-chi-minh', 'hai-phong', 'da-nang', 'can-tho', 'hue', 'dong-nai'];
+const FUN_FACTS_COLLAPSE_THRESHOLD = 2;
+/** Muted text that still clears 4.5:1 on the grey panel and the white wells. */
+const MUTED = '#4a4f68';
+
 export default function ProvinceDetailsPanel({
   provinceSlug,
   onClose,
@@ -23,14 +38,10 @@ export default function ProvinceDetailsPanel({
   isFetchingDensity = false,
   densityLoaded = false,
 }: ProvinceDetailsPanelProps) {
+  // All hooks run before the early return (rules-of-hooks).
+  const { t, i18n } = useTranslation('province');
   const { data: geoData, loading } = useProvinceGeoData(provinceSlug);
   const [funFactsExpanded, setFunFactsExpanded] = useState(false);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-
-  // Reset image index when province changes
-  useEffect(() => {
-    setCurrentImageIndex(0);
-  }, [provinceSlug]);
 
   if (!provinceSlug) return null;
 
@@ -38,343 +49,384 @@ export default function ProvinceDetailsPanel({
     .split('-')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
+  const isCity = CITY_SLUGS.includes(provinceSlug);
 
   const population = geoData?.statistics?.[0]?.population;
   const imageUrls = getProvinceImages(provinceSlug);
-  const hasMultipleImages = imageUrls.length > 1;
-
-  // Auto-rotate images
-  useEffect(() => {
-    if (!hasMultipleImages) return;
-    const timer = setInterval(() => {
-      setCurrentImageIndex((prev) => (prev + 1) % imageUrls.length);
-    }, 4000);
-    return () => clearInterval(timer);
-  }, [hasMultipleImages, imageUrls.length]);
+  const minerals = geoData?.minerals ?? [];
+  const species = geoData?.species ?? [];
 
   const details = geoData?.details ?? null;
-  const hasTitles = (details?.titles?.length ?? 0) > 0;
-  const hasDescription = !!details?.description;
-  const hasFunFacts = (details?.funFacts?.length ?? 0) > 0;
-  const hasFormerProvinces = (details?.formerProvinces?.length ?? 0) > 0;
-  const hasAnyContent = hasTitles || hasDescription || hasFunFacts || hasFormerProvinces;
-  const FUN_FACTS_COLLAPSE_THRESHOLD = 2;
+  const titles = details?.titles ?? [];
   const funFacts = details?.funFacts ?? [];
+  const formerProvinces = details?.formerProvinces ?? [];
+  const description = details?.description ?? null;
+  const hasAnyContent = titles.length > 0 || !!description || funFacts.length > 0 || formerProvinces.length > 0;
   const visibleFacts =
     funFactsExpanded || funFacts.length <= FUN_FACTS_COLLAPSE_THRESHOLD
       ? funFacts
       : funFacts.slice(0, FUN_FACTS_COLLAPSE_THRESHOLD);
+  const hiddenFactCount = funFacts.length - FUN_FACTS_COLLAPSE_THRESHOLD;
+
+  const heatMapTitle = densityLoaded
+    ? t('panel.heatMap.hideTitle')
+    : isFetchingDensity
+      ? t('panel.heatMap.loadingTitle')
+      : t('panel.heatMap.showTitle');
 
   return (
-    <div className="absolute top-24 right-5 w-72 z-30" style={{ animation: 'pdp-slide-in 0.35s cubic-bezier(0.16,1,0.3,1) both' }}>
+    <div className="pdp-anim absolute inset-x-2 bottom-2 z-30 sm:inset-x-auto sm:bottom-auto sm:right-5 sm:top-24 sm:w-80">
       <style>{`
         @keyframes pdp-slide-in {
-          from { opacity: 0; transform: translateX(24px) scale(0.97); }
-          to   { opacity: 1; transform: translateX(0)   scale(1);    }
+          from { opacity: 0; transform: translateY(16px) scale(0.98); }
+          to   { opacity: 1; transform: translateY(0)    scale(1);    }
         }
-        .pdp-scroll::-webkit-scrollbar { width: 4px; }
+        .pdp-anim { animation: pdp-slide-in 0.35s cubic-bezier(0.16,1,0.3,1) both; }
+        @media (prefers-reduced-motion: reduce) { .pdp-anim { animation: none; } }
+        .pdp-scroll::-webkit-scrollbar { width: 6px; }
         .pdp-scroll::-webkit-scrollbar-track { background: transparent; }
-        .pdp-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 4px; }
-        .pdp-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.3); }
+        .pdp-scroll::-webkit-scrollbar-thumb { background: rgba(43,47,69,0.3); border-radius: 4px; }
+        .pdp-scroll::-webkit-scrollbar-thumb:hover { background: rgba(43,47,69,0.5); }
       `}</style>
 
-      <div
-        className="relative rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[calc(100vh-120px)]"
-        style={{
-          background: 'linear-gradient(160deg, rgba(15,23,42,0.96) 0%, rgba(20,30,48,0.98) 100%)',
-          border: '1px solid rgba(255,255,255,0.10)',
-          backdropFilter: 'blur(16px)',
-        }}
+      <GamePanel
+        as="aside"
+        aria-label={t('panel.aria', { name: provinceName })}
+        title={provinceName}
+        headerColor="blue"
+        headerExtra={
+          <GameIconButton id="btn-province-panel-close" label={t('panel.close')} sprite="close" onClick={onClose} />
+        }
+        className="max-h-[70vh] font-sans drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)] sm:max-h-[calc(100vh-120px)]"
+        bodyClassName="pdp-scroll flex flex-col gap-3 overflow-y-auto overflow-x-hidden px-1.5"
       >
-        {/* ── Hero image ── */}
-        <div className="relative h-44 w-full shrink-0 overflow-hidden group">
-          {imageUrls.map((url, idx) => (
-            <img
-              key={url}
-              src={url}
-              alt={`${provinceName} ${idx + 1}`}
-              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${idx === currentImageIndex ? 'opacity-100' : 'opacity-0'
-                }`}
-              style={{ filter: 'brightness(0.75) saturate(1.1)' }}
-            />
-          ))}
-          {/* Gradient overlay */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(15,23,42,0.85) 100%)',
-            }}
-          />
+        {/* ── Photo carousel (keyed so the photo index resets per province) ── */}
+        <ProvinceCarousel
+          key={provinceSlug}
+          urls={imageUrls}
+          name={provinceName}
+          badge={
+            <SkinFrame
+              skin={buttonPiece(isCity ? 'yellow' : 'green', 'rectangle', 'flat', 0.25)}
+              className="px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider"
+              style={{ color: ON_COLOR[isCity ? 'yellow' : 'green'] }}
+            >
+              {isCity ? t('panel.city') : t('panel.province')}
+            </SkinFrame>
+          }
+        />
 
-          {/* Carousel controls */}
-          {hasMultipleImages && (
-            <>
-              <button
-                onClick={() => setCurrentImageIndex((prev) => (prev === 0 ? imageUrls.length - 1 : prev - 1))}
-                className="absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/40 text-white/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/60 z-10"
-              >
-                ‹
-              </button>
-              <button
-                onClick={() => setCurrentImageIndex((prev) => (prev + 1) % imageUrls.length)}
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/40 text-white/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/60 z-10"
-              >
-                ›
-              </button>
-            </>
-          )}
-
-          {/* Close button */}
-          <button
-            id="btn-province-panel-close"
-            onClick={onClose}
-            className="absolute top-3 right-3 w-7 h-7 rounded-full flex items-center justify-center text-white/70 hover:text-white transition-colors z-10"
-            style={{ background: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(6px)' }}
+        {/* ── Population + heat map ── */}
+        <GameWell className="flex flex-wrap items-center gap-x-3 gap-y-2 px-1.5 py-1">
+          <span
+            className="flex h-9 w-9 shrink-0 items-center justify-center"
+            style={{ ...skinFill('green'), color: ON_COLOR.green }}
+            aria-hidden="true"
           >
-            ✕
-          </button>
-
-          {/* Province name pinned to image bottom */}
-          <div className="absolute bottom-0 left-0 w-full px-4 pb-3 z-10">
-            <div className="flex items-center gap-2 mb-0.5">
-              {(() => {
-                const isCity = ['ha-noi', 'tp-ho-chi-minh', 'hai-phong', 'da-nang', 'can-tho', 'hue', 'dong-nai'].includes(provinceSlug);
-                return (
-                  <span
-                    className="text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full"
-                    style={isCity ? {
-                      background: 'rgba(253,224,71,0.2)',
-                      color: '#fde047',
-                      border: '1px solid rgba(253,224,71,0.35)',
-                    } : {
-                      background: 'rgba(134,239,172,0.2)',
-                      color: '#86efac',
-                      border: '1px solid rgba(134,239,172,0.35)',
-                    }}
-                  >
-                    {isCity ? 'City' : 'Province'}
-                  </span>
-                );
-              })()}
-            </div>
-            <h2 className="text-white text-xl font-extrabold tracking-tight leading-snug drop-shadow-lg">
-              {provinceName}
-            </h2>
+            <Users className="h-5 w-5" />
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: MUTED }}>
+              {t('panel.population')}
+            </span>
+            {loading ? (
+              <span className="mt-0.5 h-4 w-24 animate-pulse rounded bg-[#d4d6e0]" aria-hidden="true" />
+            ) : (
+              <span className="text-base font-extrabold text-[#2b2f45]">
+                {population ? new Intl.NumberFormat(i18n.language).format(population) : t('panel.noData')}
+              </span>
+            )}
           </div>
+          <GameButton
+            size="sm"
+            color={densityLoaded ? 'red' : 'green'}
+            loading={isFetchingDensity}
+            disabled={!densityLoaded && !population}
+            onClick={densityLoaded ? onClearDensity : onPopulationClick}
+            title={heatMapTitle}
+            aria-label={heatMapTitle}
+            icon={densityLoaded ? <X className="h-4 w-4" aria-hidden="true" /> : <MapIcon className="h-4 w-4" aria-hidden="true" />}
+            style={{ minHeight: 44 }}
+            className="ml-auto"
+          >
+            {isFetchingDensity
+              ? t('panel.heatMap.loading')
+              : densityLoaded
+                ? t('panel.heatMap.hide')
+                : t('panel.heatMap.show')}
+          </GameButton>
+        </GameWell>
+
+        {/* ── Province rich content ── */}
+        {hasAnyContent && !loading && (
+          <section className="flex flex-col gap-2">
+            {titles.length > 0 && (
+              <ul className="flex flex-wrap gap-1.5">
+                {titles.map((title) => (
+                  <SkinFrame
+                    as="li"
+                    key={title.name}
+                    skin={buttonPiece('yellow', 'rectangle', 'flat', 0.25)}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide"
+                    style={{ color: ON_COLOR.yellow }}
+                  >
+                    <span aria-hidden="true">{title.icon}</span>
+                    {title.name}
+                  </SkinFrame>
+                ))}
+              </ul>
+            )}
+
+            {description && (
+              <GameWell className="px-2 py-1.5">
+                <SectionHeading>{t('panel.about')}</SectionHeading>
+                <p className="mt-1 text-[13px] leading-relaxed text-[#2b2f45]">{description}</p>
+              </GameWell>
+            )}
+
+            {funFacts.length > 0 && (
+              <GameWell className="px-2 py-1.5">
+                <SectionHeading>{t('panel.funFacts')}</SectionHeading>
+                <ol className="mt-1.5 flex flex-col gap-2">
+                  {visibleFacts.map((fact, i) => (
+                    <li key={i} className="flex gap-2 text-[13px] leading-relaxed text-[#2b2f45]">
+                      <span
+                        className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center pb-0.5 text-xs font-extrabold text-[#0b2545]"
+                        style={{ backgroundImage: `url("${roundButtonSrc('blue')}")`, backgroundSize: '100% 100%' }}
+                        aria-hidden="true"
+                      >
+                        {i + 1}
+                      </span>
+                      <span className="min-w-0">{fact}</span>
+                    </li>
+                  ))}
+                </ol>
+                {hiddenFactCount > 0 && (
+                  <GameButton
+                    size="sm"
+                    color="grey"
+                    aria-expanded={funFactsExpanded}
+                    onClick={() => setFunFactsExpanded((v) => !v)}
+                    style={{ minHeight: 44 }}
+                    className="mt-2 w-full"
+                  >
+                    {funFactsExpanded ? t('panel.showLess') : t('panel.showMore', { count: hiddenFactCount })}
+                  </GameButton>
+                )}
+              </GameWell>
+            )}
+
+            {formerProvinces.length > 0 && (
+              <p className="flex items-start gap-1.5 px-1 text-xs leading-relaxed" style={{ color: MUTED }}>
+                <GitMerge className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  <span className="font-bold">{t('panel.formedFrom')}</span> {formerProvinces.join(', ')}
+                </span>
+              </p>
+            )}
+          </section>
+        )}
+
+        {/* ── Minerals ── */}
+        {!loading && minerals.length > 0 && <MineralList minerals={minerals} heading={t('panel.minerals')} />}
+
+        {/* ── Species ── */}
+        {!loading && species.length > 0 && (
+          <SpeciesList
+            species={species}
+            heading={t('panel.species')}
+            typeLabel={(type) => t(`panel.speciesType.${type}`, { defaultValue: type })}
+          />
+        )}
+
+        {/* ── Explore divider ── */}
+        <div className="flex shrink-0 items-center gap-2" aria-hidden="true">
+          <div className="h-0.5 flex-1 rounded bg-[#9a9caf]" />
+          <span className="px-1 text-[11px] font-bold uppercase tracking-widest" style={{ color: MUTED }}>
+            {t('panel.explore')}
+          </span>
+          <div className="h-0.5 flex-1 rounded bg-[#9a9caf]" />
         </div>
 
-        {/* ── Body ── */}
-        <div className="px-4 pt-3 pb-4 flex flex-col gap-3 overflow-y-auto pdp-scroll">
-
-          {/* Population stat */}
-          <div
-            className="flex items-center gap-3 rounded-xl px-3 py-2.5"
-            style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)' }}
-          >
-            <div
-              className="w-9 h-9 rounded-lg flex items-center justify-center text-lg shrink-0"
-              style={{ background: 'rgba(52,211,153,0.15)' }}
-            >
-              👥
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">
-                Population
-              </span>
-              {loading ? (
-                <div className="h-4 w-24 rounded bg-slate-700/60 animate-pulse mt-0.5" />
-              ) : (
-                <span className="text-sm font-bold text-emerald-300">
-                  {population ? population.toLocaleString() : 'No data'}
-                </span>
-              )}
-            </div>
-            {/* Heat-map trigger button */}
-            <button
-              onClick={densityLoaded ? onClearDensity : onPopulationClick}
-              disabled={isFetchingDensity || (!densityLoaded && !population)}
-              title={
-                densityLoaded
-                  ? 'Disable population density heat map'
-                  : isFetchingDensity
-                    ? 'Loading heat map…'
-                    : 'Show population density heat map'
-              }
-              className={[
-                'ml-auto flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all duration-200',
-                densityLoaded
-                  ? 'bg-red-500/20 text-red-300 border border-red-400/40 hover:bg-red-500/30 hover:border-red-400/60 hover:scale-105 active:scale-95'
-                  : isFetchingDensity
-                    ? 'bg-slate-700/60 text-slate-400 border border-slate-600/40 cursor-wait'
-                    : !population
-                      ? 'bg-slate-700/30 text-slate-600 border border-slate-700/30 cursor-not-allowed'
-                      : 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/25 hover:border-emerald-400/60 hover:scale-105 active:scale-95',
-              ].join(' ')}
-            >
-              {isFetchingDensity ? (
-                <>
-                  <svg className="w-3 h-3 animate-spin" viewBox="0 0 24 24" fill="none">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-                  </svg>
-                  Loading…
-                </>
-              ) : densityLoaded ? (
-                <>
-                  <span className="text-[10px]">✕</span>
-                  Disable
-                </>
-              ) : (
-                <>
-                  <span>🗺️</span>
-                  Heat Map
-                </>
-              )}
-            </button>
-          </div>
-
-          {/* ── Province rich content block ── */}
-          {hasAnyContent && !loading && (
-            <div
-              className="flex flex-col gap-2.5 rounded-xl px-3 py-3"
-              style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}
-            >
-              {/* Title badges */}
-              {hasTitles && (
-                <div className="flex flex-wrap gap-1.5">
-                  {details!.titles.map((t) => (
-                    <span
-                      key={t.name}
-                      className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full"
-                      style={{
-                        background: 'rgba(251,191,36,0.12)',
-                        color: '#fbbf24',
-                        border: '1px solid rgba(251,191,36,0.28)',
-                      }}
-                    >
-                      <span>{t.icon}</span>
-                      {t.name}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              {/* Description */}
-              {hasDescription && (
-                <p className="text-[11px] text-slate-300 leading-relaxed">
-                  {details!.description}
-                </p>
-              )}
-
-              {/* Fun Facts */}
-              {hasFunFacts && (
-                <div>
-                  <div className="flex items-center gap-1.5 mb-1.5">
-                    <span className="text-[10px]">💡</span>
-                    <span className="text-[9px] font-bold uppercase tracking-widest text-slate-500">
-                      Fun Facts
-                    </span>
-                  </div>
-                  <ul className="flex flex-col gap-1.5 pl-0">
-                    {visibleFacts.map((fact, i) => (
-                      <li
-                        key={i}
-                        className="flex gap-2 text-[11px] text-slate-300 leading-relaxed"
-                      >
-                        <span
-                          className="mt-0.5 shrink-0 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold"
-                          style={{ background: 'rgba(52,211,153,0.15)', color: '#34d399' }}
-                        >
-                          {i + 1}
-                        </span>
-                        <span>{fact}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  {funFacts.length > FUN_FACTS_COLLAPSE_THRESHOLD && (
-                    <button
-                      onClick={() => setFunFactsExpanded((v) => !v)}
-                      className="mt-1.5 text-[10px] font-semibold text-emerald-500 hover:text-emerald-400 transition-colors"
-                    >
-                      {funFactsExpanded
-                        ? '▲ Show less'
-                        : `▼ Show ${funFacts.length - FUN_FACTS_COLLAPSE_THRESHOLD} more`}
-                    </button>
-                  )}
-                </div>
-              )}
-
-              {/* Former provinces (merger history) */}
-              {hasFormerProvinces && (
-                <p
-                  className="text-[10px] leading-relaxed"
-                  style={{ color: 'rgba(148,163,184,0.7)' }}
-                >
-                  <span className="mr-1">🔀</span>
-                  <span className="font-semibold">Formed from:</span>{' '}
-                  {details!.formerProvinces.join(', ')}
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* Divider with geological label */}
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="flex-1 h-px" style={{ background: 'rgba(255,255,255,0.07)' }} />
-            <span className="text-[9px] text-slate-500 uppercase tracking-widest font-semibold px-1">
-              Explore
-            </span>
-            <div className="flex-1 h-px" style={{ background: 'rgba(255,255,255,0.07)' }} />
-          </div>
-
-
-          {/* Look Forward CTA */}
-          <button
+        {/* ── Look Forward CTA ── */}
+        <div className="flex shrink-0 flex-col gap-1.5 pb-1">
+          <GameButton
             id="btn-look-forward-province"
+            color="green"
+            size="md"
             onClick={onLookForward}
-            className="group relative shrink-0 w-full flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl font-bold text-sm overflow-hidden transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
-            style={{
-              background: 'linear-gradient(135deg, #065f46 0%, #064e3b 50%, #022c22 100%)',
-              border: '1px solid rgba(52,211,153,0.35)',
-              boxShadow: '0 4px 24px rgba(52,211,153,0.15), inset 0 1px 0 rgba(255,255,255,0.08)',
-            }}
+            icon={<Telescope className="h-5 w-5 shrink-0" aria-hidden="true" />}
+            className="w-full"
+            aria-describedby="pdp-look-forward-hint"
           >
-            {/* Shimmer layer */}
-            <div
-              className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-              style={{
-                background:
-                  'linear-gradient(105deg, transparent 30%, rgba(134,239,172,0.08) 50%, transparent 70%)',
-              }}
-            />
-
-            <div className="flex items-center gap-2.5 relative">
-              <span className="text-xl">🔭</span>
-              <div className="text-left">
-                <div className="text-emerald-200 font-extrabold text-sm tracking-tight leading-tight">
-                  Look Forward into Province
-                </div>
-                <div className="text-emerald-500 text-[10px] font-medium mt-0.5">
-                  View geological stratification
-                </div>
-              </div>
-            </div>
-
-            <div
-              className="relative flex items-center justify-center w-7 h-7 rounded-lg shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
-              style={{ background: 'rgba(52,211,153,0.2)' }}
-            >
-              <span className="text-emerald-300 text-sm font-bold">→</span>
-            </div>
-          </button>
-
-          {/* Subtle geological texture hint */}
-          <p className="text-center text-[10px] text-slate-600 font-medium shrink-0">
-            Organic · Topsoil · Subsoil · Bedrock
+            {t('panel.lookForward')}
+          </GameButton>
+          <p id="pdp-look-forward-hint" className="text-center text-xs font-semibold" style={{ color: MUTED }}>
+            {t('panel.lookForwardHint')}
+          </p>
+          <p className="text-center text-[11px] font-medium" style={{ color: MUTED }}>
+            {t('panel.layers')}
           </p>
         </div>
-      </div>
+      </GamePanel>
     </div>
+  );
+}
+
+// ─── Pieces ───────────────────────────────────────────────────────────────────
+
+/** Small square pack tile used as an icon backdrop. */
+function skinFill(color: 'green' | 'blue' | 'yellow') {
+  return {
+    backgroundImage: `url("${buttonPiece(color, 'square', 'depth_flat').src}")`,
+    backgroundSize: '100% 100%',
+  };
+}
+
+function SectionHeading({ children }: { children: ReactNode }) {
+  return (
+    <h3 className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#2b2f45]">
+      <img src={UI_SPRITES.star} alt="" aria-hidden="true" className="h-4 w-4" />
+      {children}
+    </h3>
+  );
+}
+
+interface ProvinceCarouselProps {
+  urls: string[];
+  name: string;
+  badge: ReactNode;
+}
+
+/** Province photos inside the pack's portrait frame, auto-rotating every 4s. */
+function ProvinceCarousel({ urls, name, badge }: ProvinceCarouselProps) {
+  const { t } = useTranslation('province');
+  const [index, setIndex] = useState(0);
+  const count = urls.length;
+  const hasMultiple = count > 1;
+  const current = count > 0 ? index % count : 0;
+
+  useEffect(() => {
+    if (!hasMultiple) return;
+    const timer = setInterval(() => {
+      setIndex((prev) => (prev + 1) % count);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [hasMultiple, count]);
+
+  return (
+    <SkinFrame
+      skin="portrait"
+      className="relative h-36 w-full shrink-0 overflow-hidden bg-[#2b2f45] sm:h-40"
+      role="group"
+      aria-roledescription="carousel"
+    >
+      {urls.map((url, idx) => (
+        <img
+          key={url}
+          src={url}
+          alt={t('panel.imageAlt', { name, index: idx + 1 })}
+          aria-hidden={idx !== current || undefined}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 motion-reduce:transition-none ${
+            idx === current ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      ))}
+
+      <div className="absolute left-1.5 top-1.5 z-10">{badge}</div>
+
+      {hasMultiple && (
+        <>
+          <GameIconButton
+            label={t('panel.prevImage')}
+            sprite="arrowLeft"
+            size={40}
+            onClick={() => setIndex((prev) => (prev - 1 + count) % count)}
+            className="absolute left-1 top-1/2 z-10 -translate-y-1/2 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]"
+          />
+          <GameIconButton
+            label={t('panel.nextImage')}
+            sprite="arrowRight"
+            size={40}
+            onClick={() => setIndex((prev) => (prev + 1) % count)}
+            className="absolute right-1 top-1/2 z-10 -translate-y-1/2 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]"
+          />
+
+          <div className="absolute bottom-1.5 left-1/2 z-10 flex -translate-x-1/2 gap-1.5" aria-hidden="true">
+            {urls.map((url, idx) => (
+              <span
+                key={url}
+                className={`h-2.5 rounded-full border-2 border-[#2b2f45] transition-all ${
+                  idx === current ? 'w-5 bg-[#ffcc00]' : 'w-2.5 bg-white'
+                }`}
+              />
+            ))}
+          </div>
+          <span className="sr-only" aria-live="polite">
+            {t('panel.imageStatus', { index: current + 1, total: count })}
+          </span>
+        </>
+      )}
+    </SkinFrame>
+  );
+}
+
+function MineralList({ minerals, heading }: { minerals: ProvinceMineral[]; heading: string }) {
+  return (
+    <GameWell className="px-2 py-1.5">
+      <SectionHeading>{heading}</SectionHeading>
+      <ul className="mt-1.5 flex flex-wrap gap-1.5">
+        {minerals.map(({ id, mineral }) => (
+          <SkinFrame
+            as="li"
+            key={id}
+            skin={buttonPiece('grey', 'rectangle', 'flat', 0.25)}
+            className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-bold"
+            style={{ color: ON_COLOR.grey }}
+            title={mineral.description || undefined}
+          >
+            {mineral.iconUrl && <img src={mineral.iconUrl} alt="" aria-hidden="true" className="h-4 w-4 object-contain" />}
+            {mineral.name}
+          </SkinFrame>
+        ))}
+      </ul>
+    </GameWell>
+  );
+}
+
+function SpeciesList({
+  species,
+  heading,
+  typeLabel,
+}: {
+  species: ProvinceSpecies[];
+  heading: string;
+  typeLabel: (type: ProvinceSpecies['species']['type']) => string;
+}) {
+  return (
+    <GameWell className="px-2 py-1.5">
+      <SectionHeading>{heading}</SectionHeading>
+      <ul className="mt-1.5 flex flex-col gap-2">
+        {species.map(({ id, species: s }) => (
+          <li key={id} className="flex gap-2">
+            <img
+              src={s.iconUrl || UI_SPRITES.checkGreen}
+              alt=""
+              aria-hidden="true"
+              className="mt-0.5 h-6 w-6 shrink-0 object-contain"
+            />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-baseline gap-x-1.5">
+                <span className="text-[13px] font-bold text-[#2b2f45]">{s.name}</span>
+                <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: MUTED }}>
+                  {typeLabel(s.type)}
+                </span>
+              </div>
+              {s.description && <p className="text-xs leading-relaxed" style={{ color: MUTED }}>{s.description}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </GameWell>
   );
 }
