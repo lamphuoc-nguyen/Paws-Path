@@ -1,0 +1,41 @@
+{
+  "sparkle": "Something is glimmering here… click to look closer!",
+  "openFound": "{{name}}: open the wonder",
+  "discoveredToast": "You found a hidden wonder: {{name}}!",
+  "discoverError": "Couldn't record this discovery. Please try again.",
+  "kind": {
+    "NATURAL": "Natural wonder",
+    "ANCIENT": "Ancient wonder"
+  },
+  "card": {
+    "aria": "Hidden wonder: {{name}}",
+    "close": "Close wonder",
+    "found": "Wonder discovered!",
+    "foundOn": "Discovered on {{date}}",
+    "view3d": "View in 3D",
+    "exit3d": "Exit 3D view",
+    "orbit": "Fly around the wonder",
+    "photoCredit": "Photo: {{artist}} · {{license}} · Wikimedia Commons",
+    "photoCreditNoArtist": "Photo: {{license}} · Wikimedia Commons"
+  },
+  "radar": {
+    "aria": "Wonder radar",
+    "title": "Wonder radar",
+    "stop": "Stop tracking",
+    "freezing": "Freezing!",
+    "cold": "Cold",
+    "warm": "Warm",
+    "hot": "Hot!",
+    "onFire": "On fire!",
+    "keepLooking": "move the map to get warmer",
+    "zoomIn": "zoom in here!",
+    "lookForSparkle": "look for the sparkle!"
+  },
+  "book": {
+    "riddle": "Riddle",
+    "howTo": "Solve the riddle, fly there and zoom in close: a sparkle shows where the wonder hides.",
+    "track": "Track with radar",
+    "untrack": "Stop tracking",
+    "visit": "Visit in 3D"
+  }
+}

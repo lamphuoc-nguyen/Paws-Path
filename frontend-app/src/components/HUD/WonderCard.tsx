@@ -1,0 +1,94 @@
+import { Mountain, RotateCw } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+
+import { localized } from '../../services/landmarkApi';
+import type { Wonder } from '../../services/wondersApi';
+import GameButton from './skin/GameButton';
+import GameIconButton from './skin/GameIconButton';
+import GamePanel, { GameWell } from './skin/GamePanel';
+import SkinFrame from './skin/SkinFrame';
+
+type Props = {
+    wonder: Wonder;
+    /** XP just earned by discovering it (shows the celebration banner). */
+    justFoundXp: number | null;
+    in3D: boolean;
+    orbiting: boolean;
+    onClose: () => void;
+    onView3D: () => void;
+    onExit3D: () => void;
+    onResumeOrbit: () => void;
+};
+
+/** Fact card for a found hidden wonder (same placement as the landmark card). */
+export default function WonderCard({ wonder, justFoundXp, in3D, orbiting, onClose, onView3D, onExit3D, onResumeOrbit }: Props) {
+    const { t, i18n } = useTranslation('wonders');
+    const lang = i18n.language;
+    const name = localized(lang, wonder.nameVi, wonder.nameEn);
+    const fact = localized(lang, wonder.factVi, wonder.factEn);
+
+    return (
+        <GamePanel
+            as="aside"
+            aria-label={t('card.aria', { name })}
+            title={name}
+            headerColor={wonder.kind === 'ANCIENT' ? 'blue' : 'green'}
+            headerExtra={<GameIconButton label={t('card.close')} sprite="close" size={40} onClick={onClose} />}
+            className="pointer-events-auto fixed inset-x-2 bottom-2 z-[65] max-h-[72dvh] sm:inset-x-auto sm:bottom-auto sm:left-6 sm:top-[218px] sm:w-[340px] sm:max-h-[calc(100dvh-238px)]"
+            bodyClassName="flex flex-col gap-2 overflow-y-auto"
+        >
+            {justFoundXp !== null && (
+                <p role="status" className="motion-safe:animate-pop-in rounded-lg bg-gradient-to-r from-[#fde047] to-[#f59e0b] px-3 py-1.5 text-center text-sm font-black text-[#4a2c00]">
+                    {t('card.found')} {justFoundXp > 0 && <span className="whitespace-nowrap">+{justFoundXp} XP</span>}
+                </p>
+            )}
+
+            {wonder.imageUrl && (
+                <figure>
+                    <SkinFrame skin="portrait" className="h-44 w-full overflow-hidden bg-[#2b2f45]">
+                        <img src={wonder.imageUrl} alt={name} className="h-full w-full object-cover" loading="lazy" />
+                    </SkinFrame>
+                    {wonder.imageLicense && (
+                        <figcaption className="mt-0.5 px-1 text-[11px] leading-snug text-[#4a4f68]">
+                            <a href={wonder.imagePageUrl ?? undefined} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
+                                {wonder.imageArtist
+                                    ? t('card.photoCredit', { artist: wonder.imageArtist, license: wonder.imageLicense })
+                                    : t('card.photoCreditNoArtist', { license: wonder.imageLicense })}
+                            </a>
+                        </figcaption>
+                    )}
+                </figure>
+            )}
+
+            <p className="px-1 text-[11px] font-black uppercase tracking-widest text-[#4a4f68]">{t(`kind.${wonder.kind}`)}</p>
+
+            <div className="flex flex-wrap gap-2">
+                {in3D ? (
+                    <>
+                        <GameButton size="sm" color="grey" icon={<Mountain className="h-4 w-4" aria-hidden="true" />} onClick={onExit3D} className="flex-1">
+                            {t('card.exit3d')}
+                        </GameButton>
+                        {!orbiting && (
+                            <GameButton size="sm" color="blue" icon={<RotateCw className="h-4 w-4" aria-hidden="true" />} onClick={onResumeOrbit} aria-label={t('card.orbit')} title={t('card.orbit')}>
+                                <span className="sr-only">{t('card.orbit')}</span>
+                            </GameButton>
+                        )}
+                    </>
+                ) : (
+                    <GameButton size="md" color="green" icon={<Mountain className="h-5 w-5" aria-hidden="true" />} onClick={onView3D} className="flex-1">
+                        {t('card.view3d')}
+                    </GameButton>
+                )}
+            </div>
+
+            <GameWell className="px-2 py-1.5">
+                <p className="text-sm leading-relaxed">{fact}</p>
+            </GameWell>
+            {wonder.foundAt && (
+                <p className="px-1 text-xs text-[#4a4f68]">
+                    {t('card.foundOn', { date: new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(wonder.foundAt)) })}
+                </p>
+            )}
+        </GamePanel>
+    );
+}

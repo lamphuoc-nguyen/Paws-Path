@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
-import { Lock, MapPin } from "lucide-react";
+import { Lock, MapPin, Mountain, Radar } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { booksApi } from "../../services/booksApi";
 import type { DiscoveryBookData, DiscoveryFind, DiscoveryType } from "../../services/booksApi";
+import { localized } from "../../services/landmarkApi";
+import type { Wonder } from "../../services/wondersApi";
 import { playSfx } from "../../utils/uiSound";
 import { BOOK_SPRITES, SLOT_CURSOR_FRAMES, bookSkin } from "../titles/bookSkin";
 import BookShell from "./BookShell";
 
-type Tab = "FLORA" | "FAUNA" | "MINERAL" | "LAYER";
+type Tab = "WONDER" | "FLORA" | "FAUNA" | "MINERAL" | "LAYER";
 
 /** Soil layers: discovery id → geology i18n key + artwork (see GeologicalStratification). */
 const LAYERS: { id: string; key: string; image: string }[] = [
@@ -19,6 +21,7 @@ const LAYERS: { id: string; key: string; image: string }[] = [
 ];
 
 const TAB_ICON: Record<Tab, string> = {
+    WONDER: "/book-ui-pack/Sprites/UI_TravelBook_IconStar01a.png",
     FLORA: "/images/crops/tea-leaves.png",
     FAUNA: "/images/animals/buffalo.png",
     MINERAL: "/images/ores/gold.png",
@@ -37,15 +40,30 @@ type Item = {
     description: string | null;
     foundIn: { slug: string; name: string }[];
     finds: DiscoveryFind[];
+    /** Set for the Wonders tab. */
+    wonder?: Wonder;
 };
 
-/** Everything the player can discover (plants, animals, minerals, soil layers) and where they found it. */
-export default function DiscoveryBook({ open, onClose }: { open: boolean; onClose: () => void }) {
+type Props = {
+    open: boolean;
+    onClose: () => void;
+    wonders: Wonder[];
+    trackedCode: string | null;
+    onTrack: (code: string | null) => void;
+    /** Fly to a found wonder and show it in 3D. */
+    onVisit: (w: Wonder) => void;
+};
+
+/**
+ * Everything the player can discover (hidden wonders, plants, animals, minerals, soil layers) and
+ * where they found it. Undiscovered wonders show their riddle and can be tracked with the radar.
+ */
+export default function DiscoveryBook({ open, onClose, wonders, trackedCode, onTrack, onVisit }: Props) {
     const { t, i18n } = useTranslation("books");
     const { t: tGeo } = useTranslation("geology");
     const [data, setData] = useState<DiscoveryBookData | null>(null);
     const [error, setError] = useState(false);
-    const [tab, setTab] = useState<Tab>("FLORA");
+    const [tab, setTab] = useState<Tab>("WONDER");
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [showRight, setShowRight] = useState(false);
 
@@ -66,7 +84,19 @@ export default function DiscoveryBook({ open, onClose }: { open: boolean; onClos
     }, [open]);
 
     const itemsByTab = useMemo(() => {
-        const map: Record<Tab, Item[]> = { FLORA: [], FAUNA: [], MINERAL: [], LAYER: [] };
+        const map: Record<Tab, Item[]> = { WONDER: [], FLORA: [], FAUNA: [], MINERAL: [], LAYER: [] };
+        const lang = i18n.language;
+        for (const w of wonders) {
+            map.WONDER.push({
+                id: w.code,
+                name: localized(lang, w.nameVi, w.nameEn),
+                image: w.imageUrl ?? TAB_ICON.WONDER,
+                description: localized(lang, w.factVi, w.factEn),
+                foundIn: [],
+                finds: w.foundAt ? [{ provinceSlug: "", provinceName: "", discoveredAt: w.foundAt }] : [],
+                wonder: w,
+            });
+        }
         if (!data) return map;
         for (const e of data.entries) {
             map[e.type as DiscoveryType]?.push({
@@ -89,7 +119,7 @@ export default function DiscoveryBook({ open, onClose }: { open: boolean; onClos
             });
         }
         return map;
-    }, [data, tGeo]);
+    }, [data, tGeo, wonders, i18n.language]);
 
     const items = itemsByTab[tab];
     const selected = items.find((x) => x.id === selectedId) ?? items[0] ?? null;
@@ -97,7 +127,7 @@ export default function DiscoveryBook({ open, onClose }: { open: boolean; onClos
     const found = Object.values(itemsByTab).reduce((n, list) => n + list.filter((x) => x.finds.length > 0).length, 0);
     const dateFmt = useMemo(() => new Intl.DateTimeFormat(i18n.language, { day: "numeric", month: "short", year: "numeric" }), [i18n.language]);
 
-    const tabs = (["FLORA", "FAUNA", "MINERAL", "LAYER"] as Tab[]).map((key) => ({
+    const tabs = (["WONDER", "FLORA", "FAUNA", "MINERAL", "LAYER"] as Tab[]).map((key) => ({
         key,
         label: t(`discovery.tabs.${key}`),
         icon: TAB_ICON[key],
@@ -156,12 +186,23 @@ export default function DiscoveryBook({ open, onClose }: { open: boolean; onClos
                                     className="relative flex aspect-square w-full items-center justify-center transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#b45309]"
                                     style={bookSkin(got ? "slot" : "slotLocked")}
                                 >
-                                    <img
-                                        src={item.image}
-                                        alt=""
-                                        aria-hidden="true"
-                                        className={`h-full max-h-12 w-full object-contain ${got ? "drop-shadow-[0_2px_0_rgba(0,0,0,0.4)]" : "opacity-40 [filter:brightness(0)]"}`}
-                                    />
+                                    {item.wonder ? (
+                                        got ? (
+                                            <img src={item.image} alt="" aria-hidden="true" className="h-full w-full object-cover" />
+                                        ) : (
+                                            <span aria-hidden="true" className="text-2xl font-black text-[#9a8a7a]">?</span>
+                                        )
+                                    ) : (
+                                        <img
+                                            src={item.image}
+                                            alt=""
+                                            aria-hidden="true"
+                                            className={`h-full max-h-12 w-full object-contain ${got ? "drop-shadow-[0_2px_0_rgba(0,0,0,0.4)]" : "opacity-40 [filter:brightness(0)]"}`}
+                                        />
+                                    )}
+                                    {item.wonder && item.id === trackedCode && (
+                                        <Radar aria-hidden="true" className="absolute -right-1 -top-1 h-4 w-4 rounded-full bg-[#facc15] p-0.5 text-[#4a2c00]" />
+                                    )}
                                     {isSel && (
                                         <img
                                             src={SLOT_CURSOR_FRAMES[0]}
@@ -177,7 +218,21 @@ export default function DiscoveryBook({ open, onClose }: { open: boolean; onClos
                 </ul>
             }
             right={
-                selected && (
+                selected?.wonder ? (
+                    <WonderPage
+                        wonder={selected.wonder}
+                        tracked={selected.id === trackedCode}
+                        onTrack={(code) => {
+                            playSfx(code ? "toggleOn" : "toggleOff", 0.4);
+                            onTrack(code);
+                        }}
+                        onVisit={(w) => {
+                            setShowRight(false);
+                            onVisit(w);
+                        }}
+                        dateFmt={dateFmt}
+                    />
+                ) : selected && (
                     <>
                         <div
                             className="relative mb-2 flex h-36 items-center justify-center"
@@ -244,5 +299,84 @@ export default function DiscoveryBook({ open, onClose }: { open: boolean; onClos
                 )
             }
         />
+    );
+}
+
+/** Right page for a hidden wonder: the riddle (and radar tracking) until found, then its facts. */
+function WonderPage({
+    wonder,
+    tracked,
+    onTrack,
+    onVisit,
+    dateFmt,
+}: {
+    wonder: Wonder;
+    tracked: boolean;
+    onTrack: (code: string | null) => void;
+    onVisit: (w: Wonder) => void;
+    dateFmt: Intl.DateTimeFormat;
+}) {
+    const { t, i18n } = useTranslation("books");
+    const { t: tW } = useTranslation("wonders");
+    const lang = i18n.language;
+    const found = !!wonder.foundAt;
+    const name = localized(lang, wonder.nameVi, wonder.nameEn);
+
+    return (
+        <>
+            <div className="relative mb-2 flex h-36 items-center justify-center overflow-hidden" style={bookSkin("slot")}>
+                {found && wonder.imageUrl ? (
+                    <img src={wonder.imageUrl} alt={name} className="h-full w-full object-cover" />
+                ) : (
+                    <span aria-hidden="true" className="text-5xl font-black text-[#c9a06a]">?</span>
+                )}
+            </div>
+            <p className="text-[11px] font-black uppercase tracking-widest opacity-70">{tW(`kind.${wonder.kind}`)}</p>
+            <h3 className="text-lg font-black">{found ? name : t("discovery.unknown")}</h3>
+            <img src={BOOK_SPRITES.line} alt="" aria-hidden="true" className="my-2 h-[4px] w-full [image-rendering:pixelated]" />
+
+            {found ? (
+                <>
+                    <p className="text-sm leading-relaxed">{localized(lang, wonder.factVi, wonder.factEn)}</p>
+                    <p className="mt-2 text-xs">{tW("card.foundOn", { date: dateFmt.format(new Date(wonder.foundAt!)) })}</p>
+                    {wonder.imageLicense && (
+                        <p className="mt-1 text-[10px] opacity-75">
+                            {wonder.imageArtist
+                                ? tW("card.photoCredit", { artist: wonder.imageArtist, license: wonder.imageLicense })
+                                : tW("card.photoCreditNoArtist", { license: wonder.imageLicense })}
+                        </p>
+                    )}
+                    <div className="mt-auto flex justify-center pt-4">
+                        <button
+                            type="button"
+                            onClick={() => onVisit(wonder)}
+                            className="inline-flex min-h-[44px] min-w-[160px] items-center justify-center gap-2 px-4 text-sm font-black uppercase tracking-wide text-[#4a3328] transition hover:brightness-105 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#b45309]"
+                            style={bookSkin("bannerSelected")}
+                        >
+                            <Mountain className="h-4 w-4" aria-hidden="true" />
+                            {tW("book.visit")}
+                        </button>
+                    </div>
+                </>
+            ) : (
+                <>
+                    <h4 className="text-xs font-black uppercase tracking-widest">{tW("book.riddle")}</h4>
+                    <p className="mt-1 text-sm italic leading-relaxed">{localized(lang, wonder.riddleVi, wonder.riddleEn)}</p>
+                    <p className="mt-2 text-xs">{tW("book.howTo")}</p>
+                    <div className="mt-auto flex justify-center pt-4">
+                        <button
+                            type="button"
+                            onClick={() => onTrack(tracked ? null : wonder.code)}
+                            aria-pressed={tracked}
+                            className="inline-flex min-h-[44px] min-w-[170px] items-center justify-center gap-2 px-4 text-sm font-black uppercase tracking-wide text-[#4a3328] transition hover:brightness-105 active:translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#b45309]"
+                            style={bookSkin(tracked ? "banner" : "bannerSelected")}
+                        >
+                            <Radar className="h-4 w-4" aria-hidden="true" />
+                            {tracked ? tW("book.untrack") : tW("book.track")}
+                        </button>
+                    </div>
+                </>
+            )}
+        </>
     );
 }

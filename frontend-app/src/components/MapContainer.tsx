@@ -56,6 +56,11 @@ import AdvancementToast from './books/AdvancementToast';
 import DiscoveryBook from './books/DiscoveryBook';
 import { useAdvancements } from '../hooks/useAdvancements';
 import type { Advancement } from '../services/booksApi';
+import WondersLayer from './MapLayers/WondersLayer';
+import WonderCard from './HUD/WonderCard';
+import WonderRadar from './HUD/WonderRadar';
+import { useWonders, useWonder3D } from '../hooks/useWonders';
+import type { Wonder } from '../services/wondersApi';
 import DensityHeatmapLayer from './MapLayers/DensityHeatmapLayer';
 import ProvinceMarkers from './MapLayers/ProvinceMarkers';
 import { getFlagEmoji, getOptimalGraphicsTier, GRAPHICS_STORAGE_KEY } from '../utils/mapHelpers';
@@ -339,6 +344,57 @@ export default function MapContainer() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- stamp once per opened landmark
   }, [openedLandmark?.id, user?.id, classId]);
 
+  // ── Hidden wonders (sparkle hunt + radar + 3D terrain reveal) ────────────────
+  const wonders = useWonders(!!user?.id && !classId);
+  const wonder3D = useWonder3D(mapRef);
+  const { exit: exitWonder3D, enter: enterWonder3D } = wonder3D;
+  const [openWonder, setOpenWonder] = useState<Wonder | null>(null);
+  const [wonderJustFoundXp, setWonderJustFoundXp] = useState<number | null>(null);
+  const { t: tWonders } = useTranslation('wonders');
+
+  /** Leave any open landmark (without its zoom-out) before showing a wonder, and vice versa. */
+  const leaveLandmark = useCallback(() => {
+    if (landmark3D.active) exitLandmark3D(false);
+    clearLandmark();
+    clearCardStamp();
+  }, [landmark3D.active, exitLandmark3D, clearLandmark, clearCardStamp]);
+  const closeWonder = useCallback((zoomOut = true) => {
+    if (wonder3D.active) exitWonder3D(zoomOut);
+    setOpenWonder(null);
+    setWonderJustFoundXp(null);
+  }, [wonder3D.active, exitWonder3D]);
+
+  const showWonder = useCallback((w: Wonder, in3D: boolean) => {
+    leaveLandmark();
+    setOpenWonder(w);
+    if (in3D) {
+      playSfx('whoosh', 0.4);
+      enterWonder3D(w);
+    }
+  }, [leaveLandmark, enterWonder3D]);
+
+  const { discover: discoverWonder } = wonders;
+  const handleWonderSparkle = useCallback((w: Wonder) => {
+    discoverWonder(w.code)
+      .then((result) => {
+        const p = result.progress;
+        if (result.newFind) {
+          setProgress(p.currentLevel, p.totalXp, p.xpRequiredForNextLevel === -1 ? p.totalXp : p.xpRequiredForNextLevel);
+          showXpPopup(w.longitude, w.latitude, result.xpAwarded);
+          playSfx('levelUp', 0.6);
+          const name = i18n.language.startsWith('vi') ? result.wonder.nameVi : result.wonder.nameEn;
+          toast.success(tWonders('discoveredToast', { name }));
+          refreshProgressBooks();
+        }
+        setWonderJustFoundXp(result.xpAwarded);
+        showWonder(result.wonder, true);
+      })
+      .catch(() => {
+        playSfx('error', 0.4);
+        toast.error(tWonders('discoverError'));
+      });
+  }, [discoverWonder, setProgress, showXpPopup, i18n.language, toast, tWonders, refreshProgressBooks, showWonder]);
+
   const flyToLandmark = useCallback((l: LandmarkSummary, zoom: number) => {
     playSfx('whoosh', 0.4);
     mapRef.current?.getMap().flyTo({ center: [l.longitude, l.latitude], zoom, duration: 2200, essential: true });
@@ -362,6 +418,7 @@ export default function MapContainer() {
   const onGlobalMapClick = useCallback((evt: MapLayerMouseEvent) => {
     const landmark = evt.features?.find((f) => f.layer?.id === LANDMARK_LAYER_ID);
     if (landmark) {
+      if (openWonder) closeWonder(false);
       const id = landmark.properties?.id as string | undefined;
       const map = mapRef.current?.getMap();
       if (id) {
@@ -373,7 +430,7 @@ export default function MapContainer() {
     }
     handleMapClick(evt);
     handleLayerClick(evt);
-  }, [handleMapClick, handleLayerClick, selectLandmark]);
+  }, [handleMapClick, handleLayerClick, selectLandmark, openWonder, closeWonder]);
 
   const onGlobalMouseMove = useCallback((evt: MapLayerMouseEvent) => {
     handleMouseMove(evt);
@@ -866,6 +923,15 @@ export default function MapContainer() {
               />
             )}
 
+            {viewMode === 'GLOBE' && wonders.wonders.length > 0 && (
+              <WondersLayer
+                wonders={wonders.wonders}
+                zoom={currentZoom}
+                onDiscover={handleWonderSparkle}
+                onOpen={(w) => showWonder(w, false)}
+              />
+            )}
+
             <ProvinceMarkers
               selectedCountry={selectedCountry}
               currentZoom={currentZoom}
@@ -1157,6 +1223,7 @@ export default function MapContainer() {
                   onClick: () => {
                     playSfx('bookOpen');
                     setDiscoveryOpen(true);
+                    void wonders.refresh();
                   },
                 },
               ]}
@@ -1184,6 +1251,24 @@ export default function MapContainer() {
           onResumeOrbit={landmark3D.startOrbit}
           stamp={passport.cardStamp}
         />
+      )}
+      {viewMode === 'GLOBE' && openWonder && (
+        <WonderCard
+          wonder={openWonder}
+          justFoundXp={wonderJustFoundXp}
+          in3D={wonder3D.active}
+          orbiting={wonder3D.orbiting}
+          onClose={() => closeWonder(true)}
+          onView3D={() => {
+            playSfx('whoosh', 0.4);
+            enterWonder3D(openWonder);
+          }}
+          onExit3D={() => exitWonder3D(true)}
+          onResumeOrbit={wonder3D.startOrbit}
+        />
+      )}
+      {viewMode === 'GLOBE' && wonders.tracked && (
+        <WonderRadar wonder={wonders.tracked} mapRef={mapRef} onStop={() => wonders.setTracked(null)} />
       )}
 
       <PassportBook
@@ -1247,7 +1332,17 @@ export default function MapContainer() {
         }}
       />
 
-      <DiscoveryBook open={discoveryOpen} onClose={() => setDiscoveryOpen(false)} />
+      <DiscoveryBook
+        open={discoveryOpen}
+        onClose={() => setDiscoveryOpen(false)}
+        wonders={wonders.wonders}
+        trackedCode={wonders.tracked?.code ?? null}
+        onTrack={wonders.setTracked}
+        onVisit={(w) => {
+          setDiscoveryOpen(false);
+          showWonder(w, true);
+        }}
+      />
 
       {!classId && (
         <AdvancementToast

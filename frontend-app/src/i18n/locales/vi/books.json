@@ -26,35 +26,134 @@
     "claim": "Nhận +{{xp}} XP",
     "claimAria": "Nhận {{name}}: +{{xp}} XP",
     "reward": "Phần thưởng: {{xp}} XP",
-    "frame": { "TASK": "Nhiệm vụ", "GOAL": "Mục tiêu", "CHALLENGE": "Thử thách" },
-    "tabs": { "EXPLORER": "Thám hiểm", "NATURALIST": "Thiên nhiên", "GEOLOGIST": "Địa chất", "DEDICATION": "Chăm chỉ" },
+    "frame": {
+      "TASK": "Nhiệm vụ",
+      "GOAL": "Mục tiêu",
+      "CHALLENGE": "Thử thách"
+    },
+    "tabs": {
+      "EXPLORER": "Thám hiểm",
+      "NATURALIST": "Thiên nhiên",
+      "GEOLOGIST": "Địa chất",
+      "DEDICATION": "Chăm chỉ"
+    },
     "items": {
-      "EXP_FIRST_STAMP": { "name": "Xin chào thế giới!", "desc": "Mở một danh thắng thế giới để nhận con dấu hộ chiếu đầu tiên." },
-      "EXP_STAMPS_10": { "name": "Khách bay thường xuyên", "desc": "Sưu tầm {{target}} con dấu hộ chiếu." },
-      "EXP_STAMPS_50": { "name": "Lữ khách dày dạn", "desc": "Sưu tầm {{target}} con dấu hộ chiếu." },
-      "EXP_STAMPS_ALL": { "name": "Vòng quanh thế giới", "desc": "Đóng dấu danh thắng của mọi quốc gia: {{target}} con dấu." },
-      "EXP_PROVINCE_1": { "name": "Nhà thám hiểm địa phương", "desc": "Thực hiện một khám phá ở một tỉnh thành Việt Nam." },
-      "EXP_PROVINCES_10": { "name": "Phượt thủ", "desc": "Khám phá ở {{target}} tỉnh thành khác nhau." },
-      "EXP_PROVINCES_ALL": { "name": "Khắp mọi miền Việt Nam", "desc": "Khám phá ở cả {{target}} tỉnh thành." },
-      "NAT_FIRST": { "name": "Vào thế giới hoang dã", "desc": "Khám phá loài cây hoặc con vật đầu tiên." },
-      "NAT_FLORA_5": { "name": "Bàn tay xanh", "desc": "Khám phá {{target}} loài cây khác nhau." },
-      "NAT_FLORA_ALL": { "name": "Bậc thầy thực vật", "desc": "Khám phá cả {{target}} loài cây." },
-      "NAT_FAUNA_3": { "name": "Bạn của muôn loài", "desc": "Khám phá {{target}} loài vật khác nhau." },
-      "NAT_FAUNA_ALL": { "name": "Bậc thầy động vật", "desc": "Khám phá cả {{target}} loài vật." },
-      "GEO_FIRST_LAYER": { "name": "Đào thật sâu", "desc": "Xem một tầng đất trong chế độ địa chất." },
-      "GEO_ALL_LAYERS": { "name": "Chạm tới đá gốc", "desc": "Xem cả {{target}} tầng đất." },
-      "GEO_FIRST_MINERAL": { "name": "Lấp lánh!", "desc": "Khám phá khoáng sản đầu tiên." },
-      "GEO_MINERALS_ALL": { "name": "Bậc thầy tìm khoáng", "desc": "Khám phá cả {{target}} loại khoáng sản." },
-      "GEO_DISCOVERIES_25": { "name": "Nhà nghiên cứu thực địa", "desc": "Thực hiện {{target}} khám phá." },
-      "GEO_DISCOVERIES_100": { "name": "Nhà khoa học trọn đời", "desc": "Thực hiện {{target}} khám phá." },
-      "DED_FIRST_LOGIN": { "name": "Ngày đầu tiên", "desc": "Nhận quà điểm danh hằng ngày." },
-      "DED_STREAK_3": { "name": "Khởi động", "desc": "Đạt chuỗi điểm danh {{target}} ngày." },
-      "DED_STREAK_7": { "name": "Trọn một tuần", "desc": "Đạt chuỗi điểm danh {{target}} ngày." },
-      "DED_STREAK_30": { "name": "Không thể cản phá", "desc": "Đạt chuỗi điểm danh {{target}} ngày." },
-      "DED_SHIELD": { "name": "Khiên cứu nguy", "desc": "Để khiên bảo vệ chuỗi điểm danh của bạn." },
-      "DED_LEVEL_5": { "name": "Ngôi sao đang lên", "desc": "Đạt cấp {{target}}." },
-      "DED_LEVEL_10": { "name": "Ngôi sao sáng", "desc": "Đạt cấp {{target}}." },
-      "DED_FIRST_MEDAL": { "name": "Huy chương đầu tiên", "desc": "Nhận một huy chương thành thạo." }
+      "EXP_FIRST_STAMP": {
+        "name": "Xin chào thế giới!",
+        "desc": "Mở một danh thắng thế giới để nhận con dấu hộ chiếu đầu tiên."
+      },
+      "EXP_STAMPS_10": {
+        "name": "Khách bay thường xuyên",
+        "desc": "Sưu tầm {{target}} con dấu hộ chiếu."
+      },
+      "EXP_STAMPS_50": {
+        "name": "Lữ khách dày dạn",
+        "desc": "Sưu tầm {{target}} con dấu hộ chiếu."
+      },
+      "EXP_STAMPS_ALL": {
+        "name": "Vòng quanh thế giới",
+        "desc": "Đóng dấu danh thắng của mọi quốc gia: {{target}} con dấu."
+      },
+      "EXP_PROVINCE_1": {
+        "name": "Nhà thám hiểm địa phương",
+        "desc": "Thực hiện một khám phá ở một tỉnh thành Việt Nam."
+      },
+      "EXP_PROVINCES_10": {
+        "name": "Phượt thủ",
+        "desc": "Khám phá ở {{target}} tỉnh thành khác nhau."
+      },
+      "EXP_PROVINCES_ALL": {
+        "name": "Khắp mọi miền Việt Nam",
+        "desc": "Khám phá ở cả {{target}} tỉnh thành."
+      },
+      "NAT_FIRST": {
+        "name": "Vào thế giới hoang dã",
+        "desc": "Khám phá loài cây hoặc con vật đầu tiên."
+      },
+      "NAT_FLORA_5": {
+        "name": "Bàn tay xanh",
+        "desc": "Khám phá {{target}} loài cây khác nhau."
+      },
+      "NAT_FLORA_ALL": {
+        "name": "Bậc thầy thực vật",
+        "desc": "Khám phá cả {{target}} loài cây."
+      },
+      "NAT_FAUNA_3": {
+        "name": "Bạn của muôn loài",
+        "desc": "Khám phá {{target}} loài vật khác nhau."
+      },
+      "NAT_FAUNA_ALL": {
+        "name": "Bậc thầy động vật",
+        "desc": "Khám phá cả {{target}} loài vật."
+      },
+      "GEO_FIRST_LAYER": {
+        "name": "Đào thật sâu",
+        "desc": "Xem một tầng đất trong chế độ địa chất."
+      },
+      "GEO_ALL_LAYERS": {
+        "name": "Chạm tới đá gốc",
+        "desc": "Xem cả {{target}} tầng đất."
+      },
+      "GEO_FIRST_MINERAL": {
+        "name": "Lấp lánh!",
+        "desc": "Khám phá khoáng sản đầu tiên."
+      },
+      "GEO_MINERALS_ALL": {
+        "name": "Bậc thầy tìm khoáng",
+        "desc": "Khám phá cả {{target}} loại khoáng sản."
+      },
+      "GEO_DISCOVERIES_25": {
+        "name": "Nhà nghiên cứu thực địa",
+        "desc": "Thực hiện {{target}} khám phá."
+      },
+      "GEO_DISCOVERIES_100": {
+        "name": "Nhà khoa học trọn đời",
+        "desc": "Thực hiện {{target}} khám phá."
+      },
+      "DED_FIRST_LOGIN": {
+        "name": "Ngày đầu tiên",
+        "desc": "Nhận quà điểm danh hằng ngày."
+      },
+      "DED_STREAK_3": {
+        "name": "Khởi động",
+        "desc": "Đạt chuỗi điểm danh {{target}} ngày."
+      },
+      "DED_STREAK_7": {
+        "name": "Trọn một tuần",
+        "desc": "Đạt chuỗi điểm danh {{target}} ngày."
+      },
+      "DED_STREAK_30": {
+        "name": "Không thể cản phá",
+        "desc": "Đạt chuỗi điểm danh {{target}} ngày."
+      },
+      "DED_SHIELD": {
+        "name": "Khiên cứu nguy",
+        "desc": "Để khiên bảo vệ chuỗi điểm danh của bạn."
+      },
+      "DED_LEVEL_5": {
+        "name": "Ngôi sao đang lên",
+        "desc": "Đạt cấp {{target}}."
+      },
+      "DED_LEVEL_10": {
+        "name": "Ngôi sao sáng",
+        "desc": "Đạt cấp {{target}}."
+      },
+      "DED_FIRST_MEDAL": {
+        "name": "Huy chương đầu tiên",
+        "desc": "Nhận một huy chương thành thạo."
+      },
+      "EXP_WONDER_1": {
+        "name": "Người tìm kỳ quan",
+        "desc": "Khám phá một kỳ quan ẩn giấu của thế giới."
+      },
+      "EXP_WONDERS_10": {
+        "name": "Thợ săn kỳ quan",
+        "desc": "Khám phá {{target}} kỳ quan ẩn giấu."
+      },
+      "EXP_WONDERS_ALL": {
+        "name": "Người giữ kỳ quan",
+        "desc": "Khám phá cả {{target}} kỳ quan ẩn giấu."
+      }
     }
   },
   "discovery": {
@@ -70,7 +169,19 @@
     "foundIn": "Có ở",
     "youFoundHere": "(bạn đã tìm thấy ở đây)",
     "yourFinds": "Bạn đã tìm thấy",
-    "tabs": { "FLORA": "Thực vật", "FAUNA": "Động vật", "MINERAL": "Khoáng sản", "LAYER": "Tầng đất" },
-    "kind": { "FLORA": "Thực vật", "FAUNA": "Động vật", "MINERAL": "Khoáng sản", "LAYER": "Tầng đất" }
+    "tabs": {
+      "WONDER": "Kỳ quan",
+      "FLORA": "Thực vật",
+      "FAUNA": "Động vật",
+      "MINERAL": "Khoáng sản",
+      "LAYER": "Tầng đất"
+    },
+    "kind": {
+      "WONDER": "Kỳ quan ẩn giấu",
+      "FLORA": "Thực vật",
+      "FAUNA": "Động vật",
+      "MINERAL": "Khoáng sản",
+      "LAYER": "Tầng đất"
+    }
   }
 }
