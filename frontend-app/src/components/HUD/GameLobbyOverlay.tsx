@@ -1,58 +1,52 @@
 import logo from '../../assets/LOGO.svg';
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useDailyRewards } from '../../hooks/useDailyRewards';
+import { useToast } from '../ui/Toast';
+import type { DailyQuestCode } from '../../services/dailyApi';
+import type { ProgressResponse } from '../../services/progressApi';
+import DailyPanel from './daily/DailyPanel';
+import DailyLoginModal from './daily/DailyLoginModal';
 
 interface GameLobbyOverlayProps {
   onPlayNow: () => void;
   username?: string;
   level?: number;
+  /** Called with the new XP/level after a daily reward is claimed. */
+  onProgress?: (progress: ProgressResponse) => void;
 }
 
-const getWeekDays = () => {
-  const days = [];
-  const today = new Date();
-  const dayOfWeek = today.getDay();
-  const distanceToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
-  const monday = new Date(today);
-  monday.setDate(today.getDate() - distanceToMonday);
+const LOGIN_PROMPT_KEY = 'pawpaths_daily_login_prompt';
 
-  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+export default function GameLobbyOverlay({ onPlayNow, username, level, onProgress }: GameLobbyOverlayProps) {
+  const { t } = useTranslation('game');
+  const toast = useToast();
+  const daily = useDailyRewards(onProgress);
+  const [loginOpen, setLoginOpen] = useState(false);
 
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(monday);
-    d.setDate(monday.getDate() + i);
-    days.push({
-      name: dayNames[d.getDay()],
-      date: d.getDate(),
-      isToday: d.toDateString() === today.toDateString()
-    });
-  }
-  return days;
-};
-
-const getRemainingTime = () => {
-  const now = new Date();
-  const tomorrow = new Date(now);
-  tomorrow.setHours(24, 0, 0, 0);
-  const diff = tomorrow.getTime() - now.getTime();
-  
-  const h = Math.floor(diff / (1000 * 60 * 60));
-  const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-  const s = Math.floor((diff % (1000 * 60)) / 1000);
-  
-  return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-};
-
-export default function GameLobbyOverlay({ onPlayNow, username, level }: GameLobbyOverlayProps) {
-  const [days, setDays] = useState(getWeekDays());
-  const [timeLeft, setTimeLeft] = useState(getRemainingTime());
-
+  // Offer the login reward once per day when the lobby first shows it as claimable.
   useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft(getRemainingTime());
-      setDays(getWeekDays());
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
+    const state = daily.state;
+    if (!state?.login.canClaim) return;
+    try {
+      if (sessionStorage.getItem(LOGIN_PROMPT_KEY) === state.today) return;
+      sessionStorage.setItem(LOGIN_PROMPT_KEY, state.today);
+    } catch {
+      // storage unavailable: still show the prompt
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLoginOpen(true);
+  }, [daily.state]);
+
+  const { reload: reloadDaily, claimQuest: claimDailyQuest } = daily;
+  const reloadSilently = useCallback(() => void reloadDaily(true), [reloadDaily]);
+
+  const claimQuest = useCallback(
+    (code: DailyQuestCode | 'BONUS') => {
+      claimDailyQuest(code).catch(() => toast.error(t('daily.claimError')));
+    },
+    [claimDailyQuest, toast, t]
+  );
 
   return (
     <div className="fixed inset-0 z-40 flex flex-col pointer-events-none select-none font-sans bg-slate-950/10">
@@ -107,7 +101,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, level }: GameLob
       </div>
 
       {/* ── MAIN DASHBOARD INTERACTIVE CONTENT GRID ── */}
-      <div className="w-full grid grid-cols-12 items-center gap-6 p-8 flex-1">
+      <div className="grid w-full flex-1 grid-cols-12 items-center gap-6 p-4 max-lg:pointer-events-auto max-lg:overflow-y-auto max-lg:overscroll-contain lg:p-8">
 
         {/* Left Panel: Promotional Content */}
         <div className="col-span-12 lg:col-span-3 bg-indigo-950/40 backdrop-blur-md border border-indigo-500/20 rounded-2xl p-6 pointer-events-auto shadow-2xl flex flex-col gap-4 self-center">
@@ -138,62 +132,30 @@ export default function GameLobbyOverlay({ onPlayNow, username, level }: GameLob
           </div>
         </div>
 
-        {/* Right Panel: Daily Tasks & Game Launch Trigger */}
-        <div className="col-span-12 lg:col-span-3 bg-slate-900/60 backdrop-blur-md border border-white/10 rounded-2xl p-6 pointer-events-auto shadow-2xl h-auto min-h-[380px] flex flex-col justify-between self-center">
-          <div>
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="font-bold text-sm tracking-wide text-slate-200 flex items-center gap-1.5">📅 Daily Challenge</h3>
-              <span className="text-xs text-orange-400 font-bold bg-orange-500/10 px-2 py-0.5 rounded-md border border-orange-500/20">🔥 0 streak</span>
-            </div>
-
-            <div className="grid grid-cols-7 gap-1 bg-slate-950/40 p-2 rounded-xl border border-white/5 mb-4">
-              {days.map((d) => (
-                <div key={d.date} className={`flex flex-col items-center py-2 rounded-lg ${d.isToday ? 'bg-sky-500 text-white font-bold shadow-md shadow-sky-500/20 ring-2 ring-sky-300/30' : 'text-slate-400'}`}>
-                  <span className="text-[9px] uppercase font-semibold">{d.name}</span>
-                  <span className="text-xs mt-0.5">{d.date}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Daily Challenge Detail to fill the gap */}
-          <div className="flex-1 flex flex-col justify-center items-center py-4 opacity-90">
-            <div className="w-12 h-12 bg-slate-800 rounded-full flex items-center justify-center mb-3 shadow-inner border border-white/5">
-              <span className="text-2xl">🗺️</span>
-            </div>
-            <p className="text-sm font-bold text-slate-200 text-center mb-1">Explore 3 Provinces</p>
-            <p className="text-[10px] text-slate-400 text-center max-w-[180px]">
-              Discover new regions on the map to earn bonus XP and rare minerals.
-            </p>
-            
-            <div className="w-full mt-4 bg-slate-950/40 p-3 rounded-xl border border-white/5">
-              <div className="flex justify-between text-[10px] font-bold mb-1.5">
-                <span className="text-emerald-400">Progress</span>
-                <span className="text-slate-300">0 / 3</span>
-              </div>
-              <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-                <div className="h-full bg-emerald-500 w-[5%] shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-3 mt-2">
-            <div className="flex justify-between items-center text-xs px-1">
-              <span className="text-slate-400">Ends in</span>
-              <span className="font-mono font-bold text-orange-400 tracking-wider">{timeLeft}</span>
-            </div>
-            <button
-              onClick={onPlayNow}
-              className="w-full py-4 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black tracking-widest rounded-xl text-center shadow-lg shadow-emerald-500/20 transition-all transform hover:-translate-y-0.5 active:translate-y-0 text-base cursor-pointer"
-            >
-              PLAY NOW
-            </button>
-          </div>
-
-        </div>
+        {/* Right Panel: Daily login, daily quests & game launch trigger */}
+        <DailyPanel
+          state={daily.state}
+          loading={daily.loading}
+          error={!!daily.error}
+          claiming={daily.claiming}
+          onRetry={() => void daily.reload()}
+          onOpenLogin={() => setLoginOpen(true)}
+          onClaimQuest={claimQuest}
+          onNewDay={reloadSilently}
+          onPlayNow={onPlayNow}
+        />
 
       </div>
 
+      {daily.state && (
+        <DailyLoginModal
+          open={loginOpen}
+          state={daily.state}
+          claiming={daily.claiming === 'LOGIN_DAY'}
+          onClaim={daily.claimLogin}
+          onClose={() => setLoginOpen(false)}
+        />
+      )}
     </div>
   );
 }

@@ -1,0 +1,55 @@
+{
+  "daily": {
+    "title": "Nhiệm vụ hằng ngày",
+    "streak_one": "Chuỗi {{count}} ngày",
+    "streak_other": "Chuỗi {{count}} ngày",
+    "noStreak": "Bắt đầu chuỗi ngày",
+    "loginTitle": "Điểm danh hằng ngày",
+    "loginSubtitle": "Đăng nhập mỗi ngày để kéo dài chuỗi và nhận thưởng lớn hơn.",
+    "day": "Ngày {{n}}",
+    "xp": "{{xp}} XP",
+    "claim": "Nhận +{{xp}} XP",
+    "claimLogin": "Nhận quà hôm nay",
+    "claimed": "Đã nhận",
+    "collect": "Nhận",
+    "dayStatus": {
+      "CLAIMED": "đã nhận",
+      "TODAY": "nhận được hôm nay",
+      "UPCOMING": "chưa mở"
+    },
+    "chest": "Rương bí ẩn",
+    "resetsIn": "Làm mới sau",
+    "questsTitle": "Nhiệm vụ hôm nay",
+    "bonusTitle": "Thưởng thợ săn nhiệm vụ",
+    "bonusDesc": "Nhận cả ba nhiệm vụ để mở rương.",
+    "quests": {
+      "LOGIN": {
+        "title": "Điểm danh",
+        "desc": "Nhận quà đăng nhập hằng ngày."
+      },
+      "DISCOVER": {
+        "title": "Thực hiện {{count}} lần khám phá",
+        "desc": "Tìm loài vật, cây trồng hoặc khoáng sản trên bản đồ."
+      },
+      "PROVINCES": {
+        "title": "Khám phá {{count}} tỉnh thành",
+        "desc": "Tìm điều mới ở các tỉnh thành khác nhau."
+      }
+    },
+    "progress": "{{current}} / {{target}}",
+    "playNow": "CHƠI NGAY",
+    "loading": "Đang tải nhiệm vụ…",
+    "error": "Không thể tải nhiệm vụ hằng ngày.",
+    "claimError": "Không thể nhận thưởng. Vui lòng thử lại.",
+    "modal": {
+      "title": "Quà đăng nhập hằng ngày",
+      "greeting": "Chào mừng trở lại, nhà thám hiểm!",
+      "claimedTitle": "Đã nhận quà!",
+      "gained": "+{{xp}} XP",
+      "streakNow": "Bạn đang có chuỗi {{count}} ngày. Mai quay lại để nhận quà Ngày {{next}}!",
+      "later": "Để sau",
+      "continue": "Cùng khám phá"
+    },
+    "levelUp": "Cấp {{level}}"
+  }
+}

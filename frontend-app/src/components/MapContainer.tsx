@@ -729,6 +729,10 @@ export default function MapContainer() {
           onPlayNow={handlePlayNow} 
           username={user?.username || user?.fullName} 
           level={level} 
+          onProgress={(progress) => {
+            const newMax = progress.xpRequiredForNextLevel === -1 ? progress.totalXp : progress.xpRequiredForNextLevel;
+            setProgress(progress.currentLevel, progress.totalXp, newMax);
+          }}
         />
       )}
 
