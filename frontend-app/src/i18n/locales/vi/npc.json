@@ -1,0 +1,19 @@
+{
+  "speakerName": "Mai",
+  "portraitAlt": "Mai, hướng dẫn viên của em",
+  "openChat": "Trò chuyện với Mai",
+  "minimise": "Ẩn khung trò chuyện của Mai",
+  "logLabel": "Tin nhắn của Mai",
+  "inputLabel": "Tin nhắn của em gửi Mai",
+  "replyPlaceholder": "Trả lời Mai...",
+  "answerPlaceholder": "Nhập câu trả lời...",
+  "send": "Gửi",
+  "quiz": "Đố vui",
+  "startQuiz": "Bắt đầu đố vui 3 câu",
+  "answersLabel": "Các lựa chọn trả lời",
+  "thinking": "Để Mai nghĩ xem...",
+  "correct": "Đúng rồi!",
+  "incorrect": "Chưa đúng!",
+  "greeting": "Xin chào! Mình là Mai! Bấm vào bất cứ thứ gì trên bản đồ để cùng nhau khám phá nhé!",
+  "connectionError": "Ôi không, bản đồ của Mai bị gió thổi bay mất rồi! (Lỗi kết nối)"
+}

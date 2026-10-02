@@ -1,5 +1,13 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useId } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Minus, SendHorizontal } from 'lucide-react';
+import GameIcon from './skin/GameIcon';
 import apiClient from '../../services/apiClient';
+import GameButton from './skin/GameButton';
+import GameIconButton from './skin/GameIconButton';
+import GamePanel, { GameWell } from './skin/GamePanel';
+import { skinStyle } from './skin/SkinFrame';
+import { buttonPiece, UI_SPRITES } from './skin/uiSkin';
 
 type Emotion = 'idle' | 'happy' | 'surprised' | 'thinking';
 
@@ -39,6 +47,8 @@ const EMOTION_MAP: Record<string, string> = {
   idle: '7'
 };
 
+const TEXT = '#2b2f45';
+
 const SYSTEM_PROMPT = `You are Mai, a cute, energetic Vietnamese Tour Guide and Quiz Master for children!
 RULE 1: Speak like a fun video game NPC (1-3 short sentences).
 RULE 2: Start your first message with 'Xin chào!'.
@@ -72,131 +82,123 @@ type MaiResponse =
     };
 `;
 
+// Robust parser wrapper
+function parseMessage(text: string): MaiResponse {
+  try {
+    const parsed = JSON.parse(text) as MaiResponse;
+    if (parsed.type && ['chat', 'quiz_question', 'quiz_feedback'].includes(parsed.type)) {
+      return parsed;
+    }
+  } catch {
+    // Ignore parse error and fall back
+  }
+
+  // Fallback for old prose, regex-stripped, or malformed JSON
+  const match = text.match(/^\[(idle|happy|surprised|thinking)\]/i);
+  if (match) {
+    return { type: 'chat', emotion: match[1].toLowerCase() as Emotion, text: text.replace(match[0], '').trim() };
+  }
+  return { type: 'chat', emotion: 'idle', text };
+}
+
+/** Progress of the typewriter for the assistant message at index `key - 1`. */
+interface TypewriterState {
+  key: number;
+  chars: number;
+  done: boolean;
+}
+
 export default function NPCDialogueBox({ selectedMapItem, onQuizAnswered }: NPCDialogueBoxProps) {
-  const [messages, setMessages] = useState<Message[]>([
+  const { t } = useTranslation('npc');
+  const inputId = useId();
+
+  const [messages, setMessages] = useState<Message[]>(() => [
     { role: 'system', content: SYSTEM_PROMPT },
-    { role: 'assistant', content: JSON.stringify({ type: 'chat', emotion: 'happy', text: "Xin chào! I'm Mai! Click on anything on the map, and let's explore together!" }) }
+    { role: 'assistant', content: JSON.stringify({ type: 'chat', emotion: 'happy', text: t('greeting') }) }
   ]);
 
   const [inputText, setInputText] = useState("");
-  const [displayedText, setDisplayedText] = useState("");
-  const [isTyping, setIsTyping] = useState(false);
+  const [typed, setTyped] = useState<TypewriterState>({ key: -1, chars: 0, done: false });
   const [isLoading, setIsLoading] = useState(false);
-  
+
   // Quiz and Mode State
   const [mode, setMode] = useState<Mode>('chat');
   const [streak, setStreak] = useState(0);
-  const [currentQuizMeta, setCurrentQuizMeta] = useState<{ format?: string, options?: string[] } | null>(null);
-  const [showBadge, setShowBadge] = useState<'correct' | 'incorrect' | null>(null);
-  
+
   // Visibility State (Part 2)
   const [isExpanded, setIsExpanded] = useState(true);
   const autoCollapseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const typewriterIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Animation States
-  const [currentEmotion, setCurrentEmotion] = useState("idle");
+  // Animation State
   const [talkFrame, setTalkFrame] = useState(1);
 
   const latestMessage = messages[messages.length - 1];
+  const latestContent = latestMessage?.content;
+  // Each assistant message gets its own typewriter run, keyed by its position in the log.
+  const typingKey = latestMessage?.role === 'assistant' ? messages.length : null;
 
-  // Robust parser wrapper
-  const parseMessage = (text: string): MaiResponse => {
-    try {
-      const parsed = JSON.parse(text) as MaiResponse;
-      if (parsed.type && ['chat', 'quiz_question', 'quiz_feedback'].includes(parsed.type)) {
-        return parsed;
-      }
-    } catch (e) {
-      // Ignore parse error and fall back
-    }
-    
-    // Fallback for old prose, regex-stripped, or malformed JSON
-    const match = text.match(/^\[(idle|happy|surprised|thinking)\]/i);
-    if (match) {
-      return { type: 'chat', emotion: match[1].toLowerCase() as Emotion, text: text.replace(match[0], '').trim() };
-    }
-    return { type: 'chat', emotion: 'idle', text };
-  };
+  // Derived from the conversation (instead of being copied into state by an effect).
+  const parsedLatest = latestMessage?.role === 'assistant' ? parseMessage(latestMessage.content) : null;
+  const lastAssistantMsg = parsedLatest ? latestMessage : [...messages].reverse().find(m => m.role === 'assistant');
+  const parsedLastAssistant = parsedLatest ?? (lastAssistantMsg ? parseMessage(lastAssistantMsg.content) : null);
+  const currentEmotion: string = parsedLastAssistant?.emotion ?? 'idle';
+  const showBadge: 'correct' | 'incorrect' | null =
+    parsedLastAssistant?.type === 'quiz_feedback' ? (parsedLastAssistant.correct ? 'correct' : 'incorrect') : null;
+
+  const isCurrentRun = typingKey !== null && typed.key === typingKey;
+  const isTyping = typingKey !== null && !(isCurrentRun && typed.done);
+  const displayedText = parsedLatest ? (parsedLatest.text || '').slice(0, isCurrentRun ? typed.chars : 0) : '';
 
   // 1. Mouth Flapping Animation Loop
   useEffect(() => {
-    let interval: ReturnType<typeof setInterval> | undefined;
-    if (isTyping && isExpanded) {
-      interval = setInterval(() => {
-        setTalkFrame((prev) => (prev === 3 ? 1 : prev + 1));
-      }, 150); // Mouth movement speed
-    } else {
+    if (!(isTyping && isExpanded)) return;
+    const interval = setInterval(() => {
+      setTalkFrame((prev) => (prev === 3 ? 1 : prev + 1));
+    }, 150); // Mouth movement speed
+    return () => {
+      clearInterval(interval);
       setTalkFrame(1);
-    }
-    return () => clearInterval(interval);
+    };
   }, [isTyping, isExpanded]);
 
   // 2. Typewriter Effect
   useEffect(() => {
-    if (latestMessage?.role === 'assistant') {
-      if (typewriterIntervalRef.current) {
-        clearInterval(typewriterIntervalRef.current);
-        typewriterIntervalRef.current = null;
-      }
+    if (typingKey === null || latestContent === undefined) return;
 
-      const parsed = parseMessage(latestMessage.content);
-      setCurrentEmotion(parsed.emotion);
-      
-      // Setup Quiz Meta if applicable
-      if (parsed.type === 'quiz_question') {
-        setCurrentQuizMeta({ format: parsed.format, options: parsed.options });
-        setShowBadge(null);
-      } else if (parsed.type === 'quiz_feedback') {
-        setShowBadge(parsed.correct ? 'correct' : 'incorrect');
+    const parsed = parseMessage(latestContent);
+    const cleanText = parsed.text || '';
+    let i = 0;
+
+    const interval = setInterval(() => {
+      if (i < cleanText.length) {
+        i++;
+        setTyped({ key: typingKey, chars: i, done: false });
       } else {
-        setShowBadge(null);
-      }
-      
-      setIsTyping(true);
-      setDisplayedText("");
-      let i = 0;
-      const cleanText = parsed.text || '';
-      
-      typewriterIntervalRef.current = setInterval(() => {
-        if (i < cleanText.length) {
-          setDisplayedText(cleanText.slice(0, i + 1));
-          i++;
-        } else {
-          if (typewriterIntervalRef.current) clearInterval(typewriterIntervalRef.current);
-          typewriterIntervalRef.current = null;
-          setIsTyping(false);
-          
-          // Post-typing effects
-          if (parsed.type === 'quiz_feedback' && parsed.questionsRemaining === 0) {
-            setMode('chat');
-            setCurrentQuizMeta(null);
-          }
-        }
-      }, 30); // Typing speed
+        clearInterval(interval);
+        setTyped({ key: typingKey, chars: i, done: true });
 
-      return () => {
-        if (typewriterIntervalRef.current) {
-          clearInterval(typewriterIntervalRef.current);
-          typewriterIntervalRef.current = null;
+        // Post-typing effects
+        if (parsed.type === 'quiz_feedback' && parsed.questionsRemaining === 0) {
+          setMode('chat');
         }
-        setIsTyping(false);
-      };
-    }
-  }, [latestMessage?.content, messages.length]);
+      }
+    }, 30); // Typing speed
+
+    return () => clearInterval(interval);
+  }, [typingKey, latestContent]);
 
   const handleSend = async (textOverride?: string, isSystemHidden = false) => {
     const textToSend = textOverride || inputText;
     if (!textToSend.trim()) return;
-    
+
     const newMessages = [...messages, { role: 'user', content: textToSend }] as Message[];
-    
+
     if (!isSystemHidden) {
       setMessages(newMessages);
       setInputText("");
     }
     setIsLoading(true);
-    
+
     if (!isSystemHidden) {
        // Only clear the auto-collapse timer, rely on the main useEffect for re-triggering
        if (autoCollapseTimerRef.current) clearTimeout(autoCollapseTimerRef.current);
@@ -208,7 +210,7 @@ export default function NPCDialogueBox({ selectedMapItem, onQuizAnswered }: NPCD
         { messages: newMessages }
       );
       const reply = response.data.data.content;
-      
+
       // Process feedback before updating messages state
       try {
         const parsedReply = JSON.parse(reply) as MaiResponse;
@@ -222,33 +224,21 @@ export default function NPCDialogueBox({ selectedMapItem, onQuizAnswered }: NPCD
           setStreak(newStreak);
           onQuizAnswered?.({ correct: parsedReply.correct, streak: newStreak });
         }
-      } catch (e) {
+      } catch {
         // Ignored, parsed in typewriter effect
       }
 
       setMessages([...newMessages, { role: 'assistant', content: reply }]);
     } catch (error) {
       console.error("Failed to fetch AI response:", error);
-      setMessages([...newMessages, { role: 'assistant', content: JSON.stringify({ type: 'chat', emotion: 'surprised', text: "Oh no, my map got blown away! (Connection error)" }) }]);
+      setMessages([...newMessages, { role: 'assistant', content: JSON.stringify({ type: 'chat', emotion: 'surprised', text: t('connectionError') }) }]);
     } finally {
       setIsLoading(false);
     }
   };
 
-  // 3. React to Map Clicks
-  useEffect(() => {
-    // Mai no longer automatically pops up and sends a message on every map click.
-    /*
-    if (selectedMapItem && selectedMapItem.name) {
-      if (autoCollapseTimerRef.current) clearTimeout(autoCollapseTimerRef.current);
-      setIsExpanded(true); // FIX 4: explicitly set isExpanded
-      
-      const triggerContext = `(System: The child just clicked on ${selectedMapItem.name}. It is a ${selectedMapItem.type}. Description: ${selectedMapItem.description}. Give a fun fact and ask a quick quiz question about it!)`;
-      handleSend(triggerContext, true); 
-    }
-    */
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedMapItem]);
+  // 3. Map clicks: Mai no longer automatically pops up and sends a message on every map click.
+  // The selected item is only used as context when a quiz is started (see handleStartQuiz).
 
   // 4. Auto-collapse Logic (Part 2)
   useEffect(() => {
@@ -272,136 +262,182 @@ export default function NPCDialogueBox({ selectedMapItem, onQuizAnswered }: NPCD
     setIsExpanded(true); // FIX 4: explicitly set isExpanded
     setMode('quiz');
     setStreak(0);
-    
+
     let context = `(System: Start a 3-question quiz session!`;
     if (selectedMapItem) {
       context += ` Prefer questions about ${selectedMapItem.name} (${selectedMapItem.type}).`;
     }
     context += `)`;
-    
+
     handleSend(context, true);
   };
 
   const imageNumber = isTyping ? talkFrame : (EMOTION_MAP[currentEmotion] || '7');
   const imageSrc = `/images/AI/CHIBI_${imageNumber}.png`;
 
-  // Determine what to render based on \`latestMessage\` type if parsed correctly
-  let inputPlaceholder = "Reply to Mai...";
+  // Determine what to render based on the latest message type if parsed correctly
+  let inputPlaceholder = t('replyPlaceholder');
   let isInputDisabled = isTyping || isLoading;
-  let showOptions = false;
-  
-  if (latestMessage?.role === 'assistant') {
-    const parsed = parseMessage(latestMessage.content);
-    if (parsed.type === 'quiz_question') {
-      if (parsed.format === 'multiple_choice') {
-        if (!isTyping) showOptions = true;
-        isInputDisabled = true; // Disable text input for MC
-      } else if (parsed.format === 'free_text') {
-        inputPlaceholder = "Type your answer...";
-      }
+  let options: string[] | undefined;
+
+  if (parsedLatest?.type === 'quiz_question') {
+    if (parsedLatest.format === 'multiple_choice') {
+      if (!isTyping) options = parsedLatest.options;
+      isInputDisabled = true; // Disable text input for MC
+    } else if (parsedLatest.format === 'free_text') {
+      inputPlaceholder = t('answerPlaceholder');
     }
   }
 
   // Determine displayed text
   let finalDisplayedText = displayedText;
-  
+
   if (isLoading) {
-    finalDisplayedText = "Hmm...";
+    finalDisplayedText = t('thinking');
   } else if (!isTyping && latestMessage?.role !== 'assistant') {
-    const lastAssistantMsg = [...messages].reverse().find(m => m.role === 'assistant');
-    finalDisplayedText = lastAssistantMsg ? parseMessage(lastAssistantMsg.content).text : '';
+    finalDisplayedText = parsedLastAssistant ? parsedLastAssistant.text : '';
   }
+
+  // Screen readers get each message once, after the typewriter finishes (not every letter).
+  const badgeText = showBadge ? t(showBadge) : '';
+  const announcedText = isLoading
+    ? t('thinking')
+    : isTyping
+      ? ''
+      : [badgeText, finalDisplayedText].filter(Boolean).join(' ');
 
   if (!isExpanded) {
     return (
-      <div 
-        className="fixed bottom-8 right-8 z-50 cursor-pointer hover:scale-105 transition-transform"
+      <button
+        type="button"
         onClick={() => setIsExpanded(true)}
+        aria-label={t('openChat')}
+        title={t('openChat')}
+        className="fixed bottom-4 right-4 z-50 min-h-[44px] min-w-[44px] rounded-2xl transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300/70 sm:bottom-8 sm:right-8"
       >
-        <img 
-          src="/images/AI/CHIBI_7.png" 
-          alt="Mai Tour Guide" 
-          className="w-24 h-auto object-contain drop-shadow-xl"
+        <img
+          src="/images/AI/CHIBI_7.png"
+          alt=""
+          className="h-auto w-20 object-contain drop-shadow-xl sm:w-24"
           draggable="false"
         />
-      </div>
+      </button>
     );
   }
 
+  const canSend = !isInputDisabled && inputText.trim() !== '';
+
   return (
-    <div className="fixed bottom-8 right-8 z-50 font-sans select-none pointer-events-none flex items-end justify-end gap-4 w-[calc(100vw-4rem)] max-w-4xl">
+    <div className="pointer-events-none fixed inset-x-2 bottom-2 z-50 flex select-none items-end justify-end gap-4 font-sans sm:inset-x-auto sm:bottom-8 sm:right-8 sm:w-[calc(100vw-4rem)] sm:max-w-4xl">
 
       {/* Main Dialogue Box */}
-      <div className="relative bg-[#f8f5e6] border-[6px] border-[#2c221a] rounded-xl shadow-2xl p-6 pt-8 z-20 overflow-visible pointer-events-auto flex-1 max-w-2xl">
-        
-        {/* Nameplate */}
-        <div className="absolute -top-4 left-4 bg-[#2c221a] border-2 border-[#b8860b] px-4 py-1 rounded shadow-md z-30 flex items-center gap-2">
-          <span className="text-[#f5d061] font-black tracking-wider text-sm uppercase">
-            Mai
-          </span>
-          {showBadge === 'correct' && <span className="bg-emerald-500 text-white text-xs px-1.5 py-0.5 rounded-full font-bold ml-2">✓ Correct!</span>}
-          {showBadge === 'incorrect' && <span className="bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full font-bold ml-2">✗ Oops!</span>}
-        </div>
-
-        {/* Close Button */}
-        <button 
-          onClick={() => setIsExpanded(false)}
-          className="absolute top-2 right-2 w-8 h-8 flex items-center justify-center rounded-full bg-slate-200/50 hover:bg-slate-300 text-slate-600 transition-colors"
+      <div className="pointer-events-auto relative z-20 min-w-0 flex-1 drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)] sm:max-w-2xl">
+        <GamePanel
+          aria-label={t('speakerName')}
+          title={t('speakerName')}
+          headerColor="blue"
+          headerExtra={
+            <GameIconButton label={t('minimise')} color="grey" onClick={() => setIsExpanded(false)}>
+              <Minus strokeWidth={3.5} />
+            </GameIconButton>
+          }
+          bodyClassName="flex flex-col gap-3 px-1.5 pb-1.5 sm:px-2 sm:pb-2"
         >
-          ✕
-        </button>
+          {/* Message log */}
+          <GameWell className="px-3 py-2 sm:px-4 sm:py-3">
+            <div
+              role="log"
+              aria-live="polite"
+              aria-atomic="true"
+              aria-label={t('logLabel')}
+              tabIndex={0}
+              className="max-h-[32vh] min-h-[72px] overflow-y-auto rounded-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300/70 sm:max-h-[40vh]"
+            >
+              {showBadge && (
+                <span
+                  aria-hidden="true"
+                  className="mb-2 inline-flex items-center gap-1 px-2 py-0.5 text-sm font-extrabold"
+                  style={{
+                    ...skinStyle(buttonPiece(showBadge === 'correct' ? 'green' : 'red', 'rectangle', 'border', 0.35)),
+                    color: TEXT,
+                  }}
+                >
+                  <GameIcon name={showBadge === 'correct' ? 'heart' : 'heartBroken'} size={20} />
+                  {badgeText}
+                </span>
+              )}
+              <p aria-hidden="true" className="text-base font-medium leading-relaxed sm:text-lg" style={{ color: TEXT }}>
+                {finalDisplayedText}
+                {isTyping && <span className="ml-1 inline-block h-5 w-2 animate-pulse bg-[#6b7088] align-middle" />}
+              </p>
+              <span className="sr-only">{announcedText}</span>
+            </div>
+          </GameWell>
 
-        {/* Text Area */}
-        <div className="min-h-[80px] text-lg font-medium text-slate-800 leading-relaxed mb-4">
-          {finalDisplayedText}
-          {isTyping && <span className="inline-block w-2 h-5 bg-slate-400 animate-pulse ml-1 align-middle" />}
-        </div>
+          {/* Options Area (Multiple Choice) */}
+          {options && (
+            <div role="group" aria-label={t('answersLabel')} className="flex flex-col gap-2">
+              {options.map((opt, idx) => (
+                <GameButton
+                  key={idx}
+                  color="yellow"
+                  onClick={() => handleSend(opt)}
+                  disabled={isLoading}
+                  className="w-full !justify-start py-2 text-left !text-base !normal-case !leading-snug"
+                >
+                  {opt}
+                </GameButton>
+              ))}
+            </div>
+          )}
 
-        {/* Options Area (Multiple Choice) */}
-        {showOptions && currentQuizMeta?.options && (
-          <div className="flex flex-col gap-2 mb-4">
-            {currentQuizMeta.options.map((opt, idx) => (
-              <button
-                key={idx}
-                onClick={() => handleSend(opt)}
-                disabled={isLoading}
-                className="text-left w-full px-4 py-2 bg-white border-2 border-slate-300 hover:border-amber-500 hover:bg-amber-50 rounded-lg text-slate-700 font-medium transition-colors disabled:opacity-50"
-              >
-                {opt}
-              </button>
-            ))}
+          {/* User Input Area */}
+          <div className="flex items-stretch gap-2">
+            <GameWell className="flex min-w-0 flex-1 items-center focus-within:ring-4 focus-within:ring-sky-300/70">
+              <label htmlFor={inputId} className="sr-only">{t('inputLabel')}</label>
+              <input
+                id={inputId}
+                type="text"
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && !isInputDisabled && handleSend()}
+                placeholder={inputPlaceholder}
+                disabled={isInputDisabled}
+                className="min-h-[40px] w-full min-w-0 select-text bg-transparent px-2 text-base font-medium outline-none placeholder:text-[#646a80] disabled:cursor-not-allowed disabled:opacity-60"
+                style={{ color: TEXT }}
+              />
+            </GameWell>
+            <GameButton
+              color="green"
+              onClick={() => handleSend()}
+              disabled={!canSend}
+              aria-label={t('send')}
+              icon={<SendHorizontal className="h-5 w-5" strokeWidth={2.75} aria-hidden="true" />}
+              className="min-w-[48px] shrink-0"
+            >
+              <span className="hidden sm:inline">{t('send')}</span>
+            </GameButton>
+            {/* FIX 5: Quiz button disable condition */}
+            <GameButton
+              color="yellow"
+              onClick={handleStartQuiz}
+              disabled={isTyping || isLoading || mode === 'quiz'}
+              title={t('startQuiz')}
+              icon={<img src={UI_SPRITES.star} alt="" aria-hidden="true" className="h-5 w-5" draggable="false" />}
+              className="shrink-0"
+            >
+              {t('quiz')}
+            </GameButton>
           </div>
-        )}
-
-        {/* User Input Area */}
-        <div className="flex gap-3 items-center border-t-2 border-slate-200 pt-4 mt-2">
-          <span className="text-2xl text-slate-400">👉</span>
-          <input 
-            type="text"
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && !isInputDisabled && handleSend()}
-            placeholder={inputPlaceholder}
-            disabled={isInputDisabled}
-            className="flex-1 bg-transparent border-b-2 border-slate-300 focus:border-amber-600 outline-none px-2 py-1 text-slate-700 font-medium disabled:opacity-50 transition-colors"
-          />
-          {/* FIX 5: Quiz button disable condition */}
-          <button
-            onClick={handleStartQuiz}
-            disabled={isTyping || isLoading || mode === 'quiz'}
-            className="px-4 py-1.5 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold rounded-lg shadow-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Quiz
-          </button>
-        </div>
+        </GamePanel>
       </div>
 
-      {/* Character Portrait */}
-      <div className="relative z-10 pointer-events-none shrink-0 mb-[-1rem]">
-        <img 
-          src={imageSrc} 
-          alt="Mai Tour Guide" 
-          className="w-64 h-auto object-contain drop-shadow-2xl transition-transform duration-200"
+      {/* Character Portrait: floats above the panel on phones, sits beside it on larger screens */}
+      <div className="pointer-events-none absolute bottom-full right-2 z-10 w-20 shrink-0 sm:relative sm:bottom-auto sm:right-auto sm:mb-[-1rem] sm:w-44 md:w-64">
+        <img
+          src={imageSrc}
+          alt={t('portraitAlt')}
+          className="h-auto w-full object-contain drop-shadow-2xl transition-transform duration-200"
           draggable="false"
         />
       </div>
