@@ -12,8 +12,10 @@ import type { TitleDef } from './titles/titleCatalog';
 
 export interface PlayerHudProps {
   name: string;
-  avatarSeed?: string;
-  avatarUrl?: string;
+  /** Avatar image (DiceBear data URI, see utils/avatar.ts). */
+  avatarSrc: string;
+  /** Opens the avatar picker when the portrait is clicked. */
+  onAvatarClick?: () => void;
   level: number;
   xp: number;
   maxXp: number;
@@ -40,8 +42,8 @@ export interface HudBookButton {
 
 const PlayerHud = memo(function PlayerHud({
   name,
-  avatarSeed,
-  avatarUrl,
+  avatarSrc,
+  onAvatarClick,
   level,
   xp,
   maxXp,
@@ -54,12 +56,11 @@ const PlayerHud = memo(function PlayerHud({
   const { t } = useTranslation('game');
   const { t: tTitles } = useTranslation('titles');
   const { t: tPassport } = useTranslation('passport');
+  const { t: tAvatar } = useTranslation('avatar');
 
   const safeXp = Math.max(0, xp);
   const safeMaxXp = Math.max(1, maxXp);
   const progressPercent = Math.min(100, (safeXp / safeMaxXp) * 100);
-
-  const finalAvatarUrl = avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${avatarSeed || name}&backgroundColor=1e293b`;
 
   const badge = <TitleBadge title={title} size="sm" />;
 
@@ -73,7 +74,22 @@ const PlayerHud = memo(function PlayerHud({
       {/* Portrait: avatar in the pack's bordered frame, round level badge pinned below */}
       <div className="relative shrink-0">
         <SkinFrame skin="portrait" className="h-[76px] w-[76px] overflow-hidden bg-[#2b2f45]">
-          <img src={finalAvatarUrl} alt="" className="h-full w-full object-cover" />
+          {onAvatarClick ? (
+            <button
+              type="button"
+              onClick={() => {
+                playUiSound('click');
+                onAvatarClick();
+              }}
+              aria-label={tAvatar('change')}
+              title={tAvatar('change')}
+              className="block h-full w-full transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-amber-300"
+            >
+              <img src={avatarSrc} alt="" className="h-full w-full object-cover" />
+            </button>
+          ) : (
+            <img src={avatarSrc} alt="" className="h-full w-full object-cover" />
+          )}
         </SkinFrame>
 
         <div className="absolute -bottom-3 left-1/2 flex h-9 w-9 -translate-x-1/2 items-center justify-center">

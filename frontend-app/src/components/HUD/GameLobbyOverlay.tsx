@@ -18,6 +18,10 @@ import type { TitleDef } from '../titles/titleCatalog';
 interface GameLobbyOverlayProps {
   onPlayNow: () => void;
   username?: string;
+  /** Avatar image (DiceBear data URI, see utils/avatar.ts). */
+  avatarSrc: string;
+  /** Opens the avatar picker. */
+  onAvatarClick?: () => void;
   level?: number;
   /** Called with the new XP/level after a daily reward is claimed. */
   onProgress?: (progress: ProgressResponse) => void;
@@ -28,9 +32,10 @@ interface GameLobbyOverlayProps {
 
 const LOGIN_PROMPT_KEY = 'pawpaths_daily_login_prompt';
 
-export default function GameLobbyOverlay({ onPlayNow, username, level, onProgress, title, onOpenTitles }: GameLobbyOverlayProps) {
+export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAvatarClick, level, onProgress, title, onOpenTitles }: GameLobbyOverlayProps) {
   const { t: tTitles } = useTranslation('titles');
   const { t } = useTranslation('game');
+  const { t: tAvatar } = useTranslation('avatar');
   const toast = useToast();
   const daily = useDailyRewards(onProgress);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -108,11 +113,19 @@ export default function GameLobbyOverlay({ onPlayNow, username, level, onProgres
             </button>
           )}
           <SkinFrame skin="field" className="flex items-center gap-2 py-0.5 pl-0.5 pr-2" aria-label={t('lobby.profile')}>
-            <img
-              src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${username || 'Guest'}&backgroundColor=1e293b`}
-              alt=""
-              className="h-8 w-8 rounded-md bg-[#2b2f45] object-cover"
-            />
+            {onAvatarClick ? (
+              <button
+                type="button"
+                onClick={onAvatarClick}
+                aria-label={tAvatar('change')}
+                title={tAvatar('change')}
+                className="rounded-md transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
+              >
+                <img src={avatarSrc} alt="" className="h-8 w-8 rounded-md bg-[#2b2f45] object-cover" />
+              </button>
+            ) : (
+              <img src={avatarSrc} alt="" className="h-8 w-8 rounded-md bg-[#2b2f45] object-cover" />
+            )}
             <span className="max-w-[120px] truncate text-sm font-extrabold text-[#2b2f45]">{username || t('lobby.guest')}</span>
             <span className="relative flex h-8 w-8 items-center justify-center">
               <img src={UI_SPRITES.levelBadge} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full" />

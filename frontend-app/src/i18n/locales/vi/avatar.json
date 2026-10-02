@@ -1,0 +1,25 @@
+{
+  "title": "Chọn ảnh đại diện",
+  "subtitle": "Chọn một kiểu, rồi chọn khuôn mặt em thích. Bấm Xáo trộn để có mặt mới!",
+  "privacy": "Ảnh đại diện do trò chơi vẽ nên không cần dùng ảnh thật.",
+  "previewAlt": "Ảnh đại diện kiểu {{style}} mới của em",
+  "styleHeading": "Kiểu",
+  "faceHeading": "Khuôn mặt",
+  "faceAria": "Khuôn mặt {{n}}",
+  "shuffle": "Xáo trộn",
+  "useDefault": "Dùng mặc định",
+  "save": "Lưu",
+  "error": "Chưa lưu được ảnh đại diện. Em thử lại nhé.",
+  "credit": "{{title}} của {{creator}} ({{license}}), vẽ bằng DiceBear.",
+  "change": "Đổi ảnh đại diện",
+  "styles": {
+    "adventurer": "Phiêu lưu",
+    "avataaars": "Cổ điển",
+    "big-smile": "Cười tươi",
+    "lorelei": "Lorelei",
+    "fun-emoji": "Biểu cảm",
+    "pixel-art": "Pixel",
+    "bottts": "Rô-bốt",
+    "thumbs": "Ngón cái"
+  }
+}

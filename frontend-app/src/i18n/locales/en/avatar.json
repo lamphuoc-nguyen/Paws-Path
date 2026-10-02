@@ -1,0 +1,25 @@
+{
+  "title": "Choose your avatar",
+  "subtitle": "Pick a style, then a face you like. Shuffle for new faces!",
+  "privacy": "Avatars are drawn by the game, so no photos are needed.",
+  "previewAlt": "Your new {{style}} avatar",
+  "styleHeading": "Style",
+  "faceHeading": "Face",
+  "faceAria": "Face {{n}}",
+  "shuffle": "Shuffle",
+  "useDefault": "Use default",
+  "save": "Save",
+  "error": "Couldn't save your avatar. Please try again.",
+  "credit": "{{title}} by {{creator}} ({{license}}), drawn with DiceBear.",
+  "change": "Change avatar",
+  "styles": {
+    "adventurer": "Adventurer",
+    "avataaars": "Classic",
+    "big-smile": "Big smile",
+    "lorelei": "Lorelei",
+    "fun-emoji": "Emoji",
+    "pixel-art": "Pixel",
+    "bottts": "Robot",
+    "thumbs": "Thumbs"
+  }
+}

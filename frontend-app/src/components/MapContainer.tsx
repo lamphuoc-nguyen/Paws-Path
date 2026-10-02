@@ -62,6 +62,9 @@ import WonderRadar from './HUD/WonderRadar';
 import WeatherProbeCard from './HUD/WeatherProbeCard';
 import WeatherProbePin from './MapLayers/WeatherProbePin';
 import { useWeatherProbe } from '../hooks/useWeatherProbe';
+import AvatarPicker from './avatar/AvatarPicker';
+import { useMyAvatar } from '../hooks/useMyAvatar';
+import { avatarUri } from '../utils/avatar';
 import { useWonders, useWonder3D } from '../hooks/useWonders';
 import type { Wonder } from '../services/wondersApi';
 import DensityHeatmapLayer from './MapLayers/DensityHeatmapLayer';
@@ -184,6 +187,13 @@ export default function MapContainer() {
   // i18n key (namespace `mapui`) of the last stop-session error, if any.
   const [monitorError, setMonitorError] = useState<string | null>(null);
   const { t: tMap, i18n } = useTranslation('mapui');
+  // DiceBear avatar (drawn locally; only "style:seed" is saved).
+  const myAvatar = useMyAvatar(!!user?.id);
+  const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
+  const avatarFallbackSeed = user?.fullName || user?.username || 'Guest';
+  const avatarSrc = useMemo(() => avatarUri(myAvatar.code, avatarFallbackSeed), [myAvatar.code, avatarFallbackSeed]);
+  const openAvatarPicker = useCallback(() => setAvatarPickerOpen(true), []);
+
   // Tap-the-map weather card (only while a weather layer is on).
   const weatherProbe = useWeatherProbe(i18n.language);
   const { probe: probeWeather, close: closeWeatherProbe } = weatherProbe;
@@ -1060,6 +1070,8 @@ export default function MapContainer() {
         <GameLobbyOverlay 
           onPlayNow={handlePlayNow} 
           username={user?.username || user?.fullName} 
+          avatarSrc={avatarSrc}
+          onAvatarClick={user?.id ? openAvatarPicker : undefined}
           level={level} 
           title={titles.equipped}
           onOpenTitles={openTitles}
@@ -1260,6 +1272,8 @@ export default function MapContainer() {
           />
           {!classId && viewMode !== 'PROVINCE_STRATIGRAPHY' && (
             <PlayerHud
+              avatarSrc={avatarSrc}
+              onAvatarClick={user?.id ? openAvatarPicker : undefined}
               name={user?.fullName || user?.username || 'Nguyễn Trần Gia Bảo'}
               level={level}
               xp={xp}
@@ -1351,6 +1365,14 @@ export default function MapContainer() {
           focus={weatherLayer}
           onClose={closeWeatherProbe}
           onRetry={() => weatherProbe.point && probeWeather(weatherProbe.point.lng, weatherProbe.point.lat)}
+        />
+      )}
+      {avatarPickerOpen && (
+        <AvatarPicker
+          current={myAvatar.code}
+          fallbackSeed={avatarFallbackSeed}
+          onSave={myAvatar.save}
+          onClose={() => setAvatarPickerOpen(false)}
         />
       )}
       {viewMode === 'GLOBE' && wonders.tracked && (
