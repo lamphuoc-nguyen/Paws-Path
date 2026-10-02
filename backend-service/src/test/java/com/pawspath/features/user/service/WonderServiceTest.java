@@ -38,6 +38,8 @@ class WonderServiceTest {
     @Mock private WonderRepository wonderRepository;
     @Mock private UserProgressService userProgressService;
 
+    @Mock private CoinService coinService;
+
     @InjectMocks
     private WonderService service;
 

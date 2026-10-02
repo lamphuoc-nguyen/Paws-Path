@@ -1,0 +1,129 @@
+package com.pawspath.features.user.service;
+
+import com.pawspath.common.exception.AppException;
+import com.pawspath.features.user.entity.UserDailyLogin;
+import com.pawspath.features.user.entity.UserShopItem;
+import com.pawspath.features.user.repository.UserCoinLedgerRepository;
+import com.pawspath.features.user.repository.UserDailyLoginRepository;
+import com.pawspath.features.user.repository.UserShopItemRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
+
+import java.lang.reflect.Field;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
+class ShopServiceTest {
+
+    @Mock private CoinService coinService;
+    @Mock private UserShopItemRepository itemRepository;
+    @Mock private UserCoinLedgerRepository ledgerRepository;
+    @Mock private UserDailyLoginRepository loginRepository;
+
+    @InjectMocks
+    private ShopService service;
+
+    private final UUID userId = UUID.randomUUID();
+
+    @BeforeEach
+    void setUp() {
+        when(coinService.balance(userId)).thenReturn(500);
+        when(itemRepository.findByUserId(userId)).thenReturn(List.of());
+        when(ledgerRepository.findTop20ByUserIdOrderByCreatedAtDesc(userId)).thenReturn(List.of());
+        when(loginRepository.findById(userId)).thenReturn(Optional.empty());
+        when(itemRepository.findById(any())).thenReturn(Optional.empty());
+    }
+
+    @Test
+    void buyingAFrameSpendsCoinsAndWearsIt() {
+        service.buy(userId, "FRAME_GOLD");
+
+        verify(coinService).spend(userId, 100, "FRAME_GOLD");
+        verify(itemRepository).addQuantity(userId, "FRAME_GOLD", 1);
+        verify(itemRepository).equipOnly(userId, "FRAME_", "FRAME_GOLD");
+    }
+
+    @Test
+    void aFrameCanOnlyBeBoughtOnce() throws Exception {
+        when(itemRepository.findById(any())).thenReturn(Optional.of(owned("FRAME_GOLD", 1)));
+
+        assertThatThrownBy(() -> service.buy(userId, "FRAME_GOLD")).isInstanceOf(AppException.class);
+        verify(coinService, never()).spend(any(), anyInt(), anyString());
+    }
+
+    @Test
+    void notEnoughCoinsMeansNothingIsAdded() {
+        when(coinService.spend(userId, 300, "FRAME_RAINBOW")).thenThrow(AppException.badRequest("Not enough Paw Coins"));
+
+        assertThatThrownBy(() -> service.buy(userId, "FRAME_RAINBOW")).isInstanceOf(AppException.class);
+        verify(itemRepository, never()).addQuantity(any(), any(), anyInt());
+    }
+
+    @Test
+    void hintsAreCappedAtFive() throws Exception {
+        when(itemRepository.findById(any())).thenReturn(Optional.of(owned(ShopService.SPARKLE_HINT, 5)));
+
+        assertThatThrownBy(() -> service.buy(userId, ShopService.SPARKLE_HINT)).isInstanceOf(AppException.class);
+        verify(coinService, never()).spend(any(), anyInt(), anyString());
+    }
+
+    @Test
+    void aShieldGoesOnTheStreakUntilShieldsAreFull() {
+        UserDailyLogin login = new UserDailyLogin();
+        login.setShields(1);
+        when(loginRepository.findForUpdate(userId)).thenReturn(Optional.of(login));
+
+        service.buy(userId, ShopService.STREAK_SHIELD);
+        assertThat(login.getShields()).isEqualTo(2);
+        verify(coinService).spend(userId, 60, ShopService.STREAK_SHIELD);
+
+        assertThatThrownBy(() -> service.buy(userId, ShopService.STREAK_SHIELD)).isInstanceOf(AppException.class);
+        assertThat(login.getShields()).isEqualTo(DailyRewardService.MAX_SHIELDS);
+    }
+
+    @Test
+    void unknownItemsAndUnownedFramesAreRejected() {
+        assertThatThrownBy(() -> service.buy(userId, "FREE_XP")).isInstanceOf(AppException.class);
+        assertThatThrownBy(() -> service.equipFrame(userId, "FRAME_FLAME")).isInstanceOf(AppException.class);
+        verify(itemRepository, never()).equipOnly(any(), any(), any());
+    }
+
+    @Test
+    void usingAHintNeedsOneLeft() {
+        when(itemRepository.useOne(userId, ShopService.SPARKLE_HINT)).thenReturn(0);
+
+        assertThatThrownBy(() -> service.useHint(userId)).isInstanceOf(AppException.class);
+    }
+
+    private UserShopItem owned(String code, int quantity) throws Exception {
+        UserShopItem item = new UserShopItem();
+        set(item, "userId", userId);
+        set(item, "itemCode", code);
+        set(item, "quantity", quantity);
+        return item;
+    }
+
+    private static void set(Object target, String field, Object value) throws Exception {
+        Field f = target.getClass().getDeclaredField(field);
+        f.setAccessible(true);
+        f.set(target, value);
+    }
+}

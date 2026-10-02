@@ -47,6 +47,7 @@ public class MasteryService {
     private final UserDailyLoginRepository loginRepository;
     private final UserMasteryClaimRepository claimRepository;
     private final UserProgressService userProgressService;
+    private final CoinService coinService;
 
     @Transactional(readOnly = true)
     public MasteryDtos.State getState(UUID userId) {
@@ -64,6 +65,7 @@ public class MasteryService {
         }
         int xp = TIER_XP[tier - 1];
         userProgressService.addXp(userId, xp);
+        coinService.earnForXp(userId, CoinService.REASON_MASTERY, track + ":" + tier, xp);
         return new MasteryDtos.ClaimResult(track, tier, xp, buildState(userId));
     }
 

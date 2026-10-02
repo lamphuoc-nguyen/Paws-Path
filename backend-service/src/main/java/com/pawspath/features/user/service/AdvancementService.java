@@ -89,6 +89,7 @@ public class AdvancementService {
     private final ProvinceRepository provinceRepository;
     private final DiscoveryBookService discoveryBookService;
     private final UserProgressService userProgressService;
+    private final CoinService coinService;
 
     @Transactional(readOnly = true)
     public AdvancementDtos.State getState(UUID userId) {
@@ -106,6 +107,7 @@ public class AdvancementService {
         if (values.get(def.metric()) < targetOf(def, totals)) throw AppException.badRequest("Advancement not reached yet");
         if (claimRepository.insertIfAbsent(userId, code) == 0) throw AppException.conflict("Advancement already claimed");
         ProgressResponseDTO after = userProgressService.addXp(userId, def.xp());
+        coinService.earnForXp(userId, CoinService.REASON_ADVANCEMENT, code, def.xp());
         return new AdvancementDtos.ClaimResult(code, def.xp(), buildState(userId, values, after));
     }
 

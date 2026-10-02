@@ -51,6 +51,8 @@ class AdvancementServiceTest {
     @Mock private DiscoveryBookService discoveryBookService;
     @Mock private UserProgressService userProgressService;
 
+    @Mock private CoinService coinService;
+
     @InjectMocks
     private AdvancementService service;
 

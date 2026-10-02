@@ -20,6 +20,7 @@ public class DiscoveryService {
 
     private final UserDiscoveryRepository userDiscoveryRepository;
     private final UserProgressService userProgressService;
+    private final CoinService coinService;
     private final UserRepository userRepository;
     private final com.pawspath.features.earth.repository.ProvinceRepository provinceRepository;
 
@@ -51,7 +52,9 @@ public class DiscoveryService {
         log.info("Recorded new discovery for user {} in province {} for interactable {}", userId, provinceId, interactableId);
 
         // Assume 50 XP per discovery as requested
-        return userProgressService.addXp(userId, 50);
+        ProgressResponseDTO progress = userProgressService.addXp(userId, 50);
+        coinService.earnForXp(userId, CoinService.REASON_DISCOVERY, provinceId + ":" + interactableId, 50);
+        return progress;
     }
 
     /**

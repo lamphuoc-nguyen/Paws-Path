@@ -34,6 +34,8 @@ class PassportServiceTest {
     @Mock private LandmarkRepository landmarkRepository;
     @Mock private UserProgressService userProgressService;
 
+    @Mock private CoinService coinService;
+
     @InjectMocks
     private PassportService passportService;
 
@@ -73,6 +75,7 @@ class PassportServiceTest {
         assertThat(result.stamp().countryIso2()).isEqualTo("VN");
         assertThat(result.stampCount()).isEqualTo(4L);
         assertThat(result.progress()).isEqualTo(progress);
+        verify(coinService).earnForXp(userId, CoinService.REASON_STAMP, landmarkId.toString(), PassportService.STAMP_XP);
     }
 
     @Test
@@ -88,6 +91,7 @@ class PassportServiceTest {
         assertThat(result.xpAwarded()).isZero();
         assertThat(result.stamp().stampedAt()).isEqualTo(firstVisit);
         verify(userProgressService, never()).addXp(any(), anyInt());
+        verify(coinService, never()).earnForXp(any(), any(), any(), anyInt());
     }
 
     @Test

@@ -75,6 +75,7 @@ public class DailyRewardService {
     private final UserDailyQuestRepository questRepository;
     private final UserDiscoveryRepository discoveryRepository;
     private final UserProgressService userProgressService;
+    private final CoinService coinService;
 
     public static LocalDate today() {
         return LocalDate.now(ZONE);
@@ -112,6 +113,7 @@ public class DailyRewardService {
         loginRepository.save(login);
 
         userProgressService.addXp(userId, reward);
+        coinService.earnForXp(userId, CoinService.REASON_LOGIN, today.toString(), reward);
         return buildState(userId, today, step.shieldsUsed());
     }
 
@@ -128,6 +130,7 @@ public class DailyRewardService {
             if (claimed < QUESTS.size()) throw AppException.badRequest("Claim all daily quests first");
             markClaimed(bonus);
             userProgressService.addXp(userId, bonus.getRewardXp());
+            coinService.earnForXp(userId, CoinService.REASON_QUEST, today + ":" + QUEST_BONUS, bonus.getRewardXp());
             UserDailyLogin login = loginRepository.findForUpdate(userId)
                     .orElseThrow(() -> AppException.notFound("Daily login state not found"));
             if (login.getShields() < MAX_SHIELDS) {
@@ -144,6 +147,7 @@ public class DailyRewardService {
         }
         markClaimed(quest);
         userProgressService.addXp(userId, quest.getRewardXp());
+        coinService.earnForXp(userId, CoinService.REASON_QUEST, today + ":" + code, quest.getRewardXp());
         return buildState(userId, today);
     }
 

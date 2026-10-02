@@ -24,6 +24,7 @@ public class WonderService {
 
     private final WonderRepository wonderRepository;
     private final UserProgressService userProgressService;
+    private final CoinService coinService;
 
     @Transactional(readOnly = true)
     public WonderDtos.Wonders list(UUID userId) {
@@ -39,6 +40,7 @@ public class WonderService {
         Wonder wonder = wonderRepository.findById(code).orElseThrow(() -> AppException.notFound("Unknown wonder: " + code));
         boolean isNew = wonderRepository.insertFind(userId, code) == 1;
         ProgressResponseDTO progress = isNew ? userProgressService.addXp(userId, FIND_XP) : userProgressService.getProgress(userId);
+        if (isNew) coinService.earnForXp(userId, CoinService.REASON_WONDER, code, FIND_XP);
         Instant foundAt = finds(userId).get(code);
         return new WonderDtos.DiscoverResult(isNew, isNew ? FIND_XP : 0, WonderDtos.Item.of(wonder, foundAt),
                 wonderRepository.countFinds(userId), progress);

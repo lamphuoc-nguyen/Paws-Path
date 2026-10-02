@@ -42,6 +42,8 @@ class MasteryServiceTest {
     @Mock private UserMasteryClaimRepository claimRepository;
     @Mock private UserProgressService userProgressService;
 
+    @Mock private CoinService coinService;
+
     @InjectMocks
     private MasteryService masteryService;
 

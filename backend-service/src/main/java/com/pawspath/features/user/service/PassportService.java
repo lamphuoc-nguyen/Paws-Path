@@ -24,6 +24,7 @@ public class PassportService {
     private final UserLandmarkStampRepository stampRepository;
     private final LandmarkRepository landmarkRepository;
     private final UserProgressService userProgressService;
+    private final CoinService coinService;
 
     @Transactional(readOnly = true)
     public PassportDtos.Passport getPassport(UUID userId) {
@@ -42,6 +43,7 @@ public class PassportService {
         ProgressResponseDTO progress = isNew
                 ? userProgressService.addXp(userId, STAMP_XP)
                 : userProgressService.getProgress(userId);
+        if (isNew) coinService.earnForXp(userId, CoinService.REASON_STAMP, landmarkId.toString(), STAMP_XP);
 
         var row = stampRepository.findByUserIdAndLandmarkId(userId, landmarkId)
                 .orElseThrow(() -> new IllegalStateException("Stamp missing right after insert"));
