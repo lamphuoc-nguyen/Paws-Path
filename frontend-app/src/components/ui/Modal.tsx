@@ -94,14 +94,12 @@ export default function Modal({ open, title, onClose, children, footer, size = "
                     <div className="mb-1 flex min-h-[44px] items-center px-3" style={skinStyle("header")}>
                         <h2
                             id={titleId}
-                            className="truncate pr-10 text-base font-extrabold uppercase tracking-wide text-white [text-shadow:0_1px_0_rgba(0,0,0,0.35)]"
+                            className="truncate pr-10 text-base font-extrabold uppercase tracking-wide text-[#0b2545]"
                         >
                             {title}
                         </h2>
                     </div>
-                    <GameIconButton label={t("close")} color="red" size={40} onClick={onClose} className="absolute -right-3 -top-3">
-                        <X strokeWidth={3.5} />
-                    </GameIconButton>
+                    <GameIconButton label={t("close")} sprite="close" size={44} onClick={onClose} className="absolute -right-3 -top-3" />
                     <div className="overflow-y-auto px-3 py-3">{children}</div>
                     {footer && (
                         <div className="flex flex-col-reverse gap-2 px-3 pb-2 pt-1 sm:flex-row sm:justify-end">{footer}</div>

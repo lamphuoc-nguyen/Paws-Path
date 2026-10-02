@@ -1,7 +1,9 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 import { playUiSound } from "../../../utils/uiSound";
-import { roundButtonSrc } from "./uiSkin";
+import { gameIconSrc } from "./gameIcons";
+import type { GameIconName } from "./gameIcons";
+import { ON_COLOR, roundButtonSrc } from "./uiSkin";
 import type { GameColor } from "./uiSkin";
 
 type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "color"> & {
@@ -9,7 +11,10 @@ type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "color"> & {
     label: string;
     color?: GameColor;
     size?: number;
-    children: ReactNode;
+    /** Icon content on a round pack button. Omit when using `sprite`. */
+    children?: ReactNode;
+    /** Use a self-contained game icon (e.g. "close", "arrowLeft") as the whole button. */
+    sprite?: GameIconName;
     sound?: boolean;
 };
 
@@ -19,6 +24,7 @@ export default function GameIconButton({
     color = "blue",
     size = 44,
     children,
+    sprite,
     sound = true,
     className = "",
     onClick,
@@ -27,6 +33,27 @@ export default function GameIconButton({
     ...rest
 }: Props) {
     const c: GameColor = disabled ? "grey" : color;
+
+    if (sprite) {
+        return (
+            <button
+                type={type}
+                aria-label={label}
+                title={label}
+                disabled={disabled}
+                onClick={(e) => {
+                    if (sound) playUiSound("tap");
+                    onClick?.(e);
+                }}
+                className={`inline-flex shrink-0 items-center justify-center rounded-full transition-[transform,filter] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0b2545]/80 focus-visible:ring-offset-2 focus-visible:ring-offset-white enabled:hover:scale-105 enabled:active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 disabled:grayscale ${className}`}
+                style={{ width: size, height: size }}
+                {...rest}
+            >
+                <img src={gameIconSrc(sprite, size)} alt="" aria-hidden="true" draggable={false} className="h-full w-full object-contain" />
+            </button>
+        );
+    }
+
     return (
         <button
             type={type}
@@ -37,13 +64,13 @@ export default function GameIconButton({
                 if (sound) playUiSound("tap");
                 onClick?.(e);
             }}
-            className={`inline-flex shrink-0 items-center justify-center rounded-full transition-[transform,filter] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300/70 enabled:hover:brightness-105 enabled:active:translate-y-0.5 disabled:cursor-not-allowed ${className}`}
+            className={`inline-flex shrink-0 items-center justify-center rounded-full transition-[transform,filter] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0b2545]/80 focus-visible:ring-offset-2 focus-visible:ring-offset-white enabled:hover:brightness-105 enabled:active:translate-y-0.5 disabled:cursor-not-allowed ${className}`}
             style={{
                 width: size,
                 height: size,
                 backgroundImage: `url("${roundButtonSrc(c)}")`,
                 backgroundSize: "100% 100%",
-                color: c === "yellow" || c === "grey" || c === "green" ? "#2b2f45" : "#ffffff",
+                color: ON_COLOR[c],
             }}
             {...rest}
         >

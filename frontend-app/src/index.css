@@ -86,3 +86,14 @@
   position: absolute;
   top: 0;
 }
+
+/* Game map crosshair cursor (Cozy UI Pack, /public/icon-assets). Map code can still set
+   "pointer" inline on hover over interactive features; that takes precedence. */
+.game-map .maplibregl-canvas-container.maplibregl-interactive,
+.game-map .maplibregl-canvas-container.maplibregl-interactive canvas {
+  cursor: url("/icon-assets/Cursors/Cursors_Crosshairs/Cursors_32px/Cursor2_32px.png") 4 2, auto;
+}
+.game-map .maplibregl-canvas-container.maplibregl-interactive:active,
+.game-map .maplibregl-canvas-container.maplibregl-interactive:active canvas {
+  cursor: url("/icon-assets/Cursors/Cursors_Crosshairs/Cursors_32px/Cursor2Clicked_32px.png") 4 2, auto;
+}

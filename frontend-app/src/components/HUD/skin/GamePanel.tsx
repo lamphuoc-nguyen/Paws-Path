@@ -35,10 +35,7 @@ export default function GamePanel({
                     className="-mx-0.5 -mt-0.5 mb-2 flex min-h-[40px] items-center justify-between gap-2 px-2"
                     style={{ color: ON_COLOR[headerColor] }}
                 >
-                    <div
-                        className="min-w-0 truncate text-sm font-extrabold uppercase tracking-wide"
-                        style={{ textShadow: headerColor === "blue" || headerColor === "red" ? "0 1px 0 rgba(0,0,0,0.3)" : undefined }}
-                    >
+                    <div className="min-w-0 truncate text-sm font-extrabold uppercase tracking-wide">
                         {title}
                     </div>
                     {headerExtra}

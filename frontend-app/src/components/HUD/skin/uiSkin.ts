@@ -67,10 +67,13 @@ export function roundButtonSrc(color: GameColor, style: "depth_gloss" | "depth_f
     return `${PACK}/${FOLDER[color]}/Double/button_round_${style}.png`;
 }
 
-/** Text colour that stays readable on each button colour (dark on light fills). */
+/**
+ * Text colour on each pack colour, measured against the sprites (WCAG AA >= 4.5:1 on both halves
+ * of the gloss). White fails on every pack colour (blue 3.0:1, red 4.2:1), so all use dark text.
+ */
 export const ON_COLOR: Record<GameColor, string> = {
-    blue: "#ffffff",
-    red: "#ffffff",
+    blue: "#0b2545",
+    red: "#1a0308",
     green: "#0b3d22",
     yellow: "#4a2c00",
     grey: "#2b2f45",
@@ -81,8 +84,9 @@ export const UI_SPRITES = {
     levelBadge: `${PACK}/Yellow/Double/button_round_depth_gloss.png`,
     star: `${PACK}/Yellow/Double/star.png`,
     starOutline: `${PACK}/Grey/Double/star_outline_depth.png`,
-    checkGreen: `${PACK}/Green/Double/check_square_color_checkmark.png`,
-    checkEmpty: `${PACK}/Grey/Double/check_square_grey.png`,
+    /** Done/claimed/discovered — Cozy UI Pack checkbox (see gameIcons.ts). */
+    checkGreen: "/icon-assets/Checkboxes/Checkbox2_checked.png",
+    checkEmpty: "/icon-assets/Checkboxes/Checkbox2_unchecked.png",
     divider: `${PACK}/Extra/Double/divider.png`,
     playLight: `${PACK}/Extra/Double/icon_play_light.png`,
 };
