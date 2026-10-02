@@ -6,6 +6,13 @@ export default {
   ],
   theme: {
     extend: {
+      colors: {
+        ink: { DEFAULT: '#090F43', 900: '#000843', 800: '#1A1A4E' },
+        brand: { DEFAULT: '#002DAC', 600: '#0037B8', 500: '#0056FF', 400: '#3EA7FE' },
+        accent: { DEFAULT: '#C2FE47', pink: '#FB50DA' },
+        surface: { DEFAULT: '#F4F6FF', alt: '#F1F2FA' },
+        muted: '#5B6280',
+      },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
       },

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import { ToastProvider } from "./components/ui/Toast";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 
 // Public pages
@@ -27,6 +28,7 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <ToastProvider>
         <Suspense fallback={<div role="status" className="flex min-h-screen items-center justify-center text-lg font-semibold text-[#002DAC]">Loading…</div>}>
         <Routes>
           <Route path="/" element={<Landing />} />
@@ -71,6 +73,7 @@ function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </Suspense>
+      </ToastProvider>
       </AuthProvider>
     </BrowserRouter>
   );
