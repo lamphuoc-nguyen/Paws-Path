@@ -1,71 +1,169 @@
 import { useState, useEffect, useMemo, memo } from 'react';
+import type { MouseEvent as ReactMouseEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ArrowDown, Loader2 } from 'lucide-react';
+import GameIcon from './HUD/skin/GameIcon';
+
 import { useProvinceGeoData } from '../hooks/useProvinceGeoData';
+import SkinFrame from './HUD/skin/SkinFrame';
+import GameButton from './HUD/skin/GameButton';
+import GameIconButton from './HUD/skin/GameIconButton';
+import GamePanel, { GameWell } from './HUD/skin/GamePanel';
+import { buttonPiece, ON_COLOR, UI_SPRITES } from './HUD/skin/uiSkin';
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+type GeoKind = 'FLORA' | 'FAUNA' | 'MINERAL' | 'LAYER';
+type LayerKey = 'topsoil' | 'subsoil' | 'parent' | 'bedrock';
+
+/** Anything the player can inspect: backend species/minerals, or one of the static soil layers. */
+interface GeoItem {
+  id?: string;
+  species: {
+    name: string;
+    description?: string;
+    type?: GeoKind;
+    iconUrl?: string;
+  };
+  regionalDescription?: string;
+  /** Static soil layers only: translation key for the display name/description. */
+  layerKey?: LayerKey;
+}
+
+type ItemClickHandler = (item: GeoItem, e: ReactMouseEvent<HTMLElement>) => void;
+
+const XP_PER_DISCOVERY = 15;
+
+/**
+ * Soil layers over the stratification artwork. `id` is the discovery id sent to onInteract,
+ * so it stays the original (English) name regardless of UI language.
+ */
+const LAYERS: ReadonlyArray<{ key: LayerKey; id: string; top: string; height: string }> = [
+  { key: 'topsoil', id: 'Topsoil Horizon (A)', top: '15%', height: '15%' },
+  { key: 'subsoil', id: 'Subsoil Horizon (B)', top: '30%', height: '25%' },
+  { key: 'parent', id: 'Parent Material (C)', top: '55%', height: '30%' },
+  { key: 'bedrock', id: 'Bedrock (R)', top: '85%', height: '15%' },
+];
+
+const FALLBACK_ICON: Record<GeoKind, string> = { FLORA: '🌿', FAUNA: '🐄', MINERAL: '💎', LAYER: '🪨' };
+
+const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300/80';
+
+function itemKey(item: GeoItem): string | undefined {
+  return item.id || item.species?.name;
+}
+
+/** Deterministic Fisher-Yates shuffle (Park-Miller PRNG) so render stays pure. */
+function seededShuffle<T>(list: readonly T[], seed: number): T[] {
+  const out = [...list];
+  let s = Math.floor(seed * 2147483646) + 1;
+  const rand = () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/** Where to show the XP popup: the pointer, or the element's centre for keyboard clicks. */
+function popupPoint(e: ReactMouseEvent<HTMLElement>): { x: number; y: number } {
+  if (e.detail === 0 || (e.clientX === 0 && e.clientY === 0)) {
+    const r = e.currentTarget.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+  return { x: e.clientX, y: e.clientY };
+}
+
+// ─── Small pieces ─────────────────────────────────────────────────────────────
+
+/** Hover/focus name tag in a white pack field. Decorative: the button carries the accessible name. */
+function NameTag({ name, offset = '-top-10' }: { name: string; offset?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`pointer-events-none absolute ${offset} left-1/2 z-40 -translate-x-1/2 whitespace-nowrap opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100`}
+    >
+      <SkinFrame skin="field" as="span" className="block px-2 py-0.5 text-xs font-bold text-[#2b2f45]">
+        {name}
+      </SkinFrame>
+    </span>
+  );
+}
+
+function DiscoveredBadge({ size = 24 }: { size?: number }) {
+  return (
+    <img
+      src={UI_SPRITES.checkGreen}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      className="absolute -right-2 -top-2 z-10 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]"
+      style={{ width: size, height: size }}
+    />
+  );
+}
 
 // ─── Surface Life Overlay (Flora + Fauna) ──────────────────────────────────────
 
 interface SurfaceLifeOverlayProps {
-  lifeList: any[];
+  lifeList: GeoItem[];
   discoveredItems: Set<string>;
-  onLifeClick: (item: any, e: React.MouseEvent) => void;
+  onLifeClick: ItemClickHandler;
 }
 
 const SurfaceLifeOverlay = memo(function SurfaceLifeOverlay({ lifeList, discoveredItems, onLifeClick }: SurfaceLifeOverlayProps) {
+  const { t } = useTranslation('geology');
   if (!lifeList || lifeList.length === 0) return null;
 
   return (
-    <div className="w-full flex items-end justify-around px-4 sm:px-12 pointer-events-none z-30">
-      {lifeList.map((item: any, i: number) => {
-        const isDiscovered = discoveredItems.has(item.id || item.species?.name);
+    <div className="pointer-events-none z-30 flex w-full items-end justify-around px-4 sm:px-12">
+      {lifeList.map((item, i) => {
+        const isDiscovered = discoveredItems.has(itemKey(item) ?? '');
         const isFlora = item.species.type === 'FLORA';
 
         return (
-          <div
+          <button
+            type="button"
             key={item.id || i}
-            className="relative group cursor-pointer pointer-events-auto translate-y-2 sm:translate-y-4 flex flex-col items-center justify-end h-full hover:scale-110 transition-transform"
+            aria-label={t('itemLabel', { name: item.species.name, status: isDiscovered ? t('discovered') : t('notDiscovered') })}
+            className={`group pointer-events-auto relative flex h-full min-h-[44px] min-w-[44px] translate-y-2 cursor-pointer flex-col items-center justify-end rounded-xl transition-transform hover:scale-110 sm:translate-y-4 ${FOCUS_RING}`}
             style={{
               // Only apply the floating animation to plants. Animals stay grounded.
-              animation: isFlora ? `geo-float ${3 + (i % 2)}s ease-in-out infinite ${i * 0.2}s` : 'none'
+              animation: isFlora ? `geo-float ${3 + (i % 2)}s ease-in-out infinite ${i * 0.2}s` : 'none',
             }}
             onClick={(e) => {
               e.stopPropagation();
               onLifeClick(item, e);
             }}
           >
-            {/* Hover Name Tag */}
-            <div className="absolute -top-10 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
-              <div className="bg-slate-900/90 text-emerald-400 text-xs font-bold px-3 py-1.5 rounded-md border border-emerald-500/30 backdrop-blur-sm shadow-lg">
-                {item.species.name}
-              </div>
-            </div>
+            <NameTag name={item.species.name} />
 
-            {/* Ecosystem Image */}
-            <div className="relative">
+            <span className="relative block">
               {item.species.iconUrl ? (
                 <img
                   src={item.species.iconUrl}
-                  alt={item.species.name}
+                  alt=""
                   className={`
-                    object-contain filter transition-transform duration-200 
+                    object-contain filter transition-transform duration-200
                     ${isDiscovered ? 'drop-shadow-[0_0_8px_rgba(52,211,153,0.8)]' : 'drop-shadow-lg group-hover:drop-shadow-[0_0_12px_rgba(134,239,172,0.8)]'}
-                    ${isFlora
-                      ? 'w-40 h-40 md:w-56 md:h-56' 
-                      : 'w-12 h-12 md:w-16 md:h-16 mb-2' 
-                    }
+                    ${isFlora ? 'h-40 w-40 md:h-56 md:w-56' : 'mb-2 h-12 w-12 md:h-16 md:w-16'}
                   `}
                   draggable={false}
                 />
               ) : (
-                <span className={`${isFlora ? 'text-5xl md:text-7xl' : 'text-3xl md:text-4xl'} filter ${isDiscovered ? 'drop-shadow-[0_0_8px_rgba(52,211,153,0.8)]' : 'drop-shadow-md'}`}>
-                  {isFlora ? '🌿' : '🐄'}
+                <span
+                  aria-hidden="true"
+                  className={`${isFlora ? 'text-5xl md:text-7xl' : 'text-3xl md:text-4xl'} filter ${isDiscovered ? 'drop-shadow-[0_0_8px_rgba(52,211,153,0.8)]' : 'drop-shadow-md'}`}
+                >
+                  {isFlora ? FALLBACK_ICON.FLORA : FALLBACK_ICON.FAUNA}
                 </span>
               )}
-              {isDiscovered && (
-                <div className="absolute -top-2 -right-2 bg-emerald-500 rounded-full w-6 h-6 flex items-center justify-center text-white text-[10px] font-bold border-2 border-slate-900 z-10 shadow-[0_0_8px_rgba(52,211,153,0.8)]">
-                  ✓
-                </div>
-              )}
-            </div>
-          </div>
+              {isDiscovered && <DiscoveredBadge />}
+            </span>
+          </button>
         );
       })}
     </div>
@@ -75,15 +173,16 @@ const SurfaceLifeOverlay = memo(function SurfaceLifeOverlay({ lifeList, discover
 // ─── Ore Ground Overlay ───────────────────────────────────────────────────────
 
 interface OreGroundOverlayProps {
-  minerals: any[];
+  minerals: GeoItem[];
   discoveredItems: Set<string>;
-  onOreClick: (ore: any, e: React.MouseEvent) => void;
+  onOreClick: ItemClickHandler;
 }
 
 const OreGroundOverlay = memo(function OreGroundOverlay({ minerals, discoveredItems, onOreClick }: OreGroundOverlayProps) {
+  const { t } = useTranslation('geology');
   const positions = useMemo(() => {
     return minerals.map((item) => {
-      const seed = (item.id || '').split('').reduce((acc: number, c: string) => acc + c.charCodeAt(0), 0);
+      const seed = (item.id || '').split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
       const rand = (offset: number) => {
         const x = Math.sin(seed + offset) * 10000;
         return x - Math.floor(x);
@@ -100,15 +199,17 @@ const OreGroundOverlay = memo(function OreGroundOverlay({ minerals, discoveredIt
   if (!minerals || minerals.length === 0) return null;
 
   return (
-    <div className="absolute inset-0 pointer-events-none z-20">
-      {minerals.map((item: any, i: number) => {
+    <div className="pointer-events-none absolute inset-0 z-20">
+      {minerals.map((item, i) => {
         const pos = positions[i];
-        const isDiscovered = discoveredItems.has(item.id || item.species?.name);
+        const isDiscovered = discoveredItems.has(itemKey(item) ?? '');
 
         return (
-          <div
+          <button
+            type="button"
             key={item.id || i}
-            className="absolute group cursor-pointer pointer-events-auto hover:scale-110 transition-transform"
+            aria-label={t('itemLabel', { name: item.species.name, status: isDiscovered ? t('discovered') : t('notDiscovered') })}
+            className={`group pointer-events-auto absolute flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl transition-transform hover:scale-110 ${FOCUS_RING}`}
             style={{
               top: `${pos.top}%`,
               left: `${pos.left}%`,
@@ -119,31 +220,28 @@ const OreGroundOverlay = memo(function OreGroundOverlay({ minerals, discoveredIt
               onOreClick(item, e);
             }}
           >
-            <div className="absolute -top-9 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-40">
-              <div className="bg-slate-900/90 text-amber-400 text-xs font-bold px-3 py-1.5 rounded-md border border-amber-500/30 backdrop-blur-sm shadow-lg">
-                {item.species.name}
-              </div>
-            </div>
+            <NameTag name={item.species.name} offset="-top-9" />
 
-            <div className="relative">
+            <span className="relative block">
               {item.species.iconUrl ? (
                 <img
                   src={item.species.iconUrl}
-                  alt={item.species.name}
+                  alt=""
                   style={{ width: pos.size, height: pos.size }}
                   className={`object-contain filter transition-transform duration-200 ${isDiscovered ? 'drop-shadow-[0_0_8px_rgba(52,211,153,0.8)]' : 'drop-shadow-lg group-hover:drop-shadow-[0_0_12px_rgba(251,191,36,0.7)]'}`}
                   draggable={false}
                 />
               ) : (
-                <span className={`text-3xl filter transition-transform duration-200 ${isDiscovered ? 'drop-shadow-[0_0_8px_rgba(52,211,153,0.8)]' : 'drop-shadow-md'}`}>💎</span>
+                <span
+                  aria-hidden="true"
+                  className={`text-3xl filter transition-transform duration-200 ${isDiscovered ? 'drop-shadow-[0_0_8px_rgba(52,211,153,0.8)]' : 'drop-shadow-md'}`}
+                >
+                  {FALLBACK_ICON.MINERAL}
+                </span>
               )}
-              {isDiscovered && (
-                <div className="absolute -top-2 -right-2 bg-emerald-500 rounded-full w-5 h-5 flex items-center justify-center text-white text-[9px] font-bold border-2 border-slate-900 z-10 shadow-[0_0_8px_rgba(52,211,153,0.8)]">
-                  ✓
-                </div>
-              )}
-            </div>
-          </div>
+              {isDiscovered && <DiscoveredBadge size={20} />}
+            </span>
+          </button>
         );
       })}
     </div>
@@ -167,31 +265,35 @@ export default function GeologicalStratification({
   onBack,
   onInteract,
 }: GeologicalStratificationProps) {
+  const { t } = useTranslation('geology');
   const { data, loading } = useProvinceGeoData(provinceSlug);
 
-  const [selectedCrop, setSelectedCrop] = useState<any | null>(null);
+  const [selectedCrop, setSelectedCrop] = useState<GeoItem | null>(null);
   const [discoveredItems, setDiscoveredItems] = useState<Set<string>>(new Set());
-
   const [xpPopups, setXpPopups] = useState<Array<{ id: number; x: number; y: number }>>([]);
+  // One random seed per mount keeps the surface-life order shuffled but render pure.
+  const [shuffleSeed] = useState(() => Math.random());
 
-  const handleItemClick = async (item: any, e?: React.MouseEvent) => {
+  const handleItemClick = async (item: GeoItem, e?: ReactMouseEvent<HTMLElement>) => {
     setSelectedCrop(item);
-    const itemId = item.id || item.species?.name;
+    // Read the position now: currentTarget is cleared once the event finishes dispatching.
+    const point = e ? popupPoint(e) : null;
+    const itemId = itemKey(item);
     if (itemId && !discoveredItems.has(itemId)) {
       setDiscoveredItems(prev => new Set(prev).add(itemId));
-      
+
       if (onInteract) {
         try {
           await onInteract(itemId);
-          
-          if (e) {
-            const newPopup = { id: Date.now(), x: e.clientX, y: e.clientY };
+
+          if (point) {
+            const newPopup = { id: Date.now(), x: point.x, y: point.y };
             setXpPopups(prev => [...prev, newPopup]);
             setTimeout(() => {
               setXpPopups(prev => prev.filter(p => p.id !== newPopup.id));
             }, 1500);
           }
-        } catch (error) {
+        } catch {
           // Rollback if the API call failed
           setDiscoveredItems(prev => {
             const next = new Set(prev);
@@ -203,11 +305,14 @@ export default function GeologicalStratification({
     }
   };
 
-  const surfaceFlora = useMemo(() => data?.species?.filter((s: any) => s.species.type === 'FLORA') || [], [data?.species]);
-  const surfaceFauna = useMemo(() => data?.species?.filter((s: any) => s.species.type === 'FAUNA') || [], [data?.species]);
-  const surfaceLife = useMemo(() => [...surfaceFlora, ...surfaceFauna].sort(() => Math.random() - 0.5), [surfaceFlora, surfaceFauna]);
-
-  const groundMinerals = useMemo(() => data?.species?.filter((s: any) => s.species.type === 'MINERAL') || [], [data?.species]);
+  const species: GeoItem[] = useMemo(() => data?.species ?? [], [data?.species]);
+  const surfaceFlora = useMemo(() => species.filter((s) => s.species.type === 'FLORA'), [species]);
+  const surfaceFauna = useMemo(() => species.filter((s) => s.species.type === 'FAUNA'), [species]);
+  const surfaceLife = useMemo(
+    () => seededShuffle([...surfaceFlora, ...surfaceFauna], shuffleSeed),
+    [surfaceFlora, surfaceFauna, shuffleSeed]
+  );
+  const groundMinerals = useMemo(() => species.filter((s) => s.species.type === 'MINERAL'), [species]);
 
   // Dismiss modal on Escape
   useEffect(() => {
@@ -220,10 +325,25 @@ export default function GeologicalStratification({
     return () => window.removeEventListener('keydown', handler);
   }, []);
 
+  const selectedKind: GeoKind | undefined = selectedCrop?.species.type;
+  const selectedName = selectedCrop
+    ? selectedCrop.layerKey
+      ? t(`layers.${selectedCrop.layerKey}.name`)
+      : selectedCrop.species.name
+    : '';
+  const selectedDescription = selectedCrop
+    ? selectedCrop.layerKey
+      ? t(`layers.${selectedCrop.layerKey}.description`)
+      : selectedCrop.regionalDescription ||
+        selectedCrop.species.description ||
+        t('fallbackDescription', { kind: t(`fallbackKind.${selectedKind ?? 'unknown'}`) })
+    : '';
+  const selectedDiscovered = selectedCrop ? discoveredItems.has(itemKey(selectedCrop) ?? '') : false;
+
   return (
     <div
       id="geological-stratification"
-      className="absolute inset-0 z-20 flex flex-col overflow-y-auto"
+      className="absolute inset-0 z-20 flex flex-col overflow-y-auto overflow-x-hidden"
       style={{ animation: 'gs-fade-in 0.4s ease both' }}
     >
       <style>{`
@@ -246,71 +366,67 @@ export default function GeologicalStratification({
         #geological-stratification::-webkit-scrollbar-thumb { background: rgba(134,239,172,0.25); border-radius: 3px; }
       `}</style>
 
-      {/* ── XP Popups ── */}
+      {/* ── XP Popups ── (Inter, not the pixel font: "XP" must stay legible) */}
       {xpPopups.map((popup) => (
         <div
           key={popup.id}
-          className="fixed pointer-events-none z-[100] text-amber-400 font-black text-2xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
+          className="pointer-events-none fixed z-[100] whitespace-nowrap text-2xl font-black text-[#ffd84d]"
           style={{
             left: popup.x,
             top: popup.y,
             transform: 'translate(-50%, -100%)',
             animation: 'phud-xp-float 1.5s ease-out forwards',
+            textShadow: '0 2px 0 #4a2c00, 0 0 6px rgba(0,0,0,0.8)',
           }}
         >
-          +15 XP
+          {t('xpGain', { xp: XP_PER_DISCOVERY })}
         </div>
       ))}
 
       {/* ── Sticky Top HUD ── */}
       <div
-        className="sticky top-0 shrink-0 flex items-center justify-between px-5 py-3 gap-4 z-30"
+        className="sticky top-0 z-30 flex shrink-0 items-center gap-2 px-3 py-2 sm:gap-3 sm:px-5"
         style={{
-          background: 'rgba(8,12,20,0.92)',
-          borderBottom: '1px solid rgba(255,255,255,0.07)',
-          backdropFilter: 'blur(12px)',
+          background: 'linear-gradient(to bottom, rgba(8,12,20,0.88), rgba(8,12,20,0.6))',
+          backdropFilter: 'blur(8px)',
         }}
       >
-        {/* Back button */}
-        <button
+        <GameButton
           id="btn-back-from-stratigraphy"
+          color="yellow"
           onClick={onBack}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-sm transition-all duration-200 hover:scale-105 active:scale-95 group"
-          style={{
-            background: 'rgba(255,255,255,0.06)',
-            border: '1px solid rgba(255,255,255,0.12)',
-            color: 'rgba(203,213,225,0.85)',
-          }}
+          aria-label={t('backLabel')}
+          icon={<GameIcon name="arrowLeft" size={22} />}
+          className="min-w-[48px] shrink-0"
         >
-          <span className="transition-transform duration-200 group-hover:-translate-x-0.5">←</span>
-          Province Details
-        </button>
+          <span className="hidden sm:inline">{t('back')}</span>
+        </GameButton>
 
-        {/* Center badge */}
-        <div className="flex items-center gap-2.5 px-4 py-2 rounded-full" style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.10)' }}>
-          <span className="text-xl">{countryFlag}</span>
-          <span className="text-white font-bold text-sm tracking-wide">{provinceName}</span>
-          <div className="h-4 w-px mx-1" style={{ background: 'rgba(255,255,255,0.15)' }} />
-          <span className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: 'rgba(134,239,172,0.8)' }}>
-            Geological Cross-Section
-          </span>
-        </div>
+        <SkinFrame
+          skin="header"
+          className="mx-auto flex min-h-[48px] min-w-0 max-w-xl flex-1 items-center gap-2 px-2"
+          style={{ color: ON_COLOR.blue }}
+        >
+          <span className="shrink-0 text-xl leading-none">{countryFlag}</span>
+          <div className="min-w-0 leading-tight">
+            <h2 className="truncate text-sm font-extrabold tracking-wide">{provinceName}</h2>
+            <p className="truncate text-[11px] font-semibold">{t('crossSection')}</p>
+          </div>
+        </SkinFrame>
 
-        {/* Depth ruler legend */}
-        <div className="flex items-center gap-2">
-          <div className="w-px h-5" style={{ background: 'linear-gradient(to bottom, rgba(134,239,172,0.6), rgba(148,163,184,0.3))' }} />
-          <span className="text-[10px] font-medium uppercase tracking-wider" style={{ color: 'rgba(148,163,184,0.6)' }}>
-            Surface → Deep
-          </span>
-        </div>
+        <GameWell className="hidden shrink-0 items-center gap-1 px-2 py-1 text-xs font-bold sm:flex">
+          <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+          {t('depthLegend')}
+        </GameWell>
       </div>
 
       {/* ── Scrollable Cross-Section Content ── */}
-      <div className="flex-1 w-full overflow-y-auto bg-[#0a1628] custom-scrollbar">
+      <div className="custom-scrollbar w-full flex-1 overflow-y-auto overflow-x-hidden bg-[#0a1628]">
 
         {/* 1. Sky & Crops (The space above the ground) */}
         <div
-          className="w-full h-[420px] relative flex items-end justify-center pb-2 bg-[length:100%_100%] bg-bottom bg-no-repeat" style={{
+          className="relative flex h-[420px] w-full items-end justify-center bg-[length:100%_100%] bg-bottom bg-no-repeat pb-2"
+          style={{
             backgroundImage: 'url("/images/geology/background.png")',
             imageRendering: 'pixelated', // Keeps pixel art crisp on large screens
             zIndex: 10,
@@ -323,120 +439,122 @@ export default function GeologicalStratification({
         {/* 2. The Seamless Soil Image with Hitboxes */}
         <div className="relative w-full" style={{ zIndex: 0, marginTop: '-6%' }}>
 
-          {/* The Single Master Image */}
+          {/* The Single Master Image (decorative: each layer below is its own labelled button) */}
           <img
             src="/images/geology/stratification.webp"
-            alt="Geological Layers"
-            className="w-full h-auto block"
+            alt=""
+            className="block h-auto w-full"
             draggable={false}
           />
 
           {/* ── Ore deposits scattered across Parent Material + Bedrock ── */}
           <OreGroundOverlay minerals={groundMinerals} discoveredItems={discoveredItems} onOreClick={handleItemClick} />
 
-          {/* ── The Invisible Hitbox Overlays ── */}
-
-          {/* Topsoil */}
-          <div
-            className="absolute top-[15%] left-0 w-full h-[15%] z-10 cursor-pointer hover:bg-white/10 transition-colors"
-            onClick={(e) => handleItemClick({
-              species: { name: 'Topsoil Horizon (A)', description: 'Dark, nutrient-rich earth mixed with minerals and organic matter. Prime zone for roots.' }
-            }, e)}
-          />
-
-          {/* Subsoil */}
-          <div
-            className="absolute top-[30%] left-0 w-full h-[25%] z-10 cursor-pointer hover:bg-white/10 transition-colors"
-            onClick={(e) => handleItemClick({
-              species: { name: 'Subsoil Horizon (B)', description: 'Denser layer where leached minerals like iron and clay accumulate.' }
-            }, e)}
-          />
-
-          {/* Parent Material */}
-          <div
-            className="absolute top-[55%] left-0 w-full h-[30%] z-10 cursor-pointer hover:bg-white/10 transition-colors"
-            onClick={(e) => handleItemClick({
-              species: { name: 'Parent Material (C)', description: 'Partially weathered rock chunks lying right above the solid bedrock.' }
-            }, e)}
-          />
-
-          {/* Bedrock */}
-          <div
-            className="absolute top-[85%] left-0 w-full h-[15%] z-10 cursor-pointer hover:bg-white/10 transition-colors"
-            onClick={(e) => handleItemClick({
-              species: { name: 'Bedrock (R)', description: 'Solid, unweathered rock at the base of the geological profile.' }
-            }, e)}
-          />
-
+          {/* ── Layer hitboxes, each tagged with a small pack label ── */}
+          <div role="group" aria-label={t('layersLabel')}>
+            {LAYERS.map((layer) => {
+              const isDiscovered = discoveredItems.has(layer.id);
+              const name = t(`layers.${layer.key}.name`);
+              return (
+                <button
+                  type="button"
+                  key={layer.key}
+                  aria-label={t('itemLabel', { name, status: isDiscovered ? t('discovered') : t('notDiscovered') })}
+                  className="absolute left-0 z-10 w-full cursor-pointer transition-colors hover:bg-white/10 focus-visible:bg-white/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-sky-300/80"
+                  style={{ top: layer.top, height: layer.height }}
+                  onClick={(e) => handleItemClick({ species: { name: layer.id, type: 'LAYER' }, layerKey: layer.key }, e)}
+                >
+                  <SkinFrame
+                    skin="field"
+                    as="span"
+                    aria-hidden="true"
+                    className="absolute left-2 top-1/2 flex max-w-[70%] -translate-y-1/2 items-center gap-1 px-1.5 py-0.5 text-[11px] font-bold text-[#2b2f45] opacity-90 sm:text-xs"
+                  >
+                    <img
+                      src={isDiscovered ? UI_SPRITES.checkGreen : UI_SPRITES.checkEmpty}
+                      alt=""
+                      className="h-4 w-4 shrink-0"
+                      draggable={false}
+                    />
+                    <span className="truncate">{name}</span>
+                  </SkinFrame>
+                </button>
+              );
+            })}
+          </div>
         </div>
-
       </div>
 
       {/* ── Loading Overlay — fixed so it covers the viewport at any scroll pos ── */}
       {loading && (
-        <div className="fixed inset-0 flex items-center justify-center z-40" style={{ background: 'rgba(8,12,20,0.7)', backdropFilter: 'blur(4px)' }}>
-          <div className="flex flex-col items-center gap-4">
-            <div className="w-12 h-12 rounded-full border-4 border-emerald-500/30 border-t-emerald-400 animate-spin" />
-            <p className="text-sm font-semibold text-emerald-400 animate-pulse">
-              Reading geological data…
-            </p>
-          </div>
+        <div className="fixed inset-0 z-40 flex items-center justify-center p-4" style={{ background: 'rgba(8,12,20,0.7)', backdropFilter: 'blur(4px)' }}>
+          <GamePanel as="div" role="status" aria-live="polite" className="max-w-xs" bodyClassName="flex items-center gap-3 px-3 py-2">
+            <Loader2 className="h-6 w-6 shrink-0 animate-spin text-[#2b6cb0]" aria-hidden="true" />
+            <p className="text-sm font-bold">{t('loading')}</p>
+          </GamePanel>
         </div>
       )}
 
-      {/* ── Crop Detail Modal — fixed so it covers the viewport at any scroll pos ── */}
+      {/* ── Item Detail Modal — fixed so it covers the viewport at any scroll pos ── */}
       {selectedCrop && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
           onClick={() => setSelectedCrop(null)}
         >
-          <div
-            className="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6 max-w-sm w-full mx-4 shadow-2xl transform transition-all"
-            onClick={(e) => e.stopPropagation()}
+          <GamePanel
+            as="div"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="geo-item-title"
+            title={t(`kind.${selectedKind ?? 'unknown'}`)}
+            headerColor={selectedKind === 'MINERAL' || selectedKind === 'LAYER' ? 'yellow' : 'green'}
+            headerExtra={
+              <GameIconButton label={t('close')} sprite="close" size={44} autoFocus onClick={() => setSelectedCrop(null)} />
+            }
+            className="w-full max-w-sm"
+            bodyClassName="flex flex-col gap-3"
+            onClick={(e: ReactMouseEvent) => e.stopPropagation()}
           >
-            <div className="flex justify-between items-start mb-4">
-              <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-xl bg-slate-800/50 border border-emerald-500/20 flex items-center justify-center p-2 shrink-0">
-                  {selectedCrop.species.iconUrl ? (
-                    <img
-                      src={selectedCrop.species.iconUrl}
-                      alt={selectedCrop.species.name}
-                      className="w-full h-full object-contain filter drop-shadow-md"
-                    />
-                  ) : (
-                    <span className="text-4xl">{selectedCrop.species.type === 'FAUNA' ? '🐄' : '🌿'}</span>
-                  )}
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold text-white mb-1">{selectedCrop.species.name}</h3>
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    {selectedCrop.species.type === 'FAUNA' ? 'Surface Fauna' : 'Surface Flora'}
-                  </span>
-                </div>
+            <div className="flex items-center gap-3">
+              <GameWell className="flex h-16 w-16 shrink-0 items-center justify-center p-1">
+                {selectedCrop.species.iconUrl ? (
+                  <img src={selectedCrop.species.iconUrl} alt="" className="h-full w-full object-contain drop-shadow-md" />
+                ) : (
+                  <span aria-hidden="true" className="text-3xl">{FALLBACK_ICON[selectedKind ?? 'FLORA']}</span>
+                )}
+              </GameWell>
+              <div className="min-w-0">
+                <h3 id="geo-item-title" className="break-words text-lg font-extrabold leading-tight text-[#2b2f45]">
+                  {selectedName}
+                </h3>
+                <p className="mt-1 flex items-center gap-1.5 text-xs font-bold text-[#2b2f45]">
+                  <img
+                    src={selectedDiscovered ? UI_SPRITES.checkGreen : UI_SPRITES.checkEmpty}
+                    alt=""
+                    className="h-5 w-5"
+                  />
+                  {selectedDiscovered ? t('discovered') : t('notDiscovered')}
+                </p>
               </div>
-              <button
-                onClick={() => setSelectedCrop(null)}
-                className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white transition-colors"
-              >
-                ✕
-              </button>
             </div>
-            <div className="text-sm text-slate-300 leading-relaxed max-h-60 overflow-y-auto pr-2 custom-scrollbar">
-              {selectedCrop.regionalDescription && (
-                <div className="mb-2">
-                  <span className="inline-block px-2 py-0.5 bg-purple-500/20 text-purple-300 text-[10px] uppercase font-black tracking-wider rounded border border-purple-500/30">
-                    📍 Local Fact
-                  </span>
-                </div>
+
+            <GameWell className="custom-scrollbar max-h-60 overflow-y-auto px-3 py-2 text-sm leading-relaxed">
+              {!selectedCrop.layerKey && selectedCrop.regionalDescription && (
+                <SkinFrame
+                  skin={buttonPiece('yellow', 'rectangle', 'flat', 0.25)}
+                  as="span"
+                  className="mb-2 inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-extrabold uppercase"
+                  style={{ color: ON_COLOR.yellow }}
+                >
+                  <span aria-hidden="true">📍</span>
+                  {t('localFact')}
+                </SkinFrame>
               )}
-              <p>
-                {selectedCrop.regionalDescription || selectedCrop.species.description || `A naturally occurring surface ${selectedCrop.species.type?.toLowerCase() || 'lifeform'} in this region.`}
-              </p>
-            </div>
-          </div>
+              <p>{selectedDescription}</p>
+            </GameWell>
+          </GamePanel>
         </div>
       )}
     </div>
   );
 }
-

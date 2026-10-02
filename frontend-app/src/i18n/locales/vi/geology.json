@@ -1,0 +1,52 @@
+{
+  "back": "Chi tiết tỉnh",
+  "backLabel": "Quay lại chi tiết tỉnh",
+  "crossSection": "Mặt cắt địa chất",
+  "depthLegend": "Mặt đất → Lòng đất",
+  "loading": "Đang đọc dữ liệu địa chất…",
+  "xpGain": "+{{xp}} XP",
+  "close": "Đóng",
+  "discovered": "Đã khám phá",
+  "notDiscovered": "Chưa khám phá",
+  "itemLabel": "{{name}} ({{status}})",
+  "localFact": "Điều thú vị địa phương",
+  "fallbackDescription": "Một {{kind}} tự nhiên ở vùng này.",
+  "layersLabel": "Các tầng đất",
+  "kind": {
+    "FLORA": "Thực vật trên mặt đất",
+    "FAUNA": "Động vật trên mặt đất",
+    "MINERAL": "Mỏ khoáng sản",
+    "LAYER": "Tầng đất",
+    "unknown": "Sinh vật"
+  },
+  "fallbackKind": {
+    "FLORA": "loài thực vật",
+    "FAUNA": "loài động vật",
+    "MINERAL": "loại khoáng sản",
+    "LAYER": "tầng đất",
+    "unknown": "dạng sống"
+  },
+  "layers": {
+    "topsoil": {
+      "name": "Tầng đất mặt (A)",
+      "description": "Lớp đất sẫm màu, giàu dinh dưỡng, trộn lẫn khoáng chất và chất hữu cơ. Đây là nơi rễ cây phát triển tốt nhất."
+    },
+    "subsoil": {
+      "name": "Tầng tích tụ (B)",
+      "description": "Lớp đất chặt hơn, nơi tích tụ các khoáng chất bị rửa trôi như sắt và sét."
+    },
+    "parent": {
+      "name": "Tầng mẫu chất (C)",
+      "description": "Những khối đá đã phong hóa một phần, nằm ngay trên lớp đá gốc rắn chắc."
+    },
+    "bedrock": {
+      "name": "Tầng đá gốc (R)",
+      "description": "Lớp đá rắn chưa bị phong hóa, nằm ở đáy phẫu diện địa chất."
+    }
+  },
+  "marker": {
+    "label": "{{name}}: đã khám phá {{found}}/{{total}}",
+    "labelComplete": "{{name}}: đã khám phá hết {{total}}",
+    "unknownProvince": "Không rõ"
+  }
+}
