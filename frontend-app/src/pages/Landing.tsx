@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 import MainLayout from "../layouts/MainLayout";
-import Erth from "../assets/Erth.svg";
+import Erth from "../assets/Erth.webp";
 
 const roleCards = [
   {
@@ -149,6 +149,10 @@ export default function Landing() {
           <div className="relative hidden h-[470px] flex-1 items-center justify-center lg:flex">
             <img
               src={Erth}
+              width={560}
+              height={604}
+              loading="lazy"
+              decoding="async"
               alt="Geography visual illustration"
               className="w-[560px] max-w-none object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.35)]"
             />
