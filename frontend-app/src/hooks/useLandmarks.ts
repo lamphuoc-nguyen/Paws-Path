@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { MapRef } from 'react-map-gl/maplibre';
 
 import { landmarkApi } from '../services/landmarkApi';
+import { useMapOrbit } from './useMapOrbit';
 import type { LandmarkDetail, LandmarkSummary } from '../services/landmarkApi';
 
 const BUILDINGS_LAYER = 'landmark-3d-buildings';
@@ -53,21 +54,11 @@ export function useLandmarks(enabled: boolean) {
 
 /**
  * Cinematic 3D view of a landmark: tilted fly-in, extruded buildings from the basemap's vector
- * tiles, then a slow orbit that stops as soon as the user drags/zooms/rotates the map.
+ * tiles, then a slow orbit (useMapOrbit).
  */
 export function useLandmark3DView(mapRef: React.RefObject<MapRef | null>) {
     const [active, setActive] = useState(false);
-    const [orbiting, setOrbiting] = useState(false);
-    const frame = useRef<number | null>(null);
-    const cleanupInteraction = useRef<(() => void) | null>(null);
-
-    const stopOrbit = useCallback(() => {
-        if (frame.current != null) cancelAnimationFrame(frame.current);
-        frame.current = null;
-        cleanupInteraction.current?.();
-        cleanupInteraction.current = null;
-        setOrbiting(false);
-    }, []);
+    const { orbiting, startOrbit, stopOrbit } = useMapOrbit(mapRef);
 
     const removeBuildings = useCallback(() => {
         const map = mapRef.current?.getMap();
@@ -98,33 +89,6 @@ export function useLandmark3DView(mapRef: React.RefObject<MapRef | null>) {
             beforeId
         );
     }, [mapRef]);
-
-    const startOrbit = useCallback(() => {
-        const map = mapRef.current?.getMap();
-        if (!map) return;
-        stopOrbit();
-        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduceMotion) return;
-        setOrbiting(true);
-        let last = performance.now();
-        const tick = (now: number) => {
-            const dt = now - last;
-            last = now;
-            map.setBearing(map.getBearing() + dt * 0.006); // ~6° per second
-            frame.current = requestAnimationFrame(tick);
-        };
-        frame.current = requestAnimationFrame(tick);
-        const onUser = () => stopOrbit();
-        const container = map.getCanvasContainer();
-        container.addEventListener('pointerdown', onUser, { once: true });
-        container.addEventListener('wheel', onUser, { once: true, passive: true });
-        container.addEventListener('touchstart', onUser, { once: true, passive: true });
-        cleanupInteraction.current = () => {
-            container.removeEventListener('pointerdown', onUser);
-            container.removeEventListener('wheel', onUser);
-            container.removeEventListener('touchstart', onUser);
-        };
-    }, [mapRef, stopOrbit]);
 
     const enter = useCallback(
         (lng: number, lat: number) => {
@@ -160,8 +124,6 @@ export function useLandmark3DView(mapRef: React.RefObject<MapRef | null>) {
             map.off('style.load', onStyle);
         };
     }, [mapRef, active, addBuildings]);
-
-    useEffect(() => () => stopOrbit(), [stopOrbit]);
 
     return { active, orbiting, enter, exit, startOrbit, stopOrbit };
 }
