@@ -482,7 +482,8 @@ export default function MapContainer() {
     if (evt.features?.some((f) => f.layer?.id === LANDMARK_LAYER_ID || f.layer?.id === LANDMARK_CLUSTER_LAYER_ID)) {
       canvas.style.cursor = 'pointer';
     } else if (weatherLayer !== 'none' && viewMode === 'GLOBE') {
-      canvas.style.cursor = 'crosshair';
+      // Taps probe the weather, not the country: drop the country "pointer" for the game crosshair.
+      canvas.style.cursor = '';
     }
   }, [handleMouseMove, weatherLayer, viewMode]);
 
