@@ -15,7 +15,8 @@ import { buttonPiece, UI_SPRITES } from './skin/uiSkin';
 import GameIcon from './skin/GameIcon';
 import type { TitleDef } from '../titles/titleCatalog';
 import AvatarFrame from '../shop/AvatarFrame';
-import type { FrameCode } from '../../services/shopApi';
+import BadgePlate from '../shop/BadgePlate';
+import type { BadgeCode, FrameCode } from '../../services/shopApi';
 
 interface GameLobbyOverlayProps {
   onPlayNow: () => void;
@@ -28,6 +29,8 @@ interface GameLobbyOverlayProps {
   coins?: number;
   onOpenShop?: () => void;
   avatarFrame?: FrameCode | null;
+  /** Worn badge (title plate): shown instead of the title pill. */
+  wornBadge?: BadgeCode | null;
   /** Bumped when something outside the lobby changed the daily state (e.g. a shield bought). */
   dailyRefreshKey?: number;
   level?: number;
@@ -40,7 +43,7 @@ interface GameLobbyOverlayProps {
 
 const LOGIN_PROMPT_KEY = 'pawpaths_daily_login_prompt';
 
-export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAvatarClick, coins, onOpenShop, avatarFrame, dailyRefreshKey = 0, level, onProgress, title, onOpenTitles }: GameLobbyOverlayProps) {
+export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAvatarClick, coins, onOpenShop, avatarFrame, wornBadge, dailyRefreshKey = 0, level, onProgress, title, onOpenTitles }: GameLobbyOverlayProps) {
   const { t: tTitles } = useTranslation('titles');
   const { t } = useTranslation('game');
   const { t: tAvatar } = useTranslation('avatar');
@@ -122,10 +125,10 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
             <button
               type="button"
               onClick={onOpenTitles}
-              aria-label={`${tTitles(`names.${title.id}`)} · ${tTitles('change')}`}
+              aria-label={`${wornBadge ? tShop(`items.${wornBadge}.name`) : tTitles(`names.${title.id}`)} · ${tTitles('change')}`}
               className="hidden rounded-full transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300 sm:inline-flex"
             >
-              <TitleBadge title={title} size="sm" />
+              {wornBadge ? <BadgePlate code={wornBadge} height={46} /> : <TitleBadge title={title} size="sm" />}
             </button>
           )}
           <SkinFrame skin="field" className="flex items-center gap-2 py-0.5 pl-0.5 pr-2" aria-label={t('lobby.profile')}>

@@ -6,24 +6,46 @@ interface ApiWrapper<T> {
     data: T;
 }
 
-export type ShopItemCode =
-    | "SPARKLE_HINT"
-    | "STREAK_SHIELD"
+export type FrameCode =
     | "FRAME_GOLD"
     | "FRAME_LEAF"
     | "FRAME_OCEAN"
+    | "FRAME_CRYSTAL"
     | "FRAME_FLAME"
+    | "FRAME_LAVA"
+    | "FRAME_GALAXY"
     | "FRAME_RAINBOW";
 
-export type FrameCode = Extract<ShopItemCode, `FRAME_${string}`>;
+export type BackgroundCode = "BG_CANDY" | "BG_AURORA" | "BG_SUNSET" | "BG_GALAXY";
+
+/** Title-plate badges: BADGE_FUN_* are sold, BADGE_GEO_* are earned by learning. */
+export type BadgeCode = `BADGE_${"FUN" | "GEO"}_${string}`;
+
+export type HelperCode = "SPARKLE_HINT" | "WONDER_WHISPER" | "STREAK_SHIELD";
+
+export type ShopItemCode = HelperCode | FrameCode | BackgroundCode | BadgeCode;
+
+export type ShopKind = "HELPER" | "FRAME" | "BACKGROUND" | "BADGE";
+
+/** Wearable slot (one item worn per slot). */
+export type ShopSlot = Exclude<ShopKind, "HELPER">;
 
 export interface ShopItem {
     code: ShopItemCode;
-    kind: "HELPER" | "FRAME";
+    kind: ShopKind;
     price: number;
     /** Quantity held (STREAK_SHIELD: shields on the streak now). */
     owned: number;
     maxOwned: number;
+    equipped: boolean;
+}
+
+/** A geology badge: unlocked when `value` reaches `target`. */
+export interface GeologyBadge {
+    code: BadgeCode;
+    value: number;
+    target: number;
+    unlocked: boolean;
     equipped: boolean;
 }
 
@@ -36,7 +58,10 @@ export interface CoinEntry {
 export interface ShopState {
     balance: number;
     items: ShopItem[];
+    geologyBadges: GeologyBadge[];
     equippedFrame: FrameCode | null;
+    equippedBackground: BackgroundCode | null;
+    equippedBadge: BadgeCode | null;
     history: CoinEntry[];
 }
 
@@ -52,13 +77,15 @@ export const shopApi = {
         return res.data.data;
     },
 
-    async equipFrame(code: FrameCode | null): Promise<ShopState> {
-        const res = await apiClient.post<ApiWrapper<ShopState>>("/shop/frames/equip", { code });
+    /** Wears an item in its slot; `code` null takes it off. */
+    async equip(slot: ShopSlot, code: ShopItemCode | null): Promise<ShopState> {
+        const res = await apiClient.post<ApiWrapper<ShopState>>("/shop/equip", { slot, code });
         return res.data.data;
     },
 
-    async useHint(): Promise<ShopState> {
-        const res = await apiClient.post<ApiWrapper<ShopState>>("/shop/hints/use");
+    /** Uses one helper (sparkle hint or wonder whisper). */
+    async use(code: "SPARKLE_HINT" | "WONDER_WHISPER"): Promise<ShopState> {
+        const res = await apiClient.post<ApiWrapper<ShopState>>(`/shop/items/${code}/use`);
         return res.data.data;
     },
 };

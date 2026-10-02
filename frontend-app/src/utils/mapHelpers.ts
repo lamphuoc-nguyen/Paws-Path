@@ -26,6 +26,17 @@ export function saveMapVariant(variant: MapVariant): void {
   }
 }
 
+/** The item closest to `center` (equirectangular distance, wraps around the date line). */
+export function nearestTo<T extends { longitude: number; latitude: number }>(center: { lng: number; lat: number }, items: T[]): T {
+  const cosLat = Math.cos((center.lat * Math.PI) / 180);
+  const dist = (p: T) => {
+    let dLng = Math.abs(p.longitude - center.lng);
+    if (dLng > 180) dLng = 360 - dLng;
+    return (dLng * cosLat) ** 2 + (p.latitude - center.lat) ** 2;
+  };
+  return items.reduce((best, p) => (dist(p) < dist(best) ? p : best));
+}
+
 export function getFlagEmoji(isoCode: string) {
   if (!isoCode) return '🌍';
   return isoCode.toUpperCase().replace(/./g, char => String.fromCodePoint(char.charCodeAt(0) + 127397));

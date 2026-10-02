@@ -7,7 +7,8 @@ import SkinFrame from './HUD/skin/SkinFrame';
 import { UI_SPRITES } from './HUD/skin/uiSkin';
 import GameIcon from './HUD/skin/GameIcon';
 import AvatarFrame from './shop/AvatarFrame';
-import type { FrameCode } from '../services/shopApi';
+import BadgePlate from './shop/BadgePlate';
+import type { BadgeCode, FrameCode } from '../services/shopApi';
 import { playUiSound } from '../utils/uiSound';
 import TitleBadge from './titles/TitleBadge';
 import type { TitleDef } from './titles/titleCatalog';
@@ -37,6 +38,8 @@ export interface PlayerHudProps {
   onCoinsClick?: () => void;
   /** Avatar frame bought in the shop. */
   avatarFrame?: FrameCode | null;
+  /** Worn badge (title plate): shown instead of the title pill. */
+  wornBadge?: BadgeCode | null;
 }
 
 export interface HudBookButton {
@@ -65,6 +68,7 @@ const PlayerHud = memo(function PlayerHud({
   coinGain,
   onCoinsClick,
   avatarFrame,
+  wornBadge,
 }: PlayerHudProps) {
   const { t } = useTranslation('game');
   const { t: tTitles } = useTranslation('titles');
@@ -76,7 +80,8 @@ const PlayerHud = memo(function PlayerHud({
   const safeMaxXp = Math.max(1, maxXp);
   const progressPercent = Math.min(100, (safeXp / safeMaxXp) * 100);
 
-  const badge = <TitleBadge title={title} size="sm" />;
+  const badge = wornBadge ? <BadgePlate code={wornBadge} height={46} /> : <TitleBadge title={title} size="sm" />;
+  const badgeName = wornBadge ? tShop(`items.${wornBadge}.name`) : tTitles(`names.${title.id}`);
 
   return (
     <SkinFrame
@@ -131,7 +136,7 @@ const PlayerHud = memo(function PlayerHud({
               playUiSound('click');
               onTitleClick();
             }}
-            aria-label={`${tTitles(`names.${title.id}`)} · ${tTitles('change')}`}
+            aria-label={`${badgeName} · ${tTitles('change')}`}
             className="-ml-1 self-start rounded-full transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
           >
             {badge}

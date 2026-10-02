@@ -55,7 +55,8 @@ import AdvancementToast from './books/AdvancementToast';
 import DiscoveryBook from './books/DiscoveryBook';
 import { useAdvancements } from '../hooks/useAdvancements';
 import type { Advancement } from '../services/booksApi';
-import WondersLayer from './MapLayers/WondersLayer';
+import WondersLayer, { SPARKLE_MIN_ZOOM as WONDER_SPARKLE_MIN_ZOOM } from './MapLayers/WondersLayer';
+import { GLOBE_BACKGROUNDS } from '../config/globeBackgrounds';
 import WonderCard from './HUD/WonderCard';
 import WonderRadar from './HUD/WonderRadar';
 import WeatherProbeCard from './HUD/WeatherProbeCard';
@@ -72,7 +73,7 @@ import { useWonders, useWonder3D } from '../hooks/useWonders';
 import type { Wonder } from '../services/wondersApi';
 import DensityHeatmapLayer from './MapLayers/DensityHeatmapLayer';
 import ProvinceMarkers from './MapLayers/ProvinceMarkers';
-import { getFlagEmoji, getOptimalGraphicsTier, getSavedMapVariant, GRAPHICS_STORAGE_KEY, saveMapVariant } from '../utils/mapHelpers';
+import { getFlagEmoji, getOptimalGraphicsTier, getSavedMapVariant, GRAPHICS_STORAGE_KEY, nearestTo, saveMapVariant } from '../utils/mapHelpers';
 import { useMapStyle } from '../hooks/useMapStyle';
 import { PIXEL_RATIO } from '../config/kidStyles';
 import { usePopulationDensity } from '../hooks/usePopulationDensity';
@@ -195,7 +196,7 @@ export default function MapContainer() {
 
   // ── Paw Coins & shop ─────────────────────────────────────────────────────────
   const shop = useShop(!!user?.id && !classId);
-  const { refresh: refreshShop, spendHint, buy: buyShopItem } = shop;
+  const { refresh: refreshShop, spend: spendHelper, buy: buyShopItem } = shop;
   const { t: tShop } = useTranslation('shop');
   const [shopOpen, setShopOpen] = useState(false);
   const [shieldBuys, setShieldBuys] = useState(0);
@@ -499,19 +500,12 @@ export default function MapContainer() {
       return;
     }
     try {
-      await spendHint();
+      await spendHelper('SPARKLE_HINT');
     } catch {
       toast.error(tShop('hint.error'));
       return;
     }
-    const c = map.getCenter();
-    const cosLat = Math.cos((c.lat * Math.PI) / 180);
-    const dist = (l: LandmarkSummary) => {
-      let dLng = Math.abs(l.longitude - c.lng);
-      if (dLng > 180) dLng = 360 - dLng;
-      return (dLng * cosLat) ** 2 + (l.latitude - c.lat) ** 2;
-    };
-    const target = hidden.reduce((best, l) => (dist(l) < dist(best) ? l : best));
+    const target = nearestTo(map.getCenter(), hidden);
     setShopOpen(false);
     playSfx('whoosh', 0.4);
     map.flyTo({
@@ -521,7 +515,35 @@ export default function MapContainer() {
       essential: true,
     });
     toast.success(tShop('hint.flying'));
-  }, [landmarkState.landmarks, stampedLandmarkIds, spendHint, toast, tShop]);
+  }, [landmarkState.landmarks, stampedLandmarkIds, spendHelper, toast, tShop]);
+
+  // Wonder whisper (shop item): the same for hidden wonders. It stops just short of the zoom where
+  // wonder sparkles appear, so the player zooms in and hunts for it.
+  const handleWonderWhisper = useCallback(async () => {
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+    const hidden = wonders.wonders.filter((w) => !w.foundAt);
+    if (hidden.length === 0) {
+      toast.success(tShop('whisper.none'));
+      return;
+    }
+    try {
+      await spendHelper('WONDER_WHISPER');
+    } catch {
+      toast.error(tShop('whisper.error'));
+      return;
+    }
+    const target = nearestTo(map.getCenter(), hidden);
+    setShopOpen(false);
+    playSfx('whoosh', 0.4);
+    map.flyTo({
+      center: [target.longitude + (Math.random() - 0.5) * 0.8, target.latitude + (Math.random() - 0.5) * 0.5],
+      zoom: WONDER_SPARKLE_MIN_ZOOM - 0.6,
+      duration: 2400,
+      essential: true,
+    });
+    toast.success(tShop('whisper.flying'));
+  }, [wonders.wonders, spendHelper, toast, tShop]);
 
   const onGlobalMapClick = useCallback((evt: MapLayerMouseEvent) => {
     const landmark = evt.features?.find((f) => f.layer?.id === LANDMARK_LAYER_ID);
@@ -985,6 +1007,12 @@ export default function MapContainer() {
           transition: 'background 0.6s ease',
         }
   ), [mapVariant]);
+  // A sky bought in the shop replaces the map style's own background.
+  const equippedBackground = shop.state?.equippedBackground;
+  const globeBackground: CSSProperties = useMemo(
+    () => (equippedBackground ? { ...GLOBE_BACKGROUNDS[equippedBackground], transition: 'background 0.6s ease' } : wrapperStyle),
+    [equippedBackground, wrapperStyle]
+  );
 
   const interactiveLayerIds = useMemo(() => [
     ...(!selectedCountry ? ['countries-hover-fill'] : []),
@@ -993,7 +1021,7 @@ export default function MapContainer() {
   ], [selectedCountry, currentZoom, landmarkState.landmarks.length]);
 
   return (
-    <div className={`game-map w-screen h-screen relative overflow-clip ${mapVariant === 'pixel' ? 'pixel-globe' : ''}`} style={wrapperStyle}>
+    <div className={`game-map w-screen h-screen relative overflow-clip ${mapVariant === 'pixel' ? 'pixel-globe' : ''}`} style={globeBackground}>
 
       {/* ── MapLibre Globe ── */}
       <div
@@ -1137,6 +1165,7 @@ export default function MapContainer() {
           coins={shop.state?.balance}
           onOpenShop={shop.state ? openShop : undefined}
           avatarFrame={shop.state?.equippedFrame}
+          wornBadge={shop.state?.equippedBadge}
           dailyRefreshKey={shieldBuys}
           level={level} 
           title={titles.equipped}
@@ -1346,6 +1375,7 @@ export default function MapContainer() {
               coinGain={shop.gain}
               onCoinsClick={openShop}
               avatarFrame={shop.state?.equippedFrame}
+              wornBadge={shop.state?.equippedBadge}
               name={user?.fullName || user?.username || 'Nguyễn Trần Gia Bảo'}
               level={level}
               xp={xp}
@@ -1397,6 +1427,15 @@ export default function MapContainer() {
                       icon: <GameIcon name="target" size={26} />,
                       badge: shop.owned('SPARKLE_HINT'),
                       onClick: () => void handleSparkleHint(),
+                    }]
+                  : []),
+                ...(shop.owned('WONDER_WHISPER') > 0
+                  ? [{
+                      key: 'whisper',
+                      label: tShop('whisperButton', { count: shop.owned('WONDER_WHISPER') }),
+                      icon: <GameIcon name="star" size={26} />,
+                      badge: shop.owned('WONDER_WHISPER'),
+                      onClick: () => void handleWonderWhisper(),
                     }]
                   : []),
               ]}
@@ -1454,8 +1493,10 @@ export default function MapContainer() {
         state={shop.state}
         avatarSrc={avatarSrc}
         onBuy={handleBuy}
-        onEquip={shop.equipFrame}
-        onUseHint={viewMode === 'GLOBE' ? () => void handleSparkleHint() : undefined}
+        onEquip={shop.equip}
+        onUseHelper={viewMode === 'GLOBE'
+          ? (code) => void (code === 'SPARKLE_HINT' ? handleSparkleHint() : handleWonderWhisper())
+          : undefined}
       />
       {avatarPickerOpen && (
         <AvatarPicker

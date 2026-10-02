@@ -30,3 +30,5 @@ desktop.ini
 sound-library/
 # Full gvesster icon pack (12 MB); scripts/icons/copy-icons.mjs copies the used icons to public/icons/game
 icon-library/
+# Badge sheets as delivered (4 MB); scripts/badges/slice-badges.py cuts them into public/badges
+badge-library/

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { shopApi } from '../services/shopApi';
-import type { FrameCode, ShopItemCode, ShopState } from '../services/shopApi';
+import type { ShopItemCode, ShopSlot, ShopState } from '../services/shopApi';
 
 /**
  * Paw Coins balance and shop. `gain` changes whenever the balance goes up (for the "+N" chip).
@@ -43,10 +43,10 @@ export function useShop(enabled: boolean) {
     }, [enabled, apply]);
 
     const buy = useCallback(async (code: ShopItemCode) => apply(await shopApi.buy(code)), [apply]);
-    const equipFrame = useCallback(async (code: FrameCode | null) => apply(await shopApi.equipFrame(code)), [apply]);
-    const spendHint = useCallback(async () => apply(await shopApi.useHint()), [apply]);
+    const equip = useCallback(async (slot: ShopSlot, code: ShopItemCode | null) => apply(await shopApi.equip(slot, code)), [apply]);
+    const spend = useCallback(async (code: 'SPARKLE_HINT' | 'WONDER_WHISPER') => apply(await shopApi.use(code)), [apply]);
 
     const owned = useCallback((code: ShopItemCode) => state?.items.find((i) => i.code === code)?.owned ?? 0, [state]);
 
-    return { state, gain, refresh, buy, equipFrame, spendHint, owned };
+    return { state, gain, refresh, buy, equip, spend, owned };
 }
