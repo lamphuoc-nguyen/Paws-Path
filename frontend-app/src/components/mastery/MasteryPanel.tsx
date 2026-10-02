@@ -1,19 +1,19 @@
-import { Flame, Globe2, Lock, Map as MapIcon, Microscope } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import Modal from "../ui/Modal";
 import GameButton from "../HUD/skin/GameButton";
+import GameIcon from "../HUD/skin/GameIcon";
+import type { GameIconName } from "../HUD/skin/gameIcons";
 import { GameWell } from "../HUD/skin/GamePanel";
 import { UI_SPRITES } from "../HUD/skin/uiSkin";
 import type { MasteryState, MasteryTrack, MasteryTrackCode } from "../../services/masteryApi";
 import Medal from "./Medal";
 
-const TRACK_ICON: Record<MasteryTrackCode, LucideIcon> = {
-    EXPLORER: Globe2,
-    PROVINCES: MapIcon,
-    RESEARCHER: Microscope,
-    DEDICATED: Flame,
+const TRACK_ICON: Record<MasteryTrackCode, GameIconName> = {
+    EXPLORER: "planet",
+    PROVINCES: "pin",
+    RESEARCHER: "magnifier",
+    DEDICATED: "fire",
 };
 
 type Props = {
@@ -28,7 +28,6 @@ type Props = {
 
 function TrackCard({ track, claiming, onClaim }: { track: MasteryTrack; claiming: string | null; onClaim: Props["onClaim"] }) {
     const { t } = useTranslation("mastery");
-    const Icon = TRACK_ICON[track.code];
     const next = track.tiers.find((x) => !x.reached);
     const prevTarget = next ? (track.tiers[next.tier - 2]?.target ?? 0) : 0;
     const percent = next ? Math.min(100, ((track.value - prevTarget) / (next.target - prevTarget)) * 100) : 100;
@@ -37,9 +36,7 @@ function TrackCard({ track, claiming, onClaim }: { track: MasteryTrack; claiming
     return (
         <GameWell as="li" className="flex flex-col gap-2 px-3 py-2.5">
             <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0b4f8a] text-white">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
+                <GameIcon name={TRACK_ICON[track.code]} size={40} />
                 <div className="min-w-0 flex-1">
                     <h3 className="text-sm font-extrabold text-[#2b2f45]">{name}</h3>
                     <p className="text-xs text-[#4a4f68]">{t(`tracks.${track.code}.desc`)}</p>
@@ -89,7 +86,7 @@ function TrackCard({ track, claiming, onClaim }: { track: MasteryTrack; claiming
                                 </GameButton>
                             ) : (
                                 <span className="inline-flex min-h-[40px] items-center gap-1 text-xs font-semibold text-[#4a4f68]">
-                                    <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <GameIcon name="lock" size={18} />
                                     {t("locked")}
                                 </span>
                             )}

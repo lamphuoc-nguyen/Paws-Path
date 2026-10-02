@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import type { CSSProperties } from "react";
-import { Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import GameButton from "../skin/GameButton";
@@ -115,7 +114,7 @@ export function DayTile({ day, rewardXp, status, large = false }: { day: number;
                 <img src={UI_SPRITES.checkGreen} alt="" aria-hidden="true" className="absolute -right-1.5 -top-1.5 h-5 w-5" />
             )}
             {status === "UPCOMING" && (
-                <Lock className="absolute right-0 top-0 h-3 w-3 text-[#6b7084]" aria-hidden="true" />
+                <GameIcon name="lock" size={16} className="absolute -right-1 -top-1" />
             )}
         </li>
     );

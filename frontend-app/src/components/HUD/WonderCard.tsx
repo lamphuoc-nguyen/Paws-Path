@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { localized } from '../../services/landmarkApi';
 import type { Wonder } from '../../services/wondersApi';
 import GameButton from './skin/GameButton';
+import GameIcon from './skin/GameIcon';
 import GameIconButton from './skin/GameIconButton';
 import GamePanel, { GameWell } from './skin/GamePanel';
 import SkinFrame from './skin/SkinFrame';
@@ -38,7 +39,8 @@ export default function WonderCard({ wonder, justFoundXp, in3D, orbiting, onClos
             bodyClassName="flex flex-col gap-2 overflow-y-auto"
         >
             {justFoundXp !== null && (
-                <p role="status" className="motion-safe:animate-pop-in rounded-lg bg-gradient-to-r from-[#fde047] to-[#f59e0b] px-3 py-1.5 text-center text-sm font-black text-[#4a2c00]">
+                <p role="status" className="motion-safe:animate-pop-in flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-[#fde047] to-[#f59e0b] px-3 py-1.5 text-center text-sm font-black text-[#4a2c00]">
+                    <GameIcon name="star" size={22} className="motion-safe:animate-twinkle" />
                     {t('card.found')} {justFoundXp > 0 && <span className="whitespace-nowrap">+{justFoundXp} XP</span>}
                 </p>
             )}

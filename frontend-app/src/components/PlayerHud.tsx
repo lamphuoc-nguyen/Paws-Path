@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import PlayerHudProgressBar from './HUD/PlayerHudProgressBar';
 import SkinFrame from './HUD/skin/SkinFrame';
 import { UI_SPRITES } from './HUD/skin/uiSkin';
+import GameIcon from './HUD/skin/GameIcon';
 import { playUiSound } from '../utils/uiSound';
 import TitleBadge from './titles/TitleBadge';
 import type { TitleDef } from './titles/titleCatalog';
@@ -132,7 +133,7 @@ const PlayerHud = memo(function PlayerHud({
                 aria-label={tPassport('hudAria', { count: passport.count, total: passport.total })}
                 className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg px-1.5 text-xs font-extrabold text-[#0b4f8a] transition hover:bg-[#0b4f8a]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
               >
-                <img src="/images/passport/passport.svg" alt="" aria-hidden="true" width={22} height={22} />
+                <GameIcon name="pin" size={24} />
                 <span className="tabular-nums">
                   {passport.count}/{passport.total}
                 </span>

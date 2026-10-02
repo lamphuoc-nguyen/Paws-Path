@@ -25,6 +25,8 @@ import type { WeatherProbeState } from '../../hooks/useWeatherProbe';
 import { compass8, explainWind, rainLevel, skyKind, tempLevel, windLevel } from '../../utils/weatherExplain';
 import type { SkyKind, WindReason } from '../../utils/weatherExplain';
 import GameButton from './skin/GameButton';
+import GameIcon from './skin/GameIcon';
+import type { GameIconName } from './skin/gameIcons';
 import GameIconButton from './skin/GameIconButton';
 import GamePanel, { GameWell } from './skin/GamePanel';
 
@@ -47,6 +49,9 @@ const SKY_ICON: Record<SkyKind, { day: LucideIcon; night: LucideIcon }> = {
     snow: { day: CloudSnow, night: CloudSnow },
     thunder: { day: CloudLightning, night: CloudLightning },
 };
+
+/** Skies the game icon pack draws (the rest use line icons: the pack has no sun, rain or snow). */
+const SKY_GAME_ICON: Partial<Record<SkyKind, GameIconName>> = { cloudy: 'cloud', fog: 'cloud', thunder: 'storm' };
 
 const oneDecimal = (n: number) => (Math.round(n * 10) / 10).toString();
 
@@ -94,6 +99,7 @@ export default function WeatherProbeCard({ probe, focus, onClose, onRetry }: Pro
     } else {
         const sky = skyKind(data.weatherCode);
         const SkyIcon = SKY_ICON[sky][data.isDay ? 'day' : 'night'];
+        const skyGameIcon = SKY_GAME_ICON[sky];
         const skyText = sky === 'clear' && !data.isDay ? t('sky.clearNight') : t(`sky.${sky}`);
         const temp = Math.round(data.temperature);
         const feels = Math.round(data.feelsLike);
@@ -148,14 +154,22 @@ export default function WeatherProbeCard({ probe, focus, onClose, onRetry }: Pro
         body = (
             <>
                 <div className="flex items-center gap-3 px-1">
-                    <SkyIcon className="h-10 w-10 shrink-0 text-[#2b2f45]" aria-hidden="true" />
+                    {skyGameIcon ? (
+                        <GameIcon name={skyGameIcon} size={44} />
+                    ) : (
+                        <SkyIcon className="h-10 w-10 shrink-0 text-[#2b2f45]" aria-hidden="true" />
+                    )}
                     <p className="text-sm font-black">{skyText}</p>
                 </div>
 
                 {/* At a glance: the three numbers */}
                 <div className="grid grid-cols-3 gap-1.5 text-center">
                     <GameWell className="px-1 py-1.5">
-                        <Thermometer className="mx-auto h-4 w-4 text-[#c2410c]" aria-hidden="true" />
+                        {tempLevel(data.temperature) === 'hot' ? (
+                            <GameIcon name="fire" size={18} className="mx-auto block" />
+                        ) : (
+                            <Thermometer className="mx-auto h-4 w-4 text-[#c2410c]" aria-hidden="true" />
+                        )}
                         <p className="text-xl font-black leading-tight">{temp}°C</p>
                         <p className="text-[11px] font-semibold text-[#4a4f68]">{t('temp.heading')}</p>
                     </GameWell>

@@ -1,16 +1,19 @@
 import type { AdvancementTab } from "../../services/booksApi";
+import { gameIconSrc } from "../HUD/skin/gameIcons";
 
 const BOOK = "/book-ui-pack/Sprites";
+/** Large (256px) glossy pack icon. */
+const icon = (name: Parameters<typeof gameIconSrc>[0]) => gameIconSrc(name, 128);
 
 /** Icon per advancement code (unknown codes fall back to a star). */
 const ICONS: Record<string, string> = {
-    EXP_FIRST_STAMP: "/images/passport/passport.svg",
+    EXP_FIRST_STAMP: icon("pin"),
     EXP_STAMPS_10: "/images/passport/stamp-globe.svg",
     EXP_STAMPS_50: "/images/animals/swiftlet.png",
     EXP_STAMPS_ALL: "/images/daily/mascot.webp",
-    EXP_WONDER_1: "/images/geology/stratification.webp",
+    EXP_WONDER_1: icon("magnifier"),
     EXP_WONDERS_10: "/images/ores/titanium.png",
-    EXP_WONDERS_ALL: "/images/passport/stamp-globe.svg",
+    EXP_WONDERS_ALL: icon("trophy"),
     EXP_PROVINCE_1: "/images/crops/palm.png",
     EXP_PROVINCES_10: "/images/crops/tea-leaves.png",
     EXP_PROVINCES_ALL: "/images/animals/buffalo.png",
@@ -25,14 +28,14 @@ const ICONS: Record<string, string> = {
     GEO_MINERALS_ALL: "/images/ores/gold.png",
     GEO_DISCOVERIES_25: "/images/ores/iron.png",
     GEO_DISCOVERIES_100: "/images/ores/titanium.png",
-    DED_FIRST_LOGIN: `${BOOK}/UI_TravelBook_IconHome01a.png`,
-    DED_STREAK_3: `${BOOK}/UI_TravelBook_IconEnergy01a.png`,
+    DED_FIRST_LOGIN: icon("calendar"),
+    DED_STREAK_3: icon("fire"),
     DED_STREAK_7: `${BOOK}/UI_TravelBook_IconEnergy01d.png`,
     DED_STREAK_30: `${BOOK}/UI_TravelBook_IconEnergy01g.png`,
-    DED_SHIELD: `${BOOK}/UI_TravelBook_IconHeart01a.png`,
-    DED_LEVEL_5: `${BOOK}/UI_TravelBook_IconStar01a.png`,
-    DED_LEVEL_10: `${BOOK}/UI_TravelBook_IconStar01c.png`,
-    DED_FIRST_MEDAL: "/images/ores/silver.png",
+    DED_SHIELD: icon("shield"),
+    DED_LEVEL_5: icon("star"),
+    DED_LEVEL_10: icon("crown"),
+    DED_FIRST_MEDAL: icon("medalBronze"),
 };
 
 export function advancementIcon(code: string): string {
@@ -40,8 +43,8 @@ export function advancementIcon(code: string): string {
 }
 
 export const TAB_ICONS: Record<AdvancementTab, string> = {
-    EXPLORER: "/images/passport/passport.svg",
+    EXPLORER: icon("pin"),
     NATURALIST: "/images/crops/tea-leaves.png",
     GEOLOGIST: "/images/ores/copper.png",
-    DEDICATION: `${BOOK}/UI_TravelBook_IconEnergy01a.png`,
+    DEDICATION: icon("fire"),
 };

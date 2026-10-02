@@ -5,6 +5,7 @@ import type { Advancement } from "../../services/booksApi";
 import { playSfx } from "../../utils/uiSound";
 import { bookSkin } from "../titles/bookSkin";
 import { advancementIcon } from "./advancementIcons";
+import GameIcon from "../HUD/skin/GameIcon";
 
 /**
  * "Advancement made!" pop-ups (top right), shown one after another. `queue` holds advancements
@@ -41,8 +42,9 @@ export default function AdvancementToast({ queue, onShown, onOpen }: { queue: Ad
                     }`}
                     style={bookSkin("popup")}
                 >
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center p-1" style={bookSkin("slot")}>
+                    <span className="relative flex h-11 w-11 shrink-0 items-center justify-center p-1" style={bookSkin("slot")}>
                         <img src={advancementIcon(current.code)} alt="" aria-hidden="true" className="h-full w-full object-contain" />
+                        {current.frame === "CHALLENGE" && <GameIcon name="trophy" size={20} className="absolute -right-2 -top-2" />}
                     </span>
                     <span className="min-w-0">
                         <span className={`block text-[11px] font-black uppercase tracking-widest ${current.frame === "CHALLENGE" ? "text-[#7c3aed]" : "text-[#b45309]"}`}>

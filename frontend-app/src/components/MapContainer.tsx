@@ -51,7 +51,6 @@ import { playSfx } from '../utils/uiSound';
 import MasteryPanel from './mastery/MasteryPanel';
 import { useMastery } from '../hooks/useMastery';
 import { claimableCount } from '../services/masteryApi';
-import Medal from './mastery/Medal';
 import AdvancementBook from './books/AdvancementBook';
 import AdvancementToast from './books/AdvancementToast';
 import DiscoveryBook from './books/DiscoveryBook';
@@ -1277,7 +1276,7 @@ export default function MapContainer() {
                 {
                   key: 'mastery',
                   label: claimableCount(mastery.state) > 0 ? tMastery('openAriaClaimable', { count: claimableCount(mastery.state) }) : tMastery('openAria'),
-                  icon: <Medal tier={3} earned size={20} />,
+                  icon: <GameIcon name="medalGold" size={26} />,
                   badge: claimableCount(mastery.state),
                   onClick: () => {
                     setMasteryOpen(true);
@@ -1287,7 +1286,7 @@ export default function MapContainer() {
                 {
                   key: 'advancements',
                   label: advancements.claimable > 0 ? tBooks('open.advancementsClaimable', { count: advancements.claimable }) : tBooks('open.advancements'),
-                  icon: <img src="/book-ui-pack/Sprites/UI_TravelBook_IconStar01a.png" alt="" aria-hidden="true" className="h-5 w-5 [image-rendering:pixelated]" />,
+                  icon: <GameIcon name="scroll" size={26} />,
                   badge: advancements.claimable,
                   onClick: () => {
                     playSfx('bookOpen');
@@ -1298,7 +1297,7 @@ export default function MapContainer() {
                 {
                   key: 'discovery',
                   label: tBooks('open.discovery'),
-                  icon: <img src="/images/crops/tea-leaves.png" alt="" aria-hidden="true" className="h-6 w-6 object-contain" />,
+                  icon: <GameIcon name="magnifier" size={26} />,
                   onClick: () => {
                     playSfx('bookOpen');
                     setDiscoveryOpen(true);

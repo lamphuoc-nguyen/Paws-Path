@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { Cloud, CloudRain, LogOut, Settings, Thermometer, Volume2, VolumeX, Wind, X } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Cloud, CloudRain, LogOut, Thermometer, Wind, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -7,6 +8,7 @@ import type { GraphicsTier, WeatherLayer, WeatherStatus } from '../../hooks/useW
 import { playUiSound, useSoundEnabled } from '../../utils/uiSound';
 import GraphicsToggle, { SelectedMark } from './GraphicsToggle';
 import GameButton from './skin/GameButton';
+import GameIcon from './skin/GameIcon';
 import GameIconButton from './skin/GameIconButton';
 import GamePanel, { GameWell } from './skin/GamePanel';
 import { UI_SPRITES } from './skin/uiSkin';
@@ -40,11 +42,14 @@ function GameSwitch({
   onChange,
   label,
   Icon = Wind,
+  icon,
 }: {
   checked: boolean;
   onChange: (next: boolean) => void;
   label: string;
   Icon?: LucideIcon;
+  /** Custom icon (e.g. a game icon) instead of `Icon`. */
+  icon?: ReactNode;
 }) {
   return (
     <button
@@ -58,7 +63,7 @@ function GameSwitch({
       className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-lg px-1 text-left text-sm font-bold text-[#2b2f45] transition hover:bg-black/5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-700"
     >
       <span className="flex min-w-0 items-center gap-2">
-        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+        {icon ?? <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />}
         {label}
       </span>
       <img
@@ -150,7 +155,7 @@ const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
         onClick={() => (isOpen ? close(true) : setIsOpen(true))}
         className="relative z-50 drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
       >
-        <Settings className={`motion-safe:transition-transform motion-safe:duration-300 ${isOpen ? 'rotate-90' : ''}`} />
+        <GameIcon name="gear" size={30} className={`motion-safe:transition-transform motion-safe:duration-300 ${isOpen ? 'rotate-90' : ''}`} />
       </GameIconButton>
 
       {/* 2. The panel (kept mounted so the weather legend canvas stays attached) */}
@@ -176,7 +181,7 @@ const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
 
           {/* Sound */}
           <GameWell className="px-2 py-0.5">
-            <GameSwitch checked={soundOn} onChange={setSoundOn} label={t('settings.sound')} Icon={soundOn ? Volume2 : VolumeX} />
+            <GameSwitch checked={soundOn} onChange={setSoundOn} label={t('settings.sound')} icon={<GameIcon name={soundOn ? 'soundOn' : 'soundOff'} size={22} />} />
           </GameWell>
 
           {/* Weather */}

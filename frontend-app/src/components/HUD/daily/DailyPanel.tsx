@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Flame } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { DailyQuest, DailyQuestCode, DailyState } from "../../../services/dailyApi";
@@ -160,7 +159,7 @@ export default function DailyPanel({
             title={streakText}
             className="flex shrink-0 items-center gap-1 rounded-md bg-white/90 px-2 py-0.5 text-sm font-extrabold tabular-nums text-[#b45309]"
         >
-            <Flame className="h-4 w-4" aria-hidden="true" />
+            <GameIcon name="fire" size={18} />
             {state.login.streak}
         </span>
     );
@@ -227,7 +226,10 @@ export default function DailyPanel({
                                     <p className="text-sm font-bold leading-snug">{t("daily.bonusTitle")}</p>
                                     <p className="text-xs text-[#3b3f58]">{t("daily.bonusDesc")}</p>
                                     {state.bonus.grantsShield && !state.bonus.claimed && (
-                                        <p className="text-xs font-bold text-[#1e3a8a]">{t("daily.bonusShield")}</p>
+                                        <p className="flex items-center gap-1 text-xs font-bold text-[#1e3a8a]">
+                                            <GameIcon name="shield" size={16} />
+                                            {t("daily.bonusShield")}
+                                        </p>
                                     )}
                                 </div>
                                 {state.bonus.claimed ? (
