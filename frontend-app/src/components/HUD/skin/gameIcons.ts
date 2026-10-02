@@ -1,24 +1,65 @@
 /**
- * Game icons from "Cozy UI Pack" (DEMO) by dobo_ui — https://dobo-ui.itch.io/ — in /public/icon-assets.
+ * Game icons. Checkboxes and arrows come from "Cozy UI Pack" (DEMO) by dobo_ui — https://dobo-ui.itch.io/ —
+ * in /public/icon-assets.
  * The demo ships without an explicit license file: confirm the terms on itch.io before commercial release.
  *
  * Semantic names → files, so components never hard-code asset paths. Outline variants are used
  * because their dark outline reads on both the light pack panels and the dark map.
  */
 const BASE = "/icon-assets";
-const outline = (n: number, px: 64 | 128) => encodeURI(`${BASE}/Icons/Icons Outline/${px}px/IconsOutline${n}_${px}px.png`);
+
+/**
+ * Glossy icons from gvesster's "Free Icon Pack" (commercial use allowed; see icon-library/License.txt),
+ * copied to /public/icons/game by scripts/icons/copy-icons.mjs. The 256px file serves the "128" slot.
+ */
+const pack = (name: string) => ({ 64: `/icons/game/${name}-64.png`, 128: `/icons/game/${name}-256.png` });
 
 const ICONS = {
-    /** Green "+" tile — add / create. */
-    plus: { 64: outline(19, 64), 128: outline(19, 128) },
+    /** Green "+" — add / create. */
+    plus: pack("plus"),
     /** Red round "×" — close / dismiss / wrong. */
-    close: { 64: outline(25, 64), 128: outline(25, 128) },
+    close: pack("close"),
     /** Red heart — correct answer / favourite. */
-    heart: { 64: outline(37, 64), 128: outline(37, 128) },
-    /** Broken black heart — wrong answer / lost. */
-    heartBroken: { 64: outline(38, 64), 128: outline(38, 128) },
+    heart: pack("heart"),
+    /** Broken heart — wrong answer / lost. */
+    heartBroken: pack("heartBroken"),
     /** Blue lightning bolt — XP / energy. */
-    xp: { 64: outline(5, 64), 128: outline(5, 128) },
+    xp: pack("bolt"),
+    /** Passport / places visited. */
+    pin: pack("pin"),
+    /** Titles. */
+    crown: pack("crown"),
+    /** Advancement book. */
+    scroll: pack("scroll"),
+    /** Discovery book / searching. */
+    magnifier: pack("magnifier"),
+    book: pack("book"),
+    /** Mastery tiers 1-3. */
+    medalBronze: pack("medalBronze"),
+    medalSilver: pack("medalSilver"),
+    medalGold: pack("medalGold"),
+    trophy: pack("trophy"),
+    star: pack("star"),
+    /** Daily rewards. */
+    calendar: pack("calendar"),
+    chest: pack("chest"),
+    chestOpen: pack("chestOpen"),
+    gift: pack("gift"),
+    /** Streak flame and the shields that protect it. */
+    fire: pack("fire"),
+    shield: pack("shield"),
+    lock: pack("lock"),
+    /** World / explorer. */
+    planet: pack("planet"),
+    target: pack("target"),
+    paw: pack("paw"),
+    /** Weather. */
+    cloud: pack("cloud"),
+    storm: pack("storm"),
+    /** Settings. */
+    gear: pack("gear"),
+    soundOn: pack("soundOn"),
+    soundOff: pack("soundOff"),
     /** Checkbox states. */
     checked: { 64: `${BASE}/Checkboxes/Checkbox2_checked.png`, 128: `${BASE}/Checkboxes/Checkbox2_checked.png` },
     crossed: { 64: `${BASE}/Checkboxes/Checkbox2_checked2.png`, 128: `${BASE}/Checkboxes/Checkbox2_checked2.png` },
