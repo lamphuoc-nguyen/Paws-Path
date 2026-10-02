@@ -4,6 +4,9 @@ import type { ReactNode } from "react";
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import GameIconButton from "../HUD/skin/GameIconButton";
+import { skinStyle } from "../HUD/skin/SkinFrame";
+
 type ModalProps = {
     open: boolean;
     title: string;
@@ -11,8 +14,8 @@ type ModalProps = {
     children: ReactNode;
     footer?: ReactNode;
     size?: "sm" | "md" | "lg";
-    /** "dark" matches the in-game HUD panels. */
-    tone?: "light" | "dark";
+    /** "dark": dark glass. "game": Kenney UI-pack window used by the in-game HUD. */
+    tone?: "light" | "dark" | "game";
 };
 
 const SIZES = { sm: "max-w-md", md: "max-w-xl", lg: "max-w-3xl" };
@@ -22,6 +25,7 @@ const FOCUSABLE =
 /** Accessible dialog: role=dialog, labelled, Esc/backdrop close, focus trap + restore. */
 export default function Modal({ open, title, onClose, children, footer, size = "md", tone = "light" }: ModalProps) {
     const dark = tone === "dark";
+    const game = tone === "game";
     const { t } = useTranslation();
     const titleId = useId();
     const panelRef = useRef<HTMLDivElement>(null);
@@ -70,6 +74,44 @@ export default function Modal({ open, title, onClose, children, footer, size = "
 
     // Portal to <body> so a dialog opened from inside an overlay (e.g. pointer-events-none HUD)
     // still receives input and sits above everything else.
+    if (game) {
+        return createPortal(
+            <div
+                className="fixed inset-0 z-[100] flex items-end justify-center bg-ink/60 p-2 backdrop-blur-sm sm:items-center sm:p-4"
+                onMouseDown={(event) => {
+                    if (event.target === event.currentTarget) onClose();
+                }}
+            >
+                <div
+                    ref={panelRef}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby={titleId}
+                    tabIndex={-1}
+                    className={`relative flex max-h-[92dvh] w-full flex-col text-[#2b2f45] outline-none drop-shadow-[0_10px_24px_rgba(0,0,0,0.45)] ${SIZES[size]}`}
+                    style={skinStyle("panel")}
+                >
+                    <div className="mb-1 flex min-h-[44px] items-center px-3" style={skinStyle("header")}>
+                        <h2
+                            id={titleId}
+                            className="truncate pr-10 text-base font-extrabold uppercase tracking-wide text-white [text-shadow:0_1px_0_rgba(0,0,0,0.35)]"
+                        >
+                            {title}
+                        </h2>
+                    </div>
+                    <GameIconButton label={t("close")} color="red" size={40} onClick={onClose} className="absolute -right-3 -top-3">
+                        <X strokeWidth={3.5} />
+                    </GameIconButton>
+                    <div className="overflow-y-auto px-3 py-3">{children}</div>
+                    {footer && (
+                        <div className="flex flex-col-reverse gap-2 px-3 pb-2 pt-1 sm:flex-row sm:justify-end">{footer}</div>
+                    )}
+                </div>
+            </div>,
+            document.body
+        );
+    }
+
     return createPortal(
         <div
             className="fixed inset-0 z-[100] flex items-end justify-center bg-ink/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"

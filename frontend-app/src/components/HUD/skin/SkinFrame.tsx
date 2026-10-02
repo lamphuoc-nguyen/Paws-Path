@@ -1,12 +1,12 @@
 import type { CSSProperties, ElementType, ReactNode } from "react";
 
 import { UI_SKIN } from "./uiSkin";
-import type { UiSkinName } from "./uiSkin";
+import type { UiSkinName, UiSkinPiece } from "./uiSkin";
 
-/** CSS that paints a UI-pack piece as a 9-slice border image on any element. */
+/** CSS that paints a UI-pack piece (by name or a piece object) as a 9-slice border image. */
 // eslint-disable-next-line react-refresh/only-export-components
-export function skinStyle(name: UiSkinName): CSSProperties {
-    const { src, slice, scale, fill } = UI_SKIN[name];
+export function skinStyle(piece: UiSkinName | UiSkinPiece): CSSProperties {
+    const { src, slice, scale, fill } = typeof piece === "string" ? UI_SKIN[piece] : piece;
     const [t, r, b, l] = slice;
     return {
         borderStyle: "solid",
@@ -18,7 +18,7 @@ export function skinStyle(name: UiSkinName): CSSProperties {
 }
 
 type SkinFrameProps = {
-    skin: UiSkinName;
+    skin: UiSkinName | UiSkinPiece;
     as?: ElementType;
     className?: string;
     style?: CSSProperties;
