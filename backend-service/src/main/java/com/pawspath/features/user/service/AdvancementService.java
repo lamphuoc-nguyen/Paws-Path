@@ -111,6 +111,18 @@ public class AdvancementService {
         return new AdvancementDtos.ClaimResult(code, def.xp(), buildState(userId, values, after));
     }
 
+    /** Current progress values (also used by BadgeService for geology badges). */
+    @Transactional(readOnly = true)
+    public Map<Metric, Integer> currentMetrics(UUID userId) {
+        return metrics(userId, userProgressService.getProgress(userId));
+    }
+
+    /** How many exist in total (for "all of them" goals). */
+    @Transactional(readOnly = true)
+    public int totalFor(Metric metric) {
+        return Math.max(1, totals().getOrDefault(metric, 1));
+    }
+
     // ── internals ───────────────────────────────────────────────────────────
 
     private AdvancementDtos.State buildState(UUID userId, Map<Metric, Integer> values, ProgressResponseDTO progress) {

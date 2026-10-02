@@ -20,41 +20,70 @@ import java.util.stream.Collectors;
 
 /**
  * The Paw Coins shop: cosmetics and search helpers only. Nothing here sells XP, levels or
- * learning content, and there are no random rewards.
+ * learning content, and there are no random rewards. Geology badges are earned (BadgeService),
+ * not sold; fun badges are sold.
  */
 @Service
 @RequiredArgsConstructor
 public class ShopService {
 
-    public enum Kind { HELPER, FRAME }
+    /** Wearable kinds use the item code prefix as their slot (one worn per slot). */
+    public enum Kind {
+        HELPER(null), FRAME("FRAME_"), BACKGROUND("BG_"), BADGE("BADGE_");
+
+        final String prefix;
+
+        Kind(String prefix) {
+            this.prefix = prefix;
+        }
+    }
 
     public record Def(String code, Kind kind, int price, int maxOwned) {
     }
 
     public static final String SPARKLE_HINT = "SPARKLE_HINT";
+    public static final String WONDER_WHISPER = "WONDER_WHISPER";
     public static final String STREAK_SHIELD = "STREAK_SHIELD";
-    static final String FRAME_PREFIX = "FRAME_";
 
     /** Catalog, in shop order. */
     static final Map<String, Def> CATALOG = new LinkedHashMap<>();
 
     static {
         // Helpers: guide the search without doing it for the player.
-        add(new Def(SPARKLE_HINT, Kind.HELPER, 40, 5));
-        add(new Def(STREAK_SHIELD, Kind.HELPER, 60, DailyRewardService.MAX_SHIELDS));
-        // Avatar frames (owned once; one equipped at a time).
-        add(new Def("FRAME_GOLD", Kind.FRAME, 100, 1));
-        add(new Def("FRAME_LEAF", Kind.FRAME, 120, 1));
-        add(new Def("FRAME_OCEAN", Kind.FRAME, 150, 1));
-        add(new Def("FRAME_FLAME", Kind.FRAME, 200, 1));
-        add(new Def("FRAME_RAINBOW", Kind.FRAME, 300, 1));
+        add(SPARKLE_HINT, Kind.HELPER, 40, 5);
+        add(WONDER_WHISPER, Kind.HELPER, 60, 3);
+        add(STREAK_SHIELD, Kind.HELPER, 60, DailyRewardService.MAX_SHIELDS);
+        // Fun badges (title plates); the geology set is earned instead.
+        add("BADGE_FUN_CANDY", Kind.BADGE, 150, 1);
+        add("BADGE_FUN_CHEF", Kind.BADGE, 150, 1);
+        add("BADGE_FUN_BAKER", Kind.BADGE, 150, 1);
+        add("BADGE_FUN_SWEET_CAT", Kind.BADGE, 180, 1);
+        add("BADGE_FUN_PRIDE_STAR", Kind.BADGE, 200, 1);
+        add("BADGE_FUN_PRIDE_MONTH", Kind.BADGE, 200, 1);
+        add("BADGE_FUN_THUNDER", Kind.BADGE, 220, 1);
+        add("BADGE_FUN_RACER", Kind.BADGE, 250, 1);
+        // Avatar frames.
+        add("FRAME_GOLD", Kind.FRAME, 100, 1);
+        add("FRAME_LEAF", Kind.FRAME, 120, 1);
+        add("FRAME_OCEAN", Kind.FRAME, 150, 1);
+        add("FRAME_CRYSTAL", Kind.FRAME, 160, 1);
+        add("FRAME_FLAME", Kind.FRAME, 200, 1);
+        add("FRAME_LAVA", Kind.FRAME, 220, 1);
+        add("FRAME_GALAXY", Kind.FRAME, 260, 1);
+        add("FRAME_RAINBOW", Kind.FRAME, 300, 1);
+        // Globe backgrounds.
+        add("BG_CANDY", Kind.BACKGROUND, 120, 1);
+        add("BG_AURORA", Kind.BACKGROUND, 150, 1);
+        add("BG_SUNSET", Kind.BACKGROUND, 150, 1);
+        add("BG_GALAXY", Kind.BACKGROUND, 200, 1);
     }
 
-    private static void add(Def d) {
-        CATALOG.put(d.code(), d);
+    private static void add(String code, Kind kind, int price, int maxOwned) {
+        CATALOG.put(code, new Def(code, kind, price, maxOwned));
     }
 
     private final CoinService coinService;
+    private final BadgeService badgeService;
     private final UserShopItemRepository itemRepository;
     private final UserCoinLedgerRepository ledgerRepository;
     private final UserDailyLoginRepository loginRepository;
@@ -72,14 +101,16 @@ public class ShopService {
             return new ShopDtos.Item(d.code(), d.kind().name(), d.price(), count, d.maxOwned(), row != null && row.isEquipped());
         }).toList();
 
-        String equippedFrame = owned.values().stream()
-                .filter(r -> r.isEquipped() && r.getItemCode().startsWith(FRAME_PREFIX) && r.getQuantity() > 0)
-                .map(UserShopItem::getItemCode).findFirst().orElse(null);
+        List<ShopDtos.Badge> badges = badgeService.geology(userId).stream().map(p -> {
+            UserShopItem row = owned.get(p.code());
+            return new ShopDtos.Badge(p.code(), p.value(), p.target(), p.unlocked(), row != null && row.isEquipped());
+        }).toList();
 
         List<ShopDtos.LedgerEntry> history = ledgerRepository.findTop20ByUserIdOrderByCreatedAtDesc(userId).stream()
                 .map(e -> new ShopDtos.LedgerEntry(e.getAmount(), e.getReason(), e.getCreatedAt()))
                 .toList();
-        return new ShopDtos.State(balance, items, equippedFrame, history);
+        return new ShopDtos.State(balance, items, badges,
+                worn(owned, Kind.FRAME), worn(owned, Kind.BACKGROUND), worn(owned, Kind.BADGE), history);
     }
 
     @Transactional
@@ -99,40 +130,60 @@ public class ShopService {
             return getState(userId);
         }
 
-        int owned = itemRepository.findById(key(userId, code)).map(UserShopItem::getQuantity).orElse(0);
+        int owned = quantity(userId, code);
         if (owned >= def.maxOwned()) {
-            throw AppException.conflict(def.kind() == Kind.FRAME ? "Already owned" : "You can't hold more of this item");
+            throw AppException.conflict(def.kind() == Kind.HELPER ? "You can't hold more of this item" : "Already owned");
         }
         coinService.spend(userId, def.price(), code);
         itemRepository.addQuantity(userId, code, 1);
-        if (def.kind() == Kind.FRAME) itemRepository.equipOnly(userId, FRAME_PREFIX, code); // wear it right away
+        if (def.kind().prefix != null) itemRepository.equipOnly(userId, def.kind().prefix, code); // wear it right away
         return getState(userId);
     }
 
-    /** Wears an owned avatar frame; {@code null} takes the frame off. */
+    /** Wears an owned frame/background/badge (or an unlocked geology badge); {@code code == null} takes it off. */
     @Transactional
-    public ShopDtos.State equipFrame(UUID userId, String code) {
-        if (code != null) {
-            Def def = CATALOG.get(code);
-            if (def == null || def.kind() != Kind.FRAME) throw AppException.badRequest("Not an avatar frame");
-            boolean owned = itemRepository.findById(key(userId, code)).map(r -> r.getQuantity() > 0).orElse(false);
-            if (!owned) throw AppException.badRequest("Buy this frame first");
+    public ShopDtos.State equip(UUID userId, String slot, String code) {
+        Kind kind;
+        try {
+            kind = Kind.valueOf(slot == null ? "" : slot);
+        } catch (IllegalArgumentException e) {
+            throw AppException.badRequest("Unknown slot");
         }
-        itemRepository.equipOnly(userId, FRAME_PREFIX, code == null ? "" : code);
+        if (kind.prefix == null) throw AppException.badRequest("Helpers can't be worn");
+
+        if (code != null) {
+            if (!code.startsWith(kind.prefix)) throw AppException.badRequest("Item doesn't fit this slot");
+            if (kind == Kind.BADGE && badgeService.isGeology(code)) {
+                if (!badgeService.isUnlocked(userId, code)) throw AppException.badRequest("Earn this badge first");
+                if (quantity(userId, code) == 0) itemRepository.addQuantity(userId, code, 1); // remember it as owned
+            } else {
+                Def def = CATALOG.get(code);
+                if (def == null || def.kind() != kind) throw AppException.badRequest("Unknown item");
+                if (quantity(userId, code) == 0) throw AppException.badRequest("Buy this item first");
+            }
+        }
+        itemRepository.equipOnly(userId, kind.prefix, code == null ? "" : code);
         return getState(userId);
     }
 
-    /** Uses one sparkle hint (the client then flies to the nearest unfound landmark). */
+    /** Uses one consumable helper (the client then flies to the hidden landmark or wonder). */
     @Transactional
-    public ShopDtos.State useHint(UUID userId) {
-        if (itemRepository.useOne(userId, SPARKLE_HINT) == 0) throw AppException.badRequest("No sparkle hints left");
+    public ShopDtos.State use(UUID userId, String code) {
+        if (!SPARKLE_HINT.equals(code) && !WONDER_WHISPER.equals(code)) throw AppException.badRequest("This item can't be used");
+        if (itemRepository.useOne(userId, code) == 0) throw AppException.badRequest("None left");
         return getState(userId);
     }
 
-    private static UserShopItem.Key key(UUID userId, String code) {
+    private int quantity(UUID userId, String code) {
         UserShopItem.Key k = new UserShopItem.Key();
         k.setUserId(userId);
         k.setItemCode(code);
-        return k;
+        return itemRepository.findById(k).map(UserShopItem::getQuantity).orElse(0);
+    }
+
+    private static String worn(Map<String, UserShopItem> owned, Kind kind) {
+        return owned.values().stream()
+                .filter(r -> r.isEquipped() && r.getQuantity() > 0 && r.getItemCode().startsWith(kind.prefix))
+                .map(UserShopItem::getItemCode).findFirst().orElse(null);
     }
 }

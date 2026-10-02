@@ -34,6 +34,7 @@ import static org.mockito.Mockito.when;
 class ShopServiceTest {
 
     @Mock private CoinService coinService;
+    @Mock private BadgeService badgeService;
     @Mock private UserShopItemRepository itemRepository;
     @Mock private UserCoinLedgerRepository ledgerRepository;
     @Mock private UserDailyLoginRepository loginRepository;
@@ -50,6 +51,11 @@ class ShopServiceTest {
         when(ledgerRepository.findTop20ByUserIdOrderByCreatedAtDesc(userId)).thenReturn(List.of());
         when(loginRepository.findById(userId)).thenReturn(Optional.empty());
         when(itemRepository.findById(any())).thenReturn(Optional.empty());
+        when(badgeService.geology(userId)).thenReturn(List.of());
+        when(badgeService.isGeology(any())).thenAnswer(inv -> {
+            String code = inv.getArgument(0);
+            return code != null && code.startsWith("BADGE_GEO_");
+        });
     }
 
     @Test
@@ -102,7 +108,7 @@ class ShopServiceTest {
     @Test
     void unknownItemsAndUnownedFramesAreRejected() {
         assertThatThrownBy(() -> service.buy(userId, "FREE_XP")).isInstanceOf(AppException.class);
-        assertThatThrownBy(() -> service.equipFrame(userId, "FRAME_FLAME")).isInstanceOf(AppException.class);
+        assertThatThrownBy(() -> service.equip(userId, "FRAME", "FRAME_FLAME")).isInstanceOf(AppException.class);
         verify(itemRepository, never()).equipOnly(any(), any(), any());
     }
 
@@ -110,7 +116,45 @@ class ShopServiceTest {
     void usingAHintNeedsOneLeft() {
         when(itemRepository.useOne(userId, ShopService.SPARKLE_HINT)).thenReturn(0);
 
-        assertThatThrownBy(() -> service.useHint(userId)).isInstanceOf(AppException.class);
+        assertThatThrownBy(() -> service.use(userId, ShopService.SPARKLE_HINT)).isInstanceOf(AppException.class);
+        assertThatThrownBy(() -> service.use(userId, "FRAME_GOLD")).isInstanceOf(AppException.class);
+    }
+
+    @Test
+    void buyingABackgroundOrFunBadgeWearsItInItsOwnSlot() {
+        service.buy(userId, "BG_AURORA");
+        verify(itemRepository).equipOnly(userId, "BG_", "BG_AURORA");
+
+        service.buy(userId, "BADGE_FUN_RACER");
+        verify(coinService).spend(userId, 250, "BADGE_FUN_RACER");
+        verify(itemRepository).equipOnly(userId, "BADGE_", "BADGE_FUN_RACER");
+    }
+
+    @Test
+    void geologyBadgesAreEarnedNotSold() {
+        assertThatThrownBy(() -> service.buy(userId, "BADGE_GEO_VOLCANO")).isInstanceOf(AppException.class);
+        verify(coinService, never()).spend(any(), anyInt(), anyString());
+    }
+
+    @Test
+    void anEarnedGeologyBadgeCanBeWornButALockedOneCannot() {
+        when(badgeService.isUnlocked(userId, "BADGE_GEO_EXPLORER")).thenReturn(true);
+        when(badgeService.isUnlocked(userId, "BADGE_GEO_FOSSIL")).thenReturn(false);
+
+        service.equip(userId, "BADGE", "BADGE_GEO_EXPLORER");
+        verify(itemRepository).addQuantity(userId, "BADGE_GEO_EXPLORER", 1);
+        verify(itemRepository).equipOnly(userId, "BADGE_", "BADGE_GEO_EXPLORER");
+
+        assertThatThrownBy(() -> service.equip(userId, "BADGE", "BADGE_GEO_FOSSIL")).isInstanceOf(AppException.class);
+    }
+
+    @Test
+    void itemsOnlyFitTheirOwnSlotAndCanBeTakenOff() {
+        assertThatThrownBy(() -> service.equip(userId, "FRAME", "BG_AURORA")).isInstanceOf(AppException.class);
+        assertThatThrownBy(() -> service.equip(userId, "HELPER", ShopService.SPARKLE_HINT)).isInstanceOf(AppException.class);
+
+        service.equip(userId, "BACKGROUND", null);
+        verify(itemRepository).equipOnly(userId, "BG_", "");
     }
 
     private UserShopItem owned(String code, int quantity) throws Exception {

@@ -13,12 +13,19 @@ public final class ShopDtos {
     public record Item(String code, String kind, int price, int owned, int maxOwned, boolean equipped) {
     }
 
+    /** A geology badge: earned by learning (value/target), never sold. */
+    public record Badge(String code, int value, int target, boolean unlocked, boolean equipped) {
+    }
+
     public record LedgerEntry(int amount, String reason, Instant at) {
     }
 
-    public record State(int balance, List<Item> items, String equippedFrame, List<LedgerEntry> history) {
+    public record State(int balance, List<Item> items, List<Badge> geologyBadges,
+                        String equippedFrame, String equippedBackground, String equippedBadge,
+                        List<LedgerEntry> history) {
     }
 
-    public record EquipRequest(String code) {
+    /** slot: FRAME, BACKGROUND or BADGE; code null takes the item off. */
+    public record EquipRequest(String slot, String code) {
     }
 }
