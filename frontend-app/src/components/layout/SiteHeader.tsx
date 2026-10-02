@@ -1,5 +1,10 @@
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useId, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Menu, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
+
 import Logo from "../../assets/LOGO.svg";
+import LanguageSwitcher from "../ui/LanguageSwitcher";
 
 import { useAuth } from "../../context/AuthContext";
 import { roleRedirectMap } from "../../constants/routes";
@@ -12,147 +17,236 @@ type SiteHeaderProps = {
     active?: "login" | "signup";
 };
 
+const FOCUS =
+    "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C2FE47]";
+const LINK = `inline-flex min-h-[44px] items-center transition hover:text-[#C2FE47] ${FOCUS}`;
+
+const NAV = [
+    { href: "#features", key: "features" },
+    { href: "#pricing", key: "pricing" },
+    { href: "#faq", key: "faq" },
+] as const;
+
 export default function SiteHeader({
     variant = "landing",
     authRight = "both",
     active,
 }: SiteHeaderProps) {
     const navigate = useNavigate();
+    const location = useLocation();
+    const { t } = useTranslation("landing");
+    const { t: tc } = useTranslation();
     const { user, isAuthenticated, logout } = useAuth();
+
+    const [menuOpen, setMenuOpen] = useState(false);
+    const menuId = useId();
+    const toggleRef = useRef<HTMLButtonElement>(null);
+
+    // Close the mobile panel on navigation and on Escape.
+    const [menuPath, setMenuPath] = useState(location.pathname);
+    if (menuPath !== location.pathname) {
+        setMenuPath(location.pathname);
+        setMenuOpen(false);
+    }
+
+    useEffect(() => {
+        if (!menuOpen) return;
+        function onKey(event: KeyboardEvent) {
+            if (event.key === "Escape") {
+                setMenuOpen(false);
+                toggleRef.current?.focus();
+            }
+        }
+        document.addEventListener("keydown", onKey);
+        return () => document.removeEventListener("keydown", onKey);
+    }, [menuOpen]);
 
     const showLogin = authRight === "login" || authRight === "both";
     const showSignup = authRight === "signup" || authRight === "both";
+    const showNav = variant === "landing";
 
     function handleLogout() {
+        setMenuOpen(false);
         logout();
         navigate("/login");
     }
 
-    const roleLabel =
-        user?.role === "PARENT"
-            ? "Parent"
-            : user?.role === "SCHOOL"
-                ? "School"
-                : user?.role === "TEACHER"
-                    ? "Teacher"
-                    : "";
-
+    const roleLabel = user ? t(`header.roles.${user.role}`) : "";
     const dashboardPath = user ? roleRedirectMap[user.role] : "/login";
 
+    const loginClass = (isActive: boolean) =>
+        `${LINK} ${isActive ? "text-[#C2FE47]" : "text-white"}`;
+
     return (
-        <header className="h-[111px] bg-[#000843] text-white">
-            <div className="mx-auto flex h-full max-w-[1240px] items-center justify-between px-6 xl:px-0">
-                {/* LOGO: chỉ về landing, KHÔNG logout */}
-                <Link to="/" className="flex items-center gap-4">
+        <header className="relative z-40 h-[111px] bg-[#000843] text-white">
+            <div className="mx-auto flex h-full max-w-[1240px] items-center justify-between gap-3 px-4 sm:px-6 xl:px-0">
+                {/* Logo goes to the landing page only; it never logs out. */}
+                <Link
+                    to="/"
+                    className={`flex shrink-0 items-center gap-4 rounded-md ${FOCUS}`}
+                >
                     <img
                         src={Logo}
-                        alt="PAW&PATHS"
-                        className="h-[48px] object-contain"
+                        alt={t("header.logoAlt")}
+                        className="h-10 object-contain sm:h-[48px]"
                     />
                 </Link>
 
-                {variant === "landing" && (
-                    <nav className="hidden items-center gap-12 text-[14px] font-medium md:flex">
-                        <a href="#features" className="transition hover:text-[#C2FE47]">
-                            Features
-                        </a>
-
-                        <a href="#services" className="transition hover:text-[#C2FE47]">
-                            Service
-                        </a>
-
-                        <a href="#school" className="transition hover:text-[#C2FE47]">
-                            School
-                        </a>
+                {showNav && (
+                    <nav
+                        aria-label={tc("mainNavigation")}
+                        className="hidden items-center gap-6 text-[14px] font-medium md:flex lg:gap-12"
+                    >
+                        {NAV.map((item) => (
+                            <a key={item.key} href={item.href} className={LINK}>
+                                {t(`header.nav.${item.key}`)}
+                            </a>
+                        ))}
                     </nav>
                 )}
 
-                <div className="flex items-center gap-6 text-[16px] font-medium">
-                    {isAuthenticated && user ? (
-                        <>
-                            <Link
-                                to={dashboardPath}
-                                className="rounded-full bg-white/15 px-5 py-2 text-white transition hover:bg-white/25"
-                            >
-                                Dashboard
-                            </Link>
-
-                            <div className="flex items-center gap-2 rounded-full bg-white/20 px-3 py-1">
-                                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#3EA7FE] text-[14px] font-bold text-white">
-                                    {user.avatarText}
-                                </span>
-
-                                <span className="text-[14px]">
-                                    {user.fullName}
-                                </span>
-                            </div>
-
-                            <span className="rounded-full bg-[#C2FE47] px-5 py-2 font-semibold text-black">
-                                {roleLabel}
-                            </span>
-
-                            <button
-                                type="button"
-                                onClick={handleLogout}
-                                className="rounded-full border border-white/40 px-5 py-2 text-white transition hover:bg-white hover:text-[#000843]"
-                            >
-                                Logout
-                            </button>
-                        </>
-                    ) : (
-                        <>
-                            {showLogin && (
+                <div className="flex items-center gap-3 text-[16px] font-medium lg:gap-6">
+                    {/* Desktop actions */}
+                    <div className="hidden items-center gap-3 md:flex lg:gap-6">
+                        {isAuthenticated && user ? (
+                            <>
                                 <Link
-                                    to="/login"
-                                    className={`transition hover:text-[#C2FE47] ${active === "login" ? "text-[#C2FE47]" : "text-white"
-                                        }`}
+                                    to={dashboardPath}
+                                    className={`inline-flex min-h-[44px] items-center rounded-full bg-white/15 px-4 text-white transition hover:bg-white/25 lg:px-5 ${FOCUS}`}
                                 >
-                                    Log in
+                                    {t("header.dashboard")}
                                 </Link>
-                            )}
 
-                            {showSignup && (
-                                <Link
-                                    to="/register"
-                                    className={`transition hover:text-[#C2FE47] ${active === "signup" ? "text-[#C2FE47]" : "text-white"
-                                        }`}
+                                <div className="hidden items-center gap-2 rounded-full bg-white/20 px-3 py-1 lg:flex">
+                                    <span
+                                        aria-hidden="true"
+                                        className="flex h-6 w-6 items-center justify-center rounded-full bg-[#3EA7FE] text-[14px] font-bold text-white"
+                                    >
+                                        {user.avatarText}
+                                    </span>
+                                    <span className="text-[14px]">{user.fullName}</span>
+                                </div>
+
+                                {roleLabel && (
+                                    <span className="hidden rounded-full bg-[#C2FE47] px-5 py-2 font-semibold text-black lg:inline">
+                                        {roleLabel}
+                                    </span>
+                                )}
+
+                                <button
+                                    type="button"
+                                    onClick={handleLogout}
+                                    className={`min-h-[44px] rounded-full border border-white/40 px-4 text-white transition hover:bg-white hover:text-[#000843] lg:px-5 ${FOCUS}`}
                                 >
-                                    Sign up
-                                </Link>
-                            )}
-                        </>
-                    )}
+                                    {t("header.logout")}
+                                </button>
+                            </>
+                        ) : (
+                            <>
+                                {showLogin && (
+                                    <Link
+                                        to="/login"
+                                        aria-current={active === "login" ? "page" : undefined}
+                                        className={loginClass(active === "login")}
+                                    >
+                                        {t("header.login")}
+                                    </Link>
+                                )}
+                                {showSignup && (
+                                    <Link
+                                        to="/register"
+                                        aria-current={active === "signup" ? "page" : undefined}
+                                        className={loginClass(active === "signup")}
+                                    >
+                                        {t("header.signup")}
+                                    </Link>
+                                )}
+                            </>
+                        )}
+                    </div>
 
+                    <LanguageSwitcher tone="dark" />
+
+                    {/* Mobile menu toggle */}
                     <button
+                        ref={toggleRef}
                         type="button"
-                        aria-label="language"
-                        className="hidden h-7 w-7 items-center justify-center rounded-full md:flex"
+                        aria-expanded={menuOpen}
+                        aria-controls={menuId}
+                        aria-label={menuOpen ? tc("closeMenu") : tc("openMenu")}
+                        onClick={() => setMenuOpen((open) => !open)}
+                        className={`flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 md:hidden ${FOCUS}`}
                     >
-                        <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            className="h-7 w-7 text-[#C2FE47]"
-                        >
-                            <path
-                                d="M12 22C17.5228 22 22 17.5228 22 12C22 6.4772 17.5228 2 12 2C6.4772 2 2 6.4772 2 12C2 17.5228 6.4772 22 12 22Z"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                            />
-                            <path
-                                d="M2 12H22"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                            />
-                            <path
-                                d="M12 2C14.5 4.7 15.8 8 15.8 12C15.8 16 14.5 19.3 12 22C9.5 19.3 8.2 16 8.2 12C8.2 8 9.5 4.7 12 2Z"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                            />
-                        </svg>
+                        {menuOpen ? (
+                            <X className="h-6 w-6" aria-hidden="true" />
+                        ) : (
+                            <Menu className="h-6 w-6" aria-hidden="true" />
+                        )}
                     </button>
                 </div>
             </div>
+
+            {/* Mobile panel */}
+            {menuOpen && (
+                <div
+                    id={menuId}
+                    className="absolute inset-x-0 top-full border-t border-white/10 bg-[#000843] px-4 pb-5 pt-2 shadow-xl sm:px-6 md:hidden"
+                >
+                    {showNav && (
+                        <nav
+                            aria-label={tc("mainNavigation")}
+                            className="flex flex-col text-[16px] font-medium"
+                        >
+                            {NAV.map((item) => (
+                                <a
+                                    key={item.key}
+                                    href={item.href}
+                                    onClick={() => setMenuOpen(false)}
+                                    className={`${LINK} w-full`}
+                                >
+                                    {t(`header.nav.${item.key}`)}
+                                </a>
+                            ))}
+                        </nav>
+                    )}
+
+                    <div
+                        className={`flex flex-col text-[16px] font-medium ${showNav ? "mt-2 border-t border-white/10 pt-2" : ""}`}
+                    >
+                        {isAuthenticated && user ? (
+                            <>
+                                <p className="py-2 text-[14px] text-white/85">
+                                    {user.fullName}
+                                    {roleLabel ? ` · ${roleLabel}` : ""}
+                                </p>
+                                <Link to={dashboardPath} className={`${LINK} w-full`}>
+                                    {t("header.dashboard")}
+                                </Link>
+                                <button
+                                    type="button"
+                                    onClick={handleLogout}
+                                    className={`${LINK} w-full text-left`}
+                                >
+                                    {t("header.logout")}
+                                </button>
+                            </>
+                        ) : (
+                            <>
+                                {showLogin && (
+                                    <Link to="/login" className={`${loginClass(active === "login")} w-full`}>
+                                        {t("header.login")}
+                                    </Link>
+                                )}
+                                {showSignup && (
+                                    <Link to="/register" className={`${loginClass(active === "signup")} w-full`}>
+                                        {t("header.signup")}
+                                    </Link>
+                                )}
+                            </>
+                        )}
+                    </div>
+                </div>
+            )}
         </header>
     );
 }

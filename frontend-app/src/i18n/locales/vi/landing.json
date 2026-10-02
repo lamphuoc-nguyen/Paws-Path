@@ -1,0 +1,106 @@
+{
+  "skip": "Chuyển đến nội dung chính",
+  "header": {
+    "logoAlt": "PAW&PATHS",
+    "nav": { "features": "Tính năng", "pricing": "Bảng giá", "faq": "Hỏi đáp" },
+    "login": "Đăng nhập",
+    "signup": "Đăng ký",
+    "dashboard": "Bảng điều khiển",
+    "logout": "Đăng xuất",
+    "roles": { "PARENT": "Phụ huynh", "SCHOOL": "Nhà trường", "TEACHER": "Giáo viên", "STUDENT": "Học sinh", "ADMIN": "Quản trị viên" }
+  },
+  "footer": {
+    "about": "Nền tảng giúp học sinh, phụ huynh và nhà trường theo dõi tiến độ học tập, tạo báo cáo bằng AI và quản lý lớp học trong một hệ sinh thái duy nhất.",
+    "product": "Sản phẩm",
+    "company": "Công ty",
+    "legal": "Pháp lý",
+    "comingSoon": "Sắp ra mắt",
+    "links": {
+      "home": "Trang chủ",
+      "features": "Tính năng",
+      "pricing": "Bảng giá",
+      "forSchools": "Dành cho nhà trường",
+      "aboutUs": "Về chúng tôi",
+      "blog": "Blog",
+      "contact": "Liên hệ",
+      "terms": "Điều khoản & Điều kiện",
+      "privacy": "Chính sách bảo mật",
+      "cookies": "Chính sách cookie"
+    },
+    "newsletter": {
+      "title": "Bản tin",
+      "description": "Nhận cập nhật hằng tháng về tính năng mới và mẹo học tập",
+      "label": "Email của bạn",
+      "placeholder": "Email của bạn",
+      "send": "Gửi",
+      "thanks": "Cảm ơn bạn đã đăng ký! Chúng tôi sẽ sớm liên hệ."
+    },
+    "rights": "© 2026 Paws-Path. Bảo lưu mọi quyền."
+  },
+  "hero": {
+    "title": "Học Địa lý trực quan",
+    "subtitle": "Chinh phục kiến thức về bản đồ, khí hậu và địa hình qua bản đồ 3D sinh động — biến mỗi bài học thành một hành trình khám phá thực sự.",
+    "start": "Bắt đầu",
+    "schools": "Dành cho nhà trường",
+    "imageAlt": "Hình minh họa Trái Đất cùng các địa danh học tập"
+  },
+  "roles": {
+    "eyebrow": "Dành cho ai ?",
+    "title": "Một nền tảng, ba vai trò",
+    "desc": "Mỗi vai trò có hành trình làm quen và trải nghiệm riêng, phù hợp với nhu cầu của bạn.",
+    "students": "Học sinh",
+    "parents": "Phụ huynh",
+    "school": "Nhà trường",
+    "cta": "Bắt đầu",
+    "ctaLabel": "Bắt đầu với vai trò {{role}}"
+  },
+  "features": {
+    "eyebrow": "Tính năng chính",
+    "title": "Mọi thứ bạn cần để theo dõi việc học",
+    "desc": "Từ theo dõi cơ bản đến báo cáo AI nâng cao và quản lý toàn trường.",
+    "progress": "Tổng quan tiến độ",
+    "ai": "Báo cáo AI",
+    "export": "Xuất dữ liệu",
+    "plan": "Kế hoạch học tập",
+    "dashboard": "Bảng điều khiển nhà trường",
+    "premium": "Premium",
+    "free": "Miễn phí"
+  },
+  "pricing": {
+    "eyebrow": "Bảng giá",
+    "title": "Chọn gói phù hợp với bạn",
+    "desc1": "Bắt đầu miễn phí, nâng cấp khi bạn cần thêm tính năng.",
+    "desc2": "Không cần thanh toán ngay sau khi đăng ký.",
+    "popular": "Phổ biến",
+    "free": { "title": "Dùng thử miễn phí", "period": "", "desc": "Theo dõi tiến độ cơ bản\nDành cho tài khoản phụ huynh", "button": "Dùng thử miễn phí" },
+    "monthly": { "title": "Premium theo tháng", "period": "/ tháng", "desc": "Báo cáo AI\nXuất báo cáo\nTính năng nâng cao", "button": "Nâng cấp" },
+    "yearly": { "title": "Premium theo năm", "period": "/ năm", "desc": "Tiết kiệm khoảng 2 tháng\nĐầy đủ tính năng Premium", "button": "Nâng cấp" },
+    "school": { "title": "Nhà trường", "period": "/ năm", "desc": "Không giới hạn học sinh\nQuản lý lớp học\nBảng điều khiển nhà trường", "button": "Nâng cấp" }
+  },
+  "how": {
+    "eyebrow": "Cách hoạt động",
+    "title": "Bắt đầu chỉ với 4 bước",
+    "s1": { "title": "Đăng ký", "desc": "Chọn vai trò phụ huynh hoặc nhà trường." },
+    "s2": { "title": "Kết nối học sinh / trường", "desc": "Dùng mã mời hoặc thông tin của trường." },
+    "s3": { "title": "Theo dõi tiến độ", "desc": "Xem báo cáo học tập ngay trên bảng điều khiển." },
+    "s4": { "title": "Nâng cấp khi cần", "desc": "Mở khóa báo cáo AI và các tính năng nâng cao." }
+  },
+  "testimonials": {
+    "eyebrow": "Cộng đồng nói gì",
+    "title": "Được phụ huynh, giáo viên và nhà trường tin dùng",
+    "desc": "Phản hồi thực tế từ người dùng Paws & Path mỗi ngày",
+    "rating": "Đánh giá 5 trên 5 sao",
+    "t1": { "role": "Phụ huynh học sinh lớp 4", "text": "\"Con tôi giờ chủ động học Địa lý hơn hẳn; mỗi tối bé lại háo hức khoe đã khám phá vùng nào trên bản đồ.\"" },
+    "t2": { "role": "Giáo viên Địa lý", "text": "\"Tính năng giao bài tích hợp bản đồ 3D giúp tiết học sinh động hơn nhiều, học sinh cũng chủ động hoàn thành bài tập hơn.\"" },
+    "t3": { "role": "Ban giám hiệu nhà trường", "text": "\"Chỉ trong một buổi sáng, chúng tôi đã đưa hơn 400 học sinh vào hệ thống nhờ nhập từ Excel; đội IT của trường tiết kiệm được rất nhiều thời gian.\"" }
+  },
+  "faq": {
+    "eyebrow": "Câu hỏi thường gặp ?",
+    "title": "Bạn cần biết gì trước khi bắt đầu?",
+    "q1": { "q": "Paws-Path có miễn phí không?", "a": "Có. Tài khoản phụ huynh được dùng gói MIỄN PHÍ với tính năng theo dõi tiến độ cơ bản, không cần thanh toán ngay sau khi đăng ký." },
+    "q2": { "q": "Giáo viên đăng ký tài khoản như thế nào?", "a": "Giáo viên không tự đăng ký. Nhà trường sẽ tạo và cấp tài khoản hàng loạt qua nhập Excel, giáo viên chỉ cần đăng nhập bằng thông tin được cấp." },
+    "q3": { "q": "Phụ huynh kết nối với hồ sơ của con bằng cách nào?", "a": "Dùng mã mời do nhà trường hoặc học sinh cung cấp để liên kết tài khoản phụ huynh với hồ sơ học sinh." },
+    "q4": { "q": "Gói dành cho nhà trường thanh toán ra sao?", "a": "Nhà trường chuyển khoản ngân hàng, tải lên biên lai và chờ đội ngũ Paws-Path xác nhận trong 1–2 ngày làm việc." },
+    "q5": { "q": "Dữ liệu học tập của học sinh có được bảo mật không?", "a": "Có. Dữ liệu tương tác được thu thập ẩn danh và chỉ dùng để tạo báo cáo tiến độ cho phụ huynh, giáo viên và nhà trường liên quan." }
+  }
+}

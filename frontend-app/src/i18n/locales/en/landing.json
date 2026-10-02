@@ -1,0 +1,106 @@
+{
+  "skip": "Skip to main content",
+  "header": {
+    "logoAlt": "PAW&PATHS",
+    "nav": { "features": "Features", "pricing": "Pricing", "faq": "FAQ" },
+    "login": "Log in",
+    "signup": "Sign up",
+    "dashboard": "Dashboard",
+    "logout": "Log out",
+    "roles": { "PARENT": "Parent", "SCHOOL": "School", "TEACHER": "Teacher", "STUDENT": "Student", "ADMIN": "Admin" }
+  },
+  "footer": {
+    "about": "The platform helps students, parents, and schools track learning progress, generate AI reports, and manage classrooms within a single ecosystem.",
+    "product": "Product",
+    "company": "Company",
+    "legal": "Legal",
+    "comingSoon": "Coming soon",
+    "links": {
+      "home": "Home",
+      "features": "Features",
+      "pricing": "Pricing",
+      "forSchools": "For Schools",
+      "aboutUs": "About us",
+      "blog": "Blog",
+      "contact": "Contact",
+      "terms": "Terms & Conditions",
+      "privacy": "Privacy Policy",
+      "cookies": "Cookie Policy"
+    },
+    "newsletter": {
+      "title": "Newsletter",
+      "description": "Get monthly updates on new features and learning tips",
+      "label": "Your email",
+      "placeholder": "Your email",
+      "send": "Send",
+      "thanks": "Thanks for subscribing! We'll be in touch soon."
+    },
+    "rights": "© 2026 Paws-Path. All rights reserved."
+  },
+  "hero": {
+    "title": "Learn Geography Visually",
+    "subtitle": "Conquer knowledge of maps, climate, and topography through vivid 3D maps — transforming each lesson into a true journey of discovery.",
+    "start": "Get started",
+    "schools": "For Schools",
+    "imageAlt": "Illustration of the Earth with learning landmarks"
+  },
+  "roles": {
+    "eyebrow": "Who is it for ?",
+    "title": "One platform, three roles",
+    "desc": "Each role features a unique onboarding journey and experience tailored to your specific needs.",
+    "students": "Students",
+    "parents": "Parents",
+    "school": "School",
+    "cta": "Get started",
+    "ctaLabel": "Get started as {{role}}"
+  },
+  "features": {
+    "eyebrow": "Key Features",
+    "title": "Everything you need to track learning",
+    "desc": "From basic tracking to advanced AI reports and school-wide management.",
+    "progress": "Progress Overview",
+    "ai": "AI Report",
+    "export": "Export Data",
+    "plan": "Learning Plan",
+    "dashboard": "School Dashboard",
+    "premium": "Premium",
+    "free": "Free"
+  },
+  "pricing": {
+    "eyebrow": "Pricing Plans",
+    "title": "Choose the plan that's right for you",
+    "desc1": "Start for free, upgrade when you need more features.",
+    "desc2": "No payment required immediately after registration.",
+    "popular": "Popular",
+    "free": { "title": "Free Trial", "period": "", "desc": "Basic progress tracking\nFor Parent accounts", "button": "Free Trial" },
+    "monthly": { "title": "Premium Monthly", "period": "/ month", "desc": "AI Report\nExport reports\nAdvanced features", "button": "Upgrade" },
+    "yearly": { "title": "Premium Yearly", "period": "/ year", "desc": "Save around 2 months\nFull Premium features", "button": "Upgrade" },
+    "school": { "title": "School", "period": "/ year", "desc": "Unlimited students\nClassroom management\nSchool dashboard", "button": "Upgrade" }
+  },
+  "how": {
+    "eyebrow": "How It works",
+    "title": "Get started in just 4 steps",
+    "s1": { "title": "Sign up", "desc": "Choose your role as a Parent or School." },
+    "s2": { "title": "Connect student / school", "desc": "Use an invite code or school information." },
+    "s3": { "title": "Track progress", "desc": "View learning reports directly on your dashboard." },
+    "s4": { "title": "Upgrade as needed", "desc": "Unlock AI reports and advanced features." }
+  },
+  "testimonials": {
+    "eyebrow": "What the community says",
+    "title": "Trusted by parents, teachers & schools",
+    "desc": "Real feedback from Paws & Path users every day",
+    "rating": "Rated 5 out of 5 stars",
+    "t1": { "role": "Parent of a 4th grader", "text": "\"My child is now much more self-motivated in learning geography; every evening they eagerly show off which region they explored on the map.\"" },
+    "t2": { "role": "Geography Teacher", "text": "\"The assignment feature integrated with the 3D map makes classes so much more lively, and students are more proactive in completing their homework.\"" },
+    "t3": { "role": "School Administration", "text": "\"Onboarded over 400 students in just one morning thanks to Excel import; our school's IT team saved a massive amount of time.\"" }
+  },
+  "faq": {
+    "eyebrow": "Frequently asked questions ?",
+    "title": "What do you need to know before getting started?",
+    "q1": { "q": "Is Paws-Path free?", "a": "Yes. Parent accounts come with a FREE plan that includes basic progress tracking, with no payment required immediately after registration." },
+    "q2": { "q": "How do teachers register for an account?", "a": "Teachers do not register themselves. Schools will create and issue accounts in bulk via Excel import, and teachers simply need to log in with the provided credentials." },
+    "q3": { "q": "How do parents connect to their child's profile?", "a": "Use the invite code provided by the school or student to connect the Parent account with the student profile." },
+    "q4": { "q": "How do payments work for the School plan?", "a": "Schools pay via bank transfer, upload the receipt, and wait for the Paws-Path team to confirm within 1–2 working days." },
+    "q5": { "q": "Is students' learning data secure?", "a": "Yes. Interaction data is collected anonymously and is only used to generate progress reports for the relevant parents, teachers, and schools." }
+  }
+}
