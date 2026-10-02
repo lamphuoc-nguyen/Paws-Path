@@ -2,7 +2,8 @@
 //
 //   node scripts/sfx/build-sfx.mjs [sourceDir]
 //
-// sourceDir defaults to frontend-app/public/sound (the library as added). Each picked clip is
+// sourceDir defaults to frontend-app/sound-library (kept outside public/ so the 85 MB raw
+// library never ships in a build; it is git-ignored). Each picked clip is
 // mixed down to mono, resampled 44.1 kHz -> 22.05 kHz, trimmed of trailing silence, given a short
 // fade-out and written as 16-bit PCM WAV to frontend-app/public/sfx/<name>.wav (~4x smaller,
 // decodable by every browser without any extra tooling).
@@ -11,7 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const SRC = path.resolve(ROOT, process.argv[2] ?? "frontend-app/public/sound");
+const SRC = path.resolve(ROOT, process.argv[2] ?? "frontend-app/sound-library");
 const OUT = path.join(ROOT, "frontend-app/public/sfx");
 
 /** Game event -> library file. Keep in sync with SFX in frontend-app/src/utils/uiSound.ts. */

@@ -25,3 +25,6 @@ dist-ssr
 
 # Windows folder metadata
 desktop.ini
+
+# Raw sound library (85 MB); scripts/sfx/build-sfx.mjs builds public/sfx from it
+sound-library/
