@@ -65,6 +65,7 @@ import { useWeatherProbe } from '../hooks/useWeatherProbe';
 import AvatarPicker from './avatar/AvatarPicker';
 import { useMyAvatar } from '../hooks/useMyAvatar';
 import { avatarUri } from '../utils/avatar';
+import { useGamePrefs } from '../utils/gamePrefs';
 import { useWonders, useWonder3D } from '../hooks/useWonders';
 import type { Wonder } from '../services/wondersApi';
 import DensityHeatmapLayer from './MapLayers/DensityHeatmapLayer';
@@ -187,6 +188,9 @@ export default function MapContainer() {
   // i18n key (namespace `mapui`) of the last stop-session error, if any.
   const [monitorError, setMonitorError] = useState<string | null>(null);
   const { t: tMap, i18n } = useTranslation('mapui');
+  // Settings → Game switches (visual only; XP and rewards are unaffected).
+  const gamePrefs = useGamePrefs();
+
   // DiceBear avatar (drawn locally; only "style:seed" is saved).
   const myAvatar = useMyAvatar(!!user?.id);
   const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
@@ -1026,7 +1030,7 @@ export default function MapContainer() {
               <WeatherProbePin lng={weatherProbe.point.lng} lat={weatherProbe.point.lat} />
             )}
 
-            {xpPopups.map(popup => (
+            {gamePrefs.xpPopups && xpPopups.map(popup => (
               <Popup
                 key={popup.id}
                 longitude={popup.lng}
@@ -1248,6 +1252,8 @@ export default function MapContainer() {
             showWindOverlay={showWindOverlay}
             setShowWindOverlay={setShowWindOverlay}
             onReturnToLobby={() => setViewMode('LOBBY')}
+            fogEnabled={passport.fogEnabled}
+            onFogChange={passport.setFog}
           />
         )}
 
@@ -1456,6 +1462,7 @@ export default function MapContainer() {
         <AdvancementToast
           queue={advancementToasts}
           onShown={shiftAdvancementToast}
+          muted={!gamePrefs.achievementPopups}
           onOpen={() => {
             setAdvancementsOpen(true);
             void refreshAdvancements();

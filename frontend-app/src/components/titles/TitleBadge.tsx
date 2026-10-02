@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { TitleDef } from "./titleCatalog";
+import { useGamePrefs } from "../../utils/gamePrefs";
 
 type Size = "sm" | "md" | "lg";
 
@@ -147,6 +148,9 @@ export default function TitleBadge({
     const s = SIZES[size];
     const { gradient, rim, outline: dark, glow, stroke, flowing } = title.theme;
     const name = t(`names.${title.id}`);
+    // Animated effects only on unlocked badges, and only when "Title effects" is on (Settings → Game).
+    const { titleEffects } = useGamePrefs();
+    const fx = !locked && titleEffects;
 
     const pill: CSSProperties = {
         height: s.h,
@@ -161,13 +165,13 @@ export default function TitleBadge({
     return (
         <span
             className={`relative inline-flex shrink-0 items-center ${locked ? "opacity-60 grayscale" : ""} ${
-                !locked && title.aura === "lightning" ? "animate-zap" : ""
+                fx && title.aura === "lightning" ? "animate-zap" : ""
             } ${className}`}
             style={{ height: s.emblem, paddingLeft: s.emblem * 0.18 }}
             title={name}
         >
             {/* Aura behind the badge */}
-            {!locked && title.aura === "blossom" && (
+            {fx && title.aura === "blossom" && (
                 <span aria-hidden="true" className="pointer-events-none absolute -inset-x-1 -top-2 bottom-0 overflow-hidden">
                     {PETALS.map((p) => (
                         <img
@@ -181,11 +185,11 @@ export default function TitleBadge({
                 </span>
             )}
 
-            {!locked && <Aura aura={title.aura} glow={glow} />}
+            {fx && <Aura aura={title.aura} glow={glow} />}
 
             {/* Pill */}
             <span
-                className={`relative inline-flex items-center overflow-hidden rounded-full ${flowing && !locked ? "animate-title-flow" : ""}`}
+                className={`relative inline-flex items-center overflow-hidden rounded-full ${flowing && fx ? "animate-title-flow" : ""}`}
                 style={pill}
             >
                 {/* glitter */}
@@ -200,7 +204,7 @@ export default function TitleBadge({
                     className="absolute inset-x-1.5 top-[2px] h-[45%] rounded-full bg-gradient-to-b from-white/70 to-white/0"
                 />
                 {/* moving shine */}
-                {!locked && (
+                {fx && (
                     <span
                         aria-hidden="true"
                         className="absolute inset-y-0 left-0 w-1/3 -skew-x-12 animate-title-shine bg-gradient-to-r from-transparent via-white/60 to-transparent"
@@ -226,7 +230,7 @@ export default function TitleBadge({
             />
 
             {/* Sparkles */}
-            {!locked && (
+            {fx && (
                 <>
                     <span aria-hidden="true" className="absolute -right-1 -top-0.5 animate-twinkle text-[10px] text-white [text-shadow:0_0_4px_#fff]">✦</span>
                     <span aria-hidden="true" className="absolute bottom-0 right-6 animate-twinkle text-[8px] text-white [animation-delay:0.9s] [text-shadow:0_0_4px_#fff]">✦</span>

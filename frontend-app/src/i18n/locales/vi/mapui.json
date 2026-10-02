@@ -2,7 +2,15 @@
   "settings": {
     "close": "Đóng cài đặt",
     "title": "Cài đặt",
-    "sound": "Hiệu ứng âm thanh"
+    "sound": "Hiệu ứng âm thanh",
+    "game": {
+      "heading": "Trò chơi",
+      "fog": "Sương mù khám phá",
+      "achievementPopups": "Thông báo thành tựu",
+      "xpPopups": "Hiện điểm XP trên bản đồ",
+      "titleEffects": "Hiệu ứng danh hiệu",
+      "note": "Các tùy chọn này chỉ thay đổi phần hiển thị. XP, phần thưởng và tiến độ của em vẫn giữ nguyên."
+    }
   },
   "graphics": {
     "heading": "Đồ họa",

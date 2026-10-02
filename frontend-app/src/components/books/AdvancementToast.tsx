@@ -11,13 +11,28 @@ import GameIcon from "../HUD/skin/GameIcon";
  * "Advancement made!" pop-ups (top right), shown one after another. `queue` holds advancements
  * not shown yet; `onShown` removes the first one when its toast finishes.
  */
-export default function AdvancementToast({ queue, onShown, onOpen }: { queue: Advancement[]; onShown: () => void; onOpen: () => void }) {
+export default function AdvancementToast({
+    queue,
+    onShown,
+    onOpen,
+    muted = false,
+}: {
+    queue: Advancement[];
+    onShown: () => void;
+    onOpen: () => void;
+    /** "Achievement pop-ups" off (Settings → Game): drain the queue silently. */
+    muted?: boolean;
+}) {
     const { t } = useTranslation("books");
     const current = queue[0];
     const [leaving, setLeaving] = useState(false);
 
     useEffect(() => {
         if (!current) return;
+        if (muted) {
+            onShown();
+            return;
+        }
         playSfx(current.frame === "CHALLENGE" ? "levelUp" : "correct", 0.5);
         const leave = window.setTimeout(() => setLeaving(true), 4200);
         const done = window.setTimeout(() => {
@@ -28,11 +43,11 @@ export default function AdvancementToast({ queue, onShown, onOpen }: { queue: Ad
             window.clearTimeout(leave);
             window.clearTimeout(done);
         };
-    }, [current, onShown]);
+    }, [current, onShown, muted]);
 
     return (
         <div className="pointer-events-none fixed right-3 top-20 z-[110] sm:right-20 sm:top-4" role="status" aria-live="polite">
-            {current && (
+            {current && !muted && (
                 <button
                     key={current.code}
                     type="button"

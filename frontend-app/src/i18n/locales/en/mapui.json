@@ -2,7 +2,15 @@
   "settings": {
     "close": "Close settings",
     "title": "Settings",
-    "sound": "Sound effects"
+    "sound": "Sound effects",
+    "game": {
+      "heading": "Game",
+      "fog": "Fog of war",
+      "achievementPopups": "Achievement pop-ups",
+      "xpPopups": "XP pop-ups on the map",
+      "titleEffects": "Title effects",
+      "note": "These only change what you see. Your XP, rewards and progress stay the same."
+    }
   },
   "graphics": {
     "heading": "Graphics",

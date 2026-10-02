@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { GraphicsTier, WeatherLayer, WeatherStatus } from '../../hooks/useWeather';
 import { playUiSound, useSoundEnabled } from '../../utils/uiSound';
+import { setGamePref, useGamePrefs } from '../../utils/gamePrefs';
 import GraphicsToggle, { SelectedMark } from './GraphicsToggle';
 import GameButton from './skin/GameButton';
 import GameIcon from './skin/GameIcon';
@@ -23,6 +24,9 @@ interface SettingsDropdownProps {
   showWindOverlay: boolean;
   setShowWindOverlay: (val: boolean) => void;
   onReturnToLobby?: () => void;
+  /** Fog of war (stored by usePassport; also switchable in the passport). */
+  fogEnabled?: boolean;
+  onFogChange?: (on: boolean) => void;
 }
 
 const WEATHER_OPTIONS: ReadonlyArray<{ id: WeatherLayer; Icon: LucideIcon }> = [
@@ -94,9 +98,13 @@ const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
   showWindOverlay,
   setShowWindOverlay,
   onReturnToLobby,
+  fogEnabled,
+  onFogChange,
 }) => {
   const { t } = useTranslation('mapui');
   const [soundOn, setSoundOn] = useSoundEnabled();
+  const gamePrefs = useGamePrefs();
+  const gameHeadingId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const gearId = useId();
@@ -183,6 +191,37 @@ const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
           <GameWell className="px-2 py-0.5">
             <GameSwitch checked={soundOn} onChange={setSoundOn} label={t('settings.sound')} icon={<GameIcon name={soundOn ? 'soundOn' : 'soundOff'} size={22} />} />
           </GameWell>
+
+          {/* Game (gamification effects; progress and rewards are never affected) */}
+          <div role="group" aria-labelledby={gameHeadingId}>
+            <h3 id={gameHeadingId} className="mb-1.5 text-xs font-extrabold uppercase tracking-wide text-[#2b2f45]">
+              {t('settings.game.heading')}
+            </h3>
+            <GameWell className="px-2 py-0.5">
+              {onFogChange && fogEnabled !== undefined && (
+                <GameSwitch checked={fogEnabled} onChange={onFogChange} label={t('settings.game.fog')} icon={<GameIcon name="cloud" size={22} />} />
+              )}
+              <GameSwitch
+                checked={gamePrefs.achievementPopups}
+                onChange={(on) => setGamePref('achievementPopups', on)}
+                label={t('settings.game.achievementPopups')}
+                icon={<GameIcon name="trophy" size={22} />}
+              />
+              <GameSwitch
+                checked={gamePrefs.xpPopups}
+                onChange={(on) => setGamePref('xpPopups', on)}
+                label={t('settings.game.xpPopups')}
+                icon={<GameIcon name="xp" size={22} />}
+              />
+              <GameSwitch
+                checked={gamePrefs.titleEffects}
+                onChange={(on) => setGamePref('titleEffects', on)}
+                label={t('settings.game.titleEffects')}
+                icon={<GameIcon name="crown" size={22} />}
+              />
+            </GameWell>
+            <p className="mt-1.5 text-xs leading-snug text-[#3d4257]">{t('settings.game.note')}</p>
+          </div>
 
           {/* Weather */}
           <div role="group" aria-labelledby={weatherHeadingId}>
