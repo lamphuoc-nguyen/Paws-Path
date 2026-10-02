@@ -7,6 +7,7 @@ import { GameWell } from "../HUD/skin/GamePanel";
 import { skinStyle } from "../HUD/skin/SkinFrame";
 import { buttonPiece } from "../HUD/skin/uiSkin";
 import { localized } from "../../services/landmarkApi";
+import { playSfx } from "../../utils/uiSound";
 import type { LandmarkSummary } from "../../services/landmarkApi";
 import type { PassportStamp } from "../../services/passportApi";
 import { COUNTRY_REGION, REGIONS } from "./countryRegions";
@@ -102,7 +103,10 @@ export default function PassportBook({
                             <input
                                 type="checkbox"
                                 checked={fogEnabled}
-                                onChange={(e) => onFogChange(e.target.checked)}
+                                onChange={(e) => {
+                                    playSfx(e.target.checked ? "toggleOn" : "toggleOff", 0.4);
+                                    onFogChange(e.target.checked);
+                                }}
                                 aria-describedby="passport-fog-hint"
                                 className="h-5 w-5 accent-[#0b4f8a]"
                             />

@@ -3,7 +3,7 @@ import { ChevronLeft, Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import Modal from "../ui/Modal";
-import { playUiSound } from "../../utils/uiSound";
+import { playSfx } from "../../utils/uiSound";
 import TitleBadge from "./TitleBadge";
 import { BOOK_SPRITES, SLOT_CURSOR_FRAMES, bookSkin } from "./bookSkin";
 import { isUnlocked, requirementProgress } from "./titleCatalog";
@@ -59,6 +59,7 @@ export default function TitleBook({ open, onClose, titles, equippedId, stats, lo
     const percent = Math.min(100, (current / Math.max(1, target)) * 100);
 
     function close() {
+        playSfx("bookClose", 0.4);
         setShowDetail(false);
         onClose();
     }
@@ -105,7 +106,7 @@ export default function TitleBook({ open, onClose, titles, equippedId, stats, lo
                                         <button
                                             type="button"
                                             onClick={() => {
-                                                playUiSound("tap", 0.3);
+                                                playSfx("pageTurn", 0.35);
                                                 setSelectedId(title.id);
                                                 setShowDetail(true);
                                             }}
@@ -217,7 +218,7 @@ export default function TitleBook({ open, onClose, titles, equippedId, stats, lo
                                 <button
                                     type="button"
                                     onClick={() => {
-                                        playUiSound("click");
+                                        playSfx("equip");
                                         onEquip(selected);
                                     }}
                                     aria-label={`${t("equip")}: ${t(`names.${selected.id}`)}`}

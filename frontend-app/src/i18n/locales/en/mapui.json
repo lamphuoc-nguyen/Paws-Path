@@ -1,7 +1,8 @@
 {
   "settings": {
     "close": "Close settings",
-    "title": "Settings"
+    "title": "Settings",
+    "sound": "Sound effects"
   },
   "graphics": {
     "heading": "Graphics",

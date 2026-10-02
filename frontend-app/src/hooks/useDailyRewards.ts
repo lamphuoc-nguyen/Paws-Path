@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { dailyApi } from "../services/dailyApi";
 import type { DailyQuestCode, DailyState } from "../services/dailyApi";
 import type { ProgressResponse } from "../services/progressApi";
+import { playSfx } from "../utils/uiSound";
 
 type ClaimKey = "LOGIN_DAY" | DailyQuestCode | "BONUS";
 
@@ -16,8 +17,10 @@ export function useDailyRewards(onProgress?: (progress: ProgressResponse) => voi
     const [error, setError] = useState<string | null>(null);
     const [claiming, setClaiming] = useState<ClaimKey | null>(null);
     const onProgressRef = useRef(onProgress);
+    const stateRef = useRef<DailyState | null>(null);
     useEffect(() => {
         onProgressRef.current = onProgress;
+        stateRef.current = state;
     });
 
     const load = useCallback(async (silent = false) => {
@@ -41,9 +44,16 @@ export function useDailyRewards(onProgress?: (progress: ProgressResponse) => voi
         setClaiming(key);
         try {
             const next = await action();
+            const prev = stateRef.current;
+            // Shield gained (bonus chest) or spent (login after a missed day) gets its own cue.
+            const shieldChanged = (key === "BONUS" && !!prev && next.login.shields > prev.login.shields) || next.login.shieldsUsed > 0;
+            playSfx(shieldChanged ? "shield" : "reward");
             setState(next);
             onProgressRef.current?.(next.progress);
             return next;
+        } catch (err) {
+            playSfx("error", 0.4);
+            throw err;
         } finally {
             setClaiming(null);
         }

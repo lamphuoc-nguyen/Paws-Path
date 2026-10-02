@@ -46,7 +46,7 @@ import PassportBook from './passport/PassportBook';
 import { usePassport } from '../hooks/usePassport';
 import { PASSPORT_STAMP_XP } from '../services/passportApi';
 import type { LandmarkSummary } from '../services/landmarkApi';
-import { playUiSound } from '../utils/uiSound';
+import { playSfx } from '../utils/uiSound';
 import MasteryPanel from './mastery/MasteryPanel';
 import { useMastery } from '../hooks/useMastery';
 import { claimableCount } from '../services/masteryApi';
@@ -111,8 +111,17 @@ export default function MapContainer() {
   }, [loadTitleStats]);
   const openTitles = useCallback(() => {
     setTitlesOpen(true);
+    playSfx('bookOpen');
     void loadTitleStats();
   }, [loadTitleStats]);
+  // Level-up fanfare: compare against the level loaded from the server, so login doesn't play it.
+  const levelBaselineRef = useRef<number | null>(null);
+  useEffect(() => {
+    const base = levelBaselineRef.current;
+    if (base === null) return;
+    if (level > base) playSfx('levelUp', 0.6);
+    levelBaselineRef.current = level;
+  }, [level]);
   const [xpPopups, setXpPopups] = useState<Array<{ id: number; lng: number; lat: number; xp: number }>>([]);
   const showXpPopup = useCallback((lng: number, lat: number, xpAmount: number) => {
     const popup = { id: Date.now(), lng, lat, xp: xpAmount };
@@ -124,6 +133,7 @@ export default function MapContainer() {
     if (user?.id) {
       fetchUserProgress(user.id)
         .then(progress => {
+          levelBaselineRef.current = progress.currentLevel;
           const newMax = progress.xpRequiredForNextLevel === -1 ? progress.totalXp : progress.xpRequiredForNextLevel;
           setProgress(progress.currentLevel, progress.totalXp, newMax);
         })
@@ -256,12 +266,11 @@ export default function MapContainer() {
           // Unique discovery!
           addXp(50);
           showXpPopup(event.lngLat.lng, event.lngLat.lat, 50);
+          playSfx('reward');
           void refreshMastery();
         } else {
           // Already discovered
-          const audio = new Audio('/sounds/muted-click.mp3');
-          audio.volume = 0.2;
-          audio.play().catch(() => { });
+          playSfx('pop', 0.25);
         }
       } catch (err) {
         console.error("Failed to record map discovery", err);
@@ -295,7 +304,8 @@ export default function MapContainer() {
         const p = result.progress;
         setProgress(p.currentLevel, p.totalXp, p.xpRequiredForNextLevel === -1 ? p.totalXp : p.xpRequiredForNextLevel);
         showXpPopup(openedLandmark.longitude, openedLandmark.latitude, result.xpAwarded);
-        playUiSound('switch', 0.5);
+        playSfx('stamp', 0.6);
+        playSfx('reward', 0.35);
         const name = i18n.language.startsWith('vi') && openedLandmark.nameVi ? openedLandmark.nameVi : openedLandmark.nameEn;
         setStampAnnouncement(tPassport('card.announce', { name, xp: result.xpAwarded }));
         void refreshMastery();
@@ -308,6 +318,7 @@ export default function MapContainer() {
   }, [openedLandmark?.id, user?.id, classId]);
 
   const flyToLandmark = useCallback((l: LandmarkSummary, zoom: number) => {
+    playSfx('whoosh', 0.4);
     mapRef.current?.getMap().flyTo({ center: [l.longitude, l.latitude], zoom, duration: 2200, essential: true });
   }, []);
   const openFromPassport = useCallback((l: LandmarkSummary) => {
@@ -385,6 +396,9 @@ export default function MapContainer() {
   const handleQuizAnswered = useCallback((result: { correct: boolean; streak: number }) => {
     if (result.correct) {
       addXp(50 + result.streak * 25);
+      playSfx('correct');
+    } else {
+      playSfx('wrong', 0.4);
     }
   }, [addXp]);
 
@@ -1088,6 +1102,7 @@ export default function MapContainer() {
               passport={passport.loaded ? { count: passport.stampCount, total: landmarkState.landmarks.length } : undefined}
               onPassportClick={() => {
                 setPassportOpen(true);
+                playSfx('mapOpen');
                 if (passport.error) void passport.reload();
               }}
               masteryClaimable={claimableCount(mastery.state)}
@@ -1110,7 +1125,10 @@ export default function MapContainer() {
           onClose={closeLandmark}
           onView3D={() => {
             const d = landmarkState.detail;
-            if (d) landmark3D.enter(d.longitude, d.latitude);
+            if (d) {
+              playSfx('whoosh', 0.4);
+              landmark3D.enter(d.longitude, d.latitude);
+            }
           }}
           onExit3D={() => exitLandmark3D(true)}
           onResumeOrbit={landmark3D.startOrbit}
@@ -1146,10 +1164,13 @@ export default function MapContainer() {
             .then((result) => {
               const p = result.state.progress;
               setProgress(p.currentLevel, p.totalXp, p.xpRequiredForNextLevel === -1 ? p.totalXp : p.xpRequiredForNextLevel);
-              playUiSound('switch', 0.5);
+              playSfx('medal');
               toast.success(tMastery('claimedToast', { tier: tMastery(`tiers.${tier}`), xp: result.xpAwarded }));
             })
-            .catch(() => toast.error(tMastery('claimError')));
+            .catch(() => {
+              playSfx('error', 0.4);
+              toast.error(tMastery('claimError'));
+            });
         }}
       />
 

@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { Cloud, CloudRain, LogOut, Settings, Thermometer, Wind, X } from 'lucide-react';
+import { Cloud, CloudRain, LogOut, Settings, Thermometer, Volume2, VolumeX, Wind, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import type { GraphicsTier, WeatherLayer, WeatherStatus } from '../../hooks/useWeather';
-import { playUiSound } from '../../utils/uiSound';
+import { playUiSound, useSoundEnabled } from '../../utils/uiSound';
 import GraphicsToggle, { SelectedMark } from './GraphicsToggle';
 import GameButton from './skin/GameButton';
 import GameIconButton from './skin/GameIconButton';
@@ -35,7 +35,17 @@ const WEATHER_OPTIONS: ReadonlyArray<{ id: WeatherLayer; Icon: LucideIcon }> = [
 const PANEL_FOCUS = 'focus-visible:!ring-blue-700';
 
 /** On/off switch drawn with the pack's checkbox sprites. */
-function GameSwitch({ checked, onChange, label }: { checked: boolean; onChange: (next: boolean) => void; label: string }) {
+function GameSwitch({
+  checked,
+  onChange,
+  label,
+  Icon = Wind,
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  label: string;
+  Icon?: LucideIcon;
+}) {
   return (
     <button
       type="button"
@@ -48,7 +58,7 @@ function GameSwitch({ checked, onChange, label }: { checked: boolean; onChange: 
       className="flex min-h-[44px] w-full items-center justify-between gap-3 rounded-lg px-1 text-left text-sm font-bold text-[#2b2f45] transition hover:bg-black/5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-700"
     >
       <span className="flex min-w-0 items-center gap-2">
-        <Wind className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
         {label}
       </span>
       <img
@@ -81,6 +91,7 @@ const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
   onReturnToLobby,
 }) => {
   const { t } = useTranslation('mapui');
+  const [soundOn, setSoundOn] = useSoundEnabled();
   const [isOpen, setIsOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const gearId = useId();
@@ -162,6 +173,11 @@ const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
         <div className="space-y-4 p-1.5">
           {/* Graphics */}
           <GraphicsToggle graphicsTier={graphicsTier} onGraphicsChange={onGraphicsChange} />
+
+          {/* Sound */}
+          <GameWell className="px-2 py-0.5">
+            <GameSwitch checked={soundOn} onChange={setSoundOn} label={t('settings.sound')} Icon={soundOn ? Volume2 : VolumeX} />
+          </GameWell>
 
           {/* Weather */}
           <div role="group" aria-labelledby={weatherHeadingId}>

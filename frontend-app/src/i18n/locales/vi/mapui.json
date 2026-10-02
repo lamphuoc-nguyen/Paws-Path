@@ -1,7 +1,8 @@
 {
   "settings": {
     "close": "Đóng cài đặt",
-    "title": "Cài đặt"
+    "title": "Cài đặt",
+    "sound": "Hiệu ứng âm thanh"
   },
   "graphics": {
     "heading": "Đồ họa",
