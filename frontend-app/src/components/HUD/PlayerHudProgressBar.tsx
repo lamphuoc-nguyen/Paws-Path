@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import type { ProgressResponse } from '../../services/progressApi';
+import GameIcon from './skin/GameIcon';
 import SkinFrame, { skinStyle } from './skin/SkinFrame';
 
 interface PlayerHudProgressBarProps {
@@ -42,7 +43,10 @@ export default function PlayerHudProgressBar({ progressData }: PlayerHudProgress
           {t('hud.lv')} {currentLevel}
         </span>
         {/* Inter, not Kenney Future: in that font "XP" reads as "HP" and 5 looks like S */}
-        <span className="text-xs font-bold tabular-nums text-[#3b3f58]">{label}</span>
+        <span className="inline-flex items-center gap-0.5 text-xs font-bold tabular-nums text-[#3b3f58]">
+          {!isMaxLevel && <GameIcon name="xp" size={14} />}
+          {label}
+        </span>
       </div>
 
       <SkinFrame

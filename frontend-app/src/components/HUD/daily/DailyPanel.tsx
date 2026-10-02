@@ -7,6 +7,7 @@ import GameButton from "../skin/GameButton";
 import GamePanel, { GameWell } from "../skin/GamePanel";
 import SkinFrame, { skinStyle } from "../skin/SkinFrame";
 import { UI_SPRITES } from "../skin/uiSkin";
+import GameIcon from "../skin/GameIcon";
 import ChestIcon from "./ChestIcon";
 import { DayTile } from "./DailyLoginModal";
 import { QUEST_ICONS, formatCountdown } from "./dailyAssets";
@@ -119,7 +120,13 @@ function QuestRow({ quest, claiming, onClaim }: { quest: DailyQuest; claiming: b
                     aria-label={`${title}: ${t("daily.claim", { xp: quest.rewardXp })}`}
                     className="min-w-[64px] shrink-0"
                 >
-                    {quest.completed ? t("daily.collect") : `+${quest.rewardXp}`}
+                    {quest.completed ? (
+                        t("daily.collect")
+                    ) : (
+                        <>
+                            <GameIcon name="xp" size={14} />+{quest.rewardXp}
+                        </>
+                    )}
                 </GameButton>
             )}
         </GameWell>
@@ -223,7 +230,13 @@ export default function DailyPanel({
                                         aria-label={`${t("daily.bonusTitle")}: ${t("daily.claim", { xp: state.bonus.rewardXp })}`}
                                         className="min-w-[64px] shrink-0"
                                     >
-                                        {state.bonus.claimable ? t("daily.collect") : `+${state.bonus.rewardXp}`}
+                                        {state.bonus.claimable ? (
+                                            t("daily.collect")
+                                        ) : (
+                                            <>
+                                                <GameIcon name="xp" size={14} />+{state.bonus.rewardXp}
+                                            </>
+                                        )}
                                     </GameButton>
                                 )}
                             </GameWell>

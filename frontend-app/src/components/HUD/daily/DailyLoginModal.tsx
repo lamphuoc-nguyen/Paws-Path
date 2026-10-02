@@ -8,6 +8,7 @@ import { skinStyle } from "../skin/SkinFrame";
 import { buttonPiece, UI_SPRITES } from "../skin/uiSkin";
 import Modal from "../../ui/Modal";
 import type { DailyState } from "../../../services/dailyApi";
+import GameIcon from "../skin/GameIcon";
 import ChestIcon from "./ChestIcon";
 import { DAY_ICONS, MASCOT, PETALS } from "./dailyAssets";
 
@@ -103,11 +104,11 @@ export function DayTile({ day, rewardXp, status, large = false }: { day: number;
             </span>
             <span
                 aria-hidden="true"
-                className={`font-extrabold leading-none tabular-nums ${large ? "text-xs" : "text-[11px]"} ${
+                className={`inline-flex items-center gap-0.5 font-extrabold leading-none tabular-nums ${large ? "text-xs" : "text-[11px]"} ${
                     isToday ? "text-[#4a2c00]" : claimed ? "text-[#0b3d22]" : "text-[#3b3f58]"
                 }`}
             >
-                +{rewardXp}
+                {large && <GameIcon name="xp" size={14} />}+{rewardXp}
             </span>
             {claimed && (
                 <img src={UI_SPRITES.checkGreen} alt="" aria-hidden="true" className="absolute -right-1.5 -top-1.5 h-5 w-5" />
@@ -155,7 +156,13 @@ export default function DailyLoginModal({ open, state, claiming, onClaim, onClos
                         <GameButton color="grey" onClick={onClose}>
                             {t("daily.modal.later")}
                         </GameButton>
-                        <GameButton color="yellow" loading={claiming} disabled={!state.login.canClaim} onClick={() => void handleClaim()}>
+                        <GameButton
+                            color="yellow"
+                            loading={claiming}
+                            disabled={!state.login.canClaim}
+                            icon={<GameIcon name="xp" size={20} />}
+                            onClick={() => void handleClaim()}
+                        >
                             {t("daily.claim", { xp: state.login.todayRewardXp })}
                         </GameButton>
                     </>
@@ -178,6 +185,7 @@ export default function DailyLoginModal({ open, state, claiming, onClaim, onClos
                         <p className="mt-1 text-sm text-[#3b3f58]">{t("daily.loginSubtitle")}</p>
                         {claimedNow ? (
                             <p className="mt-3 inline-block animate-pop-in px-4 py-1.5 text-xl font-black text-[#4a2c00]" style={skinStyle(buttonPiece("yellow", "rectangle", "depth_gloss"))}>
+                                <GameIcon name="xp" size={24} className="-ml-1 mr-1 align-[-5px]" />
                                 {t("daily.modal.gained", { xp: reward })}
                             </p>
                         ) : (

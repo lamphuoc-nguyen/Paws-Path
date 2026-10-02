@@ -12,7 +12,7 @@ import SkinFrame from './skin/SkinFrame';
 import GameButton from './skin/GameButton';
 import GamePanel, { GameWell } from './skin/GamePanel';
 import { buttonPiece, UI_SPRITES } from './skin/uiSkin';
-import { Check } from 'lucide-react';
+import GameIcon from './skin/GameIcon';
 import type { TitleDef } from '../titles/titleCatalog';
 
 interface GameLobbyOverlayProps {
@@ -139,9 +139,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, level, onProgres
           <ul className="flex flex-col gap-1.5 text-sm font-semibold">
             {promo.map((line) => (
               <li key={line} className="flex items-center gap-2">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[#2ecc71] text-white" aria-hidden="true">
-                  <Check className="h-3.5 w-3.5" strokeWidth={3.5} />
-                </span>
+                <GameIcon name="checked" size={22} />
                 {line}
               </li>
             ))}
