@@ -15,6 +15,8 @@ public interface UserMasteryClaimRepository extends JpaRepository<UserMasteryCla
 
     List<UserMasteryClaim> findByUserId(UUID userId);
 
+    long countByUserId(UUID userId);
+
     /** Returns 1 when the tier was newly claimed, 0 when it was already claimed (race-safe). */
     @Modifying
     @Query(value = """
