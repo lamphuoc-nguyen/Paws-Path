@@ -20,6 +20,12 @@ public interface UserDiscoveryRepository extends JpaRepository<UserDiscovery, UU
                                  @Param("from") java.time.LocalDateTime from,
                                  @Param("to") java.time.LocalDateTime to);
 
+    @Query("SELECT COUNT(u) FROM UserDiscovery u WHERE u.user.id = :userId")
+    long countAllForUser(@Param("userId") UUID userId);
+
+    @Query("SELECT COUNT(DISTINCT u.provinceId) FROM UserDiscovery u WHERE u.user.id = :userId")
+    long countDistinctProvincesForUser(@Param("userId") UUID userId);
+
     @Query("SELECT COUNT(DISTINCT u.provinceId) FROM UserDiscovery u WHERE u.user.id = :userId AND u.discoveredAt >= :from AND u.discoveredAt < :to")
     long countDistinctProvincesBetween(@Param("userId") UUID userId,
                                        @Param("from") java.time.LocalDateTime from,

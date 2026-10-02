@@ -7,6 +7,7 @@ import { UI_SPRITES } from './HUD/skin/uiSkin';
 import { playUiSound } from '../utils/uiSound';
 import TitleBadge from './titles/TitleBadge';
 import type { TitleDef } from './titles/titleCatalog';
+import Medal from './mastery/Medal';
 
 export interface PlayerHudProps {
   name: string;
@@ -22,6 +23,9 @@ export interface PlayerHudProps {
   /** Passport stamp progress; shows the passport button when set. */
   passport?: { count: number; total: number };
   onPassportClick?: () => void;
+  /** Mastery rewards ready to claim; shows the mastery button when onMasteryClick is set. */
+  masteryClaimable?: number;
+  onMasteryClick?: () => void;
 }
 
 const PlayerHud = memo(function PlayerHud({
@@ -35,10 +39,13 @@ const PlayerHud = memo(function PlayerHud({
   onTitleClick,
   passport,
   onPassportClick,
+  masteryClaimable = 0,
+  onMasteryClick,
 }: PlayerHudProps) {
   const { t } = useTranslation('game');
   const { t: tTitles } = useTranslation('titles');
   const { t: tPassport } = useTranslation('passport');
+  const { t: tMastery } = useTranslation('mastery');
 
   const safeXp = Math.max(0, xp);
   const safeMaxXp = Math.max(1, maxXp);
@@ -106,21 +113,44 @@ const PlayerHud = memo(function PlayerHud({
           }}
         />
 
-        {passport && onPassportClick && passport.total > 0 && (
-          <button
-            type="button"
-            onClick={() => {
-              playUiSound('click');
-              onPassportClick();
-            }}
-            aria-label={tPassport('hudAria', { count: passport.count, total: passport.total })}
-            className="-ml-0.5 inline-flex min-h-[32px] items-center gap-1.5 self-start rounded-lg px-1.5 text-xs font-extrabold text-[#0b4f8a] transition hover:bg-[#0b4f8a]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
-          >
-            <img src="/images/passport/passport.svg" alt="" aria-hidden="true" width={22} height={22} />
-            <span className="tabular-nums">
-              {passport.count}/{passport.total}
-            </span>
-          </button>
+        {((passport && onPassportClick && passport.total > 0) || onMasteryClick) && (
+          <div className="-ml-0.5 flex items-center gap-1">
+            {passport && onPassportClick && passport.total > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  playUiSound('click');
+                  onPassportClick();
+                }}
+                aria-label={tPassport('hudAria', { count: passport.count, total: passport.total })}
+                className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg px-1.5 text-xs font-extrabold text-[#0b4f8a] transition hover:bg-[#0b4f8a]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+              >
+                <img src="/images/passport/passport.svg" alt="" aria-hidden="true" width={22} height={22} />
+                <span className="tabular-nums">
+                  {passport.count}/{passport.total}
+                </span>
+              </button>
+            )}
+            {onMasteryClick && (
+              <button
+                type="button"
+                onClick={() => {
+                  playUiSound('click');
+                  onMasteryClick();
+                }}
+                aria-label={masteryClaimable > 0 ? tMastery('openAriaClaimable', { count: masteryClaimable }) : tMastery('openAria')}
+                className="relative inline-flex min-h-[32px] items-center gap-1 rounded-lg px-1.5 text-xs font-extrabold text-[#0b4f8a] transition hover:bg-[#0b4f8a]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+              >
+                <Medal tier={3} earned size={18} />
+                {tMastery('open')}
+                {masteryClaimable > 0 && (
+                  <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#b91c1c] px-1 text-[10px] font-black leading-none text-white motion-safe:animate-pulse">
+                    {masteryClaimable}
+                  </span>
+                )}
+              </button>
+            )}
+          </div>
         )}
       </div>
     </SkinFrame>

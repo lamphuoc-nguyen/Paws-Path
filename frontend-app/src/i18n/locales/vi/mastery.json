@@ -1,0 +1,29 @@
+{
+  "title": "Thành thạo",
+  "subtitle": "Mục tiêu dài hạn. Đạt mỗi huy chương để nhận thưởng XP lớn.",
+  "open": "Thành thạo",
+  "openAria": "Các nhánh thành thạo",
+  "openAriaClaimable_one": "Các nhánh thành thạo: {{count}} phần thưởng đang chờ nhận",
+  "openAriaClaimable_other": "Các nhánh thành thạo: {{count}} phần thưởng đang chờ nhận",
+  "loading": "Đang tải tiến độ thành thạo…",
+  "error": "Không thể tải các nhánh thành thạo.",
+  "progress": "{{value}} / {{target}}",
+  "maxed": "Đã đạt mọi huy chương!",
+  "claim": "Nhận +{{xp}} XP",
+  "claimAria": "Nhận huy chương {{tier}} của {{track}}: +{{xp}} XP",
+  "claimed": "Đã nhận",
+  "locked": "Chưa đạt",
+  "claimedToast": "Đã nhận huy chương {{tier}}: +{{xp}} XP",
+  "claimError": "Không thể nhận phần thưởng này. Vui lòng thử lại.",
+  "tiers": {
+    "1": "Đồng",
+    "2": "Bạc",
+    "3": "Vàng"
+  },
+  "tracks": {
+    "EXPLORER": { "name": "Nhà thám hiểm thế giới", "desc": "Sưu tầm con dấu hộ chiếu từ các danh thắng thế giới." },
+    "PROVINCES": { "name": "Người khám phá tỉnh thành", "desc": "Khám phá ở nhiều tỉnh thành khác nhau." },
+    "RESEARCHER": { "name": "Nhà nghiên cứu thực địa", "desc": "Khám phá khoáng sản, sinh vật và nhiều hơn nữa." },
+    "DEDICATED": { "name": "Người học chăm chỉ", "desc": "Nhận quà điểm danh vào nhiều ngày khác nhau." }
+  }
+}

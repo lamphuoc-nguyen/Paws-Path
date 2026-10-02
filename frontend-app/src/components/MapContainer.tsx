@@ -47,6 +47,9 @@ import { usePassport } from '../hooks/usePassport';
 import { PASSPORT_STAMP_XP } from '../services/passportApi';
 import type { LandmarkSummary } from '../services/landmarkApi';
 import { playUiSound } from '../utils/uiSound';
+import MasteryPanel from './mastery/MasteryPanel';
+import { useMastery } from '../hooks/useMastery';
+import { claimableCount } from '../services/masteryApi';
 import DensityHeatmapLayer from './MapLayers/DensityHeatmapLayer';
 import ProvinceMarkers from './MapLayers/ProvinceMarkers';
 import { getFlagEmoji, getOptimalGraphicsTier, GRAPHICS_STORAGE_KEY } from '../utils/mapHelpers';
@@ -85,6 +88,12 @@ export default function MapContainer() {
   // ── Passport stamps + fog of war (players only, not teacher monitoring) ──────
   const passport = usePassport(!!user?.id && !classId);
   const [passportOpen, setPassportOpen] = useState(false);
+
+  // ── Mastery tracks ───────────────────────────────────────────────────────────
+  const mastery = useMastery(!!user?.id && !classId);
+  const { refresh: refreshMastery } = mastery;
+  const [masteryOpen, setMasteryOpen] = useState(false);
+  const { t: tMastery } = useTranslation('mastery');
 
   // ── Titles (danh hiệu) ───────────────────────────────────────────────────────
   const titles = useTitles(user?.id, level, passport.loaded ? passport.stampCount : null);
@@ -242,6 +251,7 @@ export default function MapContainer() {
           // Unique discovery!
           addXp(50);
           showXpPopup(event.lngLat.lng, event.lngLat.lat, 50);
+          void refreshMastery();
         } else {
           // Already discovered
           const audio = new Audio('/sounds/muted-click.mp3');
@@ -252,7 +262,7 @@ export default function MapContainer() {
         console.error("Failed to record map discovery", err);
       }
     }
-  }, [user, viewMode, addXp, showXpPopup]);
+  }, [user, viewMode, addXp, showXpPopup, refreshMastery]);
 
   // ── World landmarks (one iconic landmark per country) ───────────────────────
   const landmarkState = useLandmarks(viewMode === 'GLOBE');
@@ -283,6 +293,7 @@ export default function MapContainer() {
         playUiSound('switch', 0.5);
         const name = i18n.language.startsWith('vi') && openedLandmark.nameVi ? openedLandmark.nameVi : openedLandmark.nameEn;
         setStampAnnouncement(tPassport('card.announce', { name, xp: result.xpAwarded }));
+        void refreshMastery();
       })
       .catch((err) => console.warn('Passport stamp failed', err));
     return () => {
@@ -895,6 +906,7 @@ export default function MapContainer() {
                 console.log("Discovery saved. Dispatching map-discovery event...");
                 window.dispatchEvent(new CustomEvent('map-discovery'));
                 addXp(15);
+                void refreshMastery();
               } catch (err) {
                 console.warn('Item already discovered or network error', err);
                 throw err;
@@ -1073,6 +1085,11 @@ export default function MapContainer() {
                 setPassportOpen(true);
                 if (passport.error) void passport.reload();
               }}
+              masteryClaimable={claimableCount(mastery.state)}
+              onMasteryClick={() => {
+                setMasteryOpen(true);
+                void refreshMastery();
+              }}
             />
           )}
         </>
@@ -1109,6 +1126,26 @@ export default function MapContainer() {
         onFogChange={passport.setFog}
         onOpenLandmark={openFromPassport}
         onFlyTo={flyFromPassport}
+      />
+
+      <MasteryPanel
+        open={masteryOpen}
+        onClose={() => setMasteryOpen(false)}
+        state={mastery.state}
+        error={mastery.error}
+        onRetry={() => void refreshMastery()}
+        claiming={mastery.claiming}
+        onClaim={(track, tier) => {
+          mastery
+            .claim(track, tier)
+            .then((result) => {
+              const p = result.state.progress;
+              setProgress(p.currentLevel, p.totalXp, p.xpRequiredForNextLevel === -1 ? p.totalXp : p.xpRequiredForNextLevel);
+              playUiSound('switch', 0.5);
+              toast.success(tMastery('claimedToast', { tier: tMastery(`tiers.${tier}`), xp: result.xpAwarded }));
+            })
+            .catch(() => toast.error(tMastery('claimError')));
+        }}
       />
 
       <TitleGallery

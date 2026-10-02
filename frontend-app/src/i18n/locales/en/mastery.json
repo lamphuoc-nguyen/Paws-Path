@@ -1,0 +1,29 @@
+{
+  "title": "Mastery",
+  "subtitle": "Long-term goals. Reach each medal to claim a big XP reward.",
+  "open": "Mastery",
+  "openAria": "Mastery tracks",
+  "openAriaClaimable_one": "Mastery tracks: {{count}} reward ready to claim",
+  "openAriaClaimable_other": "Mastery tracks: {{count}} rewards ready to claim",
+  "loading": "Loading your mastery…",
+  "error": "Couldn't load your mastery tracks.",
+  "progress": "{{value}} / {{target}}",
+  "maxed": "All medals earned!",
+  "claim": "Claim +{{xp}} XP",
+  "claimAria": "Claim the {{tier}} medal of {{track}}: +{{xp}} XP",
+  "claimed": "Claimed",
+  "locked": "Locked",
+  "claimedToast": "{{tier}} medal claimed: +{{xp}} XP",
+  "claimError": "Couldn't claim this reward. Please try again.",
+  "tiers": {
+    "1": "Bronze",
+    "2": "Silver",
+    "3": "Gold"
+  },
+  "tracks": {
+    "EXPLORER": { "name": "World Explorer", "desc": "Collect passport stamps from world landmarks." },
+    "PROVINCES": { "name": "Province Discoverer", "desc": "Make discoveries in different provinces." },
+    "RESEARCHER": { "name": "Field Researcher", "desc": "Discover minerals, species and more." },
+    "DEDICATED": { "name": "Dedicated Learner", "desc": "Claim your daily login reward on different days." }
+  }
+}
