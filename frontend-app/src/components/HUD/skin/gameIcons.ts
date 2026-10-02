@@ -53,6 +53,8 @@ const ICONS = {
     planet: pack("planet"),
     target: pack("target"),
     paw: pack("paw"),
+    /** Paw Coins (in-game currency). */
+    pawCoin: pack("pawCoin"),
     /** Weather. */
     cloud: pack("cloud"),
     storm: pack("storm"),

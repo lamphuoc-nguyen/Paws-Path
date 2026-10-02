@@ -1,0 +1,63 @@
+{
+  "title": "Paw Coins Shop",
+  "balance": "Your Paw Coins",
+  "loading": "Opening the shop…",
+  "howToEarn": "Earn Paw Coins by playing: daily rewards and quests, passport stamps, hidden wonders, discoveries, medals and advancements.",
+  "helpers": "Helpers",
+  "frames": "Avatar frames",
+  "owned": "You have {{count}} / {{max}}",
+  "buyAria": "Buy {{name}} for {{price}} Paw Coins",
+  "useHint": "Use a hint",
+  "wear": "Wear",
+  "takeOff": "Take off",
+  "wearing": "Wearing now",
+  "history": "Recent Paw Coins",
+  "hud": "{{count}} Paw Coins · open the shop",
+  "hintButton": "Sparkle hint ({{count}} left)",
+  "gain": "+{{count}} Paw Coins",
+  "hint": {
+    "flying": "Follow the sparkle! A hidden landmark is near here.",
+    "none": "You've found every landmark already!",
+    "error": "Couldn't use the hint. Try again."
+  },
+  "errors": {
+    "cant": "You can't buy that right now (not enough Paw Coins, or you already have the most you can hold).",
+    "generic": "Something went wrong. Please try again."
+  },
+  "items": {
+    "SPARKLE_HINT": {
+      "name": "Sparkle hint",
+      "desc": "Flies you close to a landmark you haven't found yet. You still have to spot the sparkle!"
+    },
+    "STREAK_SHIELD": {
+      "name": "Streak shield",
+      "desc": "Protects your daily streak if you miss a day (up to 2)."
+    },
+    "FRAME_GOLD": {
+      "name": "Gold frame"
+    },
+    "FRAME_LEAF": {
+      "name": "Jungle frame"
+    },
+    "FRAME_OCEAN": {
+      "name": "Ocean frame"
+    },
+    "FRAME_FLAME": {
+      "name": "Flame frame"
+    },
+    "FRAME_RAINBOW": {
+      "name": "Rainbow frame"
+    }
+  },
+  "reasons": {
+    "WELCOME": "Welcome gift",
+    "DAILY_LOGIN": "Daily reward",
+    "DAILY_QUEST": "Daily quest",
+    "STAMP": "Passport stamp",
+    "WONDER": "Hidden wonder",
+    "DISCOVERY": "Discovery",
+    "MASTERY": "Mastery medal",
+    "ADVANCEMENT": "Advancement",
+    "SHOP": "Shop"
+  }
+}

@@ -31,6 +31,7 @@ export default {
         'pop-in': 'popIn 0.45s cubic-bezier(0.34,1.56,0.64,1) both',
         'drill-btn-in': 'drillBtnIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both',
         'stamp-slam': 'stampSlam 0.55s cubic-bezier(0.22,1.4,0.36,1) both',
+        'coin-gain': 'coinGain 1.8s ease-out forwards',
       },
       keyframes: {
         titleShine: {
@@ -71,6 +72,12 @@ export default {
         fadeSlideIn: {
           from: { opacity: '0', transform: 'translateY(20px)' },
           to: { opacity: '1', transform: 'translateY(0)' },
+        },
+        coinGain: {
+          '0%': { opacity: '0', transform: 'translateY(6px) scale(0.7)' },
+          '15%': { opacity: '1', transform: 'translateY(0) scale(1.1)' },
+          '70%': { opacity: '1', transform: 'translateY(-10px) scale(1)' },
+          '100%': { opacity: '0', transform: 'translateY(-22px) scale(1)' },
         },
         stampSlam: {
           '0%': { opacity: '0', transform: 'scale(2.4) rotate(-28deg)' },

@@ -1,0 +1,63 @@
+{
+  "title": "Cửa hàng Paw Coins",
+  "balance": "Paw Coins của em",
+  "loading": "Đang mở cửa hàng…",
+  "howToEarn": "Kiếm Paw Coins khi chơi: quà hằng ngày và nhiệm vụ, tem hộ chiếu, kỳ quan ẩn, khám phá, huy chương và thành tựu.",
+  "helpers": "Trợ giúp",
+  "frames": "Khung ảnh đại diện",
+  "owned": "Em có {{count}} / {{max}}",
+  "buyAria": "Mua {{name}} với giá {{price}} Paw Coins",
+  "useHint": "Dùng gợi ý",
+  "wear": "Đeo",
+  "takeOff": "Tháo ra",
+  "wearing": "Đang đeo",
+  "history": "Paw Coins gần đây",
+  "hud": "{{count}} Paw Coins · mở cửa hàng",
+  "hintButton": "Gợi ý lấp lánh (còn {{count}})",
+  "gain": "+{{count}} Paw Coins",
+  "hint": {
+    "flying": "Đi theo ánh lấp lánh! Có một địa danh ẩn ở gần đây.",
+    "none": "Em đã tìm thấy tất cả địa danh rồi!",
+    "error": "Chưa dùng được gợi ý. Em thử lại nhé."
+  },
+  "errors": {
+    "cant": "Em chưa mua được món này (chưa đủ Paw Coins, hoặc đã có số lượng tối đa).",
+    "generic": "Có lỗi xảy ra. Em thử lại nhé."
+  },
+  "items": {
+    "SPARKLE_HINT": {
+      "name": "Gợi ý lấp lánh",
+      "desc": "Đưa em đến gần một địa danh chưa tìm thấy. Em vẫn phải tự tìm ánh lấp lánh!"
+    },
+    "STREAK_SHIELD": {
+      "name": "Khiên chuỗi ngày",
+      "desc": "Bảo vệ chuỗi đăng nhập nếu em lỡ một ngày (tối đa 2)."
+    },
+    "FRAME_GOLD": {
+      "name": "Khung vàng"
+    },
+    "FRAME_LEAF": {
+      "name": "Khung rừng xanh"
+    },
+    "FRAME_OCEAN": {
+      "name": "Khung đại dương"
+    },
+    "FRAME_FLAME": {
+      "name": "Khung lửa"
+    },
+    "FRAME_RAINBOW": {
+      "name": "Khung cầu vồng"
+    }
+  },
+  "reasons": {
+    "WELCOME": "Quà chào mừng",
+    "DAILY_LOGIN": "Quà hằng ngày",
+    "DAILY_QUEST": "Nhiệm vụ hằng ngày",
+    "STAMP": "Tem hộ chiếu",
+    "WONDER": "Kỳ quan ẩn",
+    "DISCOVERY": "Khám phá",
+    "MASTERY": "Huy chương",
+    "ADVANCEMENT": "Thành tựu",
+    "SHOP": "Cửa hàng"
+  }
+}

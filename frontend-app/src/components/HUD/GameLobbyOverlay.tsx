@@ -14,6 +14,8 @@ import GamePanel, { GameWell } from './skin/GamePanel';
 import { buttonPiece, UI_SPRITES } from './skin/uiSkin';
 import GameIcon from './skin/GameIcon';
 import type { TitleDef } from '../titles/titleCatalog';
+import AvatarFrame from '../shop/AvatarFrame';
+import type { FrameCode } from '../../services/shopApi';
 
 interface GameLobbyOverlayProps {
   onPlayNow: () => void;
@@ -22,6 +24,12 @@ interface GameLobbyOverlayProps {
   avatarSrc: string;
   /** Opens the avatar picker. */
   onAvatarClick?: () => void;
+  /** Paw Coins balance and the shop (the Shop tab opens it). */
+  coins?: number;
+  onOpenShop?: () => void;
+  avatarFrame?: FrameCode | null;
+  /** Bumped when something outside the lobby changed the daily state (e.g. a shield bought). */
+  dailyRefreshKey?: number;
   level?: number;
   /** Called with the new XP/level after a daily reward is claimed. */
   onProgress?: (progress: ProgressResponse) => void;
@@ -32,10 +40,11 @@ interface GameLobbyOverlayProps {
 
 const LOGIN_PROMPT_KEY = 'pawpaths_daily_login_prompt';
 
-export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAvatarClick, level, onProgress, title, onOpenTitles }: GameLobbyOverlayProps) {
+export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAvatarClick, coins, onOpenShop, avatarFrame, dailyRefreshKey = 0, level, onProgress, title, onOpenTitles }: GameLobbyOverlayProps) {
   const { t: tTitles } = useTranslation('titles');
   const { t } = useTranslation('game');
   const { t: tAvatar } = useTranslation('avatar');
+  const { t: tShop } = useTranslation('shop');
   const toast = useToast();
   const daily = useDailyRewards(onProgress);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -56,6 +65,9 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
 
   const { reload: reloadDaily, claimQuest: claimDailyQuest } = daily;
   const reloadSilently = useCallback(() => void reloadDaily(true), [reloadDaily]);
+  useEffect(() => {
+    if (dailyRefreshKey > 0) void reloadDaily(true);
+  }, [dailyRefreshKey, reloadDaily]);
 
   const claimQuest = useCallback(
     (code: DailyQuestCode | 'BONUS') => {
@@ -85,20 +97,24 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
         <img src={logo} alt="Paw & Paths" className="h-8 w-auto object-contain drop-shadow-[0_1px_0_rgba(0,0,0,0.3)]" />
 
         <nav aria-label={t('lobby.nav.label')} className="hidden items-center gap-1.5 lg:flex">
-          {navItems.map((item) => (
+          {navItems.map((item) => {
+            const shop = item.key === 'shop' && !!onOpenShop;
+            return (
             <GameButton
               key={item.key}
               size="sm"
               color={item.active ? 'yellow' : 'grey'}
-              disabled={!item.active}
+              disabled={!item.active && !shop}
               aria-current={item.active ? 'page' : undefined}
-              title={item.active ? undefined : t('lobby.nav.comingSoon')}
-              sound={false}
+              title={item.active || shop ? undefined : t('lobby.nav.comingSoon')}
+              sound={shop}
+              onClick={shop ? onOpenShop : undefined}
               className="min-w-[96px]"
             >
               {t(`lobby.nav.${item.key}`)}
             </GameButton>
-          ))}
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-3">
@@ -113,24 +129,38 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
             </button>
           )}
           <SkinFrame skin="field" className="flex items-center gap-2 py-0.5 pl-0.5 pr-2" aria-label={t('lobby.profile')}>
-            {onAvatarClick ? (
-              <button
-                type="button"
-                onClick={onAvatarClick}
-                aria-label={tAvatar('change')}
-                title={tAvatar('change')}
-                className="rounded-md transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
-              >
-                <img src={avatarSrc} alt="" className="h-8 w-8 rounded-md bg-[#2b2f45] object-cover" />
-              </button>
-            ) : (
-              <img src={avatarSrc} alt="" className="h-8 w-8 rounded-md bg-[#2b2f45] object-cover" />
-            )}
+            <AvatarFrame frame={avatarFrame} thickness={3} radius={8}>
+              {onAvatarClick ? (
+                <button
+                  type="button"
+                  onClick={onAvatarClick}
+                  aria-label={tAvatar('change')}
+                  title={tAvatar('change')}
+                  className="block rounded-md transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
+                >
+                  <img src={avatarSrc} alt="" className="h-8 w-8 rounded-md bg-[#2b2f45] object-cover" />
+                </button>
+              ) : (
+                <img src={avatarSrc} alt="" className="block h-8 w-8 rounded-md bg-[#2b2f45] object-cover" />
+              )}
+            </AvatarFrame>
             <span className="max-w-[120px] truncate text-sm font-extrabold text-[#2b2f45]">{username || t('lobby.guest')}</span>
             <span className="relative flex h-8 w-8 items-center justify-center">
               <img src={UI_SPRITES.levelBadge} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full" />
               <span className="relative -mt-0.5 font-game text-sm text-[#5a3200]">{level || 1}</span>
             </span>
+            {coins !== undefined && (
+              <button
+                type="button"
+                onClick={onOpenShop}
+                aria-label={tShop('hud', { count: coins })}
+                title={tShop('hud', { count: coins })}
+                className="inline-flex min-h-[28px] items-center gap-1 rounded-full bg-[#fff7d6] px-2 text-xs font-black tabular-nums text-[#7c4a03] ring-1 ring-[#f5b301] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+              >
+                <GameIcon name="pawCoin" size={18} />
+                {coins.toLocaleString()}
+              </button>
+            )}
           </SkinFrame>
         </div>
       </SkinFrame>

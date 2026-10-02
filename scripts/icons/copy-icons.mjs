@@ -36,6 +36,8 @@ const ICONS = {
     medalSilver: ['Item/Medal', 'Silver Medal 1st Outline'],
     medalGold: ['Item/Medal', 'Golden Medal 1st Outline'],
     paw: ['Main/Paw', 'Paw 1st Outline'],
+    /** Paw Coins (the in-game currency). */
+    pawCoin: ['Main/Paw', 'Golden Paw 1st Outline'],
     pin: ['Item/Location Pin', 'Location Pin 1st Outline'],
     planet: ['Nature/Planet', 'Green Planet 1st Outline'],
     plus: ['UI/Plus', 'Plus 1st Outline'],

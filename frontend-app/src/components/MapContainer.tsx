@@ -65,6 +65,9 @@ import AvatarPicker from './avatar/AvatarPicker';
 import { useMyAvatar } from '../hooks/useMyAvatar';
 import { avatarUri } from '../utils/avatar';
 import { useGamePrefs } from '../utils/gamePrefs';
+import ShopPanel from './shop/ShopPanel';
+import { useShop } from '../hooks/useShop';
+import type { ShopItemCode } from '../services/shopApi';
 import { useWonders, useWonder3D } from '../hooks/useWonders';
 import type { Wonder } from '../services/wondersApi';
 import DensityHeatmapLayer from './MapLayers/DensityHeatmapLayer';
@@ -189,6 +192,26 @@ export default function MapContainer() {
   const { t: tMap, i18n } = useTranslation('mapui');
   // Settings → Game switches (visual only; XP and rewards are unaffected).
   const gamePrefs = useGamePrefs();
+
+  // ── Paw Coins & shop ─────────────────────────────────────────────────────────
+  const shop = useShop(!!user?.id && !classId);
+  const { refresh: refreshShop, spendHint, buy: buyShopItem } = shop;
+  const { t: tShop } = useTranslation('shop');
+  const [shopOpen, setShopOpen] = useState(false);
+  const [shieldBuys, setShieldBuys] = useState(0);
+  const openShop = useCallback(() => {
+    playSfx('bookOpen');
+    setShopOpen(true);
+    void refreshShop();
+  }, [refreshShop]);
+  const handleBuy = useCallback(async (code: ShopItemCode) => {
+    await buyShopItem(code);
+    if (code === 'STREAK_SHIELD') setShieldBuys((n) => n + 1); // the lobby's daily panel shows shields
+  }, [buyShopItem]);
+  // Coins are paid together with XP on the server: refresh the balance whenever XP goes up.
+  useEffect(() => {
+    if (xp > 0) void refreshShop();
+  }, [xp, refreshShop]);
 
   // DiceBear avatar (drawn locally; only "style:seed" is saved).
   const myAvatar = useMyAvatar(!!user?.id);
@@ -464,6 +487,41 @@ export default function MapContainer() {
   }, [openLandmarkAt]);
 
   const stampedLandmarkIds = useMemo(() => new Set(passport.stamps.keys()), [passport.stamps]);
+
+  // Sparkle hint (shop item): fly near the closest landmark not found yet. The camera lands a
+  // little off target, so the player still has to spot the sparkle.
+  const handleSparkleHint = useCallback(async () => {
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+    const hidden = landmarkState.landmarks.filter((l) => !stampedLandmarkIds.has(l.id));
+    if (hidden.length === 0) {
+      toast.success(tShop('hint.none'));
+      return;
+    }
+    try {
+      await spendHint();
+    } catch {
+      toast.error(tShop('hint.error'));
+      return;
+    }
+    const c = map.getCenter();
+    const cosLat = Math.cos((c.lat * Math.PI) / 180);
+    const dist = (l: LandmarkSummary) => {
+      let dLng = Math.abs(l.longitude - c.lng);
+      if (dLng > 180) dLng = 360 - dLng;
+      return (dLng * cosLat) ** 2 + (l.latitude - c.lat) ** 2;
+    };
+    const target = hidden.reduce((best, l) => (dist(l) < dist(best) ? l : best));
+    setShopOpen(false);
+    playSfx('whoosh', 0.4);
+    map.flyTo({
+      center: [target.longitude + (Math.random() - 0.5) * 1.6, target.latitude + (Math.random() - 0.5) * 1.0],
+      zoom: 5.6,
+      duration: 2400,
+      essential: true,
+    });
+    toast.success(tShop('hint.flying'));
+  }, [landmarkState.landmarks, stampedLandmarkIds, spendHint, toast, tShop]);
 
   const onGlobalMapClick = useCallback((evt: MapLayerMouseEvent) => {
     const landmark = evt.features?.find((f) => f.layer?.id === LANDMARK_LAYER_ID);
@@ -1076,6 +1134,10 @@ export default function MapContainer() {
           username={user?.username || user?.fullName} 
           avatarSrc={avatarSrc}
           onAvatarClick={user?.id ? openAvatarPicker : undefined}
+          coins={shop.state?.balance}
+          onOpenShop={shop.state ? openShop : undefined}
+          avatarFrame={shop.state?.equippedFrame}
+          dailyRefreshKey={shieldBuys}
           level={level} 
           title={titles.equipped}
           onOpenTitles={openTitles}
@@ -1280,6 +1342,10 @@ export default function MapContainer() {
             <PlayerHud
               avatarSrc={avatarSrc}
               onAvatarClick={user?.id ? openAvatarPicker : undefined}
+              coins={shop.state?.balance}
+              coinGain={shop.gain}
+              onCoinsClick={openShop}
+              avatarFrame={shop.state?.equippedFrame}
               name={user?.fullName || user?.username || 'Nguyễn Trần Gia Bảo'}
               level={level}
               xp={xp}
@@ -1324,6 +1390,15 @@ export default function MapContainer() {
                     void wonders.refresh();
                   },
                 },
+                ...(shop.owned('SPARKLE_HINT') > 0
+                  ? [{
+                      key: 'hint',
+                      label: tShop('hintButton', { count: shop.owned('SPARKLE_HINT') }),
+                      icon: <GameIcon name="target" size={26} />,
+                      badge: shop.owned('SPARKLE_HINT'),
+                      onClick: () => void handleSparkleHint(),
+                    }]
+                  : []),
               ]}
             />
           )}
@@ -1373,6 +1448,15 @@ export default function MapContainer() {
           onRetry={() => weatherProbe.point && probeWeather(weatherProbe.point.lng, weatherProbe.point.lat)}
         />
       )}
+      <ShopPanel
+        open={shopOpen}
+        onClose={() => setShopOpen(false)}
+        state={shop.state}
+        avatarSrc={avatarSrc}
+        onBuy={handleBuy}
+        onEquip={shop.equipFrame}
+        onUseHint={viewMode === 'GLOBE' ? () => void handleSparkleHint() : undefined}
+      />
       {avatarPickerOpen && (
         <AvatarPicker
           current={myAvatar.code}
