@@ -64,7 +64,7 @@ import { useWonders, useWonder3D } from '../hooks/useWonders';
 import type { Wonder } from '../services/wondersApi';
 import DensityHeatmapLayer from './MapLayers/DensityHeatmapLayer';
 import ProvinceMarkers from './MapLayers/ProvinceMarkers';
-import { getFlagEmoji, getOptimalGraphicsTier, GRAPHICS_STORAGE_KEY } from '../utils/mapHelpers';
+import { getFlagEmoji, getOptimalGraphicsTier, getSavedMapVariant, GRAPHICS_STORAGE_KEY, saveMapVariant } from '../utils/mapHelpers';
 import { useMapStyle } from '../hooks/useMapStyle';
 import { PIXEL_RATIO } from '../config/kidStyles';
 import { usePopulationDensity } from '../hooks/usePopulationDensity';
@@ -89,7 +89,8 @@ export default function MapContainer() {
   const { user } = useAuth();
   const [viewMode, setViewMode] = useState<ViewMode>(classId ? 'GLOBE' : 'LOBBY');
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const [mapVariant, setMapVariant] = useState<MapVariant>('satellite');
+  // The player's last picked style is remembered per device.
+  const [mapVariant, setMapVariant] = useState<MapVariant>(getSavedMapVariant);
   const [weatherLayer, setWeatherLayer] = useState<WeatherLayer>('none');
   const [showWindOverlay, setShowWindOverlay] = useState<boolean>(true);
   const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
@@ -226,7 +227,7 @@ export default function MapContainer() {
   const mapVariantRef = useRef<MapVariant>(mapVariant);
   mapVariantRef.current = mapVariant;
 
-  const previousMapVariant = useRef<MapVariant>('satellite');
+  const previousMapVariant = useRef<MapVariant>(mapVariant);
 
   // ── Graphics Tier: lazy init reads localStorage / hardware once ─────────────
   const [graphicsTier, setGraphicsTier] = useState<GraphicsTier>(getOptimalGraphicsTier);
@@ -847,6 +848,7 @@ export default function MapContainer() {
     if (weatherLayer === 'temp' || weatherLayer === 'precipitation') return;
 
     previousMapVariant.current = variant;
+    saveMapVariant(variant);
     setMapVariant(variant);
   }, [weatherLayer]);
 

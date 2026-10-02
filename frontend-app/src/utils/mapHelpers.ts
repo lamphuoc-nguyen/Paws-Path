@@ -1,6 +1,30 @@
 import { type GraphicsTier } from '../hooks/useWeather';
+import type { MapVariant } from '../components/HUD/StyleSwitcher';
 
 export const GRAPHICS_STORAGE_KEY = 'paws_path_graphics';
+export const MAP_STYLE_STORAGE_KEY = 'paws_path_map_style';
+
+/** Styles the player can pick ('dark' is only set automatically by weather layers). */
+const PICKABLE_STYLES: readonly MapVariant[] = ['satellite', 'streets', 'cartoon', 'pixel'];
+
+/** The map style this device last picked, or satellite. */
+export function getSavedMapVariant(): MapVariant {
+  try {
+    const saved = localStorage.getItem(MAP_STYLE_STORAGE_KEY) as MapVariant | null;
+    return saved && PICKABLE_STYLES.includes(saved) ? saved : 'satellite';
+  } catch {
+    return 'satellite';
+  }
+}
+
+export function saveMapVariant(variant: MapVariant): void {
+  if (!PICKABLE_STYLES.includes(variant)) return;
+  try {
+    localStorage.setItem(MAP_STYLE_STORAGE_KEY, variant);
+  } catch {
+    // preference only
+  }
+}
 
 export function getFlagEmoji(isoCode: string) {
   if (!isoCode) return '🌍';
