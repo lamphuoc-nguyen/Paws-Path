@@ -121,6 +121,7 @@ export function useWeather(
         properties: Record<string, unknown> | null;
       }>;
       on(event: string, fn: (e?: any) => void): void;
+      once(event: string, fn: () => void): void;
       off(event: string, fn: (e?: any) => void): void;
     };
 
@@ -177,7 +178,9 @@ export function useWeather(
             attachTimeoutRef.current = setTimeout(poll, 100);
           } else {
             attachTimeoutRef.current = null;
-            console.warn('[Weather] Timed out waiting for style to load.');
+            // Slow style switch (e.g. to the dark basemap while globe tiles stream in):
+            // retry once the map has settled instead of giving up with no layer.
+            mlMap.once('idle', onStyleData);
           }
         };
         attachTimeoutRef.current = setTimeout(poll, 100);
@@ -403,6 +406,7 @@ export function useWeather(
 
     return () => {
       mlMap.off('styledata', onStyleData);
+      mlMap.off('idle', onStyleData);
       if (renderWeatherTimeoutRef.current) {
         clearTimeout(renderWeatherTimeoutRef.current);
         renderWeatherTimeoutRef.current = null;
