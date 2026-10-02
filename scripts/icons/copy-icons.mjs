@@ -4,16 +4,16 @@
  * git-ignored, 12 MB) into public/icons/game as <name>-64.png and <name>-256.png.
  * Outline variants are used: their dark outline reads on light panels and on the dark map.
  *
- * Usage: node scripts/icons/copy-icons.mjs
+ * Usage (from the repo root): node scripts/icons/copy-icons.mjs
  * License (icon-library/License.txt): commercial use allowed; no reselling or repacking the icons.
  */
 import { copyFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const SRC = join(root, 'icon-library');
-const OUT = join(root, 'public', 'icons', 'game');
+const app = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'frontend-app');
+const SRC = join(app, 'icon-library');
+const OUT = join(app, 'public', 'icons', 'game');
 
 /** name -> [pack folder, file prefix before " 64px.png" / " 256px.png"] */
 const ICONS = {
