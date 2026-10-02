@@ -672,7 +672,7 @@ export default function MapContainer() {
             touchZoomRotate={viewMode !== 'LOBBY'}
             touchPitch={viewMode !== 'LOBBY'}
           >
-            <BaseMapLayers weatherLayer={weatherLayer} cityWeatherLabels={cityWeatherLabels} />
+            <BaseMapLayers weatherLayer={weatherLayer} cityWeatherLabels={cityWeatherLabels} hideCountryHover={!!selectedCountry} />
 
             <ProvincesLayer
               selectedCountry={selectedCountry}
