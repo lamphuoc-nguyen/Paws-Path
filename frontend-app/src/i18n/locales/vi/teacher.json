@@ -1,0 +1,340 @@
+{
+  "nav": {
+    "dashboard": "Tổng quan",
+    "classes": "Lớp học",
+    "map": "Bản đồ 3D",
+    "assignments": "Bài tập",
+    "students": "Học sinh",
+    "profile": "Hồ sơ giáo viên",
+    "schoolProfile": "Hồ sơ trường",
+    "schoolDashboard": "Tổng quan nhà trường"
+  },
+  "roles": {
+    "teacher": "Giáo viên",
+    "school": "Quản trị nhà trường"
+  },
+  "common": {
+    "none": "—",
+    "noActivity": "Chưa có hoạt động gần đây",
+    "grade": "Khối {{grade}}",
+    "students_other": "{{count}} học sinh"
+  },
+  "actions": {
+    "cancel": "Hủy",
+    "retry": "Thử lại",
+    "refresh": "Làm mới",
+    "clearSearch": "Xóa tìm kiếm",
+    "clearFilters": "Xóa bộ lọc",
+    "comingSoon": "Sắp ra mắt"
+  },
+  "status": {
+    "active": "Đang hoạt động",
+    "pending": "Chờ xác nhận",
+    "needsReview": "Cần chú ý",
+    "inactive": "Không hoạt động"
+  },
+  "pagination": {
+    "label": "Phân trang",
+    "prev": "Trang trước",
+    "next": "Trang sau",
+    "showing": "Hiển thị {{from}}–{{to}} trên {{total}}",
+    "page": "Trang {{page}}/{{pages}}"
+  },
+  "feedback": {
+    "title": "Gửi nhận xét cho {{name}}",
+    "send": "Gửi nhận xét",
+    "typeLabel": "Loại nhận xét",
+    "message": "Nội dung",
+    "kudos": "Khen ngợi",
+    "reminder": "Nhắc nhở",
+    "placeholderKudos": "Viết vài lời khích lệ dành cho học sinh…",
+    "placeholderReminder": "Viết một lời nhắc nhẹ nhàng…",
+    "sent": "Đã gửi nhận xét cho {{name}}.",
+    "errors": {
+      "required": "Vui lòng nhập nội dung trước khi gửi.",
+      "send": "Không thể gửi nhận xét. Vui lòng thử lại."
+    }
+  },
+  "roster": {
+    "grade": "Khối",
+    "birthYear": "Năm sinh",
+    "name": "Học sinh",
+    "progress": "Tiến độ",
+    "status": "Trạng thái",
+    "activity": "Hoạt động gần đây",
+    "actions": "Thao tác",
+    "progressOf": "Tiến độ của {{name}}",
+    "feedback": "Nhận xét",
+    "feedbackFor": "Gửi nhận xét cho {{name}}"
+  },
+  "dashboard": {
+    "title": "Tổng quan",
+    "loading": "Đang tải trang tổng quan…",
+    "error": "Không thể tải trang tổng quan.",
+    "welcome": "Chào mừng trở lại, {{name}}",
+    "subtitle": "Tổng quan các lớp học của bạn hôm nay.",
+    "openMap": "Mở bản đồ 3D để dạy học",
+    "stats": {
+      "attention": "Học sinh cần chú ý",
+      "activeAssignments": "Bài tập đang mở",
+      "hours": "Thời gian tương tác trung bình mỗi lớp tuần này",
+      "hoursValue": "{{value}} giờ"
+    },
+    "classes": {
+      "title_other": "Các lớp của bạn ({{count}})",
+      "emptyTitle": "Chưa được phân công lớp nào",
+      "emptyDescription": "Vui lòng liên hệ quản trị nhà trường để được phân công lớp.",
+      "view": "Xem",
+      "viewAria": "Xem lớp {{name}}"
+    },
+    "deadlines": {
+      "title": "Hạn nộp sắp tới",
+      "viewAll": "Xem tất cả bài tập",
+      "emptyTitle": "Chưa có hạn nộp sắp tới",
+      "emptyDescription": "Bài tập mới sẽ xuất hiện ở đây sau khi được tạo.",
+      "today": "Hết hạn hôm nay",
+      "daysLeft_other": "Còn {{count}} ngày"
+    },
+    "chart": {
+      "title": "Số học sinh mỗi lớp",
+      "meterAria": "{{name}}: {{count}} học sinh"
+    }
+  },
+  "school": {
+    "title": "Hồ sơ trường",
+    "subtitle": "Thông tin về cơ sở giáo dục đã đăng ký của bạn.",
+    "defaultName": "Trường Quốc tế Paws & Paths",
+    "partner": "Đối tác đã đăng ký",
+    "id": "Mã trường",
+    "idValue": "SCH-9824",
+    "location": "Địa điểm",
+    "locationValue": "Thành phố Hồ Chí Minh, Việt Nam"
+  },
+  "directory": {
+    "title": "Danh sách học sinh",
+    "subtitle": "Tất cả học sinh đang theo học trong các lớp của bạn.",
+    "loading": "Đang tải danh sách học sinh…",
+    "error": "Không thể tải danh sách học sinh.",
+    "partialError_other": "Không tải được {{count}} lớp, nên có thể thiếu một số học sinh.",
+    "stats": {
+      "total": "Tổng số học sinh",
+      "active": "Đang hoạt động",
+      "pending": "Chờ xác nhận",
+      "grades": "Số khối"
+    },
+    "roster": "Danh sách học sinh",
+    "searchLabel": "Tìm học sinh",
+    "searchPlaceholder": "Tìm theo tên hoặc tên đăng nhập…",
+    "emptyTitle": "Chưa có học sinh",
+    "emptyDescription": "Học sinh sẽ xuất hiện ở đây khi được ghi danh vào một trong các lớp của bạn.",
+    "noMatchTitle": "Không tìm thấy học sinh phù hợp",
+    "noMatchDescription": "Hãy thử tên hoặc tên đăng nhập khác."
+  },
+  "classes": {
+    "title": "Quản lý lớp học",
+    "subtitle": "Chọn một lớp để xem danh sách học sinh và quản lý hoạt động.",
+    "loading": "Đang tải danh sách lớp…",
+    "error": "Không thể tải danh sách lớp của bạn.",
+    "emptyTitle": "Chưa được phân công lớp nào",
+    "emptyDescription": "Vui lòng liên hệ quản trị nhà trường để được phân công lớp.",
+    "selectLabel": "Chọn lớp",
+    "stats": {
+      "total": "Tổng số học sinh",
+      "active": "Học sinh đang hoạt động",
+      "attention": "Cần chú ý"
+    },
+    "roster": "Học sinh lớp {{name}}",
+    "searchLabel": "Tìm học sinh trong lớp này",
+    "searchPlaceholder": "Tìm theo tên…",
+    "loadingStudents": "Đang tải danh sách học sinh…",
+    "studentsError": "Không thể tải danh sách học sinh của lớp này.",
+    "noStudentsTitle": "Lớp này chưa có học sinh",
+    "noStudentsDescription": "Học sinh sẽ xuất hiện ở đây khi được ghi danh.",
+    "noMatchTitle": "Không tìm thấy học sinh phù hợp",
+    "noMatchDescription": "Không có học sinh nào khớp với “{{query}}”."
+  },
+  "session": {
+    "started": "Đã bắt đầu buổi học.",
+    "startError": "Không thể bắt đầu buổi học.",
+    "ended": "Đã kết thúc buổi học.",
+    "endError": "Không thể kết thúc buổi học.",
+    "end": "Kết thúc buổi học",
+    "liveMonitoring": "Theo dõi trực tiếp",
+    "startAndView": "Bắt đầu buổi học và mở bản đồ",
+    "inProgress": "Lớp này đang có một buổi học diễn ra.",
+    "startedAt": "Bắt đầu lúc {{time}}"
+  },
+  "attendance": {
+    "open": "Điểm danh",
+    "title": "Điểm danh hôm nay",
+    "submit": "Gửi điểm danh",
+    "statusFor": "Trạng thái điểm danh của {{name}}",
+    "present": "Có mặt",
+    "excused": "Vắng có phép",
+    "unexcused": "Vắng không phép",
+    "success": "Đã gửi điểm danh.",
+    "error": "Không thể gửi điểm danh. Vui lòng thử lại."
+  },
+  "assignments": {
+    "title": "Bài tập",
+    "subtitle": "Tạo, quản lý và theo dõi tất cả bài tập của lớp.",
+    "loading": "Đang tải danh sách bài tập…",
+    "error": "Không thể tải danh sách bài tập của bạn.",
+    "create": "Tạo bài tập",
+    "partialError_other": "Không tải được {{count}} lớp, nên có thể thiếu một số bài tập.",
+    "stats": {
+      "total": "Tổng số bài tập",
+      "active": "Đang mở",
+      "closed": "Đã đóng",
+      "types": "Loại bài tập"
+    },
+    "filterLabel": "Lọc theo trạng thái",
+    "filters": {
+      "all": "Tất cả",
+      "active": "Đang mở",
+      "closed": "Đã đóng"
+    },
+    "searchLabel": "Tìm bài tập",
+    "searchPlaceholder": "Tìm theo tiêu đề, lớp hoặc loại…",
+    "export": "Xuất CSV",
+    "emptyTitle": "Chưa có bài tập nào",
+    "emptyDescription": "Hãy tạo bài tập đầu tiên để học sinh có điều để khám phá.",
+    "noMatchTitle": "Không tìm thấy bài tập phù hợp",
+    "noMatchDescription": "Hãy thử thay đổi từ khóa hoặc bộ lọc.",
+    "types": {
+      "QUIZ": "Câu đố",
+      "EXPLORE": "Khám phá"
+    },
+    "class": "Lớp",
+    "due": "Hạn nộp",
+    "dueToday": "Hết hạn hôm nay",
+    "daysLeft_other": "Còn {{count}} ngày",
+    "status": {
+      "active": "Đang mở",
+      "closed": "Đã đóng"
+    },
+    "csv": {
+      "title": "Tiêu đề",
+      "class": "Lớp",
+      "type": "Loại",
+      "dueDate": "Hạn nộp",
+      "status": "Trạng thái"
+    },
+    "form": {
+      "title": "Tạo bài tập",
+      "submit": "Tạo",
+      "class": "Lớp",
+      "name": "Tiêu đề",
+      "namePlaceholder": "Ví dụ: Câu đố địa lý",
+      "type": "Loại",
+      "dueDate": "Ngày và giờ hết hạn",
+      "description": "Mô tả",
+      "optional": "Không bắt buộc",
+      "success": "Đã tạo bài tập.",
+      "errors": {
+        "class": "Vui lòng chọn lớp.",
+        "title": "Vui lòng nhập tiêu đề.",
+        "dueDate": "Vui lòng chọn ngày và giờ hết hạn.",
+        "submit": "Không thể tạo bài tập. Nội dung bạn nhập vẫn được giữ lại, vui lòng thử lại."
+      }
+    }
+  },
+  "profile": {
+    "title": "Hồ sơ giáo viên",
+    "subtitle": "Thông tin cá nhân, bảo mật và tùy chọn thông báo của bạn.",
+    "loading": "Đang tải hồ sơ của bạn…",
+    "error": "Không thể tải hồ sơ của bạn.",
+    "personal": {
+      "title": "Thông tin cá nhân",
+      "fullName": "Họ và tên",
+      "email": "Địa chỉ email",
+      "classes": "Các lớp được phân công",
+      "subject": "Môn học",
+      "phone": "Số điện thoại",
+      "readOnlyNote": "Chức năng chỉnh sửa hồ sơ chưa khả dụng. Hãy liên hệ quản trị nhà trường để thay đổi các thông tin này.",
+      "save": "Lưu thay đổi"
+    },
+    "password": {
+      "title": "Đổi mật khẩu",
+      "current": "Mật khẩu hiện tại",
+      "new": "Mật khẩu mới",
+      "confirm": "Xác nhận mật khẩu mới",
+      "hint": "Tối thiểu 8 ký tự",
+      "note": "Chức năng đổi mật khẩu tại đây chưa khả dụng.",
+      "save": "Cập nhật mật khẩu"
+    },
+    "notifications": {
+      "title": "Cài đặt thông báo",
+      "completion": {
+        "label": "Thông báo hoàn thành bài tập",
+        "description": "Nhận thông báo khi học sinh hoàn thành bài tập."
+      },
+      "deadline": {
+        "label": "Nhắc hạn nộp",
+        "description": "Nhận lời nhắc trước hạn nộp bài tập."
+      },
+      "admin": {
+        "label": "Thông báo từ quản trị",
+        "description": "Các thông báo quan trọng từ ban quản lý nhà trường."
+      },
+      "note": "Các tùy chọn này được lưu trên thiết bị này."
+    }
+  },
+  "map": {
+    "title": "Tài nguyên bản đồ 3D",
+    "subtitle": "Bài giảng địa lý có hướng dẫn với quả địa cầu theo kiểu trình chiếu.",
+    "startSession": "Bắt đầu buổi học",
+    "carouselLabel": "Các slide trình chiếu",
+    "globeAlt": "Hình minh họa quả địa cầu cho slide: {{title}}",
+    "slideOf": "Slide {{current}}/{{total}}",
+    "prev": "Slide trước",
+    "next": "Slide sau",
+    "play": "Phát trình chiếu",
+    "pause": "Tạm dừng trình chiếu",
+    "enterFullscreen": "Vào chế độ toàn màn hình",
+    "exitFullscreen": "Thoát chế độ toàn màn hình",
+    "showInfo": "Hiện chi tiết",
+    "hideInfo": "Ẩn chi tiết",
+    "coords": "{{lat}}° {{ns}}, {{lng}}° {{ew}}",
+    "zoom": "Thu phóng {{zoom}}×",
+    "slidesHeading": "Các slide trình chiếu",
+    "dir": {
+      "N": "Bắc",
+      "S": "Nam",
+      "E": "Đông",
+      "W": "Tây"
+    },
+    "slides": {
+      "world": {
+        "title": "Tổng quan các châu lục trên thế giới",
+        "region": "Toàn cầu",
+        "description": "Quả địa cầu tương tác thể hiện bảy châu lục cùng ranh giới quốc gia và các đặc điểm địa lý chính."
+      },
+      "africa": {
+        "title": "Châu Phi: quốc gia và thủ đô",
+        "region": "Châu Phi",
+        "description": "Góc nhìn chi tiết về châu Phi với 54 quốc gia, các thành phố thủ đô và những địa danh nổi bật."
+      },
+      "oceans": {
+        "title": "Năm đại dương",
+        "region": "Các đại dương",
+        "description": "Khám phá Thái Bình Dương, Đại Tây Dương, Ấn Độ Dương, Nam Đại Dương và Bắc Băng Dương với độ sâu và các dòng hải lưu."
+      },
+      "asia": {
+        "title": "Châu Á: châu lục lớn nhất",
+        "region": "Châu Á",
+        "description": "Cái nhìn toàn cảnh về châu Á: 48 quốc gia, khí hậu từ lãnh nguyên đến nhiệt đới và các dãy núi lớn."
+      },
+      "europe": {
+        "title": "Bản đồ chính trị châu Âu",
+        "region": "Châu Âu",
+        "description": "Các quốc gia châu Âu với tư cách thành viên EU, khu vực Schengen và các tuyến giao thông chính."
+      },
+      "americas": {
+        "title": "Châu Mỹ: Bắc Mỹ và Nam Mỹ",
+        "region": "Châu Mỹ",
+        "description": "Từ Alaska đến Tierra del Fuego: 35 quốc gia, hệ sinh thái đa dạng và kênh đào Panama nối hai đại dương."
+      }
+    }
+  }
+}

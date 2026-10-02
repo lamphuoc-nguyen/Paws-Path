@@ -1,261 +1,149 @@
-import { useState, useEffect } from 'react';
-import { Search, Plus, MoreVertical, CheckCircle, AlertTriangle, Filter, Users, BookOpen, MessageSquare, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
-import Sidebar from '../components/Sidebar';
-import { teacherService, type SchoolStudent } from '../services/teacherService';
+import { AlertTriangle, BookOpen, CheckCircle2, Clock, Users } from 'lucide-react';
+import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
-type StudentRow = SchoolStudent & { grade: string };
+import FeedbackModal from '../components/teacher/FeedbackModal';
+import Pagination from '../components/teacher/Pagination';
+import { SearchBox } from '../components/teacher/parts';
+import StudentRoster, { type RosterStudent } from '../components/teacher/StudentRoster';
+import { normalizeStatus } from '../components/teacher/utils';
+import { useFormatters } from '../components/teacher/useFormatters';
+import { useLoad } from '../components/teacher/useLoad';
+import { Card, PageHeader, StatCard } from '../components/ui/PageHeader';
+import { EmptyState, ErrorState, LoadingState } from '../components/ui/States';
+import Button from '../components/ui/Button';
+import TeacherShell from '../layouts/TeacherShell';
+import { teacherService } from '../services/teacherService';
+
+const PAGE_SIZE = 20;
 
 const StudentDirectory = () => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [students, setStudents] = useState<StudentRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { t } = useTranslation('teacher');
+  const f = useFormatters();
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [feedbackFor, setFeedbackFor] = useState<RosterStudent | null>(null);
 
-  useEffect(() => {
-    const fetchStudents = async () => {
-      try {
-        const classes = await teacherService.getClasses();
-        const results = await Promise.allSettled(
-          classes.map(cls =>
-            teacherService.getStudentsInClass(cls.id).then(sts =>
-              sts.map(s => ({ ...s, grade: cls.grade }))
-            )
-          )
-        );
-        const all = results
-          .filter((r): r is PromiseFulfilledResult<StudentRow[]> => r.status === 'fulfilled')
-          .flatMap(r => r.value);
-        // Deduplicate by student id
-        const seen = new Set<string>();
-        setStudents(all.filter(s => { if (seen.has(s.id)) return false; seen.add(s.id); return true; }));
-      } catch (e) {
-        setError('Failed to load students.');
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchStudents();
+  const load = useCallback(async () => {
+    const classes = await teacherService.getClasses();
+    // One request per class, all in flight at once; a failing class does not hide the others.
+    const results = await Promise.allSettled(
+      classes.map((cls) =>
+        teacherService.getStudentsInClass(cls.id).then((list): RosterStudent[] => list.map((s) => ({ ...s, grade: cls.grade }))),
+      ),
+    );
+    const failed = results.filter((r) => r.status === 'rejected').length;
+    if (classes.length > 0 && failed === classes.length) throw new Error('all class requests failed');
+    const seen = new Set<string>();
+    const students = results
+      .filter((r): r is PromiseFulfilledResult<RosterStudent[]> => r.status === 'fulfilled')
+      .flatMap((r) => r.value)
+      .filter((s) => (seen.has(s.id) ? false : (seen.add(s.id), true)));
+    return { students, failed };
   }, []);
 
-  const filteredStudents = students.filter(s =>
-    (s.fullName ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (s.username ?? '').toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const { data, loading, error, reload } = useLoad(load);
+  const students = useMemo(() => data?.students ?? [], [data]);
 
-  const getStatusStyle = (status: string) => {
-    switch (status) {
-      case 'Active': return 'bg-green-100 text-green-800';
-      case 'Inactive': return 'bg-gray-100 text-gray-800';
-      case 'Needs Review': return 'bg-amber-100 text-amber-800';
-      default: return 'bg-slate-100 text-slate-800';
-    }
-  };
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return students;
+    return students.filter((s) => (s.fullName ?? '').toLowerCase().includes(q) || (s.username ?? '').toLowerCase().includes(q));
+  }, [students, search]);
 
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'Active': return <CheckCircle className="w-3.5 h-3.5 text-green-600" />;
-      case 'Inactive': return <Filter className="w-3.5 h-3.5 text-gray-500" />;
-      case 'Needs Review': return <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />;
-      default: return <Filter className="w-3.5 h-3.5 text-slate-500" />;
-    }
-  };
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pages);
+  const pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  const title = t('directory.title');
+
+  if (loading) {
+    return (
+      <TeacherShell title={title}>
+        <LoadingState label={t('directory.loading')} />
+      </TeacherShell>
+    );
+  }
+  if (error || !data) {
+    return (
+      <TeacherShell title={title}>
+        <ErrorState message={t('directory.error')} onRetry={reload} />
+      </TeacherShell>
+    );
+  }
+
+  const count = (key: 'active' | 'pending') => students.filter((s) => normalizeStatus(s.status) === key).length;
+  const grades = new Set(students.map((s) => s.grade)).size;
 
   return (
-    <div className="flex min-h-screen bg-[#F1F2FA] font-sans text-slate-800">
-      {/* Sidebar */}
-      <Sidebar />
+    <TeacherShell title={title}>
+      <PageHeader title={title} subtitle={t('directory.subtitle')} />
 
-      {/* Main Content */}
-      <main className="flex-1 ml-[395px] flex flex-col min-h-screen">
-        <div className="flex-1 p-10 max-w-7xl w-full mx-auto">
-          {/* Page Header */}
-          <header className="mb-10">
-            <h1 className="text-4xl font-bold text-[#1A1A4E] mb-2 tracking-tight">Student Directory</h1>
-            <p className="text-slate-500 font-medium">All students currently enrolled in your classes.</p>
-          </header>
+      {data.failed > 0 && (
+        <div role="alert" className="mb-6 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-amber-900 sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-center gap-2 text-sm font-semibold">
+            <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />
+            {t('directory.partialError', { count: data.failed })}
+          </p>
+          <Button variant="secondary" onClick={reload}>
+            {t('actions.retry')}
+          </Button>
+        </div>
+      )}
 
-          {loading ? (
-            <div className="flex items-center justify-center h-64">
-              <Loader2 className="w-10 h-10 animate-spin text-purple-500" />
-            </div>
-          ) : error ? (
-            <p className="text-sm text-red-500 italic">{error}</p>
-          ) : (
-            <>
-          {/* Stats Summary */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-            <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center">
-                <Users className="w-6 h-6 text-purple-600" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-slate-800">{students.length}</p>
-                <p className="text-sm text-slate-500">Total Students</p>
-              </div>
-            </div>
-            <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center">
-                <CheckCircle className="w-6 h-6 text-green-600" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-slate-800">{students.filter(s => (s.status ?? '') === 'ACTIVE' || (s.status ?? '') === 'Active').length}</p>
-                <p className="text-sm text-slate-500">Active</p>
-              </div>
-            </div>
-            <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center">
-                <AlertTriangle className="w-6 h-6 text-amber-600" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-slate-800">{students.filter(s => (s.status ?? '').toLowerCase() === 'pending').length}</p>
-                <p className="text-sm text-slate-500">Pending</p>
-              </div>
-            </div>
-            <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center">
-                <Filter className="w-6 h-6 text-gray-600" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-slate-800">{[...new Set(students.map(s => s.grade))].length}</p>
-                <p className="text-sm text-slate-500">Grades</p>
-              </div>
-            </div>
-          </div>
+      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatCard tone="brand" icon={<Users />} label={t('directory.stats.total')} value={f.number(students.length)} />
+        <StatCard tone="lime" icon={<CheckCircle2 />} label={t('directory.stats.active')} value={f.number(count('active'))} />
+        <StatCard tone="pink" icon={<Clock />} label={t('directory.stats.pending')} value={f.number(count('pending'))} />
+        <StatCard tone="sky" icon={<BookOpen />} label={t('directory.stats.grades')} value={f.number(grades)} />
+      </div>
 
-          {/* Student Table Card */}
-          <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-            {/* Table Header */}
-            <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-purple-500" />
-                Student Roster
-              </h2>
-              <div className="flex items-center gap-3">
-                <div className="relative">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                  <input
-                    type="text"
-                    placeholder="Search students..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-64 sm:w-80 pl-12 pr-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent bg-slate-50/50 transition-all text-sm"
-                  />
-                </div>
-                <button className="flex items-center gap-2 px-4 py-2.5 border border-purple-300 text-purple-600 rounded-full hover:bg-purple-50 transition-colors text-sm font-medium">
-                  <Plus className="w-4 h-4" /> Add Student
-                </button>
-              </div>
-            </div>
-
-            {/* Table */}
-            <div className="overflow-x-auto">
-              <table className="w-full table-auto">
-                <thead className="bg-slate-50">
-                  <tr>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-slate-600 uppercase tracking-wider">FULL NAME</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-slate-600 uppercase tracking-wider">GRADE</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-slate-600 uppercase tracking-wider">PROGRESS</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-slate-600 uppercase tracking-wider">STATUS</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-slate-600 uppercase tracking-wider">RECENT ACTIVITY</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-slate-600 uppercase tracking-wider">ACTIONS</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filteredStudents.length > 0 ? (
-                    filteredStudents.map((s) => {
-                      const name = s.fullName ?? s.username ?? '?';
-                      const initials = name.split(' ').slice(-2).map((w: string) => w[0]).join('').toUpperCase();
-                      const progress = s.progress ?? 0;
-                      const status = s.status ?? 'ACTIVE';
-                      return (
-                      <tr key={s.id} className="hover:bg-slate-50/50 transition-colors">
-                        <td className="px-6 py-5">
-                          <div className="flex items-center gap-4">
-                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-400 to-pink-400 text-white flex items-center justify-center font-bold text-sm shadow-sm">
-                              {initials}
-                            </div>
-                            <div>
-                              <p className="font-semibold text-slate-800">{name}</p>
-                              <p className="text-xs text-slate-400 font-mono">{s.username || '—'}</p>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-6 py-5">
-                          <span className="px-3 py-1 bg-purple-50 text-purple-700 rounded-full text-sm font-medium">Grade {s.grade}</span>
-                        </td>
-                        <td className="px-6 py-5">
-                          <div className="flex items-center gap-3 min-w-[180px]">
-                            <div className="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                              <div
-                                className="h-full bg-gradient-to-r from-purple-500 to-pink-400 rounded-full transition-all duration-700"
-                                style={{ width: `${progress}%` }}
-                              />
-                            </div>
-                            <span className="text-sm font-bold text-slate-700 w-12 text-right">{progress}%</span>
-                          </div>
-                        </td>
-                        <td className="px-6 py-5">
-                          <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold ${getStatusStyle(status)}`}>
-                            {getStatusIcon(status)}
-                            {status}
-                          </span>
-                        </td>
-                        <td className="px-6 py-5 text-sm text-slate-500">{s.recentActivity ?? 'None'}</td>
-                        <td className="px-6 py-5">
-                          <div className="flex items-center gap-2">
-                            <button className="p-2 text-slate-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors" title="View details">
-                              <BookOpen className="w-4 h-4" />
-                            </button>
-                            <button className="p-2 text-slate-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors" title="Message">
-                              <MessageSquare className="w-4 h-4" />
-                            </button>
-                            <button className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors" title="More actions">
-                              <MoreVertical className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                      );
-                    })
-                  ) : (
-                    <tr>
-                      <td colSpan={6} className="px-6 py-12 text-center text-sm text-slate-500">
-                        <div className="flex flex-col items-center gap-3">
-                          <Users className="w-12 h-12 text-slate-300" />
-                          <p>No students found matching your search.</p>
-                        </div>
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Table Footer */}
-            <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between">
-              <p className="text-sm text-slate-500">
-                Showing <span className="font-semibold text-slate-800">{filteredStudents.length}</span> / <span className="font-semibold text-slate-800">{students.length}</span> students
-              </p>
-              <div className="flex items-center gap-2">
-                <button className="px-3 py-1.5 border border-slate-300 text-slate-600 rounded-lg text-sm font-medium hover:bg-slate-100 transition-colors disabled:opacity-50" disabled>
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button className="px-3 py-1.5 border border-slate-300 text-slate-600 rounded-lg text-sm font-medium hover:bg-slate-100 transition-colors disabled:opacity-50" disabled>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          </div>
-          </>
-          )}
+      <Card className="overflow-hidden !p-0 sm:!p-0">
+        <div className="flex flex-col gap-4 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <h2 className="flex items-center gap-2 text-lg font-extrabold text-ink">
+            <Users className="h-5 w-5 text-brand" aria-hidden="true" />
+            {t('directory.roster')}
+          </h2>
+          <SearchBox
+            className="w-full sm:w-80"
+            label={t('directory.searchLabel')}
+            placeholder={t('directory.searchPlaceholder')}
+            value={search}
+            onChange={(v) => {
+              setSearch(v);
+              setPage(1);
+            }}
+          />
         </div>
 
-        {/* Footer */}
-        <footer className="bg-[#0F1235] text-center py-4 mt-auto">
-          <p className="text-xs text-slate-400">© 2026 Paws-Path. All rights reserved.</p>
-        </footer>
-      </main>
-    </div>
+        {students.length === 0 ? (
+          <div className="p-6">
+            <EmptyState title={t('directory.emptyTitle')} description={t('directory.emptyDescription')} />
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="p-6">
+            <EmptyState
+              title={t('directory.noMatchTitle')}
+              description={t('directory.noMatchDescription')}
+              action={
+                <Button variant="secondary" onClick={() => setSearch('')}>
+                  {t('actions.clearSearch')}
+                </Button>
+              }
+            />
+          </div>
+        ) : (
+          <>
+            <StudentRoster students={pageItems} showGrade onFeedback={setFeedbackFor} />
+            <Pagination page={currentPage} pageSize={PAGE_SIZE} total={filtered.length} onPage={setPage} />
+          </>
+        )}
+      </Card>
+
+      {feedbackFor && (
+        <FeedbackModal studentId={feedbackFor.id} studentName={feedbackFor.fullName} onClose={() => setFeedbackFor(null)} />
+      )}
+    </TeacherShell>
   );
 };
 
