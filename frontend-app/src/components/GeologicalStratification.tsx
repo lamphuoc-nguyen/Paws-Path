@@ -325,7 +325,7 @@ export default function GeologicalStratification({
 
           {/* The Single Master Image */}
           <img
-            src="/images/geology/stratification.png"
+            src="/images/geology/stratification.webp"
             alt="Geological Layers"
             className="w-full h-auto block"
             draggable={false}
