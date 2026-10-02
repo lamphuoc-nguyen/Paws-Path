@@ -31,6 +31,11 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { teacherService } from '../services/teacherService';
 import { WifiOff, Loader2, Wifi, AlertTriangle } from 'lucide-react';
 import { useStompMonitoring } from '../hooks/useStompMonitoring';
+import GamePanel, { GameWell } from './HUD/skin/GamePanel';
+import GameButton from './HUD/skin/GameButton';
+import { skinStyle } from './HUD/skin/SkinFrame';
+import { buttonPiece, ON_COLOR } from './HUD/skin/uiSkin';
+import GameIcon from './HUD/skin/GameIcon';
 import BaseMapLayers from './MapLayers/BaseMapLayers';
 import ProvincesLayer from './MapLayers/ProvincesLayer';
 import DensityHeatmapLayer from './MapLayers/DensityHeatmapLayer';
@@ -102,7 +107,9 @@ export default function MapContainer() {
 
   // ── Teacher Monitoring Mode ──────────────────────────────────────────────────
   const [endingSession, setEndingSession] = useState(false);
+  // i18n key (namespace `mapui`) of the last stop-session error, if any.
   const [monitorError, setMonitorError] = useState<string | null>(null);
+  const { t: tMap, i18n } = useTranslation('mapui');
 
   // Live STOMP connection to the presentation channel. Only active when classId
   // is present. Cleanup on unmount deactivates the socket so the backend's
@@ -112,13 +119,14 @@ export default function MapContainer() {
   const handleStopMonitoring = async () => {
     if (!classId) return;
     setEndingSession(true);
+    setMonitorError(null);
     try {
       await teacherService.endSession(classId);
       // Navigating unmounts MapContainer -> useStompMonitoring cleanup closes the socket.
       navigate(`/teacher-dashboard?class=${classId}`);
     } catch (err) {
       console.error('Failed to end session:', err);
-      setMonitorError('Không thể kết thúc buổi học. Vui lòng thử lại.');
+      setMonitorError('monitor.stopError');
       setEndingSession(false);
     }
   };
@@ -648,7 +656,7 @@ export default function MapContainer() {
   ], [selectedCountry, currentZoom]);
 
   return (
-    <div className="w-screen h-screen relative overflow-clip" style={wrapperStyle}>
+    <div className="game-map w-screen h-screen relative overflow-clip" style={wrapperStyle}>
 
       {/* ── MapLibre Globe ── */}
       <div
@@ -717,11 +725,18 @@ export default function MapContainer() {
                 closeButton={false}
                 closeOnClick={false}
                 anchor="bottom"
-                className="xp-popup pointer-events-none"
+                className="xp-popup pointer-events-none [&_.maplibregl-popup-content]:!bg-transparent [&_.maplibregl-popup-content]:!p-0 [&_.maplibregl-popup-content]:!shadow-none [&_.maplibregl-popup-tip]:!hidden"
               >
-                <div className="text-xl font-black text-amber-400 drop-shadow-md animate-bounce" style={{ textShadow: "0px 2px 4px rgba(0,0,0,0.8)" }}>
-                  +50 XP
-                </div>
+                {/* Decorative gold pack chip; screen readers get the live-region announcement below. */}
+                <span
+                  aria-hidden="true"
+                  className="inline-flex items-center gap-1 px-2.5 pb-0.5 pt-0.5 drop-shadow-[0_3px_6px_rgba(0,0,0,0.55)] motion-safe:animate-bounce"
+                  style={{ ...skinStyle(buttonPiece('yellow', 'rectangle', 'depth_gloss')), color: ON_COLOR.yellow }}
+                >
+                  <GameIcon name="xp" size={22} />
+                  <span className="font-game text-xl leading-none">+50</span>
+                  <span className="text-sm font-extrabold leading-none">XP</span>
+                </span>
               </Popup>
             ))}
           </Map>
@@ -794,88 +809,102 @@ export default function MapContainer() {
 
       {/* ── HUD: Teacher Monitoring Mode (Top Left) ── */}
       {classId && (
-        <div className="absolute top-5 left-5 z-30 flex flex-col gap-2 w-80 max-w-[80vw]">
-          {/* Status badge */}
-          <div className={[
-            'text-white px-4 py-2.5 rounded-2xl backdrop-blur-md shadow-lg flex items-center gap-3',
-            monitorStatus === 'connected'
-              ? 'bg-green-600/90 border border-green-500/50'
-              : monitorStatus === 'connecting'
-                ? 'bg-slate-700/90 border border-slate-500/50'
-                : 'bg-red-600/90 border border-red-500/50',
-          ].join(' ')}>
-            {/* Status dot */}
-            {monitorStatus === 'connected' ? (
-              <span className="flex h-3 w-3 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-300 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
-              </span>
-            ) : monitorStatus === 'connecting' ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : monitorStatus === 'error' ? (
-              <AlertTriangle className="w-3.5 h-3.5" />
-            ) : (
-              <Wifi className="w-3.5 h-3.5" />
-            )}
-            <span className="font-bold text-sm tracking-wide">
-              {monitorStatus === 'connected'
-                ? 'LIVE — CONNECTED'
-                : monitorStatus === 'connecting'
-                  ? 'CONNECTING…'
-                  : monitorStatus === 'error'
-                    ? 'DISCONNECTED'
-                    : 'IDLE'}
-            </span>
-            <button
-              onClick={handleStopMonitoring}
-              disabled={endingSession}
-              className="ml-auto bg-white/20 hover:bg-white/30 transition-colors px-3 py-1.5 rounded-xl text-sm font-medium flex items-center gap-2 disabled:opacity-50"
-            >
-              {endingSession ? <Loader2 className="w-4 h-4 animate-spin" /> : <WifiOff className="w-4 h-4" />}
-              Stop Session
-            </button>
-          </div>
-
-          {/* Stop error toast */}
-          {monitorError && (
-            <div className="bg-red-100 text-red-700 px-3 py-2 rounded-xl text-xs font-medium border border-red-200 flex items-center gap-2">
-              <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
-              {monitorError}
+        <GamePanel
+          as="aside"
+          aria-label={tMap('monitor.title')}
+          headerColor="green"
+          title={tMap('monitor.title')}
+          className="absolute left-3 top-3 z-30 w-[min(20rem,calc(100vw-5rem))] drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)] sm:left-5 sm:top-5"
+        >
+          <div className="flex flex-col gap-2 p-1">
+            {/* Connection status + stop */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <p role="status" className="flex min-w-0 flex-1 items-center gap-2 text-sm font-bold">
+                {monitorStatus === 'connected' ? (
+                  <span className="relative flex h-3 w-3 shrink-0" aria-hidden="true">
+                    <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75 motion-safe:animate-ping" />
+                    <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-600 ring-2 ring-white" />
+                  </span>
+                ) : monitorStatus === 'connecting' ? (
+                  <Loader2 className="h-4 w-4 shrink-0 text-slate-600 motion-safe:animate-spin" aria-hidden="true" />
+                ) : monitorStatus === 'error' ? (
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-red-700" aria-hidden="true" />
+                ) : (
+                  <Wifi className="h-4 w-4 shrink-0 text-slate-600" aria-hidden="true" />
+                )}
+                <span
+                  className={
+                    monitorStatus === 'connected'
+                      ? 'text-emerald-900'
+                      : monitorStatus === 'error'
+                        ? 'text-red-800'
+                        : 'text-[#2b2f45]'
+                  }
+                >
+                  {tMap(`monitor.status.${monitorStatus}`)}
+                </span>
+              </p>
+              <GameButton
+                color="red"
+                loading={endingSession}
+                icon={<WifiOff className="h-4 w-4" aria-hidden="true" />}
+                onClick={handleStopMonitoring}
+                className="ml-auto !normal-case !tracking-normal focus-visible:!ring-blue-700"
+              >
+                {tMap('monitor.stop')}
+              </GameButton>
             </div>
-          )}
 
-          {/* Live sync feed */}
-          <div className="bg-black/40 backdrop-blur-md rounded-2xl shadow-lg border border-white/10 text-white max-h-64 overflow-y-auto">
-            <div className="px-4 py-2 border-b border-white/10 text-xs font-semibold uppercase tracking-wider text-white/70 flex items-center justify-between">
-              <span>Live sync feed</span>
-              <span className="text-white/50">{monitorEvents.length}</span>
-            </div>
-            {monitorEvents.length === 0 ? (
-              <p className="px-4 py-3 text-xs text-white/50 italic">Chưa có sự kiện. Đang chờ dữ liệu trình chiếu…</p>
-            ) : (
-              <ul className="divide-y divide-white/5">
-                {monitorEvents.map(evt => (
-                  <li key={evt.id} className="px-4 py-2 text-xs">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono font-bold text-green-300">
-                        {evt.message.action || 'EVENT'}
-                      </span>
-                      <span className="text-white/40">
-                        {new Date(evt.receivedAt).toLocaleTimeString('vi-VN')}
-                      </span>
-                    </div>
-                    <div className="text-white/70 mt-0.5 truncate">
-                      {evt.message.slug ? `target: ${evt.message.slug}` : ''}
-                      {evt.message.cameraPosition
-                        ? ` · cam: ${evt.message.cameraPosition.longitude?.toFixed?.(1) ?? '?'}, ${evt.message.cameraPosition.latitude?.toFixed?.(1) ?? '?'}`
-                        : ''}
-                    </div>
-                  </li>
-                ))}
-              </ul>
+            {/* Stop error */}
+            {monitorError && (
+              <div role="alert">
+                <GameWell className="flex items-start gap-2 px-2 py-1.5 text-xs font-semibold !text-red-800">
+                  <AlertTriangle className="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{tMap(monitorError)}</span>
+                </GameWell>
+              </div>
             )}
+
+            {/* Live sync feed */}
+            <GameWell className="flex max-h-64 flex-col">
+              <div className="flex items-center justify-between gap-2 border-b-2 border-[#d4d7e2] px-2 py-1.5 text-xs font-extrabold uppercase tracking-wide">
+                <h3>{tMap('monitor.feed')}</h3>
+                <span className="font-game normal-case text-[#3d4257]" aria-label={tMap('monitor.eventCount', { count: monitorEvents.length })}>
+                  {monitorEvents.length}
+                </span>
+              </div>
+              {monitorEvents.length === 0 ? (
+                <p className="px-2 py-2 text-xs italic text-[#3d4257]">{tMap('monitor.empty')}</p>
+              ) : (
+                <ul className="min-h-0 divide-y divide-[#e3e5ee] overflow-y-auto overscroll-contain">
+                  {monitorEvents.map(evt => (
+                    <li key={evt.id} className="px-2 py-1.5 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono font-bold text-emerald-800">
+                          {evt.message.action || tMap('monitor.event')}
+                        </span>
+                        <time className="shrink-0 text-[#4a4f63]" dateTime={evt.receivedAt}>
+                          {new Date(evt.receivedAt).toLocaleTimeString(i18n.language)}
+                        </time>
+                      </div>
+                      <div className="mt-0.5 truncate text-[#3d4257]">
+                        {[
+                          evt.message.slug ? tMap('monitor.target', { slug: evt.message.slug }) : '',
+                          evt.message.cameraPosition
+                            ? tMap('monitor.camera', {
+                              lng: evt.message.cameraPosition.longitude?.toFixed?.(1) ?? '?',
+                              lat: evt.message.cameraPosition.latitude?.toFixed?.(1) ?? '?',
+                            })
+                            : '',
+                        ].filter(Boolean).join(' · ')}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </GameWell>
           </div>
-        </div>
+        </GamePanel>
       )}
 
       {/* ── HUD: Bottom overlays (tooltips, hints, drill button) ── */}
@@ -891,7 +920,7 @@ export default function MapContainer() {
       )}
 
       {/* ── HUD: Right-side panel (Graphics + Weather) ── */}
-      <div className="absolute top-4 right-16 z-50 flex flex-col items-end gap-2">
+      <div className="absolute right-3 top-[158px] z-[60] flex flex-col items-end gap-2 sm:right-16 sm:top-4">
 
         {viewMode === 'GLOBE' && (
           <SettingsDropdown
@@ -909,6 +938,13 @@ export default function MapContainer() {
 
 
       </div>
+
+      {/* ── Screen-reader announcement for the decorative "+50 XP" map chips ── */}
+      <p className="sr-only" role="status" aria-live="polite">
+        {xpPopups.length > 0 && (
+          <span key={xpPopups[xpPopups.length - 1].id}>{tMap('xp.gained', { xp: 50 })}</span>
+        )}
+      </p>
 
       {viewMode !== 'LOBBY' && (
         <>

@@ -1,53 +1,82 @@
-import React from 'react';
+import { memo, useId } from 'react';
+import { Battery, Rocket, Zap } from 'lucide-react';
+import GameIcon from './skin/GameIcon';
+import type { LucideIcon } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+
 import type { GraphicsTier } from '../../hooks/useWeather';
+import GameButton from './skin/GameButton';
 
 interface GraphicsToggleProps {
   graphicsTier: GraphicsTier;
   onGraphicsChange: (tier: GraphicsTier) => void;
 }
 
-const TIERS: Array<{ tier: GraphicsTier; label: string; icon: string; title: string }> = [
-  { tier: 'low',    label: 'Low',  icon: '🔋', title: 'Low — Mercator, no sky, no animation' },
-  { tier: 'medium', label: 'Med',  icon: '⚡', title: 'Medium — Globe + sky, static weather' },
-  { tier: 'high',   label: 'High', icon: '🚀', title: 'High — Globe + sky + animated weather' },
+const TIERS: ReadonlyArray<{ tier: GraphicsTier; Icon: LucideIcon }> = [
+  { tier: 'low', Icon: Battery },
+  { tier: 'medium', Icon: Zap },
+  { tier: 'high', Icon: Rocket },
 ];
+
+/** Focus ring that stays visible on the light-grey pack panels (the kit default is pale sky). */
+const PANEL_FOCUS ='focus-visible:!ring-blue-700';
+
+/**
+ * Small "selected" tick pinned to the corner of a segmented GameButton, so the
+ * active option is not signalled by colour alone. Parent button needs `relative`.
+ */
+export function SelectedMark() {
+  return (
+    <span aria-hidden="true" className="absolute -right-2 -top-2">
+      <GameIcon name="checked" size={20} />
+    </span>
+  );
+}
 
 /**
  * GraphicsToggle
  *
- * Three-button pill that lets the user switch between Low / Medium / High
- * graphics quality tiers. Persisting to localStorage is handled by the
- * `onGraphicsChange` callback in the parent.
+ * Segmented Low / Medium / High graphics quality control built from pack
+ * GameButtons (selected = green + tick, others grey; aria-pressed). Persisting
+ * to localStorage is handled by the `onGraphicsChange` callback in the parent.
  */
-const GraphicsToggle = React.memo(function GraphicsToggle({ graphicsTier, onGraphicsChange }: GraphicsToggleProps) {
+const GraphicsToggle = memo(function GraphicsToggle({ graphicsTier, onGraphicsChange }: GraphicsToggleProps) {
+  const { t } = useTranslation('mapui');
+  const headingId = useId();
+  const hintId = useId();
+
   return (
-    <>
-      <p className="text-gray-400 text-[10px] font-semibold uppercase tracking-widest px-1.5 pb-0.5 border-b border-white/10">
-        ⚙️ Graphics
-      </p>
-      <div className="flex items-center gap-0.5 bg-gray-800/60 rounded-lg p-0.5">
-        {TIERS.map(({ tier, label, icon, title }) => (
-          <button
-            key={tier}
-            id={`btn-graphics-${tier}`}
-            onClick={() => onGraphicsChange(tier)}
-            title={title}
-            className={[
-              'flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold transition-all duration-200',
-              graphicsTier === tier
-                ? tier === 'low'
-                  ? 'bg-slate-600 text-white shadow shadow-slate-500/30'
-                  : tier === 'medium'
-                    ? 'bg-amber-600 text-white shadow shadow-amber-500/30'
-                    : 'bg-cyan-600 text-white shadow shadow-cyan-500/30'
-                : 'text-gray-500 hover:text-gray-300',
-            ].join(' ')}
-          >
-            <span>{icon}</span>{label}
-          </button>
-        ))}
+    <div role="group" aria-labelledby={headingId}>
+      <h3 id={headingId} className="mb-1.5 text-xs font-extrabold uppercase tracking-wide text-[#2b2f45]">
+        {t('graphics.heading')}
+      </h3>
+      <div className="grid grid-cols-3 gap-2">
+        {TIERS.map(({ tier, Icon }) => {
+          const active = graphicsTier === tier;
+          return (
+            <GameButton
+              key={tier}
+              id={`btn-graphics-${tier}`}
+              color={active ? 'green' : 'grey'}
+              aria-pressed={active}
+              aria-describedby={active ? hintId : undefined}
+              title={t(`graphics.hint.${tier}`)}
+              onClick={() => {
+                if (!active) onGraphicsChange(tier);
+              }}
+              className={`relative !gap-1 !px-1 !normal-case !tracking-normal flex-col ${PANEL_FOCUS}`}
+            >
+              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="leading-tight">{t(`graphics.${tier}`)}</span>
+              {active && <SelectedMark />}
+            </GameButton>
+          );
+        })}
       </div>
-    </>
+      <p id={hintId} className="mt-1.5 text-xs leading-snug text-[#3d4257]">
+        {t(`graphics.hint.${graphicsTier}`)}
+      </p>
+    </div>
   );
 });
 

@@ -1,0 +1,64 @@
+{
+  "settings": {
+    "close": "Đóng cài đặt",
+    "title": "Cài đặt"
+  },
+  "graphics": {
+    "heading": "Đồ họa",
+    "low": "Thấp",
+    "medium": "Vừa",
+    "high": "Cao",
+    "hint": {
+      "low": "Bản đồ phẳng, không có bầu trời hay hiệu ứng động. Hợp với máy cấu hình yếu.",
+      "medium": "Quả địa cầu 3D có bầu trời, lớp thời tiết đứng yên.",
+      "high": "Quả địa cầu 3D có bầu trời và thời tiết chuyển động."
+    }
+  },
+  "weather": {
+    "heading": "Thời tiết",
+    "none": "Tắt",
+    "clouds": "Mây",
+    "precipitation": "Mưa",
+    "temp": "Nhiệt độ",
+    "wind": "Gió",
+    "staticNote": "Khi đồ họa thấp hơn mức Cao, lớp mưa, nhiệt độ và gió chỉ hiện ảnh tĩnh.",
+    "cloudsNeedsGraphics": "Lớp mây cần đồ họa Vừa hoặc Cao.",
+    "particles": "Hạt gió chuyển động",
+    "legendLabel": "Thang màu",
+    "status": {
+      "loading": "Đang tải lớp…",
+      "animating": "Lớp đang chuyển động",
+      "loaded": "Đã tải lớp",
+      "error": "Không tải được lớp này"
+    }
+  },
+  "lobby": {
+    "return": "Về sảnh chờ"
+  },
+  "mapStyle": {
+    "group": "Kiểu bản đồ",
+    "satellite": "Vệ tinh",
+    "streets": "Bản đồ",
+    "locked": "Đã khóa khi đang bật lớp thời tiết"
+  },
+  "monitor": {
+    "title": "Theo dõi trực tiếp",
+    "status": {
+      "connected": "Trực tiếp · Đã kết nối",
+      "connecting": "Đang kết nối…",
+      "error": "Mất kết nối",
+      "idle": "Đang chờ"
+    },
+    "stop": "Kết thúc buổi học",
+    "stopError": "Không thể kết thúc buổi học. Vui lòng thử lại.",
+    "feed": "Nhật ký đồng bộ trực tiếp",
+    "eventCount_other": "{{count}} sự kiện",
+    "empty": "Chưa có sự kiện. Đang chờ dữ liệu trình chiếu…",
+    "event": "Sự kiện",
+    "target": "mục tiêu: {{slug}}",
+    "camera": "camera: {{lng}}, {{lat}}"
+  },
+  "xp": {
+    "gained": "+{{xp}} XP cho khám phá mới!"
+  }
+}
