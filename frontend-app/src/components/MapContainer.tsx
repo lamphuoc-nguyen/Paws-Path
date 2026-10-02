@@ -38,7 +38,8 @@ import { buttonPiece, ON_COLOR } from './HUD/skin/uiSkin';
 import GameIcon from './HUD/skin/GameIcon';
 import BaseMapLayers from './MapLayers/BaseMapLayers';
 import ProvincesLayer from './MapLayers/ProvincesLayer';
-import LandmarksLayer, { LANDMARK_LAYER_ID } from './MapLayers/LandmarksLayer';
+import LandmarksLayer, { LANDMARK_CLUSTER_LAYER_ID, LANDMARK_LAYER_ID, LANDMARK_SOURCE_ID } from './MapLayers/LandmarksLayer';
+import type { GeoJSONSource } from 'maplibre-gl';
 import LandmarkCard from './HUD/LandmarkCard';
 import { useLandmarks, useLandmark3DView } from '../hooks/useLandmarks';
 import FogOfWarLayer from './MapLayers/FogOfWarLayer';
@@ -65,6 +66,7 @@ import DensityHeatmapLayer from './MapLayers/DensityHeatmapLayer';
 import ProvinceMarkers from './MapLayers/ProvinceMarkers';
 import { getFlagEmoji, getOptimalGraphicsTier, GRAPHICS_STORAGE_KEY } from '../utils/mapHelpers';
 import { useMapStyle } from '../hooks/useMapStyle';
+import { PIXEL_RATIO } from '../config/kidStyles';
 import { usePopulationDensity } from '../hooks/usePopulationDensity';
 import { usePlayerProgression } from '../hooks/usePlayerProgression';
 import NPCDialogueBox from './HUD/NPCDialogueBox';
@@ -202,6 +204,7 @@ export default function MapContainer() {
 
   const customMapStyle = useMapStyle(mapVariant);
 
+
   // ── Clear filter cache when base style changes ───────────────────────────────
   useEffect(() => {
     originalFiltersRef.current = {};
@@ -241,6 +244,14 @@ export default function MapContainer() {
   // ── Map refs ────────────────────────────────────────────────────────────────
   // The react-map-gl MapRef — gives us access to the underlying maplibre-gl Map
   const mapRef = useRef<MapRef>(null);
+
+  // Pixel globe: draw the map at a fraction of the screen resolution; CSS upscales it with
+  // nearest-neighbour (.pixel-globe in index.css) so every map pixel becomes a chunky block.
+  useEffect(() => {
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+    map.setPixelRatio(mapVariant === 'pixel' ? PIXEL_RATIO : window.devicePixelRatio || 1);
+  }, [mapVariant, customMapStyle]);
 
   // Ref for the generated ColorRamp legend canvas (passed to useWeather)
   const legendCanvasRef = useRef<HTMLDivElement>(null);
@@ -416,6 +427,18 @@ export default function MapContainer() {
   const landmarkIsos = useMemo(() => landmarkState.landmarks.map((l) => l.countryIso2), [landmarkState.landmarks]);
 
   const onGlobalMapClick = useCallback((evt: MapLayerMouseEvent) => {
+    // A cluster bubble: zoom in until it splits into individual landmarks.
+    const cluster = evt.features?.find((f) => f.layer?.id === LANDMARK_CLUSTER_LAYER_ID);
+    if (cluster) {
+      const map = mapRef.current?.getMap();
+      const source = map?.getSource(LANDMARK_SOURCE_ID) as GeoJSONSource | undefined;
+      const [lng, lat] = (cluster.geometry as GeoJSON.Point).coordinates;
+      source
+        ?.getClusterExpansionZoom(cluster.properties?.cluster_id as number)
+        .then((zoom) => map?.flyTo({ center: [lng, lat], zoom: zoom + 0.3, duration: 1200, essential: true }))
+        .catch(() => undefined);
+      return;
+    }
     const landmark = evt.features?.find((f) => f.layer?.id === LANDMARK_LAYER_ID);
     if (landmark) {
       if (openWonder) closeWonder(false);
@@ -434,7 +457,7 @@ export default function MapContainer() {
 
   const onGlobalMouseMove = useCallback((evt: MapLayerMouseEvent) => {
     handleMouseMove(evt);
-    if (evt.features?.some((f) => f.layer?.id === LANDMARK_LAYER_ID)) {
+    if (evt.features?.some((f) => f.layer?.id === LANDMARK_LAYER_ID || f.layer?.id === LANDMARK_CLUSTER_LAYER_ID)) {
       const canvas = mapRef.current?.getMap().getCanvas();
       if (canvas) canvas.style.cursor = 'pointer';
     }
@@ -621,13 +644,18 @@ export default function MapContainer() {
         const textStr = JSON.stringify(textField);
         if (!textStr.includes('name')) return;
 
-        if (!(layer.id in originalFiltersRef.current)) {
-          try {
-            originalFiltersRef.current[layer.id] = map.getFilter(layer.id) ?? null;
-          } catch {
-            return; // layer may not be ready yet
-          }
+        // Remember the layer's own filter. Read it from the map each time: a style switch can
+        // replace a layer without a 'style.load' (diffed styles), so a cached value may belong to
+        // the previous style. Only when the current filter is already ours (it contains the
+        // forbidden-words check) do we fall back to the cached original.
+        let current: unknown;
+        try {
+          current = map.getFilter(layer.id);
+        } catch {
+          return; // layer may not be ready yet
         }
+        const isOurs = Array.isArray(current) && current[0] === 'case' && JSON.stringify(current).includes('south china sea');
+        if (!isOurs) originalFiltersRef.current[layer.id] = current ?? null;
 
         const convertOldToNew = (f: any): any => {
           if (!Array.isArray(f) || f.length === 0) return f;
@@ -841,7 +869,25 @@ export default function MapContainer() {
           backgroundColor: '#050510',
           transition: 'background 0.6s ease',
         }
-        : {
+        : mapVariant === 'cartoon'
+          ? {
+            // Bright storybook sky around the globe.
+            background: 'radial-gradient(circle at center, #f0fbff 0%, #8fdcff 45%, #3a8ee6 100%)',
+            transition: 'background 0.6s ease',
+          }
+          : mapVariant === 'pixel'
+            ? {
+              // Night sky with chunky pixel stars.
+              backgroundColor: '#1d2260',
+              backgroundImage:
+                'linear-gradient(#fff 0 0), linear-gradient(#fde68a 0 0), linear-gradient(#fff 0 0), linear-gradient(#93c5fd 0 0)',
+              backgroundSize: '4px 4px, 4px 4px, 4px 4px, 4px 4px',
+              backgroundRepeat: 'no-repeat',
+              backgroundPosition: '12% 18%, 78% 12%, 64% 82%, 22% 70%',
+              imageRendering: 'pixelated',
+              transition: 'background-color 0.6s ease',
+            }
+            : {
           background: 'radial-gradient(circle at center, #c5e1eb 0%, #4a729c 40%, #243b55 100%)',
           transition: 'background 0.6s ease',
         }
@@ -850,11 +896,11 @@ export default function MapContainer() {
   const interactiveLayerIds = useMemo(() => [
     ...(!selectedCountry ? ['countries-hover-fill'] : []),
     ...(selectedCountry && currentZoom >= CROSS_SECTION_ZOOM_THRESHOLD - 2 ? ['provinces-fill'] : []),
-    ...(landmarkState.landmarks.length > 0 ? [LANDMARK_LAYER_ID] : [])
+    ...(landmarkState.landmarks.length > 0 ? [LANDMARK_LAYER_ID, LANDMARK_CLUSTER_LAYER_ID] : [])
   ], [selectedCountry, currentZoom, landmarkState.landmarks.length]);
 
   return (
-    <div className="game-map w-screen h-screen relative overflow-clip" style={wrapperStyle}>
+    <div className={`game-map w-screen h-screen relative overflow-clip ${mapVariant === 'pixel' ? 'pixel-globe' : ''}`} style={wrapperStyle}>
 
       {/* ── MapLibre Globe ── */}
       <div
@@ -903,6 +949,7 @@ export default function MapContainer() {
                 landmarkIsos={landmarkIsos}
                 exploredIsos={passport.exploredIsos}
                 visible={viewMode === 'GLOBE' && passport.fogEnabled && !selectedCountry}
+                tone={mapVariant === 'satellite' || mapVariant === 'dark' ? 'dark' : 'mist'}
               />
             )}
 
@@ -920,6 +967,7 @@ export default function MapContainer() {
                 landmarks={landmarkState.landmarks}
                 selectedId={landmarkState.selectedId}
                 selected={landmarkState.detail}
+                showNames={mapVariant !== 'pixel'}
               />
             )}
 

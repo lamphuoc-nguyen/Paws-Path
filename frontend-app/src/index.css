@@ -129,3 +129,9 @@
 .game-map .maplibregl-canvas-container.maplibregl-interactive:active canvas {
   cursor: url("/icon-assets/Cursors/Cursors_Crosshairs/Cursors_32px/Cursor2Clicked_32px.png") 4 2, auto;
 }
+
+/* Pixel globe: the map renders at low resolution (MapContainer sets pixelRatio); upscale it
+   with nearest-neighbour so map pixels become crisp blocks. HUD/markers stay sharp. */
+.pixel-globe .maplibregl-canvas {
+  image-rendering: pixelated;
+}

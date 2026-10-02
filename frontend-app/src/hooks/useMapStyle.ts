@@ -1,14 +1,34 @@
 import { useState, useEffect } from 'react';
 import { config } from '@maptiler/sdk';
+import type { StyleSpecification } from 'maplibre-gl';
 import { MAP_STYLES } from '../config/mapConfig';
+import { loadKidStyle } from '../config/kidStyles';
+import type { KidStyle } from '../config/kidStyles';
 import type { MapVariant } from '../components/HUD/StyleSwitcher';
 
-export function useMapStyle(mapVariant: MapVariant) {
-  const [styleUrl, setStyleUrl] = useState<string>(`${MAP_STYLES[mapVariant]}?key=${config.apiKey}`);
+const KID_STYLES: KidStyle[] = ['cartoon', 'pixel'];
+const urlOf = (variant: MapVariant) => `${MAP_STYLES[variant]}?key=${config.apiKey}`;
+
+/**
+ * Basemap style for a variant. MapTiler styles are URLs; the kid-friendly "cartoon" and "pixel"
+ * styles are built in the browser from a base style. Both are preloaded once so switching to
+ * them is instant; until one is ready the plain "streets" map stands in.
+ */
+export function useMapStyle(mapVariant: MapVariant): string | StyleSpecification {
+  const [kid, setKid] = useState<Partial<Record<KidStyle, StyleSpecification>>>({});
 
   useEffect(() => {
-    setStyleUrl(`${MAP_STYLES[mapVariant]}?key=${config.apiKey}`);
-  }, [mapVariant]);
+    let cancelled = false;
+    for (const mode of KID_STYLES) {
+      loadKidStyle(mode, urlOf(mode))
+        .then((s) => !cancelled && setKid((k) => ({ ...k, [mode]: s })))
+        .catch((err) => console.error(`Failed to build the ${mode} map style`, err));
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  return styleUrl;
+  if (mapVariant === 'cartoon' || mapVariant === 'pixel') return kid[mapVariant] ?? urlOf('streets');
+  return urlOf(mapVariant);
 }

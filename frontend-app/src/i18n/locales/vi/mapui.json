@@ -40,7 +40,9 @@
     "group": "Kiểu bản đồ",
     "satellite": "Vệ tinh",
     "streets": "Bản đồ",
-    "locked": "Đã khóa khi đang bật lớp thời tiết"
+    "locked": "Đã khóa khi đang bật lớp thời tiết",
+    "cartoon": "Hoạt hình",
+    "pixel": "Pixel"
   },
   "monitor": {
     "title": "Theo dõi trực tiếp",

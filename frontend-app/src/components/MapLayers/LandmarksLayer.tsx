@@ -7,6 +7,9 @@ import { localized } from '../../services/landmarkApi';
 import type { LandmarkDetail, LandmarkSummary } from '../../services/landmarkApi';
 
 export const LANDMARK_LAYER_ID = 'landmarks-icons';
+/** Numbered bubbles for nearby landmarks when zoomed out; clicking one zooms in to split it. */
+export const LANDMARK_CLUSTER_LAYER_ID = 'landmarks-clusters';
+export const LANDMARK_SOURCE_ID = 'landmarks';
 const ICON_ID = 'landmark-monument';
 
 /** Gold monument badge (classical temple glyph), drawn at 2x for crisp rendering. */
@@ -36,6 +39,8 @@ type Props = {
     landmarks: LandmarkSummary[];
     selectedId: string | null;
     selected: LandmarkDetail | null;
+    /** Pin names under the icons (off for the pixel globe, where small text is unreadable). */
+    showNames?: boolean;
 };
 
 /**
@@ -43,7 +48,7 @@ type Props = {
  * plus a "3D" highlight for the selected landmark — an upright photo pin that stays facing the
  * viewer and a pulsing ground ring that lies flat on the map, so it reads as 3D when tilted.
  */
-export default function LandmarksLayer({ landmarks, selectedId, selected }: Props) {
+export default function LandmarksLayer({ landmarks, selectedId, selected, showNames = true }: Props) {
     const { current: mapRef } = useMap();
     const { i18n } = useTranslation();
     const lang = i18n.language;
@@ -85,18 +90,50 @@ export default function LandmarksLayer({ landmarks, selectedId, selected }: Prop
 
     return (
         <>
-            <Source id="landmarks" type="geojson" data={geojson}>
+            {/* Clustered so pins never pile up, which lets them skip label collisions entirely:
+                country and city names always stay visible underneath. */}
+            <Source id={LANDMARK_SOURCE_ID} type="geojson" data={geojson} cluster clusterRadius={42} clusterMaxZoom={5}>
+                <Layer
+                    id={LANDMARK_CLUSTER_LAYER_ID}
+                    type="circle"
+                    minzoom={1.6}
+                    filter={['has', 'point_count']}
+                    paint={{
+                        'circle-color': '#f5b301',
+                        'circle-stroke-color': '#7c4a03',
+                        'circle-stroke-width': 3,
+                        'circle-radius': ['step', ['get', 'point_count'], 13, 5, 16, 15, 20],
+                        'circle-opacity': ['interpolate', ['linear'], ['zoom'], 1.6, 0, 2, 1],
+                        'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 1.6, 0, 2, 1],
+                    }}
+                />
+                <Layer
+                    id="landmarks-cluster-count"
+                    type="symbol"
+                    minzoom={1.6}
+                    filter={['has', 'point_count']}
+                    layout={{
+                        'text-field': ['get', 'point_count_abbreviated'],
+                        'text-font': ['Noto Sans Regular', 'Arial Unicode MS Regular'],
+                        'text-size': 13,
+                        'text-allow-overlap': true,
+                        'text-ignore-placement': true,
+                    }}
+                    paint={{ 'text-color': '#4a2c00', 'text-opacity': ['interpolate', ['linear'], ['zoom'], 1.6, 0, 2, 1] }}
+                />
                 <Layer
                     id={LANDMARK_LAYER_ID}
                     type="symbol"
                     minzoom={1.6}
-                    filter={['!=', ['get', 'id'], selectedId ?? '']}
+                    filter={['all', ['!', ['has', 'point_count']], ['!=', ['get', 'id'], selectedId ?? '']]}
                     layout={{
                         'icon-image': ICON_ID,
                         'icon-anchor': 'bottom',
                         'icon-size': ['interpolate', ['linear'], ['zoom'], 1.6, 0.7, 5, 0.9, 10, 1.1],
-                        'icon-allow-overlap': false,
-                        'text-field': ['get', 'name'],
+                        'icon-allow-overlap': true,
+                        'icon-ignore-placement': true,
+                        // No text below zoom 3 (it is faded out there but would still block labels).
+                        'text-field': showNames ? ['step', ['zoom'], '', 3, ['get', 'name']] : '',
                         'text-font': ['Noto Sans Regular', 'Arial Unicode MS Regular'],
                         'text-size': ['interpolate', ['linear'], ['zoom'], 2, 11, 8, 14],
                         'text-anchor': 'top',

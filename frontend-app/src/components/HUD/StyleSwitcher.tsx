@@ -7,7 +7,8 @@ import SkinFrame, { skinStyle } from './skin/SkinFrame';
 import { buttonPiece, ON_COLOR } from './skin/uiSkin';
 
 // ─── Map Variant Types ────────────────────────────────────────────────────────
-export type MapVariant = 'satellite' | 'streets' | 'dark';
+/** 'cartoon' and 'pixel' are kid-friendly styles built from a MapTiler base (config/kidStyles.ts). */
+export type MapVariant = 'satellite' | 'streets' | 'cartoon' | 'pixel' | 'dark';
 
 interface StyleSwitcherProps {
   mapVariant: MapVariant;
@@ -15,7 +16,7 @@ interface StyleSwitcherProps {
 }
 
 /** Little patterned swatch hinting at what each basemap looks like. */
-const PREVIEW: Record<'satellite' | 'streets', CSSProperties> = {
+const PREVIEW: Record<Exclude<MapVariant, 'dark'>, CSSProperties> = {
   satellite: {
     backgroundColor: '#2b4129',
     backgroundImage: 'radial-gradient(#1f2f1e 15%, transparent 15%), radial-gradient(#4f6b3a 15%, transparent 15%)',
@@ -28,14 +29,24 @@ const PREVIEW: Record<'satellite' | 'streets', CSSProperties> = {
     backgroundPosition: '0 0, 8px 8px',
     backgroundSize: '16px 16px',
   },
+  cartoon: {
+    backgroundColor: '#4cc3ff',
+    backgroundImage: 'radial-gradient(ellipse at 30% 40%, #a8e070 0 34%, transparent 36%), radial-gradient(ellipse at 75% 70%, #ffe08a 0 22%, transparent 24%)',
+  },
+  pixel: {
+    backgroundColor: '#2f9bff',
+    backgroundImage: 'conic-gradient(#7fd14a 25%, transparent 0 50%, #7fd14a 0 75%, transparent 0)',
+    backgroundSize: '8px 8px',
+    imageRendering: 'pixelated',
+  },
 };
 
-const OPTIONS = ['satellite', 'streets'] as const;
+const OPTIONS = ['satellite', 'streets', 'cartoon', 'pixel'] as const;
 
 /**
  * StyleSwitcher
  *
- * Bottom-left HUD tile pair (Satellite / Map) drawn with Kenney UI-pack square
+ * Bottom-left HUD tiles (Satellite / Map / Cartoon / Pixel) drawn with Kenney UI-pack square
  * buttons; the active basemap is green with aria-pressed. The 'dark' variant is
  * only set automatically by temperature/rain weather layers, during which the
  * parent ignores changes, so both tiles are shown locked.
@@ -61,7 +72,7 @@ const StyleSwitcher = React.memo(function StyleSwitcher({ mapVariant, onVariantC
       <p id={labelId} className="mb-1 px-0.5 text-[11px] font-extrabold uppercase tracking-wide text-[#2b2f45]">
         {t('mapStyle.group')}
       </p>
-      <div className="flex gap-1.5">
+      <div className="grid grid-cols-2 gap-1.5">
         {OPTIONS.map((variant) => {
           const active = mapVariant === variant;
           const color = active ? 'green' : 'grey';

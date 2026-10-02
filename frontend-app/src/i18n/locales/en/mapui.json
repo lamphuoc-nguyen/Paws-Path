@@ -40,7 +40,9 @@
     "group": "Map style",
     "satellite": "Satellite",
     "streets": "Map",
-    "locked": "Locked while a weather layer is on"
+    "locked": "Locked while a weather layer is on",
+    "cartoon": "Cartoon",
+    "pixel": "Pixel"
   },
   "monitor": {
     "title": "Live monitoring",
