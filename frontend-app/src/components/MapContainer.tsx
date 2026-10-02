@@ -50,6 +50,12 @@ import { playSfx } from '../utils/uiSound';
 import MasteryPanel from './mastery/MasteryPanel';
 import { useMastery } from '../hooks/useMastery';
 import { claimableCount } from '../services/masteryApi';
+import Medal from './mastery/Medal';
+import AdvancementBook from './books/AdvancementBook';
+import AdvancementToast from './books/AdvancementToast';
+import DiscoveryBook from './books/DiscoveryBook';
+import { useAdvancements } from '../hooks/useAdvancements';
+import type { Advancement } from '../services/booksApi';
 import DensityHeatmapLayer from './MapLayers/DensityHeatmapLayer';
 import ProvinceMarkers from './MapLayers/ProvinceMarkers';
 import { getFlagEmoji, getOptimalGraphicsTier, GRAPHICS_STORAGE_KEY } from '../utils/mapHelpers';
@@ -94,6 +100,22 @@ export default function MapContainer() {
   const { refresh: refreshMastery } = mastery;
   const [masteryOpen, setMasteryOpen] = useState(false);
   const { t: tMastery } = useTranslation('mastery');
+
+  // ── Advancement + discovery books ────────────────────────────────────────────
+  const [advancementToasts, setAdvancementToasts] = useState<Advancement[]>([]);
+  const advancements = useAdvancements(user?.id, !!user?.id && !classId, (fresh) =>
+    setAdvancementToasts((q) => [...q, ...fresh])
+  );
+  const { refresh: refreshAdvancements } = advancements;
+  const [advancementsOpen, setAdvancementsOpen] = useState(false);
+  const [discoveryOpen, setDiscoveryOpen] = useState(false);
+  const { t: tBooks } = useTranslation('books');
+  const shiftAdvancementToast = useCallback(() => setAdvancementToasts((q) => q.slice(1)), []);
+  /** Anything that can move progress (stamps, discoveries, claims) refreshes both trackers. */
+  const refreshProgressBooks = useCallback(() => {
+    void refreshMastery();
+    void refreshAdvancements();
+  }, [refreshMastery, refreshAdvancements]);
 
   // ── Titles (danh hiệu) ───────────────────────────────────────────────────────
   const masteryState = mastery.state;
@@ -267,7 +289,7 @@ export default function MapContainer() {
           addXp(50);
           showXpPopup(event.lngLat.lng, event.lngLat.lat, 50);
           playSfx('reward');
-          void refreshMastery();
+          refreshProgressBooks();
         } else {
           // Already discovered
           playSfx('pop', 0.25);
@@ -276,7 +298,7 @@ export default function MapContainer() {
         console.error("Failed to record map discovery", err);
       }
     }
-  }, [user, viewMode, addXp, showXpPopup, refreshMastery]);
+  }, [user, viewMode, addXp, showXpPopup, refreshProgressBooks]);
 
   // ── World landmarks (one iconic landmark per country) ───────────────────────
   const landmarkState = useLandmarks(viewMode === 'GLOBE');
@@ -308,7 +330,7 @@ export default function MapContainer() {
         playSfx('reward', 0.35);
         const name = i18n.language.startsWith('vi') && openedLandmark.nameVi ? openedLandmark.nameVi : openedLandmark.nameEn;
         setStampAnnouncement(tPassport('card.announce', { name, xp: result.xpAwarded }));
-        void refreshMastery();
+        refreshProgressBooks();
       })
       .catch((err) => console.warn('Passport stamp failed', err));
     return () => {
@@ -902,6 +924,7 @@ export default function MapContainer() {
           onProgress={(progress) => {
             const newMax = progress.xpRequiredForNextLevel === -1 ? progress.totalXp : progress.xpRequiredForNextLevel;
             setProgress(progress.currentLevel, progress.totalXp, newMax);
+            void refreshAdvancements();
           }}
         />
       )}
@@ -925,7 +948,7 @@ export default function MapContainer() {
                 console.log("Discovery saved. Dispatching map-discovery event...");
                 window.dispatchEvent(new CustomEvent('map-discovery'));
                 addXp(15);
-                void refreshMastery();
+                refreshProgressBooks();
               } catch (err) {
                 console.warn('Item already discovered or network error', err);
                 throw err;
@@ -1105,11 +1128,38 @@ export default function MapContainer() {
                 playSfx('mapOpen');
                 if (passport.error) void passport.reload();
               }}
-              masteryClaimable={claimableCount(mastery.state)}
-              onMasteryClick={() => {
-                setMasteryOpen(true);
-                void refreshMastery();
-              }}
+              books={[
+                {
+                  key: 'mastery',
+                  label: claimableCount(mastery.state) > 0 ? tMastery('openAriaClaimable', { count: claimableCount(mastery.state) }) : tMastery('openAria'),
+                  icon: <Medal tier={3} earned size={20} />,
+                  badge: claimableCount(mastery.state),
+                  onClick: () => {
+                    setMasteryOpen(true);
+                    void refreshMastery();
+                  },
+                },
+                {
+                  key: 'advancements',
+                  label: advancements.claimable > 0 ? tBooks('open.advancementsClaimable', { count: advancements.claimable }) : tBooks('open.advancements'),
+                  icon: <img src="/book-ui-pack/Sprites/UI_TravelBook_IconStar01a.png" alt="" aria-hidden="true" className="h-5 w-5 [image-rendering:pixelated]" />,
+                  badge: advancements.claimable,
+                  onClick: () => {
+                    playSfx('bookOpen');
+                    setAdvancementsOpen(true);
+                    void refreshAdvancements();
+                  },
+                },
+                {
+                  key: 'discovery',
+                  label: tBooks('open.discovery'),
+                  icon: <img src="/images/crops/tea-leaves.png" alt="" aria-hidden="true" className="h-6 w-6 object-contain" />,
+                  onClick: () => {
+                    playSfx('bookOpen');
+                    setDiscoveryOpen(true);
+                  },
+                },
+              ]}
             />
           )}
         </>
@@ -1165,6 +1215,7 @@ export default function MapContainer() {
               const p = result.state.progress;
               setProgress(p.currentLevel, p.totalXp, p.xpRequiredForNextLevel === -1 ? p.totalXp : p.xpRequiredForNextLevel);
               playSfx('medal');
+              void refreshAdvancements();
               toast.success(tMastery('claimedToast', { tier: tMastery(`tiers.${tier}`), xp: result.xpAwarded }));
             })
             .catch(() => {
@@ -1173,6 +1224,41 @@ export default function MapContainer() {
             });
         }}
       />
+
+      <AdvancementBook
+        open={advancementsOpen}
+        onClose={() => setAdvancementsOpen(false)}
+        state={advancements.state}
+        error={advancements.error}
+        claiming={advancements.claiming}
+        onClaim={(code) => {
+          advancements
+            .claim(code)
+            .then((result) => {
+              const p = result.state.progress;
+              setProgress(p.currentLevel, p.totalXp, p.xpRequiredForNextLevel === -1 ? p.totalXp : p.xpRequiredForNextLevel);
+              playSfx('reward');
+              toast.success(tBooks('toast.claimed', { name: tBooks(`advancements.items.${code}.name`), xp: result.xpAwarded }));
+            })
+            .catch(() => {
+              playSfx('error', 0.4);
+              toast.error(tBooks('toast.claimError'));
+            });
+        }}
+      />
+
+      <DiscoveryBook open={discoveryOpen} onClose={() => setDiscoveryOpen(false)} />
+
+      {!classId && (
+        <AdvancementToast
+          queue={advancementToasts}
+          onShown={shiftAdvancementToast}
+          onOpen={() => {
+            setAdvancementsOpen(true);
+            void refreshAdvancements();
+          }}
+        />
+      )}
 
       <TitleBook
         open={titlesOpen}
