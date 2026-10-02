@@ -29,9 +29,17 @@ export interface DailyState {
         canClaim: boolean;
         todayRewardXp: number;
         week: DailyDay[];
+        /** Streak shields held; each covers one missed day. */
+        shields: number;
+        maxShields: number;
+        /** Missed days the shields will cover on the next claim (0 when nothing was missed). */
+        missedDaysCovered: number;
+        /** Shields consumed by the claim that returned this state. */
+        shieldsUsed: number;
     };
     quests: DailyQuest[];
-    bonus: { rewardXp: number; claimable: boolean; claimed: boolean };
+    /** grantsShield: claiming also adds a streak shield (false at the cap). */
+    bonus: { rewardXp: number; claimable: boolean; claimed: boolean; grantsShield: boolean };
     progress: ProgressResponse;
 }
 

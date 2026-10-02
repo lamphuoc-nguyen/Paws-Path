@@ -11,6 +11,7 @@ import type { DailyState } from "../../../services/dailyApi";
 import GameIcon from "../skin/GameIcon";
 import ChestIcon from "./ChestIcon";
 import { DAY_ICONS, MASCOT, PETALS } from "./dailyAssets";
+import StreakShields from "./StreakShields";
 
 type Props = {
     open: boolean;
@@ -123,6 +124,7 @@ export function DayTile({ day, rewardXp, status, large = false }: { day: number;
 export default function DailyLoginModal({ open, state, claiming, onClaim, onClose }: Props) {
     const { t } = useTranslation("game");
     const [reward, setReward] = useState<number | null>(null);
+    const [shieldsUsed, setShieldsUsed] = useState(0);
     const [error, setError] = useState(false);
 
     const claimedNow = reward !== null;
@@ -133,7 +135,10 @@ export default function DailyLoginModal({ open, state, claiming, onClaim, onClos
         const gained = state.login.todayRewardXp;
         try {
             const next = await onClaim();
-            if (next) setReward(gained);
+            if (next) {
+                setReward(gained);
+                setShieldsUsed(next.login.shieldsUsed);
+            }
         } catch {
             setError(true);
         }
@@ -193,8 +198,22 @@ export default function DailyLoginModal({ open, state, claiming, onClaim, onClos
                                 {streak > 0 ? t("daily.streak", { count: streak }) : t("daily.noStreak")}
                             </p>
                         )}
+                        <div className="mt-2 flex justify-center sm:justify-start">
+                            <StreakShields count={state.login.shields} max={state.login.maxShields} showLabel />
+                        </div>
                     </div>
                 </div>
+
+                {!claimedNow && state.login.missedDaysCovered > 0 && (
+                    <p className="mt-4 rounded-lg bg-[#dbeafe] px-3 py-2 text-center text-sm font-bold text-[#1e3a8a]">
+                        {t("daily.shields.willCover", { count: state.login.missedDaysCovered, streak })}
+                    </p>
+                )}
+                {claimedNow && shieldsUsed > 0 && (
+                    <p className="mt-4 animate-pop-in rounded-lg bg-[#dbeafe] px-3 py-2 text-center text-sm font-extrabold text-[#1e3a8a]">
+                        {t("daily.shields.saved", { count: shieldsUsed })}
+                    </p>
+                )}
 
                 <ul className="mt-6 grid grid-cols-3 gap-2 sm:grid-cols-7">
                     {state.login.week.map((d) => (

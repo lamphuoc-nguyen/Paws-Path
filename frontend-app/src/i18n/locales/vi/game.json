@@ -22,6 +22,16 @@
     "questsTitle": "Nhiệm vụ hôm nay",
     "bonusTitle": "Thưởng thợ săn nhiệm vụ",
     "bonusDesc": "Nhận cả ba nhiệm vụ để mở rương.",
+    "bonusShield": "Rương còn tặng thêm một khiên bảo vệ chuỗi.",
+    "shields": {
+      "label": "Khiên bảo vệ chuỗi",
+      "aria": "Khiên bảo vệ chuỗi: {{count}} trên {{max}}",
+      "hint": "Mỗi khiên giữ chuỗi của bạn khi lỡ một ngày. Nhận khiên từ rương thưởng hằng ngày.",
+      "willCover_one": "Bạn đã lỡ một ngày, nhưng khiên sẽ giữ chuỗi {{streak}} ngày khi bạn nhận quà!",
+      "willCover_other": "Bạn đã lỡ {{count}} ngày, nhưng các khiên sẽ giữ chuỗi {{streak}} ngày khi bạn nhận quà!",
+      "saved_one": "Khiên đã cứu chuỗi của bạn!",
+      "saved_other": "{{count}} khiên đã cứu chuỗi của bạn!"
+    },
     "quests": {
       "LOGIN": {
         "title": "Điểm danh",

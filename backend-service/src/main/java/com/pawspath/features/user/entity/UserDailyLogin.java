@@ -30,4 +30,11 @@ public class UserDailyLogin {
 
     @Column(name = "total_claims", nullable = false)
     private int totalClaims;
+
+    /** Streak shields held (0..{@code DailyRewardService.MAX_SHIELDS}); each covers one missed day. */
+    @Column(name = "shields", nullable = false)
+    private int shields;
+
+    @Column(name = "shields_used_total", nullable = false)
+    private int shieldsUsedTotal;
 }

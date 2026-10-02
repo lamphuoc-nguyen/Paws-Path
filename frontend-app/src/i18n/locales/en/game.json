@@ -22,6 +22,16 @@
     "questsTitle": "Today's quests",
     "bonusTitle": "Quest master bonus",
     "bonusDesc": "Claim all three quests to open the chest.",
+    "bonusShield": "The chest also gives a streak shield.",
+    "shields": {
+      "label": "Streak shields",
+      "aria": "Streak shields: {{count}} of {{max}}",
+      "hint": "A shield protects your streak for one missed day. Earn one from the daily bonus chest.",
+      "willCover_one": "You missed a day, but a shield will protect your {{streak}}-day streak when you claim!",
+      "willCover_other": "You missed {{count}} days, but your shields will protect your {{streak}}-day streak when you claim!",
+      "saved_one": "Your shield saved your streak!",
+      "saved_other": "{{count}} shields saved your streak!"
+    },
     "quests": {
       "LOGIN": {
         "title": "Check in",

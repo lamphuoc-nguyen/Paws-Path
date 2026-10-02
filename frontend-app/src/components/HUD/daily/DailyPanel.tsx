@@ -10,6 +10,7 @@ import { UI_SPRITES } from "../skin/uiSkin";
 import GameIcon from "../skin/GameIcon";
 import ChestIcon from "./ChestIcon";
 import { DayTile } from "./DailyLoginModal";
+import StreakShields from "./StreakShields";
 import { QUEST_ICONS, formatCountdown } from "./dailyAssets";
 
 type ClaimKey = "LOGIN_DAY" | DailyQuestCode | "BONUS";
@@ -203,6 +204,14 @@ export default function DailyPanel({
                                 <DayTile key={d.day} day={d.day} rewardXp={d.rewardXp} status={d.status} />
                             ))}
                         </ul>
+                        <div className="mt-1.5 px-0.5">
+                            <StreakShields count={state.login.shields} max={state.login.maxShields} showLabel />
+                        </div>
+                        {state.login.missedDaysCovered > 0 && (
+                            <p className="mt-1 text-xs font-bold text-[#1e3a8a]">
+                                {t("daily.shields.willCover", { count: state.login.missedDaysCovered, streak: state.login.streak })}
+                            </p>
+                        )}
                     </section>
 
                     <section aria-label={t("daily.questsTitle")}>
@@ -217,6 +226,9 @@ export default function DailyPanel({
                                 <div className="min-w-0 flex-1">
                                     <p className="text-sm font-bold leading-snug">{t("daily.bonusTitle")}</p>
                                     <p className="text-xs text-[#3b3f58]">{t("daily.bonusDesc")}</p>
+                                    {state.bonus.grantsShield && !state.bonus.claimed && (
+                                        <p className="text-xs font-bold text-[#1e3a8a]">{t("daily.bonusShield")}</p>
+                                    )}
                                 </div>
                                 {state.bonus.claimed ? (
                                     <Claimed label={t("daily.claimed")} />

@@ -34,6 +34,29 @@ public class DailyRewardService {
     /** XP for day 1..7 of the login cycle. */
     static final int[] LOGIN_REWARDS = {20, 30, 40, 50, 60, 80, 150};
 
+    /** Streak shields a player can hold; the daily bonus chest grants one. */
+    public static final int MAX_SHIELDS = 2;
+
+    /** Streak after claiming today, and how many shields that consumed. */
+    record StreakStep(int streak, int shieldsUsed) {}
+
+    /**
+     * Forgiving streak rule: consecutive days continue the streak; a gap of N missed days continues
+     * it too when the player holds at least N shields (they are consumed); otherwise it restarts at 1.
+     */
+    static StreakStep nextStreak(LocalDate lastClaim, LocalDate today, int streak, int shields) {
+        if (lastClaim == null || streak <= 0) return new StreakStep(1, 0);
+        int missed = missedDays(lastClaim, today);
+        if (missed == 0) return new StreakStep(streak + 1, 0);
+        if (missed <= shields) return new StreakStep(streak + 1, missed);
+        return new StreakStep(1, 0);
+    }
+
+    /** Whole days skipped between the last claim and today (0 when the last claim was yesterday). */
+    static int missedDays(LocalDate lastClaim, LocalDate today) {
+        return (int) Math.max(0, java.time.temporal.ChronoUnit.DAYS.between(lastClaim, today) - 1);
+    }
+
     public static final String QUEST_LOGIN = "LOGIN";
     public static final String QUEST_DISCOVER = "DISCOVER";
     public static final String QUEST_PROVINCES = "PROVINCES";
@@ -76,19 +99,20 @@ public class DailyRewardService {
             throw AppException.conflict("Daily login already claimed today");
         }
 
-        boolean continuesStreak = login.getLastClaimDate() != null
-                && login.getLastClaimDate().equals(today.minusDays(1));
-        int streak = continuesStreak ? login.getCurrentStreak() + 1 : 1;
+        StreakStep step = nextStreak(login.getLastClaimDate(), today, login.getCurrentStreak(), login.getShields());
+        int streak = step.streak();
         int reward = LOGIN_REWARDS[(streak - 1) % LOGIN_REWARDS.length];
 
         login.setCurrentStreak(streak);
         login.setBestStreak(Math.max(login.getBestStreak(), streak));
         login.setLastClaimDate(today);
         login.setTotalClaims(login.getTotalClaims() + 1);
+        login.setShields(login.getShields() - step.shieldsUsed());
+        login.setShieldsUsedTotal(login.getShieldsUsedTotal() + step.shieldsUsed());
         loginRepository.save(login);
 
         userProgressService.addXp(userId, reward);
-        return buildState(userId, today);
+        return buildState(userId, today, step.shieldsUsed());
     }
 
     @Transactional
@@ -104,6 +128,12 @@ public class DailyRewardService {
             if (claimed < QUESTS.size()) throw AppException.badRequest("Claim all daily quests first");
             markClaimed(bonus);
             userProgressService.addXp(userId, bonus.getRewardXp());
+            UserDailyLogin login = loginRepository.findForUpdate(userId)
+                    .orElseThrow(() -> AppException.notFound("Daily login state not found"));
+            if (login.getShields() < MAX_SHIELDS) {
+                login.setShields(login.getShields() + 1);
+                loginRepository.save(login);
+            }
             return buildState(userId, today);
         }
 
@@ -164,11 +194,18 @@ public class DailyRewardService {
     }
 
     private DailyStateDTO buildState(UUID userId, LocalDate today) {
+        return buildState(userId, today, 0);
+    }
+
+    private DailyStateDTO buildState(UUID userId, LocalDate today, int shieldsUsed) {
         UserDailyLogin login = loginRepository.findById(userId).orElseThrow();
         boolean claimedToday = today.equals(login.getLastClaimDate());
-        boolean alive = claimedToday || (login.getLastClaimDate() != null
-                && login.getLastClaimDate().equals(today.minusDays(1)));
+        int missed = login.getLastClaimDate() == null || claimedToday ? 0 : missedDays(login.getLastClaimDate(), today);
+        // Alive when claimed today/yesterday, or when shields cover every missed day.
+        boolean alive = login.getLastClaimDate() != null && login.getCurrentStreak() > 0
+                && (claimedToday || missed <= login.getShields());
         int effectiveStreak = alive ? login.getCurrentStreak() : 0;
+        int missedDaysCovered = alive && !claimedToday ? missed : 0;
 
         // Position inside the 7-day cycle: how many days are already claimed.
         int claimedInCycle = effectiveStreak == 0 ? 0
@@ -198,7 +235,8 @@ public class DailyRewardService {
         }
         UserDailyQuest bonusRow = rows.stream().filter(q -> QUEST_BONUS.equals(q.getQuestCode())).findFirst().orElseThrow();
         DailyStateDTO.Bonus bonus = new DailyStateDTO.Bonus(bonusRow.getRewardXp(),
-                !bonusRow.isClaimed() && claimedCount == QUESTS.size(), bonusRow.isClaimed());
+                !bonusRow.isClaimed() && claimedCount == QUESTS.size(), bonusRow.isClaimed(),
+                login.getShields() < MAX_SHIELDS);
 
         ZonedDateTime now = ZonedDateTime.now(ZONE);
         long seconds = Duration.between(now, today.plusDays(1).atStartOfDay(ZONE)).getSeconds();
@@ -206,7 +244,7 @@ public class DailyRewardService {
 
         return new DailyStateDTO(today, Math.max(seconds, 0),
                 new DailyStateDTO.Login(effectiveStreak, login.getBestStreak(), claimedToday, !claimedToday,
-                        todayReward, week),
+                        todayReward, week, login.getShields(), MAX_SHIELDS, missedDaysCovered, shieldsUsed),
                 quests, bonus, progress);
     }
 }
