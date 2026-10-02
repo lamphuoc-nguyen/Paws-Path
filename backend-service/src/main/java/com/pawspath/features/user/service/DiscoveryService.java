@@ -31,6 +31,9 @@ public class DiscoveryService {
      */
     @Transactional
     public ProgressResponseDTO recordDiscovery(UUID userId, String provinceId, String interactableId) {
+        if (provinceRepository.findBySlug(provinceId).isEmpty()) {
+            throw com.pawspath.common.exception.AppException.badRequest("Unknown province: " + provinceId);
+        }
         if (userDiscoveryRepository.existsByUserIdAndProvinceIdAndInteractableId(userId, provinceId, interactableId)) {
             throw new AlreadyDiscoveredException("User has already discovered interactable " + interactableId + " in province " + provinceId);
         }

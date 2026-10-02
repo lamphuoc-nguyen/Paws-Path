@@ -1,7 +1,7 @@
 package com.pawspath.features.user.controller;
 
 import com.pawspath.common.dto.ApiResponse;
-import com.pawspath.features.auth.entity.User;
+import com.pawspath.common.security.CurrentUser;
 import com.pawspath.features.user.dto.DailyStateDTO;
 import com.pawspath.features.user.service.DailyRewardService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -26,7 +26,7 @@ public class DailyController {
     private final DailyRewardService dailyRewardService;
 
     private static UUID userId(UserDetails principal) {
-        return ((User) principal).getId();
+        return CurrentUser.id(principal);
     }
 
     @Operation(summary = "Daily login and quests for today")
