@@ -59,6 +59,13 @@ export interface QuizDeck {
     overview: QuizOverview;
 }
 
+/** Something the player has learned (for Mai's quiz). */
+export interface QuizTopic {
+    kind: QuizKind;
+    nameEn: string;
+    nameVi: string | null;
+}
+
 export interface QuizAnswer {
     type: QuizType;
     ref: string;
@@ -106,6 +113,12 @@ interface ApiWrapper<T> {
 export const quizApi = {
     async deck(questions = 5): Promise<QuizDeck> {
         const res = await apiClient.get<ApiWrapper<QuizDeck>>("/quiz/deck", { params: { questions } });
+        return res.data.data;
+    },
+
+    /** Things the player learned, the ones most in need of review first (for Mai's AI quiz). */
+    async topics(limit = 8): Promise<QuizTopic[]> {
+        const res = await apiClient.get<ApiWrapper<QuizTopic[]>>("/quiz/topics", { params: { limit } });
         return res.data.data;
     },
 

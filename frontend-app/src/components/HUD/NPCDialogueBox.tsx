@@ -4,6 +4,8 @@ import { Minus, SendHorizontal } from 'lucide-react';
 import GameIcon from './skin/GameIcon';
 import apiClient from '../../services/apiClient';
 import type { ProgressResponse } from '../../services/progressApi';
+import { quizApi } from '../../services/quizApi';
+import { localized } from '../../services/landmarkApi';
 import { UI_SPRITES } from './skin/uiSkin';
 import { playSfx } from '../../utils/uiSound';
 
@@ -109,7 +111,7 @@ interface TypewriterState {
 }
 
 export default function NPCDialogueBox({ selectedMapItem, onQuizAnswered, onReward }: NPCDialogueBoxProps) {
-  const { t } = useTranslation('npc');
+  const { t, i18n } = useTranslation('npc');
   const inputId = useId();
 
   const [messages, setMessages] = useState<Message[]>(() => [
@@ -269,19 +271,31 @@ export default function NPCDialogueBox({ selectedMapItem, onQuizAnswered, onRewa
   }, [isTyping, isLoading, mode, inputText, isExpanded]);
 
   // Quiz Button handler
-  const handleStartQuiz = () => {
+  const handleStartQuiz = async () => {
     if (autoCollapseTimerRef.current) clearTimeout(autoCollapseTimerRef.current);
     setIsExpanded(true); // FIX 4: explicitly set isExpanded
     setMode('quiz');
     setStreak(0);
 
+    // Quiz the child on what they actually found (most in need of review first), not random trivia.
+    let learned: string[] = [];
+    try {
+      const topics = await quizApi.topics(8);
+      learned = topics.map((tp) => localized(i18n.language, tp.nameVi, tp.nameEn));
+    } catch {
+      // No topics (offline or a brand-new player): Mai picks age-appropriate questions herself.
+    }
+
     let context = `(System: Start a 3-question quiz session!`;
     if (selectedMapItem) {
       context += ` Prefer questions about ${selectedMapItem.name} (${selectedMapItem.type}).`;
     }
+    if (learned.length > 0) {
+      context += ` Only ask about things this child has already found while exploring: ${learned.join(', ')}. Use a different one for each question.`;
+    }
     context += `)`;
 
-    handleSend(context, true);
+    void handleSend(context, true);
   };
 
   const imageNumber = isTyping ? talkFrame : (EMOTION_MAP[currentEmotion] || '7');
@@ -487,7 +501,7 @@ export default function NPCDialogueBox({ selectedMapItem, onQuizAnswered, onRewa
               type="button"
               onClick={() => {
                 playSfx('select', 0.4);
-                handleStartQuiz();
+                void handleStartQuiz();
               }}
               disabled={isTyping || isLoading || mode === 'quiz'}
               title={t('startQuiz')}

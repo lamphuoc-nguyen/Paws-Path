@@ -249,6 +249,14 @@ class QuizServiceTest {
     }
 
     @Test
+    void topicsAreOnlyThingsTheKidLearned() {
+        List<QuizDtos.Topic> topics = service.topics(userId, 8);
+
+        assertThat(topics).extracting(QuizDtos.Topic::nameEn)
+                .containsExactlyInAnyOrder("Eiffel Tower", "HA_LONG_BAY", "Water Buffalo");
+    }
+
+    @Test
     void levelsAndWeights() {
         Instant now = Instant.parse("2026-10-03T00:00:00Z");
         assertThat(QuizService.nextLevel(5, true)).isEqualTo(5);

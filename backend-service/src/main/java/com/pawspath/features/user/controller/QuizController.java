@@ -31,6 +31,13 @@ public class QuizController {
         return ResponseEntity.ok(ApiResponse.ok(quizService.deck(CurrentUser.id(principal), questions)));
     }
 
+    @Operation(summary = "Things the player learned (most in need of review first), for Mai's quiz")
+    @GetMapping("/topics")
+    public ResponseEntity<ApiResponse<java.util.List<QuizDtos.Topic>>> topics(
+            @RequestParam(defaultValue = "8") int limit, @AuthenticationPrincipal UserDetails principal) {
+        return ResponseEntity.ok(ApiResponse.ok(quizService.topics(CurrentUser.id(principal), limit)));
+    }
+
     @Operation(summary = "Check one answer and show the right one (nothing is saved)")
     @PostMapping("/answer")
     public ResponseEntity<ApiResponse<QuizDtos.Result>> answer(

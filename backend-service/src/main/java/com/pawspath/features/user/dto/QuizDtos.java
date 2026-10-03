@@ -33,6 +33,9 @@ public final class QuizDtos {
 
     public record Answer(String type, String ref, String answer) {}
 
+    /** Something the player has learned, for Mai's quiz to ask about (kind: LANDMARK, WONDER or SPECIES). */
+    public record Topic(String kind, String nameEn, String nameVi) {}
+
     /** The checked answer, with the right one and something to remember. */
     public record Result(String type, String kind, String ref, boolean correct, String answer,
                          String answerLabelEn, String answerLabelVi, String factEn, String factVi) {}

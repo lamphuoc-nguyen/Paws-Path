@@ -128,6 +128,21 @@ public class QuizService {
         return new QuizDtos.Deck(questions, overview);
     }
 
+    /**
+     * Up to {@code limit} things the player learned, the ones that most need review first (same
+     * weighting as the deck), for Mai's AI quiz to ask about instead of inventing topics.
+     */
+    @Transactional(readOnly = true)
+    public List<QuizDtos.Topic> topics(UUID userId, int limit) {
+        Learned learned = learned(userId);
+        Map<String, QuizStats> stats = reviewRepository.quizCards(userId);
+        Instant now = Instant.now();
+        return ReviewTripService.weightedSample(learned.items(), i -> weight(stats.get(i.key()), now),
+                        Math.max(1, Math.min(MAX_QUESTIONS, limit)), ThreadLocalRandom.current()).stream()
+                .map(i -> new QuizDtos.Topic(i.kind().name(), i.nameEn(), i.nameVi()))
+                .toList();
+    }
+
     /** Checks one answer and shows the right one. Nothing is saved until the quiz is finished. */
     @Transactional(readOnly = true)
     public QuizDtos.Result answer(UUID userId, QuizDtos.Answer answer) {
