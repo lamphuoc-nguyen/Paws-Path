@@ -24,6 +24,7 @@ import StyleSwitcher, { type MapVariant } from './HUD/StyleSwitcher';
 import MapOverlays from './HUD/MapOverlays';
 import PlayerHud from './PlayerHud';
 import GameLobbyOverlay from './HUD/GameLobbyOverlay';
+import TeacherMonitorPanel from './HUD/TeacherMonitorPanel';
 import TitleBook from './titles/TitleBook';
 import { useTitles } from '../hooks/useTitles';
 import { useToast } from './ui/Toast';
@@ -32,10 +33,7 @@ import { earthService } from '../services/earthService';
 import { recordMapDiscovery, fetchUserProgress, type ProgressResponse } from '../services/progressApi';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { teacherService } from '../services/teacherService';
-import { WifiOff, Loader2, Wifi, AlertTriangle } from 'lucide-react';
 import { useStompMonitoring } from '../hooks/useStompMonitoring';
-import GamePanel, { GameWell } from './HUD/skin/GamePanel';
-import GameButton from './HUD/skin/GameButton';
 import { skinStyle } from './HUD/skin/SkinFrame';
 import { buttonPiece, ON_COLOR } from './HUD/skin/uiSkin';
 import GameIcon from './HUD/skin/GameIcon';
@@ -58,7 +56,7 @@ import AdvancementToast from './books/AdvancementToast';
 import DiscoveryBook from './books/DiscoveryBook';
 import { useAdvancements } from '../hooks/useAdvancements';
 import type { Advancement } from '../services/booksApi';
-import WondersLayer, { SPARKLE_MIN_ZOOM as WONDER_SPARKLE_MIN_ZOOM } from './MapLayers/WondersLayer';
+import WondersLayer from './MapLayers/WondersLayer';
 import { GLOBE_BACKGROUNDS } from '../config/globeBackgrounds';
 import { landmarkColor } from '../config/landmarkColors';
 import { landmarkModel } from '../config/landmarkModels';
@@ -72,17 +70,17 @@ import { useMyAvatar } from '../hooks/useMyAvatar';
 import { avatarUri, useAvatarStylesVersion } from '../utils/avatar';
 import { useGamePrefs } from '../utils/gamePrefs';
 import ShopPanel from './shop/ShopPanel';
-import MemoryTrip from './review/MemoryTrip';
-import MemoryQuiz from './review/MemoryQuiz';
+import ReviewGames, { useReviewGames } from './review/ReviewGames';
 import PlayTimeReminder from './HUD/PlayTimeReminder';
 import { useShop } from '../hooks/useShop';
 import type { ShopItemCode } from '../services/shopApi';
 import { useWonders, useWonder3D } from '../hooks/useWonders';
 import { useMiddleMouseRotate } from '../hooks/useMiddleMouseRotate';
+import { useShopHelpers } from '../hooks/useShopHelpers';
 import type { Wonder } from '../services/wondersApi';
 import DensityHeatmapLayer from './MapLayers/DensityHeatmapLayer';
 import ProvinceMarkers from './MapLayers/ProvinceMarkers';
-import { getFlagEmoji, getOptimalGraphicsTier, getSavedMapVariant, GRAPHICS_STORAGE_KEY, nearestTo, saveMapVariant } from '../utils/mapHelpers';
+import { getFlagEmoji, getOptimalGraphicsTier, getSavedMapVariant, GRAPHICS_STORAGE_KEY, saveMapVariant } from '../utils/mapHelpers';
 import { useMapStyle } from '../hooks/useMapStyle';
 import { reportMapError, useMapTilerHealth } from '../utils/mapTilerHealth';
 import { transformMapRequest } from '../config/fallbackStyles';
@@ -213,18 +211,7 @@ export default function MapContainer() {
     void refreshShop();
   }, [refreshShop]);
   // Memory Trip and Memory Quiz: the lobby's review games.
-  const [reviewOpen, setReviewOpen] = useState(false);
-  const [quizOpen, setQuizOpen] = useState(false);
-  // Bumped when a review game closes so the lobby's "to review" counts refresh.
-  const [reviewRefreshKey, setReviewRefreshKey] = useState(0);
-  const openReview = useCallback(() => {
-    playSfx('mapOpen');
-    setReviewOpen(true);
-  }, []);
-  const openQuiz = useCallback(() => {
-    playSfx('bookOpen');
-    setQuizOpen(true);
-  }, []);
+  const reviewGames = useReviewGames();
   const handleBuy = useCallback(async (code: ShopItemCode) => {
     await buyShopItem(code);
     if (code === 'STREAK_SHIELD') setShieldBuys((n) => n + 1); // the lobby's daily panel shows shields
@@ -519,61 +506,15 @@ export default function MapContainer() {
 
   const stampedLandmarkIds = useMemo(() => new Set(passport.stamps.keys()), [passport.stamps]);
 
-  // Sparkle hint (shop item): fly near the closest landmark not found yet. The camera lands a
-  // little off target, so the player still has to spot the sparkle.
-  const handleSparkleHint = useCallback(async () => {
-    const map = mapRef.current?.getMap();
-    if (!map) return;
-    const hidden = landmarkState.landmarks.filter((l) => !stampedLandmarkIds.has(l.id));
-    if (hidden.length === 0) {
-      toast.success(tShop('hint.none'));
-      return;
-    }
-    try {
-      await spendHelper('SPARKLE_HINT');
-    } catch {
-      toast.error(tShop('hint.error'));
-      return;
-    }
-    const target = nearestTo(map.getCenter(), hidden);
-    setShopOpen(false);
-    playSfx('whoosh', 0.4);
-    map.flyTo({
-      center: [target.longitude + (Math.random() - 0.5) * 1.6, target.latitude + (Math.random() - 0.5) * 1.0],
-      zoom: 5.6,
-      duration: 2400,
-      essential: true,
-    });
-    toast.success(tShop('hint.flying'));
-  }, [landmarkState.landmarks, stampedLandmarkIds, spendHelper, toast, tShop]);
-
-  // Wonder whisper (shop item): the same for hidden wonders. It stops just short of the zoom where
-  // wonder sparkles appear, so the player zooms in and hunts for it.
-  const handleWonderWhisper = useCallback(async () => {
-    const map = mapRef.current?.getMap();
-    if (!map) return;
-    const hidden = wonders.wonders.filter((w) => !w.foundAt);
-    if (hidden.length === 0) {
-      toast.success(tShop('whisper.none'));
-      return;
-    }
-    try {
-      await spendHelper('WONDER_WHISPER');
-    } catch {
-      toast.error(tShop('whisper.error'));
-      return;
-    }
-    const target = nearestTo(map.getCenter(), hidden);
-    setShopOpen(false);
-    playSfx('whoosh', 0.4);
-    map.flyTo({
-      center: [target.longitude + (Math.random() - 0.5) * 0.8, target.latitude + (Math.random() - 0.5) * 0.5],
-      zoom: WONDER_SPARKLE_MIN_ZOOM - 0.6,
-      duration: 2400,
-      essential: true,
-    });
-    toast.success(tShop('whisper.flying'));
-  }, [wonders.wonders, spendHelper, toast, tShop]);
+  // Shop helpers (Sparkle hint, Wonder whisper): fly near something not found yet.
+  const { handleSparkleHint, handleWonderWhisper } = useShopHelpers({
+    mapRef,
+    landmarks: landmarkState.landmarks,
+    stampedLandmarkIds,
+    wonders: wonders.wonders,
+    spendHelper,
+    closeShop: () => setShopOpen(false),
+  });
 
   const onGlobalMapClick = useCallback((evt: MapLayerMouseEvent) => {
     const landmark = evt.features?.find((f) => f.layer?.id === LANDMARK_LAYER_ID);
@@ -886,7 +827,7 @@ export default function MapContainer() {
     let lastTime = performance.now();
 
     // Paused while Memory Trip / Memory Quiz cover the screen (no point redrawing a hidden globe).
-    const spinning = viewMode === 'LOBBY' && !reviewOpen && !quizOpen;
+    const spinning = viewMode === 'LOBBY' && !reviewGames.anyOpen;
     const rotateGlobe = (time: number) => {
       const map = mapRef.current;
       if (map && spinning) {
@@ -910,7 +851,7 @@ export default function MapContainer() {
         cancelAnimationFrame(animationFrameId);
       }
     };
-  }, [viewMode, reviewOpen, quizOpen]);
+  }, [viewMode, reviewGames.anyOpen]);
 
   // ── Play Now from Lobby ──────────────────────────────────────────────────────
   const handlePlayNow = useCallback(() => {
@@ -1210,9 +1151,9 @@ export default function MapContainer() {
           level={level} 
           title={titles.equipped}
           onOpenTitles={openTitles}
-          onOpenReview={user?.id ? openReview : undefined}
-          onOpenQuiz={user?.id ? openQuiz : undefined}
-          reviewRefreshKey={reviewRefreshKey}
+          onOpenReview={user?.id ? reviewGames.openTrip : undefined}
+          onOpenQuiz={user?.id ? reviewGames.openQuiz : undefined}
+          reviewRefreshKey={reviewGames.refreshKey}
           onProgress={(progress) => {
             const newMax = progress.xpRequiredForNextLevel === -1 ? progress.totalXp : progress.xpRequiredForNextLevel;
             setProgress(progress.currentLevel, progress.totalXp, newMax);
@@ -1225,38 +1166,25 @@ export default function MapContainer() {
       {!classId && (
         <PlayTimeReminder
           userId={user?.id}
-          active={viewMode === 'GLOBE' || reviewOpen || quizOpen}
+          active={viewMode === 'GLOBE' || reviewGames.anyOpen}
           onBreak={() => {
-            setReviewOpen(false);
-            setQuizOpen(false);
+            reviewGames.close();
             setViewMode('LOBBY');
           }}
         />
       )}
 
       {/* ── Memory Trip and Memory Quiz (reviews of the player's own finds) ── */}
-      {(reviewOpen || quizOpen) && (() => {
-        const close = () => {
-          setReviewOpen(false);
-          setQuizOpen(false);
-          setReviewRefreshKey((n) => n + 1);
-        };
-        const props = {
-          open: true,
-          onClose: close,
-          onExplore: () => {
-            close();
-            handlePlayNow();
-          },
-          onProgress: (progress: ProgressResponse) => {
-            const newMax = progress.xpRequiredForNextLevel === -1 ? progress.totalXp : progress.xpRequiredForNextLevel;
-            setProgress(progress.currentLevel, progress.totalXp, newMax);
-            void refreshAdvancements();
-            void refreshShop();
-          },
-        };
-        return reviewOpen ? <MemoryTrip {...props} /> : <MemoryQuiz {...props} />;
-      })()}
+      <ReviewGames
+        games={reviewGames}
+        onExplore={handlePlayNow}
+        onProgress={(progress: ProgressResponse) => {
+          const newMax = progress.xpRequiredForNextLevel === -1 ? progress.totalXp : progress.xpRequiredForNextLevel;
+          setProgress(progress.currentLevel, progress.totalXp, newMax);
+          void refreshAdvancements();
+          void refreshShop();
+        }}
+      />
 
 
 
@@ -1297,102 +1225,13 @@ export default function MapContainer() {
 
       {/* ── HUD: Teacher Monitoring Mode (Top Left) ── */}
       {classId && (
-        <GamePanel
-          as="aside"
-          aria-label={tMap('monitor.title')}
-          headerColor="green"
-          title={tMap('monitor.title')}
-          className="absolute left-3 top-3 z-30 w-[min(20rem,calc(100vw-5rem))] drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)] sm:left-5 sm:top-5"
-        >
-          <div className="flex flex-col gap-2 p-1">
-            {/* Connection status + stop */}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <p role="status" className="flex min-w-0 flex-1 items-center gap-2 text-sm font-bold">
-                {monitorStatus === 'connected' ? (
-                  <span className="relative flex h-3 w-3 shrink-0" aria-hidden="true">
-                    <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75 motion-safe:animate-ping" />
-                    <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-600 ring-2 ring-white" />
-                  </span>
-                ) : monitorStatus === 'connecting' ? (
-                  <Loader2 className="h-4 w-4 shrink-0 text-slate-600 motion-safe:animate-spin" aria-hidden="true" />
-                ) : monitorStatus === 'error' ? (
-                  <AlertTriangle className="h-4 w-4 shrink-0 text-red-700" aria-hidden="true" />
-                ) : (
-                  <Wifi className="h-4 w-4 shrink-0 text-slate-600" aria-hidden="true" />
-                )}
-                <span
-                  className={
-                    monitorStatus === 'connected'
-                      ? 'text-emerald-900'
-                      : monitorStatus === 'error'
-                        ? 'text-red-800'
-                        : 'text-[#2b2f45]'
-                  }
-                >
-                  {tMap(`monitor.status.${monitorStatus}`)}
-                </span>
-              </p>
-              <GameButton
-                color="red"
-                loading={endingSession}
-                icon={<WifiOff className="h-4 w-4" aria-hidden="true" />}
-                onClick={handleStopMonitoring}
-                className="ml-auto !normal-case !tracking-normal focus-visible:!ring-blue-700"
-              >
-                {tMap('monitor.stop')}
-              </GameButton>
-            </div>
-
-            {/* Stop error */}
-            {monitorError && (
-              <div role="alert">
-                <GameWell className="flex items-start gap-2 px-2 py-1.5 text-xs font-semibold !text-red-800">
-                  <AlertTriangle className="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{tMap(monitorError)}</span>
-                </GameWell>
-              </div>
-            )}
-
-            {/* Live sync feed */}
-            <GameWell className="flex max-h-64 flex-col">
-              <div className="flex items-center justify-between gap-2 border-b-2 border-[#d4d7e2] px-2 py-1.5 text-xs font-extrabold uppercase tracking-wide">
-                <h3>{tMap('monitor.feed')}</h3>
-                <span className="font-game normal-case text-[#3d4257]" aria-label={tMap('monitor.eventCount', { count: monitorEvents.length })}>
-                  {monitorEvents.length}
-                </span>
-              </div>
-              {monitorEvents.length === 0 ? (
-                <p className="px-2 py-2 text-xs italic text-[#3d4257]">{tMap('monitor.empty')}</p>
-              ) : (
-                <ul className="min-h-0 divide-y divide-[#e3e5ee] overflow-y-auto overscroll-contain">
-                  {monitorEvents.map(evt => (
-                    <li key={evt.id} className="px-2 py-1.5 text-xs">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono font-bold text-emerald-800">
-                          {evt.message.action || tMap('monitor.event')}
-                        </span>
-                        <time className="shrink-0 text-[#4a4f63]" dateTime={evt.receivedAt}>
-                          {new Date(evt.receivedAt).toLocaleTimeString(i18n.language)}
-                        </time>
-                      </div>
-                      <div className="mt-0.5 truncate text-[#3d4257]">
-                        {[
-                          evt.message.slug ? tMap('monitor.target', { slug: evt.message.slug }) : '',
-                          evt.message.cameraPosition
-                            ? tMap('monitor.camera', {
-                              lng: evt.message.cameraPosition.longitude?.toFixed?.(1) ?? '?',
-                              lat: evt.message.cameraPosition.latitude?.toFixed?.(1) ?? '?',
-                            })
-                            : '',
-                        ].filter(Boolean).join(' · ')}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </GameWell>
-          </div>
-        </GamePanel>
+        <TeacherMonitorPanel
+          monitorStatus={monitorStatus}
+          monitorEvents={monitorEvents}
+          monitorError={monitorError}
+          endingSession={endingSession}
+          onStop={handleStopMonitoring}
+        />
       )}
 
       {/* ── HUD: Bottom overlays (tooltips, hints, drill button) ── */}
