@@ -33,9 +33,15 @@ export type BadgeCode = `BADGE_${"FUN" | "GEO"}_${string}`;
 
 export type HelperCode = "SPARKLE_HINT" | "WONDER_WHISPER" | "STREAK_SHIELD";
 
-export type ShopItemCode = HelperCode | FrameCode | BackgroundCode | BadgeCode;
+/** Hats worn on the avatar. */
+export type HatCode = "HAT_PARTY" | "HAT_EXPLORER" | "HAT_NON_LA" | "HAT_FLOWER" | "HAT_GRAD" | "HAT_WIZARD" | "HAT_CROWN";
 
-export type ShopKind = "HELPER" | "FRAME" | "BACKGROUND" | "BADGE";
+/** Accessories for Paws, the companion puppy. */
+export type PetCode = "PET_BANDANA" | "PET_BOW" | "PET_SCARF" | "PET_GLASSES" | "PET_EXPLORER" | "PET_CAPE";
+
+export type ShopItemCode = HelperCode | FrameCode | BackgroundCode | BadgeCode | HatCode | PetCode;
+
+export type ShopKind = "HELPER" | "FRAME" | "BACKGROUND" | "BADGE" | "HAT" | "PET";
 
 /** Wearable slot (one item worn per slot). */
 export type ShopSlot = Exclude<ShopKind, "HELPER">;
@@ -72,6 +78,8 @@ export interface ShopState {
     equippedFrame: FrameCode | null;
     equippedBackground: BackgroundCode | null;
     equippedBadge: BadgeCode | null;
+    equippedHat: HatCode | null;
+    equippedPet: PetCode | null;
     history: CoinEntry[];
 }
 

@@ -51,6 +51,7 @@ class QuizServiceTest {
     @Mock private ReviewTripRepository reviewRepository;
     @Mock private UserProgressService userProgressService;
     @Mock private CoinService coinService;
+    @Mock private com.pawspath.features.user.repository.StickerRepository stickerRepository;
 
     @InjectMocks
     private QuizService service;
@@ -214,6 +215,21 @@ class QuizServiceTest {
         verify(reviewRepository).lockUser(userId);
         verify(reviewRepository).recordQuizCard(userId, "LANDMARK", eiffel.getId().toString(), 1, true);
         verify(reviewRepository).recordQuizCard(userId, "WONDER", "HA_LONG_BAY", 1, false);
+    }
+
+    @Test
+    void finishGivesAStickerForEachNewlyMasteredItem() {
+        when(stickerRepository.collect(userId, QuizService.MASTERED_LEVEL))
+                .thenReturn(List.of(new com.pawspath.features.user.repository.StickerRepository.Earned("LANDMARK", eiffel.getId().toString())));
+
+        QuizDtos.FinishResult result = service.finish(userId, new QuizDtos.Finish(List.of(
+                new QuizDtos.Answer("LANDMARK_NAME", eiffel.getId().toString(), eiffel.getId().toString()))));
+
+        assertThat(result.newStickers()).singleElement().satisfies(s -> {
+            assertThat(s.ref()).isEqualTo(eiffel.getId().toString());
+            assertThat(s.imageUrl()).isEqualTo("https://img/FR");
+        });
+        verify(coinService).earn(userId, CoinService.REASON_STICKER, "LANDMARK:" + eiffel.getId(), QuizService.STICKER_COINS);
     }
 
     @Test

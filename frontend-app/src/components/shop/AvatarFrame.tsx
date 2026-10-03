@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 
-import type { FrameCode } from '../../services/shopApi';
+import type { FrameCode, HatCode } from '../../services/shopApi';
+import AvatarHat from './AvatarHat';
 import { useGamePrefs } from '../../utils/gamePrefs';
 
 type RingFrame = { background: string; glow: string; flow?: boolean };
@@ -43,10 +44,24 @@ const ART_FRAMES: Partial<Record<FrameCode, { src: string; hole: number }>> = {
 const HOLE_OVERLAP = 1.04;
 
 /**
+ * A worn hat over the avatar's visible circle/square of diameter `d`, centred in a `size` box. The
+ * brim sits a little below the top so it rests on the head (DiceBear heads fill the upper part).
+ */
+function Hat({ hat, size, d }: { hat: HatCode; size: number; d: number }) {
+    const width = d * 0.9;
+    const top = (size - d) / 2 + d * 0.3 - width * 0.64;
+    return (
+        <span className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2" style={{ top }}>
+            <AvatarHat hat={hat} width={width} />
+        </span>
+    );
+}
+
+/**
  * Draws a bought avatar frame around an avatar: a coloured ring with a glow, or an illustrated
  * frame. Illustrated frames show the avatar as a circle in the ring's hole and spill outside the
  * `size` box (about 25% each side) without changing the layout, so leave room around it.
- * With no frame, renders the avatar unchanged.
+ * With no frame, renders the avatar unchanged. A worn `hat` is drawn on top in every case.
  */
 export default function AvatarFrame({
     frame,
@@ -54,6 +69,7 @@ export default function AvatarFrame({
     inset = 0,
     thickness = 4,
     radius = 10,
+    hat,
     children,
     className = '',
 }: {
@@ -64,6 +80,8 @@ export default function AvatarFrame({
     inset?: number;
     thickness?: number;
     radius?: number;
+    /** Hat worn on top of the avatar. */
+    hat?: HatCode | null;
     children: ReactNode;
     className?: string;
 }) {
@@ -93,11 +111,20 @@ export default function AvatarFrame({
                     className="pointer-events-none absolute left-1/2 top-1/2 max-w-none select-none"
                     style={{ width: image, height: image, transform: 'translate(-50%,-50%)' }}
                 />
+                {hat && <Hat hat={hat} size={size} d={avatar} />}
             </span>
         );
     }
 
-    if (!ring) return <span className={`relative inline-block ${className}`}>{children}</span>;
+    const hatEl = hat ? <Hat hat={hat} size={size} d={size - 2 * inset} /> : null;
+    if (!ring) {
+        return (
+            <span className={`relative inline-block ${className}`}>
+                {children}
+                {hatEl}
+            </span>
+        );
+    }
     const ringStyle: CSSProperties = {
         inset: -thickness,
         borderRadius: radius,
@@ -109,6 +136,7 @@ export default function AvatarFrame({
         <span className={`relative inline-block ${className}`}>
             <span aria-hidden="true" className={`absolute ${ring.flow && titleEffects ? 'animate-title-flow' : ''}`} style={ringStyle} />
             <span className="relative block">{children}</span>
+            {hatEl}
         </span>
     );
 }

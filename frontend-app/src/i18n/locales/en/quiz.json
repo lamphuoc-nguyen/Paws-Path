@@ -60,7 +60,9 @@
     "capped": "Practice quiz: rewards come back tomorrow.",
     "noneRight": "No right answers this time, but now you know more!",
     "again": "Play again",
-    "back": "Back to lobby"
+    "back": "Back to lobby",
+    "newStickers_one": "New sticker for your album!",
+    "newStickers_other": "{{count}} new stickers for your album!"
   },
   "errors": {
     "answer": "We couldn't check that answer. Please try again!",

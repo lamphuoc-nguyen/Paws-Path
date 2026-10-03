@@ -124,7 +124,7 @@ export default function MemoryQuiz({ open, onClose, onExplore, onProgress }: Pro
       const res = await quizApi.finish(answers);
       setSummary(res);
       setPhase('summary');
-      playSfx(res.xpAwarded > 0 ? 'reward' : 'pop', 0.5);
+      playSfx(res.newStickers?.length ? 'medal' : res.xpAwarded > 0 ? 'reward' : 'pop', 0.5);
       if (res.xpAwarded > 0) onProgress?.(res.progress);
     } catch {
       playSfx('error', 0.4);
@@ -322,6 +322,25 @@ export default function MemoryQuiz({ open, onClose, onExplore, onProgress }: Pro
               <p className="text-center text-xs font-semibold text-[#4a4f68]">
                 {summary.rewardCapped ? t('summary.capped') : t('summary.noneRight')}
               </p>
+            )}
+            {summary.newStickers?.length > 0 && (
+              <div role="status" className="rounded-xl bg-[#fdf6e3] px-3 py-2 text-center ring-1 ring-[#e7d8b1] motion-safe:animate-pop-in">
+                <p className="text-sm font-black text-[#7c4a03]">{t('summary.newStickers', { count: summary.newStickers.length })}</p>
+                <ul className="mt-1.5 flex flex-wrap justify-center gap-2">
+                  {summary.newStickers.map((s) => (
+                    <li key={`${s.kind}:${s.ref}`} className="flex w-16 flex-col items-center gap-0.5">
+                      <span className="block h-14 w-14 overflow-hidden rounded-full bg-white p-0.5 shadow-[0_2px_4px_rgba(0,0,0,0.3)] motion-safe:animate-stamp-slam">
+                        {s.imageUrl ? (
+                          <img src={s.imageUrl} alt="" className="h-full w-full rounded-full object-cover" />
+                        ) : (
+                          <span className="flex h-full w-full items-center justify-center rounded-full bg-[#fde68a] text-2xl">★</span>
+                        )}
+                      </span>
+                      <span className="line-clamp-2 text-[10px] font-bold leading-tight">{localized(lang, s.nameVi, s.nameEn)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
             <MemoryMeter
               value={summary.overview.mastered}

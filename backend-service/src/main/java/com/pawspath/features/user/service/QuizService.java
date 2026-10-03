@@ -8,7 +8,9 @@ import com.pawspath.features.earth.repository.WonderRepository;
 import com.pawspath.features.user.dto.DiscoveryBookDtos;
 import com.pawspath.features.user.dto.ProgressResponseDTO;
 import com.pawspath.features.user.dto.QuizDtos;
+import com.pawspath.features.user.dto.StickerDtos;
 import com.pawspath.features.user.repository.ReviewTripRepository;
+import com.pawspath.features.user.repository.StickerRepository;
 import com.pawspath.features.user.repository.ReviewTripRepository.QuizStats;
 import com.pawspath.features.user.repository.UserLandmarkStampRepository;
 import lombok.RequiredArgsConstructor;
@@ -53,6 +55,8 @@ public class QuizService {
     /** Memory level from which questions get harder and have 4 options instead of 3. */
     static final int HARD_LEVEL = 2;
     public static final int REWARDED_QUIZZES_PER_DAY = 3;
+    /** Paw Coins for each sticker earned (once per sticker). */
+    public static final int STICKER_COINS = 10;
     static final String MODE = "QUIZ";
 
     public enum Kind { LANDMARK, WONDER, SPECIES }
@@ -110,6 +114,7 @@ public class QuizService {
     private final ReviewTripRepository reviewRepository;
     private final UserProgressService userProgressService;
     private final CoinService coinService;
+    private final StickerRepository stickerRepository;
 
     @Transactional(readOnly = true)
     public QuizDtos.Deck deck(UUID userId, int count) {
@@ -189,13 +194,41 @@ public class QuizService {
         } else {
             progress = userProgressService.getProgress(userId);
         }
+        List<StickerDtos.Sticker> stickers = collectStickers(userId, learned);
         return new QuizDtos.FinishResult(rounds, correct, results.size(), xp, coins, capped && correct > 0,
-                overview(userId, learned, reviewRepository.quizCards(userId)), progress);
+                overview(userId, learned, reviewRepository.quizCards(userId)), progress, stickers);
+    }
+
+    // ── Sticker album ──────────────────────────────────────────────────────────
+
+    /**
+     * Gives a sticker for each mastered item that has none yet (paying {@link #STICKER_COINS} once
+     * per sticker) and returns the new ones. Not limited per day: mastering takes several quizzes.
+     */
+    public List<StickerDtos.Sticker> collectStickers(UUID userId, Learned learned) {
+        List<StickerDtos.Sticker> out = new ArrayList<>();
+        Instant now = Instant.now();
+        for (StickerRepository.Earned e : stickerRepository.collect(userId, MASTERED_LEVEL)) {
+            coinService.earn(userId, CoinService.REASON_STICKER, e.key(), STICKER_COINS);
+            learned.items().stream().filter(i -> i.key().equals(e.key())).findFirst().ifPresent(i ->
+                    out.add(new StickerDtos.Sticker(i.kind().name(), i.ref(), i.nameEn(), i.nameVi(),
+                            imageOf(i, learned), MASTERED_LEVEL, now)));
+        }
+        return out;
+    }
+
+    /** The picture on an item's sticker: the landmark or wonder photo, or the species icon. */
+    static String imageOf(Item item, Learned l) {
+        return switch (item.kind()) {
+            case LANDMARK -> l.landmarks().get(UUID.fromString(item.ref())).getImageUrl();
+            case WONDER -> l.wonders().get(item.ref()).getImageUrl();
+            case SPECIES -> icon(l.species().get(item.ref()).iconUrl());
+        };
     }
 
     // ── What the player learned ────────────────────────────────────────────────
 
-    private Learned learned(UUID userId) {
+    public Learned learned(UUID userId) {
         Map<UUID, Landmark> landmarks = landmarkRepository.findAll().stream()
                 .collect(Collectors.toMap(Landmark::getId, Function.identity(), (a, b) -> a, LinkedHashMap::new));
         Set<UUID> stamped = stampRepository.findStamps(userId).stream()

@@ -8,7 +8,7 @@ import { UI_SPRITES } from './HUD/skin/uiSkin';
 import GameIcon from './HUD/skin/GameIcon';
 import AvatarFrame from './shop/AvatarFrame';
 import BadgePlate from './shop/BadgePlate';
-import type { BadgeCode, FrameCode } from '../services/shopApi';
+import type { BadgeCode, FrameCode, HatCode } from '../services/shopApi';
 import { playUiSound } from '../utils/uiSound';
 import TitleBadge from './titles/TitleBadge';
 import type { TitleDef } from './titles/titleCatalog';
@@ -38,6 +38,8 @@ export interface PlayerHudProps {
   onCoinsClick?: () => void;
   /** Avatar frame bought in the shop. */
   avatarFrame?: FrameCode | null;
+  /** Worn hat. */
+  avatarHat?: HatCode | null;
   /** Worn badge (title plate): shown instead of the title pill. */
   wornBadge?: BadgeCode | null;
 }
@@ -68,6 +70,7 @@ const PlayerHud = memo(function PlayerHud({
   coinGain,
   onCoinsClick,
   avatarFrame,
+  avatarHat,
   wornBadge,
 }: PlayerHudProps) {
   const { t } = useTranslation('game');
@@ -93,7 +96,7 @@ const PlayerHud = memo(function PlayerHud({
       <div className="flex items-center gap-6">
         {/* Portrait: avatar in its frame, level badge on the corner */}
         <div className="relative ml-1 mt-1 shrink-0">
-          <AvatarFrame frame={avatarFrame} size={84} inset={9} thickness={5} radius={12}>
+          <AvatarFrame frame={avatarFrame} hat={avatarHat} size={84} inset={9} thickness={5} radius={12}>
             <SkinFrame skin="portrait" className="h-[84px] w-[84px] overflow-hidden bg-[#2b2f45]">
               {onAvatarClick ? (
                 <button

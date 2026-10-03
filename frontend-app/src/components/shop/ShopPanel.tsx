@@ -11,12 +11,13 @@ import { GameWell } from '../HUD/skin/GamePanel';
 import SkinFrame from '../HUD/skin/SkinFrame';
 import { playSfx } from '../../utils/uiSound';
 import { GLOBE_BACKGROUNDS } from '../../config/globeBackgrounds';
-import type { BackgroundCode, BadgeCode, FrameCode, ShopItem, ShopItemCode, ShopSlot, ShopState } from '../../services/shopApi';
+import type { BackgroundCode, BadgeCode, FrameCode, HatCode, PetCode, ShopItem, ShopItemCode, ShopSlot, ShopState } from '../../services/shopApi';
 import AvatarFrame from './AvatarFrame';
+import { PawsArt } from '../companion/PawsCompanion';
 import BadgePlate from './BadgePlate';
 
-type Tab = 'helpers' | 'badges' | 'frames' | 'backgrounds';
-const TABS: Tab[] = ['helpers', 'badges', 'frames', 'backgrounds'];
+type Tab = 'helpers' | 'badges' | 'frames' | 'hats' | 'pets' | 'backgrounds';
+const TABS: Tab[] = ['helpers', 'badges', 'frames', 'hats', 'pets', 'backgrounds'];
 
 const HELPER_ICON: Record<string, GameIconName> = { SPARKLE_HINT: 'target', WONDER_WHISPER: 'star', STREAK_SHIELD: 'shield' };
 
@@ -42,7 +43,7 @@ export function Coins({ amount, size = 18, className = '' }: { amount: number; s
 }
 
 /**
- * The Paw Coins shop: helpers, badges, avatar frames and globe backgrounds. Coins are only earned
+ * The Paw Coins shop: helpers, badges, avatar frames, hats, accessories for Paws and globe backgrounds. Coins are only earned
  * by playing; there is nothing to buy with real money and no random rewards. Geology badges are
  * earned by learning and shown here with their progress.
  */
@@ -117,7 +118,7 @@ export default function ShopPanel({ open, onClose, state, avatarSrc, onBuy, onEq
                 </GameWell>
 
                 {/* Tabs */}
-                <div role="tablist" aria-label={t('title')} className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                <div role="tablist" aria-label={t('title')} className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
                     {TABS.map((id) => (
                         <GameButton
                             key={id}
@@ -240,6 +241,37 @@ export default function ShopPanel({ open, onClose, state, avatarSrc, onBuy, onEq
                                 </>, item.equipped)
                             )}
                         </ul>
+                    )}
+
+                    {tab === 'hats' && (
+                        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                            {items('HAT').map((item) =>
+                                card(item.code, <>
+                                    <AvatarFrame frame={null} hat={item.code as HatCode} size={64} inset={9} className="mb-1 mt-9">
+                                        <SkinFrame skin="portrait" className="h-16 w-16 overflow-hidden bg-[#2b2f45]">
+                                            <img src={avatarSrc} alt="" aria-hidden="true" className="h-full w-full" />
+                                        </SkinFrame>
+                                    </AvatarFrame>
+                                    <p className="text-sm font-extrabold">{t(`items.${item.code}.name`)}</p>
+                                    {wearControls('HAT', item)}
+                                </>, item.equipped)
+                            )}
+                        </ul>
+                    )}
+
+                    {tab === 'pets' && (
+                        <>
+                            <p className="text-xs leading-snug text-[#4a4f68]">{t('petsIntro')}</p>
+                            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                                {items('PET').map((item) =>
+                                    card(item.code, <>
+                                        <PawsArt stage={1} accessory={item.code as PetCode} size={84} />
+                                        <p className="text-sm font-extrabold">{t(`items.${item.code}.name`)}</p>
+                                        {wearControls('PET', item)}
+                                    </>, item.equipped)
+                                )}
+                            </ul>
+                        </>
                     )}
 
                     {tab === 'backgrounds' && (

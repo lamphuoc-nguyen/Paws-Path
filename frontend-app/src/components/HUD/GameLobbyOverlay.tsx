@@ -2,6 +2,7 @@ import logo from '../../assets/LOGO.svg';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDailyRewards } from '../../hooks/useDailyRewards';
+import { playSfx } from '../../utils/uiSound';
 import { useToast } from '../ui/Toast';
 import type { DailyQuestCode } from '../../services/dailyApi';
 import type { ProgressResponse } from '../../services/progressApi';
@@ -16,8 +17,11 @@ import GameIcon from './skin/GameIcon';
 import type { TitleDef } from '../titles/titleCatalog';
 import AvatarFrame from '../shop/AvatarFrame';
 import BadgePlate from '../shop/BadgePlate';
-import type { BadgeCode, FrameCode } from '../../services/shopApi';
+import type { BadgeCode, FrameCode, HatCode, PetCode } from '../../services/shopApi';
 import { reviewProgressApi, type ReviewSummary } from '../../services/reviewProgressApi';
+import { stickerApi, type StickerAlbum as Album } from '../../services/stickerApi';
+import PawsCompanion from '../companion/PawsCompanion';
+import StickerAlbum from '../review/StickerAlbum';
 
 interface GameLobbyOverlayProps {
   onPlayNow: () => void;
@@ -30,6 +34,9 @@ interface GameLobbyOverlayProps {
   coins?: number;
   onOpenShop?: () => void;
   avatarFrame?: FrameCode | null;
+  avatarHat?: HatCode | null;
+  /** Accessory Paws (the companion) wears. */
+  petAccessory?: PetCode | null;
   /** Worn badge (title plate): shown instead of the title pill. */
   wornBadge?: BadgeCode | null;
   /** Bumped when something outside the lobby changed the daily state (e.g. a shield bought). */
@@ -66,7 +73,7 @@ function DueBadge({ count, label }: { count: number; label: string }) {
 
 const LOGIN_PROMPT_KEY = 'pawpaths_daily_login_prompt';
 
-export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAvatarClick, coins, onOpenShop, avatarFrame, wornBadge, dailyRefreshKey = 0, level, onProgress, title, onOpenTitles, onOpenReview, onOpenQuiz, reviewRefreshKey = 0 }: GameLobbyOverlayProps) {
+export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAvatarClick, coins, onOpenShop, avatarFrame, avatarHat, petAccessory, wornBadge, dailyRefreshKey = 0, level, onProgress, title, onOpenTitles, onOpenReview, onOpenQuiz, reviewRefreshKey = 0 }: GameLobbyOverlayProps) {
   const { t: tTitles } = useTranslation('titles');
   const { t } = useTranslation('game');
   const { t: tAvatar } = useTranslation('avatar');
@@ -115,6 +122,25 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
       cancelled = true;
     };
   }, [reviewEnabled, reviewRefreshKey]);
+  // Sticker album and Paws (the companion grows with the album).
+  const [album, setAlbum] = useState<Album | null>(null);
+  const [albumError, setAlbumError] = useState(false);
+  const [albumOpen, setAlbumOpen] = useState(false);
+  const loadAlbum = useCallback(() => {
+    setAlbumError(false);
+    return stickerApi.album().then(setAlbum, () => setAlbumError(true));
+  }, []);
+  useEffect(() => {
+    if (!reviewEnabled) return;
+    let cancelled = false;
+    stickerApi.album()
+      .then((a) => !cancelled && setAlbum(a))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [reviewEnabled, reviewRefreshKey]);
+
   const placesDue = review && review.placesLearned >= REVIEW_MIN ? review.placesDue : 0;
   const thingsDue = review && review.thingsLearned >= REVIEW_MIN ? review.thingsDue : 0;
   const dueBadge = (key: string) =>
@@ -180,7 +206,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
             </button>
           )}
           <SkinFrame skin="field" className="flex items-center gap-2 py-0.5 pl-0.5 pr-2" aria-label={t('lobby.profile')}>
-            <AvatarFrame frame={avatarFrame} size={32} thickness={3} radius={8}>
+            <AvatarFrame frame={avatarFrame} hat={avatarHat} size={32} thickness={3} radius={8}>
               {onAvatarClick ? (
                 <button
                   type="button"
@@ -252,6 +278,22 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
               {onOpenQuiz && <GameButton color="green" onClick={onOpenQuiz} className="relative">{t('lobby.nav.quiz')}{dueBadge('quiz')}</GameButton>}
             </div>
           )}
+          {album && (
+            <div className="pointer-events-auto flex items-end gap-3">
+              <PawsCompanion companion={album.companion} accessory={petAccessory} size={92} />
+              <GameButton
+                color="yellow"
+                onClick={() => {
+                  playSfx('bookOpen');
+                  setAlbumOpen(true);
+                  void loadAlbum();
+                }}
+                className="relative mb-6"
+              >
+                {t('lobby.album', { earned: album.earned, total: album.total })}
+              </GameButton>
+            </div>
+          )}
           {(placesDue > 0 || thingsDue > 0) && (
             // Spaced repetition nudge: open the game with the most to review.
             <button
@@ -283,6 +325,18 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
           onPlayNow={onPlayNow}
         />
       </div>
+
+      {albumOpen && (
+        <StickerAlbum
+          open
+          onClose={() => setAlbumOpen(false)}
+          album={album}
+          error={albumError}
+          onRetry={() => void loadAlbum()}
+          onOpenQuiz={onOpenQuiz}
+          accessory={petAccessory}
+        />
+      )}
 
       {daily.state && (
         <DailyLoginModal

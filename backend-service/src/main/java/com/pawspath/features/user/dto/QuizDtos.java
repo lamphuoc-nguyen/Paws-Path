@@ -47,8 +47,10 @@ public final class QuizDtos {
 
     /**
      * A finished quiz. {@code xpAwarded}/{@code coinsAwarded} are 0 when nothing was right or when
-     * today's rewarded quizzes are used up ({@code rewardCapped}).
+     * today's rewarded quizzes are used up ({@code rewardCapped}). {@code newStickers}: album
+     * stickers earned by this quiz (things that just reached the mastered level).
      */
     public record FinishResult(List<Round> rounds, int correct, int total, int xpAwarded, int coinsAwarded,
-                               boolean rewardCapped, Overview overview, ProgressResponseDTO progress) {}
+                               boolean rewardCapped, Overview overview, ProgressResponseDTO progress,
+                               List<StickerDtos.Sticker> newStickers) {}
 }

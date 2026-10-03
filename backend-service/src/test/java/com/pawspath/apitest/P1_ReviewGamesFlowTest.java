@@ -72,6 +72,14 @@ public class P1_ReviewGamesFlowTest extends BaseApiTest {
         JsonPath quiz = post("/api/quiz/finish", Map.of("answers", List.of(answer)));
         assertThat(quiz.getInt("data.correct")).isEqualTo(1);
         assertThat(quiz.getInt("data.rounds[0].levelAfter")).isEqualTo(1);
+        assertThat(quiz.getList("data.newStickers")).isEmpty();
+
+        // 4b. Sticker album: a slot for each place learned, none earned yet (mastery takes 3 levels).
+        JsonPath album = get("/api/stickers");
+        assertThat(album.getInt("data.total")).isEqualTo(3);
+        assertThat(album.getInt("data.earned")).isZero();
+        assertThat(album.getInt("data.companion.stage")).isZero();
+        assertThat(album.getInt("data.companion.nextAt")).isEqualTo(3);
 
         // 5. The lobby nudge: 3 places learned, the one just remembered isn't due any more.
         JsonPath progress = get("/api/review/progress");

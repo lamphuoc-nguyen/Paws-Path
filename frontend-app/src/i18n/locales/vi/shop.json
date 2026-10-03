@@ -174,6 +174,58 @@
     },
     "BADGE_GEO_PLANET": {
       "name": "Địa Chất Hành Tinh"
+    },
+    "HAT_PARTY": {
+      "name": "Mũ tiệc",
+      "desc": "Mũ sọc để ăn mừng."
+    },
+    "HAT_EXPLORER": {
+      "name": "Mũ nhà thám hiểm",
+      "desc": "Sẵn sàng cho mọi chuyến phiêu lưu."
+    },
+    "HAT_NON_LA": {
+      "name": "Nón lá",
+      "desc": "Chiếc nón lá Việt Nam."
+    },
+    "HAT_FLOWER": {
+      "name": "Vòng hoa",
+      "desc": "Một vòng hoa rực rỡ."
+    },
+    "HAT_GRAD": {
+      "name": "Mũ tốt nghiệp",
+      "desc": "Dành cho nhà thám hiểm thông thái."
+    },
+    "HAT_WIZARD": {
+      "name": "Mũ phù thủy",
+      "desc": "Lấp lánh những ngôi sao nhỏ."
+    },
+    "HAT_CROWN": {
+      "name": "Vương miện",
+      "desc": "Dành cho vua hoặc nữ hoàng địa lý."
+    },
+    "PET_BANDANA": {
+      "name": "Khăn đỏ",
+      "desc": "Chiếc khăn chấm bi cho Paws."
+    },
+    "PET_BOW": {
+      "name": "Nơ hồng",
+      "desc": "Chiếc nơ xinh trên tai."
+    },
+    "PET_SCARF": {
+      "name": "Khăn ấm",
+      "desc": "Ấm áp và có sọc."
+    },
+    "PET_GLASSES": {
+      "name": "Kính thông thái",
+      "desc": "Trông Paws thật thông minh!"
+    },
+    "PET_EXPLORER": {
+      "name": "Mũ thám hiểm nhỏ",
+      "desc": "Paws cùng tham gia thám hiểm."
+    },
+    "PET_CAPE": {
+      "name": "Áo choàng anh hùng",
+      "desc": "Áo choàng tím cho siêu cún."
     }
   },
   "reasons": {
@@ -188,14 +240,17 @@
     "REVIEW_TRIP": "Hành trình ghi nhớ",
     "QUIZ": "Đố vui ghi nhớ",
     "MAI_QUIZ": "Đố vui cùng Mai",
-    "SHOP": "Cửa hàng"
+    "SHOP": "Cửa hàng",
+    "STICKER": "Nhận sticker"
   },
   "use": "Dùng",
   "tabs": {
     "helpers": "Trợ giúp",
     "badges": "Huy hiệu",
     "frames": "Khung",
-    "backgrounds": "Bầu trời"
+    "backgrounds": "Bầu trời",
+    "hats": "Mũ",
+    "pets": "Paws"
   },
   "badgesIntro": "Huy hiệu đang đeo sẽ hiện thay cho danh hiệu của em. Huy hiệu cửa hàng mua bằng Paw Coins; huy hiệu địa chất chỉ có được khi học.",
   "funBadges": "Huy hiệu cửa hàng",
@@ -224,5 +279,6 @@
     "BADGE_GEO_TERRAIN": "Có khám phá ở 10 tỉnh thành.",
     "BADGE_GEO_FOSSIL": "Có 100 khám phá.",
     "BADGE_GEO_PLANET": "Tìm 10 kỳ quan ẩn."
-  }
+  },
+  "petsIntro": "Trang điểm cho Paws, chú cún bạn đồng hành ở sảnh. Paws lớn lên và học thêm trò mới khi con dán đầy album sticker."
 }

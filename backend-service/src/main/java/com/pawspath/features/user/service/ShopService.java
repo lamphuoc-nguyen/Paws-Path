@@ -19,7 +19,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * The Paw Coins shop: cosmetics and search helpers only. Nothing here sells XP, levels or
+ * The Paw Coins shop: cosmetics (frames, globe backgrounds, badges, hats, companion accessories)
+ * and search helpers only. Nothing here sells XP, levels or
  * learning content, and there are no random rewards. Geology badges are earned (BadgeService),
  * not sold; fun badges are sold.
  */
@@ -29,7 +30,7 @@ public class ShopService {
 
     /** Wearable kinds use the item code prefix as their slot (one worn per slot). */
     public enum Kind {
-        HELPER(null), FRAME("FRAME_"), BACKGROUND("BG_"), BADGE("BADGE_");
+        HELPER(null), FRAME("FRAME_"), BACKGROUND("BG_"), BADGE("BADGE_"), HAT("HAT_"), PET("PET_");
 
         final String prefix;
 
@@ -87,6 +88,21 @@ public class ShopService {
         add("BG_AURORA", Kind.BACKGROUND, 150, 1);
         add("BG_SUNSET", Kind.BACKGROUND, 150, 1);
         add("BG_GALAXY", Kind.BACKGROUND, 200, 1);
+        // Avatar hats.
+        add("HAT_PARTY", Kind.HAT, 100, 1);
+        add("HAT_EXPLORER", Kind.HAT, 120, 1);
+        add("HAT_NON_LA", Kind.HAT, 150, 1);
+        add("HAT_FLOWER", Kind.HAT, 160, 1);
+        add("HAT_GRAD", Kind.HAT, 200, 1);
+        add("HAT_WIZARD", Kind.HAT, 260, 1);
+        add("HAT_CROWN", Kind.HAT, 300, 1);
+        // Accessories for Paws, the companion puppy.
+        add("PET_BANDANA", Kind.PET, 80, 1);
+        add("PET_BOW", Kind.PET, 80, 1);
+        add("PET_SCARF", Kind.PET, 100, 1);
+        add("PET_GLASSES", Kind.PET, 120, 1);
+        add("PET_EXPLORER", Kind.PET, 140, 1);
+        add("PET_CAPE", Kind.PET, 180, 1);
     }
 
     private static void add(String code, Kind kind, int price, int maxOwned) {
@@ -121,7 +137,8 @@ public class ShopService {
                 .map(e -> new ShopDtos.LedgerEntry(e.getAmount(), e.getReason(), e.getCreatedAt()))
                 .toList();
         return new ShopDtos.State(balance, items, badges,
-                worn(owned, Kind.FRAME), worn(owned, Kind.BACKGROUND), worn(owned, Kind.BADGE), history);
+                worn(owned, Kind.FRAME), worn(owned, Kind.BACKGROUND), worn(owned, Kind.BADGE),
+                worn(owned, Kind.HAT), worn(owned, Kind.PET), history);
     }
 
     @Transactional
@@ -151,7 +168,7 @@ public class ShopService {
         return getState(userId);
     }
 
-    /** Wears an owned frame/background/badge (or an unlocked geology badge); {@code code == null} takes it off. */
+    /** Wears an owned frame/background/badge/hat/pet accessory (or an unlocked geology badge); {@code code == null} takes it off. */
     @Transactional
     public ShopDtos.State equip(UUID userId, String slot, String code) {
         Kind kind;

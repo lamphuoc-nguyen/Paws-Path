@@ -1,4 +1,5 @@
 import apiClient from "./apiClient";
+import type { Sticker } from "./stickerApi";
 import type { ProgressResponse } from "./progressApi";
 
 export type QuizKind = "LANDMARK" | "WONDER" | "SPECIES";
@@ -103,6 +104,8 @@ export interface QuizFinishResult {
     rewardCapped: boolean;
     overview: QuizOverview;
     progress: ProgressResponse;
+    /** Album stickers earned by this quiz (things that just reached the mastered level). */
+    newStickers: Sticker[];
 }
 
 interface ApiWrapper<T> {

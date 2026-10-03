@@ -1,0 +1,45 @@
+{
+  "title": "Sticker album",
+  "loading": "Opening your album…",
+  "error": "Couldn't open the album.",
+  "retry": "Try again",
+  "progress": "{{earned}} of {{total}} stickers",
+  "howTo": "Get something to memory level {{level}} in Memory Quiz to earn its sticker (and 10 Paw Coins). Stickers stay yours for good.",
+  "empty": "Find landmarks, wonders, plants and animals on the globe, then practise them in Memory Quiz to fill your album.",
+  "pagesLabel": "Album pages",
+  "new": "New!",
+  "memory": "Memory {{level}} of {{max}}",
+  "playQuiz": "Play Memory Quiz",
+  "pages": {
+    "ASIA": "Asia",
+    "EUROPE": "Europe",
+    "AFRICA": "Africa",
+    "NORTH_AMERICA": "North America",
+    "SOUTH_AMERICA": "South America",
+    "OCEANIA": "Oceania",
+    "ANTARCTICA": "Antarctica",
+    "WONDERS": "Wonders",
+    "NATURE": "Nature"
+  },
+  "companion": {
+    "aria": "Paws, your puppy friend ({{stage}}). Tap for a trick.",
+    "stages": [
+      "Little pup",
+      "Curious pup",
+      "Explorer pup",
+      "Brave explorer",
+      "Legendary explorer"
+    ],
+    "tricks": {
+      "hop": "a happy hop",
+      "spin": "a spin",
+      "roll": "a roll over",
+      "dance": "a little dance",
+      "flip": "a backflip"
+    },
+    "didTrick": "Paws does {{trick}}!",
+    "nextTrick_one": "Earn {{count}} more sticker and I will learn {{trick}}!",
+    "nextTrick_other": "Earn {{count}} more stickers and I will learn {{trick}}!",
+    "allTricks": "I know all my tricks. You are the best explorer!"
+  }
+}

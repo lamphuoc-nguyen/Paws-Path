@@ -106,6 +106,7 @@
       "things_other": "{{count}} kiến thức đang chờ em ôn lại. Em còn nhớ không?",
       "badge_one": "{{count}} cần ôn",
       "badge_other": "{{count}} cần ôn"
-    }
+    },
+    "album": "Album sticker {{earned}}/{{total}}"
   }
 }

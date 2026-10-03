@@ -106,6 +106,7 @@
       "things_other": "{{count}} facts are waiting for a review. Do you still remember them?",
       "badge_one": "{{count}} to review",
       "badge_other": "{{count}} to review"
-    }
+    },
+    "album": "Sticker album {{earned}}/{{total}}"
   }
 }

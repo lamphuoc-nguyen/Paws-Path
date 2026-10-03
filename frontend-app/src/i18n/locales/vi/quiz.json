@@ -60,7 +60,8 @@
     "capped": "Lượt luyện tập: phần thưởng sẽ quay lại vào ngày mai.",
     "noneRight": "Lần này chưa đúng câu nào, nhưng giờ em đã biết thêm rồi!",
     "again": "Chơi lại",
-    "back": "Về sảnh"
+    "back": "Về sảnh",
+    "newStickers_other": "{{count}} sticker mới cho album của con!"
   },
   "errors": {
     "answer": "Không kiểm tra được câu trả lời. Em thử lại nhé!",

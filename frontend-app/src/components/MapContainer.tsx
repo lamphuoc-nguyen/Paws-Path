@@ -1146,6 +1146,8 @@ export default function MapContainer() {
           coins={shop.state?.balance}
           onOpenShop={shop.state ? openShop : undefined}
           avatarFrame={shop.state?.equippedFrame}
+          avatarHat={shop.state?.equippedHat}
+          petAccessory={shop.state?.equippedPet}
           wornBadge={shop.state?.equippedBadge}
           dailyRefreshKey={shieldBuys}
           level={level} 
@@ -1295,6 +1297,7 @@ export default function MapContainer() {
               coinGain={shop.gain}
               onCoinsClick={openShop}
               avatarFrame={shop.state?.equippedFrame}
+              avatarHat={shop.state?.equippedHat}
               wornBadge={shop.state?.equippedBadge}
               name={user?.fullName || user?.username || 'Nguyễn Trần Gia Bảo'}
               level={level}

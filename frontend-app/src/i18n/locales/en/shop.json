@@ -174,6 +174,58 @@
     },
     "BADGE_GEO_PLANET": {
       "name": "Planetary Geology"
+    },
+    "HAT_PARTY": {
+      "name": "Party hat",
+      "desc": "A stripy hat for celebrating."
+    },
+    "HAT_EXPLORER": {
+      "name": "Explorer hat",
+      "desc": "Ready for any adventure."
+    },
+    "HAT_NON_LA": {
+      "name": "Conical hat",
+      "desc": "The nón lá from Vietnam."
+    },
+    "HAT_FLOWER": {
+      "name": "Flower crown",
+      "desc": "A ring of bright flowers."
+    },
+    "HAT_GRAD": {
+      "name": "Graduation cap",
+      "desc": "For a very clever explorer."
+    },
+    "HAT_WIZARD": {
+      "name": "Wizard hat",
+      "desc": "Covered in tiny stars."
+    },
+    "HAT_CROWN": {
+      "name": "Crown",
+      "desc": "Fit for a geography king or queen."
+    },
+    "PET_BANDANA": {
+      "name": "Red bandana",
+      "desc": "A spotty scarf for Paws."
+    },
+    "PET_BOW": {
+      "name": "Pink bow",
+      "desc": "A pretty bow on one ear."
+    },
+    "PET_SCARF": {
+      "name": "Cosy scarf",
+      "desc": "Warm and stripy."
+    },
+    "PET_GLASSES": {
+      "name": "Smart glasses",
+      "desc": "Paws looks so clever!"
+    },
+    "PET_EXPLORER": {
+      "name": "Little explorer hat",
+      "desc": "Paws joins the expedition."
+    },
+    "PET_CAPE": {
+      "name": "Hero cape",
+      "desc": "A purple cape for a super pup."
     }
   },
   "reasons": {
@@ -188,14 +240,17 @@
     "REVIEW_TRIP": "Memory Trip",
     "QUIZ": "Memory Quiz",
     "MAI_QUIZ": "Quiz with Mai",
-    "SHOP": "Shop"
+    "SHOP": "Shop",
+    "STICKER": "Sticker earned"
   },
   "use": "Use",
   "tabs": {
     "helpers": "Helpers",
     "badges": "Badges",
     "frames": "Frames",
-    "backgrounds": "Backgrounds"
+    "backgrounds": "Backgrounds",
+    "hats": "Hats",
+    "pets": "Paws"
   },
   "badgesIntro": "A worn badge shows in place of your title. Shop badges cost Paw Coins; geology badges can only be earned by learning.",
   "funBadges": "Shop badges",
@@ -224,5 +279,6 @@
     "BADGE_GEO_TERRAIN": "Make discoveries in 10 provinces.",
     "BADGE_GEO_FOSSIL": "Make 100 discoveries.",
     "BADGE_GEO_PLANET": "Find 10 hidden wonders."
-  }
+  },
+  "petsIntro": "Dress up Paws, your puppy friend in the lobby. Paws grows and learns tricks as you fill your sticker album."
 }

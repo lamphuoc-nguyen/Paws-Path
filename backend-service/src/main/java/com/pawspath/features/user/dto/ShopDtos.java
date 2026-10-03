@@ -22,10 +22,10 @@ public final class ShopDtos {
 
     public record State(int balance, List<Item> items, List<Badge> geologyBadges,
                         String equippedFrame, String equippedBackground, String equippedBadge,
-                        List<LedgerEntry> history) {
+                        String equippedHat, String equippedPet, List<LedgerEntry> history) {
     }
 
-    /** slot: FRAME, BACKGROUND or BADGE; code null takes the item off. */
+    /** slot: FRAME, BACKGROUND, BADGE, HAT or PET; code null takes the item off. */
     public record EquipRequest(String slot, String code) {
     }
 }
