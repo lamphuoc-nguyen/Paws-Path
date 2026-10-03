@@ -1,11 +1,13 @@
-import { Box, ExternalLink, RotateCw } from 'lucide-react';
+import { Box, RotateCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import type { CardStamp } from '../../hooks/usePassport';
 import { localized } from '../../services/landmarkApi';
 import type { LandmarkDetail } from '../../services/landmarkApi';
 import { getFlagEmoji } from '../../utils/mapHelpers';
+import { MASCOT } from './daily/dailyAssets';
 import GameButton from './skin/GameButton';
+import GameIcon from './skin/GameIcon';
 import GameIconButton from './skin/GameIconButton';
 import GamePanel, { GameWell } from './skin/GamePanel';
 import SkinFrame from './skin/SkinFrame';
@@ -50,7 +52,7 @@ export default function LandmarkCard({ detail, loading, error, in3D, orbiting, o
             title={name}
             headerColor="yellow"
             headerExtra={<GameIconButton label={t('card.close')} sprite="close" size={40} onClick={onClose} />}
-            className="pointer-events-auto fixed inset-x-2 bottom-2 z-[65] max-h-[72dvh] sm:inset-x-auto sm:bottom-auto sm:left-6 sm:top-[218px] sm:w-[340px] sm:max-h-[calc(100dvh-238px)]"
+            className="pointer-events-auto fixed inset-x-2 bottom-2 z-[65] max-h-[72dvh] sm:inset-x-auto sm:bottom-auto sm:left-6 sm:top-[306px] sm:w-[340px] sm:max-h-[calc(100dvh-326px)]"
             bodyClassName="flex flex-col gap-2 overflow-y-auto"
         >
             {loading && !detail && (
@@ -114,19 +116,28 @@ export default function LandmarkCard({ detail, loading, error, in3D, orbiting, o
                     )}
 
                     <GameWell className="px-2 py-1.5 text-sm">
-                        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-                            <dt className="font-bold text-[#4a4f68]">{t('card.country')}</dt>
+                        <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1">
+                            <dt className="flex items-center gap-1.5 font-bold text-[#4a4f68]">
+                                <GameIcon name="planet" size={20} />
+                                {t('card.country')}
+                            </dt>
                             <dd className="font-semibold">
                                 <span aria-hidden="true">{getFlagEmoji(detail.countryIso2)} </span>
                                 {country}
                             </dd>
                             {category && (
                                 <>
-                                    <dt className="font-bold text-[#4a4f68]">{t('card.category')}</dt>
+                                    <dt className="flex items-center gap-1.5 font-bold text-[#4a4f68]">
+                                        <GameIcon name="star" size={20} />
+                                        {t('card.category')}
+                                    </dt>
                                     <dd className="font-semibold first-letter:uppercase">{category}</dd>
                                 </>
                             )}
-                            <dt className="font-bold text-[#4a4f68]">{t('card.coordinates')}</dt>
+                            <dt className="flex items-center gap-1.5 font-bold text-[#4a4f68]">
+                                <GameIcon name="pin" size={20} />
+                                {t('card.coordinates')}
+                            </dt>
                             <dd className="font-semibold tabular-nums">{coords}</dd>
                         </dl>
                     </GameWell>
@@ -155,16 +166,22 @@ export default function LandmarkCard({ detail, loading, error, in3D, orbiting, o
                         </p>
                     )}
 
-                    <GameWell className="px-2 py-1.5">
-                        {englishFallback && (
-                            <p className="mb-1 text-[11px] font-bold text-[#9a4a06]" lang={lang}>
-                                {t('card.englishOnly')}
+                    {/* Mai, the guide, tells the fact in a speech bubble. */}
+                    <div className="flex items-end gap-2">
+                        <img src={MASCOT} alt="" aria-hidden="true" draggable={false} className="h-20 w-auto shrink-0 select-none drop-shadow-[0_3px_3px_rgba(0,0,0,0.25)]" />
+                        <GameWell className="relative min-w-0 flex-1 px-2 py-1.5">
+                            <span aria-hidden="true" className="absolute -left-1 bottom-5 h-3 w-3 rotate-45 border-b-2 border-l-2 border-[#989aaf] bg-white" />
+                            <p className="mb-0.5 text-xs font-extrabold uppercase tracking-wide text-[#b45309]">{t('card.funFact')}</p>
+                            {englishFallback && (
+                                <p className="mb-1 text-[11px] font-bold text-[#9a4a06]" lang={lang}>
+                                    {t('card.englishOnly')}
+                                </p>
+                            )}
+                            <p className="text-sm leading-relaxed" lang={englishFallback ? 'en' : lang}>
+                                {description ?? t('card.noDescription')}
                             </p>
-                        )}
-                        <p className="text-sm leading-relaxed" lang={englishFallback ? 'en' : lang}>
-                            {description ?? t('card.noDescription')}
-                        </p>
-                    </GameWell>
+                        </GameWell>
+                    </div>
 
                     {wikiUrl && (
                         <a
@@ -173,7 +190,7 @@ export default function LandmarkCard({ detail, loading, error, in3D, orbiting, o
                             rel="noopener noreferrer"
                             className="inline-flex min-h-[44px] items-center gap-1.5 self-start rounded-lg px-1 text-sm font-bold text-[#0b4f8a] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0b2545]/60"
                         >
-                            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                            <GameIcon name="book" size={22} />
                             {t('card.readMore')}
                         </a>
                     )}

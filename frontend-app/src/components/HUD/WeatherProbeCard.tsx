@@ -205,7 +205,7 @@ export default function WeatherProbeCard({ probe, focus, onClose, onRetry }: Pro
             title={t('card.title')}
             headerColor="blue"
             headerExtra={<GameIconButton label={t('card.close')} sprite="close" size={40} onClick={onClose} />}
-            className="pointer-events-auto fixed inset-x-2 bottom-2 z-[65] max-h-[72dvh] sm:inset-x-auto sm:bottom-auto sm:left-6 sm:top-[218px] sm:w-[360px] sm:max-h-[calc(100dvh-238px)]"
+            className="pointer-events-auto fixed inset-x-2 bottom-2 z-[65] max-h-[72dvh] sm:inset-x-auto sm:bottom-auto sm:left-6 sm:top-[306px] sm:w-[360px] sm:max-h-[calc(100dvh-326px)]"
             bodyClassName="flex flex-col gap-2 overflow-y-auto"
         >
             <div className="px-1">

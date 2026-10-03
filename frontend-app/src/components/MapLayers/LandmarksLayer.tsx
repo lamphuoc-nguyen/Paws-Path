@@ -48,6 +48,8 @@ type Props = {
     onSparkleClick: (landmark: LandmarkSummary) => void;
     /** Pin names under the icons (off for the pixel globe, where small text is unreadable). */
     showNames?: boolean;
+    /** A 3D model of the selected landmark is showing: drop its photo pin and ring so they don't cover it. */
+    selectedModelShown?: boolean;
 };
 
 /**
@@ -57,7 +59,7 @@ type Props = {
  * symbol layer, occluded on the far side of the globe). The selected landmark gets a "3D"
  * highlight — an upright photo pin facing the viewer and a pulsing ground ring lying on the map.
  */
-export default function LandmarksLayer({ landmarks, stampedIds, zoom, selectedId, selected, onSparkleClick, showNames = true }: Props) {
+export default function LandmarksLayer({ landmarks, stampedIds, zoom, selectedId, selected, onSparkleClick, showNames = true, selectedModelShown = false }: Props) {
     const { current: mapRef } = useMap();
     const { t, i18n } = useTranslation('landmarks');
     const lang = i18n.language;
@@ -171,7 +173,7 @@ export default function LandmarksLayer({ landmarks, stampedIds, zoom, selectedId
                 </Marker>
             ))}
 
-            {selected && selected.id === selectedId && (
+            {selected && selected.id === selectedId && !selectedModelShown && (
                 <>
                     {/* Ground ring: lies on the map plane, becomes an ellipse when the map is pitched. */}
                     <Marker

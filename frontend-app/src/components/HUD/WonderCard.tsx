@@ -35,7 +35,7 @@ export default function WonderCard({ wonder, justFoundXp, in3D, orbiting, onClos
             title={name}
             headerColor={wonder.kind === 'ANCIENT' ? 'blue' : 'green'}
             headerExtra={<GameIconButton label={t('card.close')} sprite="close" size={40} onClick={onClose} />}
-            className="pointer-events-auto fixed inset-x-2 bottom-2 z-[65] max-h-[72dvh] sm:inset-x-auto sm:bottom-auto sm:left-6 sm:top-[218px] sm:w-[340px] sm:max-h-[calc(100dvh-238px)]"
+            className="pointer-events-auto fixed inset-x-2 bottom-2 z-[65] max-h-[72dvh] sm:inset-x-auto sm:bottom-auto sm:left-6 sm:top-[306px] sm:w-[340px] sm:max-h-[calc(100dvh-326px)]"
             bodyClassName="flex flex-col gap-2 overflow-y-auto"
         >
             {justFoundXp !== null && (
