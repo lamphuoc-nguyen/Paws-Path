@@ -31,6 +31,8 @@ public class CoinService {
     public static final String REASON_DISCOVERY = "DISCOVERY";
     public static final String REASON_MASTERY = "MASTERY";
     public static final String REASON_ADVANCEMENT = "ADVANCEMENT";
+    public static final String REASON_REVIEW = "REVIEW_TRIP";
+    public static final String REASON_QUIZ = "QUIZ";
     public static final String REASON_SHOP = "SHOP";
 
     private final UserWalletRepository walletRepository;
