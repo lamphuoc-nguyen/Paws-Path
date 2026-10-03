@@ -38,7 +38,11 @@ public class ReviewProgressRepository {
                    (SELECT COUNT(*) FROM user_quiz_cards q WHERE q.user_id = u.id) AS things_practised,
                    (SELECT COUNT(*) FROM user_quiz_cards q WHERE q.user_id = u.id AND q.box >= :mastered) AS things_mastered,
                    (SELECT COUNT(*) FROM user_review_trips t WHERE t.user_id = u.id AND t.finished_at >= :weekAgo) AS sessions_week,
-                   (SELECT MAX(t.finished_at) FROM user_review_trips t WHERE t.user_id = u.id) AS last_played
+                   (SELECT MAX(t.finished_at) FROM user_review_trips t WHERE t.user_id = u.id) AS last_played,
+                   (SELECT COUNT(*) FROM user_review_cards c WHERE c.user_id = u.id
+                       AND c.last_stars = 3 AND c.last_played_at >= :weekAgo) AS places_fresh,
+                   (SELECT COUNT(*) FROM user_quiz_cards q WHERE q.user_id = u.id
+                       AND q.box >= :mastered AND q.last_played_at >= :weekAgo) AS things_fresh
             FROM users u
             WHERE u.id IN (:ids)
             """;
@@ -54,17 +58,21 @@ public class ReviewProgressRepository {
         return jdbc.query(SQL, params, (rs, i) -> {
             int stamps = rs.getInt("stamps");
             int wonders = rs.getInt("wonders");
+            int places = stamps + wonders + rs.getInt("provinces");
+            int things = stamps + wonders + rs.getInt("species");
             Timestamp last = rs.getTimestamp("last_played");
             return new ReviewProgressDtos.Summary(
                     rs.getObject("id", UUID.class),
-                    stamps + wonders + rs.getInt("provinces"),
+                    places,
                     rs.getInt("places_reviewed"),
                     rs.getInt("places_remembered"),
-                    stamps + wonders + rs.getInt("species"),
+                    things,
                     rs.getInt("things_practised"),
                     rs.getInt("things_mastered"),
                     rs.getInt("sessions_week"),
-                    last == null ? null : last.toInstant());
+                    last == null ? null : last.toInstant(),
+                    Math.max(0, places - rs.getInt("places_fresh")),
+                    Math.max(0, things - rs.getInt("things_fresh")));
         });
     }
 }

@@ -36,6 +36,13 @@ public class ReviewProgressService {
                 .orElseThrow(() -> AppException.notFound("Student not found"));
     }
 
+    /** The signed-in player's own summary (the lobby's "places to review" nudge). */
+    @Transactional(readOnly = true)
+    public ReviewProgressDtos.Summary forSelf(UUID userId) {
+        return summaries(List.of(userId)).stream().findFirst()
+                .orElseThrow(() -> AppException.notFound("Player not found"));
+    }
+
     /** One summary per student in the class (the teacher must own it). */
     @Transactional(readOnly = true)
     public List<ReviewProgressDtos.Summary> forTeacherClass(UUID teacherId, UUID classId) {

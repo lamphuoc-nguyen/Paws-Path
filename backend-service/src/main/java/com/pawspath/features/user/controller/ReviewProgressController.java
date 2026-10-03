@@ -28,6 +28,12 @@ public class ReviewProgressController {
 
     private final ReviewProgressService reviewProgressService;
 
+    @Operation(summary = "The signed-in player's own review progress and what is due for review")
+    @GetMapping("/api/review/progress")
+    public ResponseEntity<ApiResponse<ReviewProgressDtos.Summary>> mine(@AuthenticationPrincipal UserDetails principal) {
+        return ResponseEntity.ok(ApiResponse.ok(reviewProgressService.forSelf(CurrentUser.id(principal))));
+    }
+
     @Operation(summary = "A linked child's review progress (parents only)")
     @PreAuthorize("hasRole('PARENT')")
     @GetMapping("/api/users/students/{studentId}/review-progress")

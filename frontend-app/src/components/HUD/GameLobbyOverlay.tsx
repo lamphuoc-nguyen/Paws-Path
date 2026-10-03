@@ -17,6 +17,7 @@ import type { TitleDef } from '../titles/titleCatalog';
 import AvatarFrame from '../shop/AvatarFrame';
 import BadgePlate from '../shop/BadgePlate';
 import type { BadgeCode, FrameCode } from '../../services/shopApi';
+import { reviewProgressApi, type ReviewSummary } from '../../services/reviewProgressApi';
 
 interface GameLobbyOverlayProps {
   onPlayNow: () => void;
@@ -43,11 +44,29 @@ interface GameLobbyOverlayProps {
   onOpenReview?: () => void;
   /** Opens Memory Quiz, the multiple-choice review (the Quiz tab). */
   onOpenQuiz?: () => void;
+  /** Bumped when a review game closes, so the "to review" counts refresh. */
+  reviewRefreshKey?: number;
+}
+
+/** Places/facts needed before the review games unlock (ReviewTripService/QuizService MIN). */
+const REVIEW_MIN = 3;
+
+/** Small count bubble on a lobby button ("9+" past nine). */
+function DueBadge({ count, label }: { count: number; label: string }) {
+  if (count <= 0) return null;
+  return (
+    <span
+      aria-label={label}
+      className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#ef4444] px-1 text-[11px] font-black leading-none text-white ring-2 ring-white"
+    >
+      {count > 9 ? '9+' : count}
+    </span>
+  );
 }
 
 const LOGIN_PROMPT_KEY = 'pawpaths_daily_login_prompt';
 
-export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAvatarClick, coins, onOpenShop, avatarFrame, wornBadge, dailyRefreshKey = 0, level, onProgress, title, onOpenTitles, onOpenReview, onOpenQuiz }: GameLobbyOverlayProps) {
+export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAvatarClick, coins, onOpenShop, avatarFrame, wornBadge, dailyRefreshKey = 0, level, onProgress, title, onOpenTitles, onOpenReview, onOpenQuiz, reviewRefreshKey = 0 }: GameLobbyOverlayProps) {
   const { t: tTitles } = useTranslation('titles');
   const { t } = useTranslation('game');
   const { t: tAvatar } = useTranslation('avatar');
@@ -82,6 +101,26 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
     },
     [claimDailyQuest, toast, t]
   );
+
+  // What's due for review (learned but not remembered lately), for the badges and the nudge.
+  const [review, setReview] = useState<ReviewSummary | null>(null);
+  const reviewEnabled = !!(onOpenReview || onOpenQuiz);
+  useEffect(() => {
+    if (!reviewEnabled) return;
+    let cancelled = false;
+    reviewProgressApi.mine()
+      .then((s) => !cancelled && setReview(s))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [reviewEnabled, reviewRefreshKey]);
+  const placesDue = review && review.placesLearned >= REVIEW_MIN ? review.placesDue : 0;
+  const thingsDue = review && review.thingsLearned >= REVIEW_MIN ? review.thingsDue : 0;
+  const dueBadge = (key: string) =>
+    key === 'review' ? <DueBadge count={placesDue} label={t('lobby.reviewNudge.badge', { count: placesDue })} />
+      : key === 'quiz' ? <DueBadge count={thingsDue} label={t('lobby.reviewNudge.badge', { count: thingsDue })} />
+        : null;
 
   const navItems = [
     { key: 'single', active: true },
@@ -120,9 +159,10 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
               title={item.active || opens ? undefined : t('lobby.nav.comingSoon')}
               sound={opens}
               onClick={shop ? onOpenShop : review ? onOpenReview : quiz ? onOpenQuiz : undefined}
-              className="min-w-[96px] whitespace-nowrap"
+              className="relative min-w-[96px] whitespace-nowrap"
             >
               {t(`lobby.nav.${item.key}`)}
+              {dueBadge(item.key)}
             </GameButton>
             );
           })}
@@ -208,9 +248,24 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
           {(onOpenReview || onOpenQuiz) && (
             // The top nav only fits on wide screens: offer the review games here too.
             <div className="pointer-events-auto flex gap-2 xl:hidden">
-              {onOpenReview && <GameButton color="green" onClick={onOpenReview}>{t('lobby.nav.review')}</GameButton>}
-              {onOpenQuiz && <GameButton color="green" onClick={onOpenQuiz}>{t('lobby.nav.quiz')}</GameButton>}
+              {onOpenReview && <GameButton color="green" onClick={onOpenReview} className="relative">{t('lobby.nav.review')}{dueBadge('review')}</GameButton>}
+              {onOpenQuiz && <GameButton color="green" onClick={onOpenQuiz} className="relative">{t('lobby.nav.quiz')}{dueBadge('quiz')}</GameButton>}
             </div>
+          )}
+          {(placesDue > 0 || thingsDue > 0) && (
+            // Spaced repetition nudge: open the game with the most to review.
+            <button
+              type="button"
+              onClick={placesDue >= thingsDue ? onOpenReview : onOpenQuiz}
+              className="pointer-events-auto rounded-xl transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
+            >
+              <GameWell className="flex items-center gap-2 px-3 py-2 text-left text-sm font-bold motion-safe:animate-pop-in">
+                <GameIcon name="book" size={26} />
+                {placesDue >= thingsDue
+                  ? t('lobby.reviewNudge.places', { count: placesDue })
+                  : t('lobby.reviewNudge.things', { count: thingsDue })}
+              </GameWell>
+            </button>
           )}
           <GameWell className="pointer-events-auto px-3 py-1 text-xs font-bold">{t('lobby.hint')}</GameWell>
         </div>

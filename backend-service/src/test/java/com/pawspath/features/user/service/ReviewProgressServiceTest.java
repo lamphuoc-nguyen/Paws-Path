@@ -44,7 +44,7 @@ class ReviewProgressServiceTest {
 
     @BeforeEach
     void setUp() {
-        summary = new ReviewProgressDtos.Summary(childId, 15, 8, 4, 16, 9, 3, 5, null);
+        summary = new ReviewProgressDtos.Summary(childId, 15, 8, 4, 16, 9, 3, 5, null, 11, 13);
         when(progressRepository.summaries(eq(List.of(childId)), eq(QuizService.MASTERED_LEVEL), any())).thenReturn(List.of(summary));
     }
 

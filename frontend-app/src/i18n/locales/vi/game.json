@@ -98,6 +98,14 @@
     "viewPlans": "Xem gói",
     "hint": "Nhấn Chơi ngay để xoay địa cầu và bắt đầu khám phá",
     "profile": "Hồ sơ người chơi",
-    "guest": "Khách"
+    "guest": "Khách",
+    "reviewNudge": {
+      "places_one": "{{count}} địa điểm đang chờ em ôn lại. Em còn tìm được không?",
+      "places_other": "{{count}} địa điểm đang chờ em ôn lại. Em còn tìm được không?",
+      "things_one": "{{count}} kiến thức đang chờ em ôn lại. Em còn nhớ không?",
+      "things_other": "{{count}} kiến thức đang chờ em ôn lại. Em còn nhớ không?",
+      "badge_one": "{{count}} cần ôn",
+      "badge_other": "{{count}} cần ôn"
+    }
   }
 }

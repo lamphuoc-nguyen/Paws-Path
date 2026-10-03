@@ -98,6 +98,14 @@
     "viewPlans": "View plans",
     "hint": "Press Play to spin the globe and start exploring",
     "profile": "Player profile",
-    "guest": "Guest"
+    "guest": "Guest",
+    "reviewNudge": {
+      "places_one": "{{count}} place is waiting for a review. Can you still find it?",
+      "places_other": "{{count}} places are waiting for a review. Can you still find them?",
+      "things_one": "{{count}} fact is waiting for a review. Do you still remember it?",
+      "things_other": "{{count}} facts are waiting for a review. Do you still remember them?",
+      "badge_one": "{{count}} to review",
+      "badge_other": "{{count}} to review"
+    }
   }
 }

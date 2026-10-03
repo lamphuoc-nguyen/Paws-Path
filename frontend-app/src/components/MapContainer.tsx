@@ -214,6 +214,8 @@ export default function MapContainer() {
   // Memory Trip and Memory Quiz: the lobby's review games.
   const [reviewOpen, setReviewOpen] = useState(false);
   const [quizOpen, setQuizOpen] = useState(false);
+  // Bumped when a review game closes so the lobby's "to review" counts refresh.
+  const [reviewRefreshKey, setReviewRefreshKey] = useState(0);
   const openReview = useCallback(() => {
     playSfx('mapOpen');
     setReviewOpen(true);
@@ -1209,6 +1211,7 @@ export default function MapContainer() {
           onOpenTitles={openTitles}
           onOpenReview={user?.id ? openReview : undefined}
           onOpenQuiz={user?.id ? openQuiz : undefined}
+          reviewRefreshKey={reviewRefreshKey}
           onProgress={(progress) => {
             const newMax = progress.xpRequiredForNextLevel === -1 ? progress.totalXp : progress.xpRequiredForNextLevel;
             setProgress(progress.currentLevel, progress.totalXp, newMax);
@@ -1222,6 +1225,7 @@ export default function MapContainer() {
         const close = () => {
           setReviewOpen(false);
           setQuizOpen(false);
+          setReviewRefreshKey((n) => n + 1);
         };
         const props = {
           open: true,

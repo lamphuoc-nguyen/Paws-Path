@@ -15,6 +15,9 @@ export interface ReviewSummary {
     sessionsThisWeek: number;
     /** ISO instant of the last finished trip or quiz; null if never played. */
     lastPlayedAt: string | null;
+    /** Learned but not remembered in the last 7 days: what a review game would help with now. */
+    placesDue: number;
+    thingsDue: number;
 }
 
 interface ApiWrapper<T> {
@@ -23,6 +26,12 @@ interface ApiWrapper<T> {
 }
 
 export const reviewProgressApi = {
+    /** The signed-in player's own progress (the lobby nudge). */
+    async mine(): Promise<ReviewSummary> {
+        const res = await apiClient.get<ApiWrapper<ReviewSummary>>("/review/progress");
+        return res.data.data;
+    },
+
     /** A linked child's progress (parents). */
     async forChild(studentId: string): Promise<ReviewSummary> {
         const res = await apiClient.get<ApiWrapper<ReviewSummary>>(`/users/students/${studentId}/review-progress`);
