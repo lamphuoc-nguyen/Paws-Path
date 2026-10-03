@@ -20,7 +20,7 @@ const ICONS: Record<string, string> = {
     NAT_FIRST: "/images/crops/green-onion.png",
     NAT_FLORA_5: "/images/crops/dragonfruit.png",
     NAT_FLORA_ALL: "/images/crops/durian.png",
-    NAT_FAUNA_3: "/images/animals/duck.gif",
+    NAT_FAUNA_3: "/images/animals/duck.webp",
     NAT_FAUNA_ALL: "/images/animals/cow.gif",
     GEO_FIRST_LAYER: "/images/geology/topsoil.png",
     GEO_ALL_LAYERS: "/images/geology/bedrock.png",

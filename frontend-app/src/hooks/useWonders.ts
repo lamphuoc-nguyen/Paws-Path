@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { MapRef } from "react-map-gl/maplibre";
-import { config } from "@maptiler/sdk";
+import { MAPTILER_KEY } from "../config/maptiler";
 
 import { wondersApi } from "../services/wondersApi";
 import type { Wonder, WonderDiscoverResult } from "../services/wondersApi";
@@ -78,7 +78,7 @@ export function useWonder3D(mapRef: React.RefObject<MapRef | null>) {
         if (!map.getSource(DEM_SOURCE)) {
             map.addSource(DEM_SOURCE, {
                 type: "raster-dem",
-                url: `https://api.maptiler.com/tiles/terrain-rgb-v2/tiles.json?key=${config.apiKey}`,
+                url: `https://api.maptiler.com/tiles/terrain-rgb-v2/tiles.json?key=${MAPTILER_KEY}`,
                 tileSize: 256,
             });
         }

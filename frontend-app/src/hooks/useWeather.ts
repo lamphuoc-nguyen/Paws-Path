@@ -1,12 +1,13 @@
 import { useRef, useState, useEffect } from 'react';
-import { type Map as MaptilerMap } from '@maptiler/sdk';
-import {
+import type { Map as MaptilerMap } from '@maptiler/sdk';
+import type {
   TemperatureLayer,
   PrecipitationLayer,
   RadarLayer,
   WindLayer,
   ColorRamp,
 } from '@maptiler/weather';
+import { loadWeather, type WeatherModule } from '../utils/maptilerWeather';
 import { useCityTemperatures, type CityLabelCollection, EMPTY_LABELS } from './useCityTemperatures';
 
 // ─── Shared types (re-exported so HUD components can import from here) ─────────
@@ -15,25 +16,32 @@ export type WeatherLayer = 'none' | 'clouds' | 'precipitation' | 'temp' | 'wind'
 export type WeatherStatus = 'idle' | 'loading' | 'ok' | 'error';
 
 // ─── Custom Color Ramps ────────────────────────────────────────────────────────
-const windyStyleRamp = new ColorRamp({
-  stops: [
-    { value: -20, color: [49, 54, 149, 255] },
-    { value: -10, color: [69, 117, 180, 255] },
-    { value: 0, color: [116, 173, 209, 255] },
-    { value: 10, color: [171, 217, 233, 255] },
-    { value: 20, color: [253, 174, 97, 255] },
-    { value: 28, color: [244, 109, 67, 255] },
-    { value: 35, color: [215, 48, 39, 255] },
-    { value: 45, color: [165, 0, 38, 255] }
-  ]
-});
+// Built on first use: @maptiler/weather is only downloaded once a weather layer is turned on.
+let ramps: { windyStyle: ColorRamp; whiteParticles: ColorRamp } | null = null;
 
-const whiteParticlesRamp = new ColorRamp({
-  stops: [
-    { value: 0, color: [255, 255, 255, 70] },   // Lowered alpha for softer particles
-    { value: 100, color: [255, 255, 255, 70] }
-  ]
-});
+function getRamps(weather: WeatherModule) {
+  ramps ??= {
+    windyStyle: new weather.ColorRamp({
+      stops: [
+        { value: -20, color: [49, 54, 149, 255] },
+        { value: -10, color: [69, 117, 180, 255] },
+        { value: 0, color: [116, 173, 209, 255] },
+        { value: 10, color: [171, 217, 233, 255] },
+        { value: 20, color: [253, 174, 97, 255] },
+        { value: 28, color: [244, 109, 67, 255] },
+        { value: 35, color: [215, 48, 39, 255] },
+        { value: 45, color: [165, 0, 38, 255] }
+      ]
+    }),
+    whiteParticles: new weather.ColorRamp({
+      stops: [
+        { value: 0, color: [255, 255, 255, 70] },   // Lowered alpha for softer particles
+        { value: 100, color: [255, 255, 255, 70] }
+      ]
+    }),
+  };
+  return ramps;
+}
 
 
 function toggleMapClutter(mlMap: any, isWeatherActive: boolean, weatherLayer: string) {
@@ -89,6 +97,21 @@ export function useWeather(
   legendCanvasRef: React.RefObject<HTMLDivElement | null>,
 ): { weatherStatus: WeatherStatus; cityWeatherLabels: CityLabelCollection } {
   const [weatherStatus, setWeatherStatus] = useState<WeatherStatus>('idle');
+  // The weather SDK, loaded the first time a weather layer is chosen.
+  const [weatherMod, setWeatherMod] = useState<WeatherModule | null>(null);
+  useEffect(() => {
+    if (weatherLayer === 'none' || weatherMod) return;
+    let cancelled = false;
+    loadWeather()
+      .then((mod) => !cancelled && setWeatherMod(mod))
+      .catch((e) => {
+        console.error('[Weather] Could not load the weather SDK:', e);
+        if (!cancelled) setWeatherStatus('error');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [weatherLayer, weatherMod]);
   const { cityWeatherLabels, setCityWeatherLabels, sampleCityTemperatures } = useCityTemperatures();
 
   const activeBaseLayerId = useRef<string | null>(null);
@@ -250,6 +273,8 @@ export function useWeather(
         }
 
         setWeatherStatus('loading');
+        // Re-runs once the SDK has loaded (weatherMod is a dependency of this effect).
+        if (!weatherMod) return;
 
         try {
           const styleLayers = mlMap.getStyle()?.layers ?? [];
@@ -265,20 +290,20 @@ export function useWeather(
 
           if (weatherLayer === 'temp' || weatherLayer === 'precipitation' || weatherLayer === 'clouds') {
             if (weatherLayer === 'temp') {
-              baseLayerInstance = new TemperatureLayer({
+              baseLayerInstance = new weatherMod.TemperatureLayer({
                 id: baseId,
-                colorramp: windyStyleRamp,
+                colorramp: getRamps(weatherMod).windyStyle,
                 opacity: 0.95,
               });
             } else if (weatherLayer === 'precipitation') {
-              baseLayerInstance = new PrecipitationLayer({
+              baseLayerInstance = new weatherMod.PrecipitationLayer({
                 id: baseId,
                 opacity: 0.8,
               });
             } else {
-              baseLayerInstance = new RadarLayer({
+              baseLayerInstance = new weatherMod.RadarLayer({
                 id: baseId,
-                colorramp: ColorRamp.builtin.RADAR_CLOUD,
+                colorramp: weatherMod.ColorRamp.builtin.RADAR_CLOUD,
                 opacity: 0.7,
               });
             }
@@ -291,10 +316,10 @@ export function useWeather(
           const shouldRenderWind = weatherLayer === 'wind' || (isOverlay && showWindOverlay);
 
           if (shouldRenderWind) {
-            windLayerInstance = new WindLayer({
+            windLayerInstance = new weatherMod.WindLayer({
               id: windId,
               opacity: isOverlay ? 0.6 : 0.8,
-              colorramp: isOverlay ? whiteParticlesRamp : undefined,
+              colorramp: isOverlay ? getRamps(weatherMod).whiteParticles : undefined,
 
               // Note: density can be adjusted between 0.1 and 2.0 depending on desired visual sparsity.
               // maxAmount must remain a power of 2 (e.g., 32, 64, 128) to prevent WebGL compilation errors.
@@ -461,26 +486,27 @@ export function useWeather(
       }
       setCityWeatherLabels(EMPTY_LABELS);
     };
-  }, [weatherLayer, showWindOverlay, graphicsTier, sampleCityTemperatures, setCityWeatherLabels]);
+  }, [weatherLayer, showWindOverlay, graphicsTier, sampleCityTemperatures, setCityWeatherLabels, weatherMod]);
 
   useEffect(() => {
     if (!legendCanvasRef.current) return;
     legendCanvasRef.current.innerHTML = '';
+    if (!weatherMod) return;
 
     if (weatherLayer === 'temp') {
-      const canvas = windyStyleRamp.getCanvasStrip();
+      const canvas = getRamps(weatherMod).windyStyle.getCanvasStrip();
       canvas.style.width = '100%';
       canvas.style.height = '100%';
       canvas.style.borderRadius = '4px';
       legendCanvasRef.current.appendChild(canvas);
     } else if (weatherLayer === 'precipitation') {
-      const canvas = ColorRamp.builtin.PRECIPITATION.getCanvasStrip();
+      const canvas = weatherMod.ColorRamp.builtin.PRECIPITATION.getCanvasStrip();
       canvas.style.width = '100%';
       canvas.style.height = '100%';
       canvas.style.borderRadius = '4px';
       legendCanvasRef.current.appendChild(canvas);
     }
-  }, [weatherLayer, legendCanvasRef]);
+  }, [weatherLayer, legendCanvasRef, weatherMod]);
 
   useEffect(() => {
     if (weatherLayer !== 'temp') {

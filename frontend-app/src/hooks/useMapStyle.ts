@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { config } from '@maptiler/sdk';
+import { MAPTILER_KEY } from '../config/maptiler';
 import type { StyleSpecification } from 'maplibre-gl';
 import { MAP_STYLES } from '../config/mapConfig';
 import { loadKidStyle } from '../config/kidStyles';
@@ -7,7 +7,7 @@ import type { KidStyle } from '../config/kidStyles';
 import type { MapVariant } from '../components/HUD/StyleSwitcher';
 
 const KID_STYLES: KidStyle[] = ['cartoon', 'pixel'];
-const urlOf = (variant: MapVariant) => `${MAP_STYLES[variant]}?key=${config.apiKey}`;
+const urlOf = (variant: MapVariant) => `${MAP_STYLES[variant]}?key=${MAPTILER_KEY}`;
 
 /**
  * Basemap style for a variant. MapTiler styles are URLs; the kid-friendly "cartoon" and "pixel"

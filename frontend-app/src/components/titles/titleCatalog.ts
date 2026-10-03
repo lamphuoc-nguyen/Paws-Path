@@ -104,7 +104,7 @@ export const TITLES: TitleDef[] = [
     },
     {
         id: "deepDiver",
-        emblem: "/images/animals/duck.gif",
+        emblem: "/images/animals/duck.webp",
         rarity: "rare",
         aura: "bubbles",
         requirement: { type: "provinces", value: 20 },

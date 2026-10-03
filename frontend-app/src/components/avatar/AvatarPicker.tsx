@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, Shuffle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -13,7 +13,9 @@ import {
     avatarUri,
     makeAvatarCode,
     parseAvatarCode,
+    preloadAvatarStyles,
     randomSeed,
+    useAvatarStylesVersion,
 } from '../../utils/avatar';
 import type { AvatarStyleId } from '../../utils/avatar';
 
@@ -46,6 +48,9 @@ export default function AvatarPicker({ current, fallbackSeed, onSave, onClose }:
     const [seed, setSeed] = useState<string>(saved?.seed ?? seeds[0]);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState(false);
+    // Style artwork loads on demand: fetch every style for the picker and redraw as each arrives.
+    useAvatarStylesVersion();
+    useEffect(() => preloadAvatarStyles(), []);
 
     const chosen = makeAvatarCode(style, seed);
     const credit = avatarCredit(style);

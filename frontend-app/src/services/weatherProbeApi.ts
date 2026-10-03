@@ -1,4 +1,4 @@
-import { config as maptilerConfig } from '@maptiler/sdk';
+import { MAPTILER_KEY } from '../config/maptiler';
 
 /**
  * Point weather for the "tap the map" weather card.
@@ -115,7 +115,7 @@ export async function fetchPlaceName(lat: number, lng: number, lang: string, sig
     try {
         const url =
             `https://api.maptiler.com/geocoding/${lng.toFixed(4)},${lat.toFixed(4)}.json` +
-            `?key=${maptilerConfig.apiKey}&language=${lang.startsWith('vi') ? 'vi' : 'en'}&types=region,country,continental_marine`;
+            `?key=${MAPTILER_KEY}&language=${lang.startsWith('vi') ? 'vi' : 'en'}&types=region,country,continental_marine`;
         const res = await fetch(url, { signal });
         if (!res.ok) return null;
         const body = (await res.json()) as { features?: Array<{ place_name?: string }> };
