@@ -24,6 +24,9 @@ interface GeoItem {
     description?: string;
     type?: GeoKind;
     iconUrl?: string;
+    /** Vietnamese name/description (null when not translated). */
+    nameVi?: string | null;
+    descriptionVi?: string | null;
   };
   regionalDescription?: string;
   /** Static soil layers only: translation key for the display name/description. */
@@ -48,6 +51,15 @@ const LAYERS: ReadonlyArray<{ key: LayerKey; id: string; top: string; height: st
 const FALLBACK_ICON: Record<GeoKind, string> = { FLORA: '🌿', FAUNA: '🐄', MINERAL: '💎', LAYER: '🪨' };
 
 const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300/80';
+
+/** A species' name and description in the UI language (English when not translated). */
+function speciesText(item: GeoItem, lang: string): { name: string; description?: string } {
+  const vi = lang.startsWith('vi');
+  return {
+    name: vi && item.species.nameVi ? item.species.nameVi : item.species.name,
+    description: vi && item.species.descriptionVi ? item.species.descriptionVi : item.regionalDescription || item.species.description,
+  };
+}
 
 function itemKey(item: GeoItem): string | undefined {
   return item.id || item.species?.name;
@@ -115,7 +127,7 @@ interface SurfaceLifeOverlayProps {
 }
 
 const SurfaceLifeOverlay = memo(function SurfaceLifeOverlay({ lifeList, discoveredItems, onLifeClick }: SurfaceLifeOverlayProps) {
-  const { t } = useTranslation('geology');
+  const { t, i18n } = useTranslation('geology');
   if (!lifeList || lifeList.length === 0) return null;
 
   return (
@@ -128,7 +140,7 @@ const SurfaceLifeOverlay = memo(function SurfaceLifeOverlay({ lifeList, discover
           <button
             type="button"
             key={item.id || i}
-            aria-label={t('itemLabel', { name: item.species.name, status: isDiscovered ? t('discovered') : t('notDiscovered') })}
+            aria-label={t('itemLabel', { name: speciesText(item, i18n.language).name, status: isDiscovered ? t('discovered') : t('notDiscovered') })}
             className={`group pointer-events-auto relative flex h-full min-h-[44px] min-w-[44px] translate-y-2 cursor-pointer flex-col items-center justify-end rounded-xl transition-transform hover:scale-110 sm:translate-y-4 ${FOCUS_RING}`}
             style={{
               // Only apply the floating animation to plants. Animals stay grounded.
@@ -139,7 +151,7 @@ const SurfaceLifeOverlay = memo(function SurfaceLifeOverlay({ lifeList, discover
               onLifeClick(item, e);
             }}
           >
-            <NameTag name={item.species.name} />
+            <NameTag name={speciesText(item, i18n.language).name} />
 
             <span className="relative block">
               {item.species.iconUrl ? (
@@ -179,7 +191,7 @@ interface OreGroundOverlayProps {
 }
 
 const OreGroundOverlay = memo(function OreGroundOverlay({ minerals, discoveredItems, onOreClick }: OreGroundOverlayProps) {
-  const { t } = useTranslation('geology');
+  const { t, i18n } = useTranslation('geology');
   const positions = useMemo(() => {
     return minerals.map((item) => {
       const seed = (item.id || '').split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
@@ -208,7 +220,7 @@ const OreGroundOverlay = memo(function OreGroundOverlay({ minerals, discoveredIt
           <button
             type="button"
             key={item.id || i}
-            aria-label={t('itemLabel', { name: item.species.name, status: isDiscovered ? t('discovered') : t('notDiscovered') })}
+            aria-label={t('itemLabel', { name: speciesText(item, i18n.language).name, status: isDiscovered ? t('discovered') : t('notDiscovered') })}
             className={`group pointer-events-auto absolute flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl transition-transform hover:scale-110 ${FOCUS_RING}`}
             style={{
               top: `${pos.top}%`,
@@ -220,7 +232,7 @@ const OreGroundOverlay = memo(function OreGroundOverlay({ minerals, discoveredIt
               onOreClick(item, e);
             }}
           >
-            <NameTag name={item.species.name} offset="-top-9" />
+            <NameTag name={speciesText(item, i18n.language).name} offset="-top-9" />
 
             <span className="relative block">
               {item.species.iconUrl ? (
@@ -265,7 +277,7 @@ export default function GeologicalStratification({
   onBack,
   onInteract,
 }: GeologicalStratificationProps) {
-  const { t } = useTranslation('geology');
+  const { t, i18n } = useTranslation('geology');
   const { data, loading } = useProvinceGeoData(provinceSlug);
 
   const [selectedCrop, setSelectedCrop] = useState<GeoItem | null>(null);
@@ -329,13 +341,12 @@ export default function GeologicalStratification({
   const selectedName = selectedCrop
     ? selectedCrop.layerKey
       ? t(`layers.${selectedCrop.layerKey}.name`)
-      : selectedCrop.species.name
+      : speciesText(selectedCrop, i18n.language).name
     : '';
   const selectedDescription = selectedCrop
     ? selectedCrop.layerKey
       ? t(`layers.${selectedCrop.layerKey}.description`)
-      : selectedCrop.regionalDescription ||
-        selectedCrop.species.description ||
+      : speciesText(selectedCrop, i18n.language).description ||
         t('fallbackDescription', { kind: t(`fallbackKind.${selectedKind ?? 'unknown'}`) })
     : '';
   const selectedDiscovered = selectedCrop ? discoveredItems.has(itemKey(selectedCrop) ?? '') : false;

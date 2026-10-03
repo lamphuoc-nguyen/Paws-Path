@@ -51,6 +51,9 @@ export interface DiscoveryEntry {
     description: string | null;
     foundIn: { slug: string; name: string }[];
     discoveries: DiscoveryFind[];
+    /** Vietnamese name/description (null when not translated). */
+    nameVi: string | null;
+    descriptionVi: string | null;
 }
 
 export interface DiscoveryLayer {

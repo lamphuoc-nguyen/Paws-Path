@@ -62,4 +62,11 @@ public class Province {
     @JdbcTypeCode(SqlTypes.ARRAY)
     @Column(name = "former_provinces", columnDefinition = "TEXT[]")
     private String[] formerProvinces;
+
+    @Column(name = "description_vi", columnDefinition = "TEXT")
+    private String descriptionVi;
+
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "fun_facts_vi", columnDefinition = "TEXT[]")
+    private String[] funFactsVi;
 }

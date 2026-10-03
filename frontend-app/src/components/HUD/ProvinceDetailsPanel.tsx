@@ -57,10 +57,12 @@ export default function ProvinceDetailsPanel({
   const species = geoData?.species ?? [];
 
   const details = geoData?.details ?? null;
-  const titles = details?.titles ?? [];
-  const funFacts = details?.funFacts ?? [];
+  // Vietnamese content when the game is in Vietnamese and it has been translated.
+  const vi = i18n.language.startsWith('vi');
+  const titles = (details?.titles ?? []).map((tt) => ({ ...tt, name: vi && tt.nameVi ? tt.nameVi : tt.name }));
+  const funFacts = vi && details?.funFactsVi?.length ? details.funFactsVi : details?.funFacts ?? [];
   const formerProvinces = details?.formerProvinces ?? [];
-  const description = details?.description ?? null;
+  const description = (vi && details?.descriptionVi) || details?.description || null;
   const hasAnyContent = titles.length > 0 || !!description || funFacts.length > 0 || formerProvinces.length > 0;
   const visibleFacts =
     funFactsExpanded || funFacts.length <= FUN_FACTS_COLLAPSE_THRESHOLD

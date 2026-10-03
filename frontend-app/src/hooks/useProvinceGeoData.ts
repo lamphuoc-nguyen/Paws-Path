@@ -22,6 +22,8 @@ export interface ProvinceSpecies {
   species: {
     name: string;
     description: string;
+    nameVi?: string | null;
+    descriptionVi?: string | null;
     type: 'FLORA' | 'FAUNA' | 'MINERAL';
     iconUrl?: string;
   };
@@ -30,6 +32,8 @@ export interface ProvinceSpecies {
 export interface ProvinceTitle {
   name: string;
   icon: string;
+  /** Vietnamese title (null when not translated). */
+  nameVi: string | null;
 }
 
 export interface ProvinceDetails {
@@ -37,6 +41,9 @@ export interface ProvinceDetails {
   funFacts: string[];
   formerProvinces: string[];
   titles: ProvinceTitle[];
+  /** Vietnamese description and fun facts (null / empty when not translated). */
+  descriptionVi: string | null;
+  funFactsVi: string[];
 }
 
 export interface ProvinceGeoData {

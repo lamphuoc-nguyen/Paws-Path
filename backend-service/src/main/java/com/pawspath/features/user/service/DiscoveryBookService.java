@@ -28,7 +28,8 @@ public class DiscoveryBookService {
             "Topsoil Horizon (A)", "Subsoil Horizon (B)", "Parent Material (C)", "Bedrock (R)");
 
     private static final String CATALOG_SQL = """
-            SELECT s.id, s.name, s.type, s.icon_url, s.description, p.slug, p.name AS province_name
+            SELECT s.id, s.name, s.type, s.icon_url, s.description, s.name_vi, s.description_vi,
+                   p.slug, p.name AS province_name
             FROM lu_species s
             LEFT JOIN geo_species g ON g.species_id = s.id AND g.target_type = 'PROVINCE'
             LEFT JOIN provinces p ON p.id = g.target_id
@@ -64,14 +65,16 @@ public class DiscoveryBookService {
 
     @Transactional(readOnly = true)
     public DiscoveryBookDtos.Book getBook(UUID userId) {
-        record Row(String name, String type, String icon, String description, List<DiscoveryBookDtos.Place> places) {}
+        record Row(String name, String type, String icon, String description, String nameVi, String descriptionVi,
+                   List<DiscoveryBookDtos.Place> places) {}
         Map<UUID, Row> catalog = new LinkedHashMap<>();
         jdbc.query(CATALOG_SQL, rs -> {
             UUID id = rs.getObject("id", UUID.class);
             Row row = catalog.computeIfAbsent(id, k -> {
                 try {
                     return new Row(rs.getString("name"), rs.getString("type"), rs.getString("icon_url"),
-                            rs.getString("description"), new ArrayList<>());
+                            rs.getString("description"), rs.getString("name_vi"), rs.getString("description_vi"),
+                            new ArrayList<>());
                 } catch (java.sql.SQLException e) {
                     throw new IllegalStateException(e);
                 }
@@ -88,7 +91,7 @@ public class DiscoveryBookService {
 
         List<DiscoveryBookDtos.Entry> entries = new ArrayList<>();
         catalog.forEach((id, r) -> entries.add(new DiscoveryBookDtos.Entry(id, r.name(), r.type(), r.icon(), r.description(),
-                List.copyOf(r.places()), finds.getOrDefault(id, List.of()))));
+                List.copyOf(r.places()), finds.getOrDefault(id, List.of()), r.nameVi(), r.descriptionVi())));
 
         Map<String, List<DiscoveryBookDtos.Find>> layerFinds = new HashMap<>();
         jdbc.query(LAYER_FINDS_SQL, Map.of("userId", userId, "layers", LAYER_IDS), rs -> {

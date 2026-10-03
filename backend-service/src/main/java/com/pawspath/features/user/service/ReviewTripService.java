@@ -215,9 +215,9 @@ public class ReviewTripService {
                     w.getImagePageUrl(), w.getImageLicense(), w.getImageArtist(), null));
         }
         for (ReviewTripRepository.ExploredProvince p : reviewRepository.exploredProvinces(userId)) {
-            // Province names and fun facts are stored in one language only.
+            // Province names are Vietnamese in every language.
             out.add(new Place(Kind.PROVINCE, p.slug(), p.name(), p.name(), p.centerLat(), p.centerLng(), null, null,
-                    shortFact(p.funFact()), null, null, null, null, null, p.finds()));
+                    shortFact(p.funFact()), shortFact(p.funFactVi()), null, null, null, null, p.finds()));
         }
         return out;
     }

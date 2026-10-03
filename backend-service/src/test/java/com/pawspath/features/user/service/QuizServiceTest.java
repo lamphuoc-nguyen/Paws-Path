@@ -103,9 +103,9 @@ class QuizServiceTest {
         DiscoveryBookDtos.Entry buffalo = new DiscoveryBookDtos.Entry(buffaloId, "Water Buffalo", "FAUNA",
                 "/images/buffalo.png", "Strong farm helper.",
                 List.of(new DiscoveryBookDtos.Place("quang-ngai", "Quảng Ngãi"), new DiscoveryBookDtos.Place("lam-dong", "Lâm Đồng")),
-                List.of(new DiscoveryBookDtos.Find("quang-ngai", "Quảng Ngãi", LocalDateTime.now())));
+                List.of(new DiscoveryBookDtos.Find("quang-ngai", "Quảng Ngãi", LocalDateTime.now())), "Trâu nước", "Bạn của nhà nông.");
         DiscoveryBookDtos.Entry notFound = new DiscoveryBookDtos.Entry(UUID.randomUUID(), "Coal", "MINERAL", null, null,
-                List.of(), List.of());
+                List.of(), List.of(), null, null);
         when(discoveryBookService.getBook(userId)).thenReturn(new DiscoveryBookDtos.Book(List.of(buffalo, notFound), List.of()));
 
         Map<String, String> provinces = new LinkedHashMap<>();
@@ -180,6 +180,7 @@ class QuizServiceTest {
         assertThat(wrong.answerLabelVi()).isEqualTo("Quảng Ngãi");
         assertThat(type.correct()).isTrue();
         assertThat(type.factEn()).isEqualTo("Strong farm helper.");
+        assertThat(type.factVi()).isEqualTo("Bạn của nhà nông.");
     }
 
     @Test

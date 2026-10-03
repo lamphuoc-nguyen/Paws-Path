@@ -24,4 +24,7 @@ public class LuTitle {
 
     @Column(columnDefinition = "TEXT")
     private String description;
+
+    @Column(name = "name_vi")
+    private String nameVi;
 }

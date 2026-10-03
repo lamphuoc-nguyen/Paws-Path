@@ -87,7 +87,7 @@ class ReviewTripServiceTest {
         when(wonderRepository.findAllById(List.of("HA_LONG_BAY"))).thenReturn(List.of(halong));
 
         when(reviewRepository.exploredProvinces(userId)).thenReturn(List.of(
-                new ReviewTripRepository.ExploredProvince("quang-ninh", "Quảng Ninh", 21.1, 107.3, null, 4)));
+                new ReviewTripRepository.ExploredProvince("quang-ninh", "Quảng Ninh", 21.1, 107.3, null, null, 4)));
         when(reviewRepository.cards(userId)).thenReturn(Map.of());
         when(reviewRepository.insertTrip(eq(userId), eq("MAP"), anyInt(), anyInt(), anyInt())).thenReturn(tripId);
         when(userProgressService.addXp(eq(userId), anyInt())).thenReturn(progress);

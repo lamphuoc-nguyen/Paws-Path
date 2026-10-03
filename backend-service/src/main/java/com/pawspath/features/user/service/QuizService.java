@@ -221,8 +221,7 @@ public class QuizService {
             Wonder w = wonders.get(code);
             items.add(new Item(Kind.WONDER, code, w.getNameEn(), w.getNameVi()));
         }
-        // Species names are stored in one language only.
-        species.forEach((id, e) -> items.add(new Item(Kind.SPECIES, id, e.name(), e.name())));
+        species.forEach((id, e) -> items.add(new Item(Kind.SPECIES, id, e.name(), e.nameVi() != null ? e.nameVi() : e.name())));
         return new Learned(landmarks, stamped, wonders, found, species, reviewRepository.provinceNames(), items);
     }
 
@@ -309,12 +308,12 @@ public class QuizService {
                         List<QuizDtos.Option> options = new ArrayList<>();
                         options.add(provinceOption(right, l.provinces()));
                         wrong.forEach(slug -> options.add(provinceOption(slug, l.provinces())));
-                        yield question(Type.SPECIES_PLACE, item, e.name(), e.name(), null, null, icon, null, null, null,
+                        yield question(Type.SPECIES_PLACE, item, item.nameEn(), item.nameVi(), null, null, icon, null, null, null,
                                 options, level, shuffler);
                     }
                 }
                 List<QuizDtos.Option> options = SPECIES_TYPES.stream().map(t -> new QuizDtos.Option(t, null, null)).toList();
-                yield new QuizDtos.Question(Type.SPECIES_TYPE.name(), Kind.SPECIES.name(), item.ref(), e.name(), e.name(),
+                yield new QuizDtos.Question(Type.SPECIES_TYPE.name(), Kind.SPECIES.name(), item.ref(), item.nameEn(), item.nameVi(),
                         null, null, icon, null, null, null, options, level);
             }
         };
@@ -390,14 +389,15 @@ public class QuizService {
             case SPECIES -> {
                 DiscoveryBookDtos.Entry e = l.species().get(ref);
                 String fact = ReviewTripService.shortFact(e.description());
+                String factVi = ReviewTripService.shortFact(e.descriptionVi());
                 if (type == Type.SPECIES_TYPE) {
-                    yield result(type, ref, given.equalsIgnoreCase(e.type()), e.type(), null, null, fact, null);
+                    yield result(type, ref, given.equalsIgnoreCase(e.type()), e.type(), null, null, fact, factVi);
                 }
                 List<String> foundAt = e.discoveries().stream().map(DiscoveryBookDtos.Find::provinceSlug).distinct().toList();
                 boolean right = foundAt.contains(given);
                 String shown = right ? given : foundAt.get(0);
                 String label = l.provinces().getOrDefault(shown, shown);
-                yield result(type, ref, right, shown, label, label, fact, null);
+                yield result(type, ref, right, shown, label, label, fact, factVi);
             }
         };
     }

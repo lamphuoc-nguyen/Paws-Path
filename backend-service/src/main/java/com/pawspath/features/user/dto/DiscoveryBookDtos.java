@@ -13,9 +13,12 @@ public final class DiscoveryBookDtos {
 
     public record Find(String provinceSlug, String provinceName, LocalDateTime discoveredAt) {}
 
-    /** type: FLORA | FAUNA | MINERAL. {@code foundIn} = provinces where it occurs (exploration hint). */
+    /**
+     * type: FLORA | FAUNA | MINERAL. {@code foundIn} = provinces where it occurs (exploration hint).
+     * {@code nameVi} / {@code descriptionVi} may be null (then show the English).
+     */
     public record Entry(UUID id, String name, String type, String iconUrl, String description,
-                        List<Place> foundIn, List<Find> discoveries) {}
+                        List<Place> foundIn, List<Find> discoveries, String nameVi, String descriptionVi) {}
 
     /** {@code id} is the soil layer's discovery id (e.g. "Topsoil Horizon (A)"). */
     public record Layer(String id, List<Find> discoveries) {}

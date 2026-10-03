@@ -101,9 +101,9 @@ export default function DiscoveryBook({ open, onClose, wonders, trackedCode, onT
         for (const e of data.entries) {
             map[e.type as DiscoveryType]?.push({
                 id: e.id,
-                name: e.name,
+                name: localized(lang, e.nameVi, e.name),
                 image: iconOf(e.iconUrl),
-                description: e.description,
+                description: e.description ? localized(lang, e.descriptionVi, e.description) : e.descriptionVi,
                 foundIn: e.foundIn,
                 finds: e.discoveries,
             });
