@@ -187,6 +187,7 @@
     "ADVANCEMENT": "Advancement",
     "REVIEW_TRIP": "Memory Trip",
     "QUIZ": "Memory Quiz",
+    "MAI_QUIZ": "Quiz with Mai",
     "SHOP": "Shop"
   },
   "use": "Use",

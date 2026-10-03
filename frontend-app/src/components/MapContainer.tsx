@@ -637,13 +637,16 @@ export default function MapContainer() {
   }, [selectedProvince, provinceGeoData, selectedCountry, activeCountryName, landmarkState.detail]);
 
   const handleQuizAnswered = useCallback((result: { correct: boolean; streak: number }) => {
-    if (result.correct) {
-      addXp(50 + result.streak * 25);
-      playSfx('correct');
-    } else {
-      playSfx('wrong', 0.4);
-    }
-  }, [addXp]);
+    playSfx(result.correct ? 'correct' : 'wrong', result.correct ? 0.5 : 0.4);
+  }, []);
+  // Mai's quiz XP is paid (and saved) by the server; show it like any other reward.
+  const handleMaiReward = useCallback((progress: ProgressResponse, xpGained: number) => {
+    const newMax = progress.xpRequiredForNextLevel === -1 ? progress.totalXp : progress.xpRequiredForNextLevel;
+    setProgress(progress.currentLevel, progress.totalXp, newMax);
+    const centre = mapRef.current?.getCenter();
+    if (centre) showXpPopup(centre.lng, centre.lat, xpGained);
+    void refreshAdvancements();
+  }, [setProgress, showXpPopup, refreshAdvancements]);
 
   // IT MUST LOOK EXACTLY LIKE THIS:
   const activeSlug = selectedCountry ? INTERACTIVE_COUNTRIES[selectedCountry]?.slug : null;
@@ -1425,6 +1428,7 @@ export default function MapContainer() {
           <NPCDialogueBox
             selectedMapItem={selectedMapItem}
             onQuizAnswered={handleQuizAnswered}
+            onReward={handleMaiReward}
           />
           {!classId && viewMode !== 'PROVINCE_STRATIGRAPHY' && (
             <PlayerHud

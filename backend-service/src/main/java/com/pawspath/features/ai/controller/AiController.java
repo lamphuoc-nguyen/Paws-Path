@@ -1,14 +1,18 @@
 package com.pawspath.features.ai.controller;
 
 import com.pawspath.common.dto.ApiResponse;
+import com.pawspath.common.security.CurrentUser;
 import com.pawspath.features.ai.dto.AiChatRequest;
 import com.pawspath.features.ai.dto.AiChatResponse;
 import com.pawspath.features.ai.service.GeminiService;
+import com.pawspath.features.ai.service.MaiQuizRewardService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,10 +25,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class AiController {
 
     private final GeminiService geminiService;
+    private final MaiQuizRewardService maiQuizRewardService;
 
     @PostMapping("/chat")
-    @Operation(summary = "Chat with the Mai NPC through Gemini")
-    public ResponseEntity<ApiResponse<AiChatResponse>> chat(@Valid @RequestBody AiChatRequest request) {
-        return ResponseEntity.ok(ApiResponse.ok(new AiChatResponse(geminiService.chat(request))));
+    @Operation(summary = "Chat with the Mai NPC through Gemini (a right quiz answer pays XP, capped per day)")
+    public ResponseEntity<ApiResponse<AiChatResponse>> chat(@Valid @RequestBody AiChatRequest request,
+                                                            @AuthenticationPrincipal UserDetails principal) {
+        String reply = geminiService.chat(request);
+        MaiQuizRewardService.Reward reward = maiQuizRewardService.rewardIfCorrect(CurrentUser.id(principal), reply);
+        return ResponseEntity.ok(ApiResponse.ok(reward == null
+                ? new AiChatResponse(reply, 0, null)
+                : new AiChatResponse(reply, reward.xpAwarded(), reward.progress())));
     }
 }

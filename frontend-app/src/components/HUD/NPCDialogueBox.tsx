@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Minus, SendHorizontal } from 'lucide-react';
 import GameIcon from './skin/GameIcon';
 import apiClient from '../../services/apiClient';
+import type { ProgressResponse } from '../../services/progressApi';
 import { UI_SPRITES } from './skin/uiSkin';
 import { playSfx } from '../../utils/uiSound';
 
@@ -33,6 +34,8 @@ interface Message {
 interface NPCDialogueBoxProps {
   selectedMapItem?: { name: string, type: string, description: string } | null;
   onQuizAnswered?: (result: { correct: boolean; streak: number }) => void;
+  /** A right quiz answer the server paid for (XP is saved there, capped per day). */
+  onReward?: (progress: ProgressResponse, xp: number) => void;
 }
 
 type Mode = 'chat' | 'quiz';
@@ -105,7 +108,7 @@ interface TypewriterState {
   done: boolean;
 }
 
-export default function NPCDialogueBox({ selectedMapItem, onQuizAnswered }: NPCDialogueBoxProps) {
+export default function NPCDialogueBox({ selectedMapItem, onQuizAnswered, onReward }: NPCDialogueBoxProps) {
   const { t } = useTranslation('npc');
   const inputId = useId();
 
@@ -213,11 +216,12 @@ export default function NPCDialogueBox({ selectedMapItem, onQuizAnswered }: NPCD
     }
 
     try {
-      const response = await apiClient.post<{ data: { content: string } }>(
+      const response = await apiClient.post<{ data: { content: string; xpAwarded: number; progress: ProgressResponse | null } }>(
         '/ai/chat',
         { messages: newMessages }
       );
-      const reply = response.data.data.content;
+      const { content: reply, xpAwarded, progress } = response.data.data;
+      if (xpAwarded > 0 && progress) onReward?.(progress, xpAwarded);
 
       // Process feedback before updating messages state
       try {
