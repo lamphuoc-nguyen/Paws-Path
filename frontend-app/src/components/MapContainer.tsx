@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect, useMemo, type CSSProperties } from 'react';
 import Map, {
+  AttributionControl,
   type MapRef,
   type MapEvent,
   type MapLayerMouseEvent,
@@ -82,6 +83,8 @@ import DensityHeatmapLayer from './MapLayers/DensityHeatmapLayer';
 import ProvinceMarkers from './MapLayers/ProvinceMarkers';
 import { getFlagEmoji, getOptimalGraphicsTier, getSavedMapVariant, GRAPHICS_STORAGE_KEY, nearestTo, saveMapVariant } from '../utils/mapHelpers';
 import { useMapStyle } from '../hooks/useMapStyle';
+import { reportMapError, useMapTilerHealth } from '../utils/mapTilerHealth';
+import { transformMapRequest } from '../config/fallbackStyles';
 import { PIXEL_RATIO } from '../config/kidStyles';
 import { usePopulationDensity } from '../hooks/usePopulationDensity';
 import { usePlayerProgression } from '../hooks/usePlayerProgression';
@@ -270,6 +273,8 @@ export default function MapContainer() {
   };
 
   const customMapStyle = useMapStyle(mapVariant);
+  // Free fallback basemaps need their credit shown (MapTiler's is off by design).
+  const mapTilerDown = useMapTilerHealth() === 'down';
 
 
   // ── Clear filter cache when base style changes ───────────────────────────────
@@ -1071,6 +1076,8 @@ export default function MapContainer() {
             mapStyle={customMapStyle || "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json"}
             style={{ width: '100%', height: '100%', backgroundColor: 'transparent' }}
             onLoad={handleMapLoad}
+            onError={(e) => reportMapError((e.error as { url?: string } | undefined)?.url)}
+            transformRequest={transformMapRequest}
             onMouseMove={onGlobalMouseMove}
             onMouseLeave={handleMouseLeave}
             onClick={onGlobalMapClick}
@@ -1087,6 +1094,8 @@ export default function MapContainer() {
             touchZoomRotate={viewMode !== 'LOBBY'}
             touchPitch={viewMode !== 'LOBBY'}
           >
+            {/* Free fallback basemaps need their credit (OpenFreeMap / OSM, EOX). */}
+            {mapTilerDown && <AttributionControl compact position="bottom-right" />}
             <BaseMapLayers weatherLayer={weatherLayer} cityWeatherLabels={cityWeatherLabels} hideCountryHover={!!selectedCountry} />
 
             {passport.loaded && landmarkIsos.length > 0 && (

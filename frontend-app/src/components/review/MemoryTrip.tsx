@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import Map, { Layer, Marker, Source, type MapLayerMouseEvent, type MapRef } from 'react-map-gl/maplibre';
+import Map, { AttributionControl, Layer, Marker, Source, type MapLayerMouseEvent, type MapRef } from 'react-map-gl/maplibre';
 import type { FeatureCollection } from 'geojson';
 import type { LngLatBoundsLike, PaddingOptions, StyleSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -16,6 +16,8 @@ import { ResultMedal, ResultRibbon } from './ResultRibbons';
 import { useToast } from '../ui/Toast';
 import { MAP_STYLES, INTERACTIVE_COUNTRIES } from '../../config/mapConfig';
 import { loadKidStyle } from '../../config/kidStyles';
+import { loadFallbackStyle, transformMapRequest } from '../../config/fallbackStyles';
+import { reportMapError, useMapTilerHealth } from '../../utils/mapTilerHealth';
 import { MAPTILER_KEY } from '../../config/maptiler';
 import { earthService } from '../../services/earthService';
 import { localized } from '../../services/landmarkApi';
@@ -44,26 +46,55 @@ const SCOPE_BOUNDS: Record<ReviewScope, LngLatBoundsLike> = {
 const HIDDEN_LAYERS = new Set(['City labels']);
 const VIETNAM_SLUG = INTERACTIVE_COUNTRIES.VN.slug;
 
-/** Cartoon basemap with only continent and country names, so the map helps without telling. */
-function useTripMapStyle(enabled: boolean): StyleSpecification | string | null {
-  const [style, setStyle] = useState<StyleSpecification | string | null>(null);
+/** Fallback (OpenFreeMap) label layers that may stay: country and sea names, nothing that gives places away. */
+const FALLBACK_KEEP_LABEL = /country|water_name/;
+
+/**
+ * Cartoon basemap with only continent and country names, so the map helps without telling.
+ * When MapTiler stops serving tiles (utils/mapTilerHealth.ts) the free OpenFreeMap style stands in,
+ * with the same idea: only country and sea labels.
+ */
+function useTripMapStyle(enabled: boolean): { style: StyleSpecification | string | null; fallback: boolean } {
+  const down = useMapTilerHealth() === 'down';
+  const [cartoon, setCartoon] = useState<StyleSpecification | string | null>(null);
+  const [free, setFree] = useState<StyleSpecification | null>(null);
+
   useEffect(() => {
-    if (!enabled || style) return;
+    if (!enabled || cartoon || down) return;
     let cancelled = false;
     const url = `${MAP_STYLES.cartoon}?key=${MAPTILER_KEY}`;
     loadKidStyle('cartoon', url)
       .then((s) => {
-        if (!cancelled) setStyle({ ...s, projection: { type: 'mercator' }, layers: s.layers.filter((l) => !HIDDEN_LAYERS.has(l.id)) });
+        if (!cancelled) setCartoon({ ...s, projection: { type: 'mercator' }, layers: s.layers.filter((l) => !HIDDEN_LAYERS.has(l.id)) });
       })
       .catch((err) => {
         console.error('Memory Trip: falling back to the plain map style', err);
-        if (!cancelled) setStyle(url);
+        if (!cancelled) setCartoon(url);
       });
     return () => {
       cancelled = true;
     };
-  }, [enabled, style]);
-  return style;
+  }, [enabled, cartoon, down]);
+
+  useEffect(() => {
+    if (!enabled || !down || free) return;
+    let cancelled = false;
+    loadFallbackStyle('streets')
+      .then((s) => {
+        if (cancelled) return;
+        setFree({
+          ...s,
+          projection: { type: 'mercator' },
+          layers: s.layers.filter((l) => l.type !== 'symbol' || FALLBACK_KEEP_LABEL.test(l.id)),
+        });
+      })
+      .catch((err) => console.error('Memory Trip: the fallback map style failed too', err));
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, down, free]);
+
+  return down ? { style: free, fallback: true } : { style: cartoon, fallback: false };
 }
 
 /** Room left for the question card: beside it on wide screens, above it on phones. */
@@ -94,7 +125,7 @@ export default function MemoryTrip({ open, onClose, onExplore, onProgress }: Pro
   const lang = i18n.language;
   const toast = useToast();
   const mapRef = useRef<MapRef>(null);
-  const style = useTripMapStyle(open);
+  const { style, fallback: freeMap } = useTripMapStyle(open);
 
   const [phase, setPhase] = useState<Phase>('loading');
   const [deck, setDeck] = useState<ReviewDeck | null>(null);
@@ -251,8 +282,13 @@ export default function MemoryTrip({ open, onClose, onExplore, onProgress }: Pro
             maxZoom={9}
             cursor={phase === 'guess' ? 'crosshair' : 'grab'}
             onClick={handleMapClick}
+            onError={(e) => reportMapError((e.error as { url?: string } | undefined)?.url)}
+            transformRequest={transformMapRequest}
+            attributionControl={false}
             style={{ width: '100%', height: '100%' }}
           >
+            {/* MapTiler's credit is on by default; the free fallback needs its own (OpenFreeMap / OSM). */}
+            <AttributionControl compact position="bottom-right" key={freeMap ? 'free' : 'maptiler'} />
             {showProvinces && (
               <Source id="trip-provinces" type="geojson" data={provinces}>
                 {reveal?.kind === 'PROVINCE' && (
