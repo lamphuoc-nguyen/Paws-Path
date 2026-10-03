@@ -71,6 +71,17 @@ public class ShopService {
         add("FRAME_LAVA", Kind.FRAME, 220, 1);
         add("FRAME_GALAXY", Kind.FRAME, 260, 1);
         add("FRAME_RAINBOW", Kind.FRAME, 300, 1);
+        // Illustrated avatar frames.
+        add("FRAME_BUTTERFLY", Kind.FRAME, 240, 1);
+        add("FRAME_FLOWER", Kind.FRAME, 240, 1);
+        add("FRAME_FOX", Kind.FRAME, 260, 1);
+        add("FRAME_BUNNY", Kind.FRAME, 260, 1);
+        add("FRAME_SKY", Kind.FRAME, 280, 1);
+        add("FRAME_UNICORN", Kind.FRAME, 300, 1);
+        add("FRAME_PRINCESS", Kind.FRAME, 320, 1);
+        add("FRAME_WIZARD", Kind.FRAME, 340, 1);
+        add("FRAME_MOON", Kind.FRAME, 360, 1);
+        add("FRAME_HORNS", Kind.FRAME, 380, 1);
         // Globe backgrounds.
         add("BG_CANDY", Kind.BACKGROUND, 120, 1);
         add("BG_AURORA", Kind.BACKGROUND, 150, 1);
@@ -172,6 +183,41 @@ public class ShopService {
         if (!SPARKLE_HINT.equals(code) && !WONDER_WHISPER.equals(code)) throw AppException.badRequest("This item can't be used");
         if (itemRepository.useOne(userId, code) == 0) throw AppException.badRequest("None left");
         return getState(userId);
+    }
+
+    /**
+     * Gives the player an item for free (a daily login reward): a helper goes in the bag, a frame,
+     * background or badge is owned and worn right away. Returns false, changing nothing, when the
+     * bag already holds the most allowed. Streak shields are granted by DailyRewardService instead.
+     */
+    @Transactional
+    public boolean grantItem(UUID userId, String code) {
+        Def def = CATALOG.get(code);
+        if (def == null || STREAK_SHIELD.equals(code)) throw new IllegalArgumentException("Can't gift " + code);
+        if (quantity(userId, code) >= def.maxOwned()) return false;
+        itemRepository.addQuantity(userId, code, 1);
+        if (def.kind().prefix != null) itemRepository.equipOnly(userId, def.kind().prefix, code);
+        return true;
+    }
+
+    /** The cheapest avatar frame the player doesn't own yet (the day-7 login chest), or null when they own them all. */
+    @Transactional(readOnly = true)
+    public String nextGiftFrame(UUID userId) {
+        java.util.Set<String> owned = itemRepository.findByUserId(userId).stream()
+                .filter(i -> i.getQuantity() > 0).map(UserShopItem::getItemCode)
+                .collect(Collectors.toSet());
+        return CATALOG.values().stream()
+                .filter(d -> d.kind() == Kind.FRAME && !owned.contains(d.code()))
+                .min(java.util.Comparator.comparingInt(Def::price))
+                .map(Def::code)
+                .orElse(null);
+    }
+
+    /** Shop price of a catalog item. */
+    public static int price(String code) {
+        Def def = CATALOG.get(code);
+        if (def == null) throw new IllegalArgumentException("Unknown item " + code);
+        return def.price();
     }
 
     private int quantity(UUID userId, String code) {

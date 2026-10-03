@@ -1,16 +1,5 @@
 import type { DailyQuestCode } from "../../../services/dailyApi";
 
-/** Game art reused from /public/images for the 7 login-reward days (day 7 is the chest). */
-export const DAY_ICONS: Array<string | null> = [
-    "/images/ores/coal.png",
-    "/images/ores/iron.png",
-    "/images/ores/copper.png",
-    "/images/ores/silver.png",
-    "/images/ores/titanium.png",
-    "/images/ores/gold.png",
-    null,
-];
-
 export const QUEST_ICONS: Record<DailyQuestCode, string> = {
     LOGIN: "/images/crops/tea-leaves.png",
     DISCOVER: "/images/crops/dragonfruit.png",

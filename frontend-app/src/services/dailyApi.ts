@@ -4,10 +4,28 @@ import type { ProgressResponse } from "./progressApi";
 export type DailyDayStatus = "CLAIMED" | "TODAY" | "UPCOMING";
 export type DailyQuestCode = "LOGIN" | "DISCOVER" | "PROVINCES";
 
+export type DailyGiftKind = "COINS" | "ITEM" | "CHEST";
+
+/**
+ * One day of the 7-day login cycle. COINS: rewardAmount Paw Coins. ITEM: one rewardCode helper
+ * (SPARKLE_HINT, STREAK_SHIELD). CHEST: the avatar frame rewardCode, or rewardAmount coins when
+ * every frame is owned. rewardXp is the small XP every claim also gives.
+ */
 export interface DailyDay {
     day: number;
     rewardXp: number;
     status: DailyDayStatus;
+    rewardKind: DailyGiftKind;
+    rewardCode: string | null;
+    rewardAmount: number;
+}
+
+/** What a login claim gave; coinsInstead > 0 when the bag was full and the item's price was paid in coins. */
+export interface DailyGrant {
+    kind: DailyGiftKind;
+    code: string | null;
+    amount: number;
+    coinsInstead: number;
 }
 
 export interface DailyQuest {
@@ -36,6 +54,8 @@ export interface DailyState {
         missedDaysCovered: number;
         /** Shields consumed by the claim that returned this state. */
         shieldsUsed: number;
+        /** What the claim that returned this state gave (null otherwise). */
+        granted: DailyGrant | null;
     };
     quests: DailyQuest[];
     /** grantsShield: claiming also adds a streak shield (false at the cap). */

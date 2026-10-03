@@ -18,7 +18,7 @@ public record DailyStateDTO(
             int bestStreak,
             boolean claimedToday,
             boolean canClaim,
-            /** XP the user gets for claiming now (0 once claimed today). */
+            /** XP the user gets for claiming now (0 once claimed today); the day's gift is in {@code week}. */
             int todayRewardXp,
             List<Day> week,
             /** Streak shields held; each covers one missed day. */
@@ -27,11 +27,23 @@ public record DailyStateDTO(
             /** Missed days that shields will cover on the next claim (0 when nothing was missed). */
             int missedDaysCovered,
             /** Shields consumed by the claim that produced this state (0 otherwise). */
-            int shieldsUsed
+            int shieldsUsed,
+            /** What the claim that produced this state gave (null otherwise). */
+            Grant granted
     ) {}
 
-    /** status: CLAIMED | TODAY | UPCOMING */
-    public record Day(int day, int rewardXp, String status) {}
+    /**
+     * One day of the 7-day login cycle. {@code rewardKind}: COINS ({@code rewardAmount} Paw Coins),
+     * ITEM (one {@code rewardCode} shop helper) or CHEST (the avatar frame {@code rewardCode}, or
+     * {@code rewardAmount} coins when the player owns every frame). status: CLAIMED | TODAY | UPCOMING.
+     */
+    public record Day(int day, int rewardXp, String status, String rewardKind, String rewardCode, int rewardAmount) {}
+
+    /**
+     * A login gift that was given. When the bag was already full of that item, its shop price was
+     * paid in coins instead ({@code coinsInstead}).
+     */
+    public record Grant(String kind, String code, int amount, int coinsInstead) {}
 
     public record Quest(
             String code,

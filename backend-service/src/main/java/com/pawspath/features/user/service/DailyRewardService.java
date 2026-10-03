@@ -31,8 +31,27 @@ public class DailyRewardService {
 
     public static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
-    /** XP for day 1..7 of the login cycle. */
-    static final int[] LOGIN_REWARDS = {20, 30, 40, 50, 60, 80, 150};
+    /** XP for every login claim: small on purpose, so learning (not just showing up) earns the XP. */
+    public static final int LOGIN_XP = 10;
+
+    public static final String GIFT_COINS = "COINS";
+    public static final String GIFT_ITEM = "ITEM";
+    public static final String GIFT_CHEST = "CHEST";
+    /** Coins in the day-7 chest once the player owns every avatar frame. */
+    static final int CHEST_COINS = 100;
+
+    /** What day 1..7 of the login cycle gives: things a kid can see and use, never random. */
+    record LoginGift(String kind, String code, int amount) {}
+
+    static final List<LoginGift> LOGIN_REWARDS = List.of(
+            new LoginGift(GIFT_COINS, null, 20),
+            new LoginGift(GIFT_COINS, null, 25),
+            new LoginGift(GIFT_ITEM, ShopService.SPARKLE_HINT, 1),
+            new LoginGift(GIFT_COINS, null, 35),
+            new LoginGift(GIFT_ITEM, ShopService.STREAK_SHIELD, 1),
+            new LoginGift(GIFT_COINS, null, 50),
+            new LoginGift(GIFT_CHEST, null, CHEST_COINS)
+    );
 
     /** Streak shields a player can hold; the daily bonus chest grants one. */
     public static final int MAX_SHIELDS = 2;
@@ -76,6 +95,7 @@ public class DailyRewardService {
     private final UserDiscoveryRepository discoveryRepository;
     private final UserProgressService userProgressService;
     private final CoinService coinService;
+    private final ShopService shopService;
 
     public static LocalDate today() {
         return LocalDate.now(ZONE);
@@ -102,7 +122,7 @@ public class DailyRewardService {
 
         StreakStep step = nextStreak(login.getLastClaimDate(), today, login.getCurrentStreak(), login.getShields());
         int streak = step.streak();
-        int reward = LOGIN_REWARDS[(streak - 1) % LOGIN_REWARDS.length];
+        LoginGift gift = LOGIN_REWARDS.get((streak - 1) % LOGIN_REWARDS.size());
 
         login.setCurrentStreak(streak);
         login.setBestStreak(Math.max(login.getBestStreak(), streak));
@@ -110,11 +130,46 @@ public class DailyRewardService {
         login.setTotalClaims(login.getTotalClaims() + 1);
         login.setShields(login.getShields() - step.shieldsUsed());
         login.setShieldsUsedTotal(login.getShieldsUsedTotal() + step.shieldsUsed());
+        DailyStateDTO.Grant granted = give(userId, today, login, gift);
         loginRepository.save(login);
 
-        userProgressService.addXp(userId, reward);
-        coinService.earnForXp(userId, CoinService.REASON_LOGIN, today.toString(), reward);
-        return buildState(userId, today, step.shieldsUsed());
+        userProgressService.addXp(userId, LOGIN_XP);
+        return buildState(userId, today, step.shieldsUsed(), granted);
+    }
+
+    /** Hands over a login gift; a full bag gets the item's shop price in coins instead. */
+    private DailyStateDTO.Grant give(UUID userId, LocalDate today, UserDailyLogin login, LoginGift gift) {
+        String ref = today.toString();
+        switch (gift.kind()) {
+            case GIFT_COINS -> {
+                coinService.earn(userId, CoinService.REASON_LOGIN, ref, gift.amount());
+                return new DailyStateDTO.Grant(GIFT_COINS, null, gift.amount(), 0);
+            }
+            case GIFT_ITEM -> {
+                boolean given;
+                if (ShopService.STREAK_SHIELD.equals(gift.code())) {
+                    // Shields live on the login row, which this claim already holds locked.
+                    given = login.getShields() < MAX_SHIELDS;
+                    if (given) login.setShields(login.getShields() + 1);
+                } else {
+                    given = shopService.grantItem(userId, gift.code());
+                }
+                int coinsInstead = 0;
+                if (!given) {
+                    coinsInstead = ShopService.price(gift.code());
+                    coinService.earn(userId, CoinService.REASON_LOGIN, ref, coinsInstead);
+                }
+                return new DailyStateDTO.Grant(GIFT_ITEM, gift.code(), 1, coinsInstead);
+            }
+            default -> {
+                String frame = shopService.nextGiftFrame(userId);
+                if (frame != null && shopService.grantItem(userId, frame)) {
+                    return new DailyStateDTO.Grant(GIFT_CHEST, frame, 1, 0);
+                }
+                coinService.earn(userId, CoinService.REASON_LOGIN, ref, CHEST_COINS);
+                return new DailyStateDTO.Grant(GIFT_CHEST, null, CHEST_COINS, 0);
+            }
+        }
     }
 
     @Transactional
@@ -198,10 +253,10 @@ public class DailyRewardService {
     }
 
     private DailyStateDTO buildState(UUID userId, LocalDate today) {
-        return buildState(userId, today, 0);
+        return buildState(userId, today, 0, null);
     }
 
-    private DailyStateDTO buildState(UUID userId, LocalDate today, int shieldsUsed) {
+    private DailyStateDTO buildState(UUID userId, LocalDate today, int shieldsUsed, DailyStateDTO.Grant granted) {
         UserDailyLogin login = loginRepository.findById(userId).orElseThrow();
         boolean claimedToday = today.equals(login.getLastClaimDate());
         int missed = login.getLastClaimDate() == null || claimedToday ? 0 : missedDays(login.getLastClaimDate(), today);
@@ -213,19 +268,24 @@ public class DailyRewardService {
 
         // Position inside the 7-day cycle: how many days are already claimed.
         int claimedInCycle = effectiveStreak == 0 ? 0
-                : ((effectiveStreak - 1) % LOGIN_REWARDS.length) + 1;
+                : ((effectiveStreak - 1) % LOGIN_REWARDS.size()) + 1;
         // A finished cycle (7/7) that is not claimed today starts again from day 1.
-        if (!claimedToday && claimedInCycle == LOGIN_REWARDS.length) claimedInCycle = 0;
+        if (!claimedToday && claimedInCycle == LOGIN_REWARDS.size()) claimedInCycle = 0;
 
+        // The chest shows the frame it holds for this player (coins once they own every frame).
+        String chestFrame = shopService.nextGiftFrame(userId);
         List<DailyStateDTO.Day> week = new ArrayList<>();
-        for (int d = 1; d <= LOGIN_REWARDS.length; d++) {
+        for (int d = 1; d <= LOGIN_REWARDS.size(); d++) {
             String status;
             if (d <= claimedInCycle) status = "CLAIMED";
             else if (!claimedToday && d == claimedInCycle + 1) status = "TODAY";
             else status = "UPCOMING";
-            week.add(new DailyStateDTO.Day(d, LOGIN_REWARDS[d - 1], status));
+            LoginGift gift = LOGIN_REWARDS.get(d - 1);
+            boolean frameChest = GIFT_CHEST.equals(gift.kind()) && chestFrame != null;
+            week.add(new DailyStateDTO.Day(d, LOGIN_XP, status, gift.kind(),
+                    frameChest ? chestFrame : gift.code(), frameChest ? 1 : gift.amount()));
         }
-        int todayReward = claimedToday ? 0 : LOGIN_REWARDS[claimedInCycle];
+        int todayReward = claimedToday ? 0 : LOGIN_XP;
 
         List<UserDailyQuest> rows = questRepository.findByUserIdAndQuestDate(userId, today);
         List<DailyStateDTO.Quest> quests = new ArrayList<>();
@@ -248,7 +308,7 @@ public class DailyRewardService {
 
         return new DailyStateDTO(today, Math.max(seconds, 0),
                 new DailyStateDTO.Login(effectiveStreak, login.getBestStreak(), claimedToday, !claimedToday,
-                        todayReward, week, login.getShields(), MAX_SHIELDS, missedDaysCovered, shieldsUsed),
+                        todayReward, week, login.getShields(), MAX_SHIELDS, missedDaysCovered, shieldsUsed, granted),
                 quests, bonus, progress);
     }
 }

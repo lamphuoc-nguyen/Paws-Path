@@ -200,7 +200,7 @@ export default function DailyPanel({
                         </div>
                         <ul className="grid grid-cols-7 gap-1">
                             {state.login.week.map((d) => (
-                                <DayTile key={d.day} day={d.day} rewardXp={d.rewardXp} status={d.status} />
+                                <DayTile key={d.day} day={d} />
                             ))}
                         </ul>
                         <div className="mt-1.5 px-0.5">

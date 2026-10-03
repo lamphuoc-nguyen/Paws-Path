@@ -6,10 +6,11 @@ import GameButton from "../skin/GameButton";
 import { skinStyle } from "../skin/SkinFrame";
 import { buttonPiece, UI_SPRITES } from "../skin/uiSkin";
 import Modal from "../../ui/Modal";
-import type { DailyState } from "../../../services/dailyApi";
+import type { DailyDay, DailyGrant, DailyState } from "../../../services/dailyApi";
 import GameIcon from "../skin/GameIcon";
+import type { GameIconName } from "../skin/gameIcons";
 import ChestIcon from "./ChestIcon";
-import { DAY_ICONS, MASCOT, PETALS } from "./dailyAssets";
+import { MASCOT, PETALS } from "./dailyAssets";
 import StreakShields from "./StreakShields";
 
 type Props = {
@@ -60,18 +61,34 @@ function PetalBurst() {
     );
 }
 
-export function DayTile({ day, rewardXp, status, large = false }: { day: number; rewardXp: number; status: string; large?: boolean }) {
+/** Same pictures as the shop's helpers. */
+const HELPER_ICON: Record<string, GameIconName> = { SPARKLE_HINT: "target", STREAK_SHIELD: "shield", WONDER_WHISPER: "star" };
+
+/** Short label for what a login day gives ("20 Paw Coins", "Sparkle hint", "Gold frame"). */
+// eslint-disable-next-line react-refresh/only-export-components
+export function useGiftLabel() {
     const { t } = useTranslation("game");
-    const icon = DAY_ICONS[day - 1];
+    const { t: tShop } = useTranslation("shop");
+    return (code: string | null, amount: number) =>
+        code ? tShop(`items.${code}.name`) : t("daily.gift.coins", { count: amount });
+}
+
+export function DayTile({ day: d, large = false }: { day: DailyDay; large?: boolean }) {
+    const { t } = useTranslation("game");
+    const giftLabel = useGiftLabel();
+    const { day, status } = d;
     const isToday = status === "TODAY";
     const claimed = status === "CLAIMED";
-    const isChest = day === 7;
+    const isChest = d.rewardKind === "CHEST";
+    const iconSize = large ? 44 : 26;
+    // What the tile shows under the picture: coins count, "+1" helper, or "New frame!" in the chest.
+    const amount = d.rewardKind === "COINS" || (isChest && !d.rewardCode) ? `+${d.rewardAmount}` : isChest ? (large ? t("daily.gift.newFrame") : "") : "+1";
     // Pack tiles: today = glossy yellow, claimed = green, upcoming = grey.
     const piece = buttonPiece(isToday ? "yellow" : claimed ? "green" : "grey", "square", isToday ? "depth_gloss" : "depth_flat", large ? 0.5 : 0.35);
 
     return (
         <li
-            aria-label={`${t("daily.day", { n: day })}, ${t("daily.xp", { xp: rewardXp })}, ${t(`daily.dayStatus.${status}`)}`}
+            aria-label={`${t("daily.day", { n: day })}, ${giftLabel(d.rewardCode, d.rewardAmount)}, ${t(`daily.dayStatus.${status}`)}`}
             className={[
                 "relative flex flex-col items-center text-center",
                 large ? "min-h-[116px]" : "min-h-[78px]",
@@ -89,17 +106,14 @@ export function DayTile({ day, rewardXp, status, large = false }: { day: number;
                 {large ? t("daily.day", { n: day }) : day}
             </span>
             <span className={`flex w-full flex-1 items-center justify-center ${claimed ? "opacity-70" : ""}`}>
-                {icon ? (
-                    <img
-                        src={icon}
-                        alt=""
-                        decoding="async"
-                        width={48}
-                        height={48}
-                        className={`${large ? "h-12 w-12" : "h-7 w-7"} object-contain drop-shadow-[0_2px_2px_rgba(0,0,0,0.35)]`}
-                    />
-                ) : (
+                {isChest ? (
                     <ChestIcon open={claimed} className={large ? "h-14 w-14" : "h-8 w-8"} />
+                ) : (
+                    <GameIcon
+                        name={d.rewardKind === "ITEM" && d.rewardCode ? HELPER_ICON[d.rewardCode] ?? "gift" : "pawCoin"}
+                        size={iconSize}
+                        className="drop-shadow-[0_2px_2px_rgba(0,0,0,0.35)]"
+                    />
                 )}
             </span>
             <span
@@ -108,7 +122,7 @@ export function DayTile({ day, rewardXp, status, large = false }: { day: number;
                     isToday ? "text-[#4a2c00]" : claimed ? "text-[#0b3d22]" : "text-[#3b3f58]"
                 }`}
             >
-                {large && <GameIcon name="xp" size={14} />}+{rewardXp}
+                {amount}
             </span>
             {claimed && (
                 <img src={UI_SPRITES.checkGreen} alt="" aria-hidden="true" className="absolute -right-1.5 -top-1.5 h-5 w-5" />
@@ -122,20 +136,20 @@ export function DayTile({ day, rewardXp, status, large = false }: { day: number;
 
 export default function DailyLoginModal({ open, state, claiming, onClaim, onClose }: Props) {
     const { t } = useTranslation("game");
-    const [reward, setReward] = useState<number | null>(null);
+    const giftLabel = useGiftLabel();
+    const [granted, setGranted] = useState<DailyGrant | null>(null);
     const [shieldsUsed, setShieldsUsed] = useState(0);
     const [error, setError] = useState(false);
 
-    const claimedNow = reward !== null;
+    const claimedNow = granted !== null;
     const streak = state.login.streak;
 
     async function handleClaim() {
         setError(false);
-        const gained = state.login.todayRewardXp;
         try {
             const next = await onClaim();
-            if (next) {
-                setReward(gained);
+            if (next?.login.granted) {
+                setGranted(next.login.granted);
                 setShieldsUsed(next.login.shieldsUsed);
             }
         } catch {
@@ -164,10 +178,10 @@ export default function DailyLoginModal({ open, state, claiming, onClaim, onClos
                             color="yellow"
                             loading={claiming}
                             disabled={!state.login.canClaim}
-                            icon={<GameIcon name="xp" size={20} />}
+                            icon={<GameIcon name="gift" size={20} />}
                             onClick={() => void handleClaim()}
                         >
-                            {t("daily.claim", { xp: state.login.todayRewardXp })}
+                            {t("daily.claimGift")}
                         </GameButton>
                     </>
                 )
@@ -189,8 +203,12 @@ export default function DailyLoginModal({ open, state, claiming, onClaim, onClos
                         <p className="mt-1 text-sm text-[#3b3f58]">{t("daily.loginSubtitle")}</p>
                         {claimedNow ? (
                             <p className="mt-3 inline-block animate-pop-in px-4 py-1.5 text-xl font-black text-[#4a2c00]" style={skinStyle(buttonPiece("yellow", "rectangle", "depth_gloss"))}>
-                                <GameIcon name="xp" size={24} className="-ml-1 mr-1 align-[-5px]" />
-                                {t("daily.modal.gained", { xp: reward })}
+                                <GameIcon name="gift" size={24} className="-ml-1 mr-1 align-[-5px]" />
+                                {granted && (granted.coinsInstead > 0
+                                    ? t("daily.modal.gainedInstead", { item: giftLabel(granted.code, 1), coins: granted.coinsInstead })
+                                    : granted.kind === "CHEST" && granted.code
+                                        ? t("daily.modal.gainedFrame", { name: giftLabel(granted.code, 1) })
+                                        : t("daily.modal.gained", { gift: giftLabel(granted.code, granted.amount) }))}
                             </p>
                         ) : (
                             <p className="mt-3 inline-flex items-center gap-2 px-3 py-0.5 text-sm font-bold text-[#b45309]" style={skinStyle("field")}>
@@ -216,7 +234,7 @@ export default function DailyLoginModal({ open, state, claiming, onClaim, onClos
 
                 <ul className="mt-6 grid grid-cols-3 gap-2 sm:grid-cols-7">
                     {state.login.week.map((d) => (
-                        <DayTile key={d.day} day={d.day} rewardXp={d.rewardXp} status={d.status} large />
+                        <DayTile key={d.day} day={d} large />
                     ))}
                 </ul>
 
