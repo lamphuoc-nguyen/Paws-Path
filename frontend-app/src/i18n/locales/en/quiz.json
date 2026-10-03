@@ -1,0 +1,69 @@
+{
+  "title": "Memory Quiz",
+  "close": "Close Memory Quiz",
+  "loading": "Shuffling the cards…",
+  "loadError": "We couldn't load your quiz.",
+  "retry": "Try again",
+  "progress": "Question {{n}} of {{total}}",
+  "levelLabel": "Memory level {{level}} of {{max}}",
+  "mastered": "Mastered {{mastered}} of {{learned}}",
+  "optionsLabel": "Answers",
+  "photoCredit": "Photo: {{artist}} · {{license}}",
+  "photoCreditNoArtist": "Photo · {{license}}",
+  "next": "Next question",
+  "results": "See results",
+  "speciesType": {
+    "FLORA": "A plant",
+    "FAUNA": "An animal",
+    "MINERAL": "A mineral"
+  },
+  "ask": {
+    "LANDMARK_NAME": "What is this place called?",
+    "LANDMARK_COUNTRY": "Which country is {{name}} in?",
+    "WONDER_NAME": "Which wonder is this?",
+    "WONDER_RIDDLE": "Which wonder is this riddle about?",
+    "SPECIES_TYPE": "Is {{name}} a plant, an animal or a mineral?",
+    "SPECIES_PLACE": "Where did you find {{name}}?"
+  },
+  "feedback": {
+    "right": "Correct! Great memory!",
+    "wrong": "Not quite! The answer is {{answer}}.",
+    "remember": "Remember:"
+  },
+  "locked": {
+    "title": "Learn a few things first!",
+    "body": "Memory Quiz asks about things you have found: landmarks, wonders, plants, animals and minerals. Find at least {{min}} on the globe to unlock it. You have found {{count}} so far.",
+    "progress": "{{count}} of {{min}} found",
+    "explore": "Go exploring"
+  },
+  "intro": {
+    "lead": "How much do you remember from your adventures? Every question is about something you found yourself!",
+    "learned_one": "You have learned {{count}} thing",
+    "learned_other": "You have learned {{count}} things",
+    "landmarks_one": "{{count}} landmark",
+    "landmarks_other": "{{count}} landmarks",
+    "wonders_one": "{{count}} wonder",
+    "wonders_other": "{{count}} wonders",
+    "species_one": "{{count}} plant, animal or mineral",
+    "species_other": "{{count}} plants, animals and minerals",
+    "levels": "Each right answer adds a paw to that memory. More paws mean trickier questions!",
+    "rewardsLeft_one": "{{count}} more quiz today gives XP and Paw Coins.",
+    "rewardsLeft_other": "{{count}} more quizzes today give XP and Paw Coins.",
+    "practice": "You've used today's reward quizzes. You can still play for practice!",
+    "start_one": "Start quiz ({{count}} question)",
+    "start_other": "Start quiz ({{count}} questions)"
+  },
+  "summary": {
+    "title": "Quiz complete!",
+    "score": "{{correct}} / {{total}} right",
+    "levelUp": "Level up!",
+    "capped": "Practice quiz: rewards come back tomorrow.",
+    "noneRight": "No right answers this time, but now you know more!",
+    "again": "Play again",
+    "back": "Back to lobby"
+  },
+  "errors": {
+    "answer": "We couldn't check that answer. Please try again!",
+    "finish": "We couldn't save your quiz. Please try again!"
+  }
+}
