@@ -5,11 +5,17 @@
     "streak_other": "{{count}} day streak",
     "noStreak": "Start your streak",
     "loginTitle": "Daily login",
-    "loginSubtitle": "Log in every day to grow your streak and earn bigger rewards.",
+    "loginSubtitle": "Log in each day to collect Paw Coins and helpers. Day 7 opens a chest with a new avatar frame!",
     "day": "Day {{n}}",
     "xp": "{{xp}} XP",
     "claim": "Claim +{{xp}} XP",
     "claimLogin": "Claim today's reward",
+    "claimGift": "Claim",
+    "gift": {
+      "coins_one": "{{count}} Paw Coin",
+      "coins_other": "{{count}} Paw Coins",
+      "newFrame": "New frame!"
+    },
     "claimed": "Claimed",
     "collect": "Claim",
     "dayStatus": {
@@ -17,7 +23,7 @@
       "TODAY": "available today",
       "UPCOMING": "locked"
     },
-    "chest": "Mystery chest",
+    "chest": "Treasure chest",
     "resetsIn": "Resets in",
     "questsTitle": "Today's quests",
     "bonusTitle": "Quest master bonus",
@@ -55,10 +61,12 @@
       "title": "Daily login reward",
       "greeting": "Welcome back, explorer!",
       "claimedTitle": "Reward claimed!",
-      "gained": "+{{xp}} XP",
+      "gained": "You got {{gift}}!",
       "streakNow": "You're on a {{count}} day streak. Come back tomorrow for Day {{next}}!",
       "later": "Maybe later",
-      "continue": "Let's explore"
+      "continue": "Let's explore",
+      "gainedFrame": "You got the {{name}}! You're wearing it now.",
+      "gainedInstead": "Your bag is full of {{item}}, so you got {{coins}} Paw Coins instead!"
     },
     "levelUp": "Level {{level}}"
   },
@@ -74,6 +82,7 @@
       "single": "Singleplayer",
       "multi": "Multiplayer",
       "party": "Party",
+      "review": "Memory Trip",
       "quiz": "Quiz",
       "community": "Community",
       "shop": "Shop",

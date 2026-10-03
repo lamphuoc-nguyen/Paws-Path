@@ -39,11 +39,15 @@ interface GameLobbyOverlayProps {
   /** Equipped title shown next to the profile; click opens the title gallery. */
   title?: TitleDef;
   onOpenTitles?: () => void;
+  /** Opens Memory Trip, the map review game (the Memory Trip tab). */
+  onOpenReview?: () => void;
+  /** Opens Memory Quiz, the multiple-choice review (the Quiz tab). */
+  onOpenQuiz?: () => void;
 }
 
 const LOGIN_PROMPT_KEY = 'pawpaths_daily_login_prompt';
 
-export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAvatarClick, coins, onOpenShop, avatarFrame, wornBadge, dailyRefreshKey = 0, level, onProgress, title, onOpenTitles }: GameLobbyOverlayProps) {
+export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAvatarClick, coins, onOpenShop, avatarFrame, wornBadge, dailyRefreshKey = 0, level, onProgress, title, onOpenTitles, onOpenReview, onOpenQuiz }: GameLobbyOverlayProps) {
   const { t: tTitles } = useTranslation('titles');
   const { t } = useTranslation('game');
   const { t: tAvatar } = useTranslation('avatar');
@@ -83,6 +87,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
     { key: 'single', active: true },
     { key: 'multi' },
     { key: 'party' },
+    { key: 'review' },
     { key: 'quiz' },
     { key: 'community' },
     { key: 'shop' },
@@ -99,20 +104,23 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
       >
         <img src={logo} alt="Paw & Paths" className="h-8 w-auto object-contain drop-shadow-[0_1px_0_rgba(0,0,0,0.3)]" />
 
-        <nav aria-label={t('lobby.nav.label')} className="hidden items-center gap-1.5 lg:flex">
+        <nav aria-label={t('lobby.nav.label')} className="hidden items-center gap-1.5 xl:flex">
           {navItems.map((item) => {
             const shop = item.key === 'shop' && !!onOpenShop;
+            const review = item.key === 'review' && !!onOpenReview;
+            const quiz = item.key === 'quiz' && !!onOpenQuiz;
+            const opens = shop || review || quiz;
             return (
             <GameButton
               key={item.key}
               size="sm"
-              color={item.active ? 'yellow' : 'grey'}
-              disabled={!item.active && !shop}
+              color={item.active ? 'yellow' : review || quiz ? 'green' : 'grey'}
+              disabled={!item.active && !opens}
               aria-current={item.active ? 'page' : undefined}
-              title={item.active || shop ? undefined : t('lobby.nav.comingSoon')}
-              sound={shop}
-              onClick={shop ? onOpenShop : undefined}
-              className="min-w-[96px]"
+              title={item.active || opens ? undefined : t('lobby.nav.comingSoon')}
+              sound={opens}
+              onClick={shop ? onOpenShop : review ? onOpenReview : quiz ? onOpenQuiz : undefined}
+              className="min-w-[96px] whitespace-nowrap"
             >
               {t(`lobby.nav.${item.key}`)}
             </GameButton>
@@ -132,7 +140,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
             </button>
           )}
           <SkinFrame skin="field" className="flex items-center gap-2 py-0.5 pl-0.5 pr-2" aria-label={t('lobby.profile')}>
-            <AvatarFrame frame={avatarFrame} thickness={3} radius={8}>
+            <AvatarFrame frame={avatarFrame} size={32} thickness={3} radius={8}>
               {onAvatarClick ? (
                 <button
                   type="button"
@@ -196,7 +204,14 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
         </GamePanel>
 
         {/* Centre: globe space + hint */}
-        <div className="col-span-12 flex h-full flex-col items-center justify-end pb-6 lg:col-span-6">
+        <div className="col-span-12 flex h-full flex-col items-center justify-end gap-3 pb-6 lg:col-span-6">
+          {(onOpenReview || onOpenQuiz) && (
+            // The top nav only fits on wide screens: offer the review games here too.
+            <div className="pointer-events-auto flex gap-2 xl:hidden">
+              {onOpenReview && <GameButton color="green" onClick={onOpenReview}>{t('lobby.nav.review')}</GameButton>}
+              {onOpenQuiz && <GameButton color="green" onClick={onOpenQuiz}>{t('lobby.nav.quiz')}</GameButton>}
+            </div>
+          )}
           <GameWell className="pointer-events-auto px-3 py-1 text-xs font-bold">{t('lobby.hint')}</GameWell>
         </div>
 

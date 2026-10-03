@@ -5,11 +5,17 @@
     "streak_other": "Chuỗi {{count}} ngày",
     "noStreak": "Bắt đầu chuỗi ngày",
     "loginTitle": "Điểm danh hằng ngày",
-    "loginSubtitle": "Đăng nhập mỗi ngày để kéo dài chuỗi và nhận thưởng lớn hơn.",
+    "loginSubtitle": "Đăng nhập mỗi ngày để nhận Paw Coins và vật phẩm hỗ trợ. Ngày 7 mở rương có khung ảnh đại diện mới!",
     "day": "Ngày {{n}}",
     "xp": "{{xp}} XP",
     "claim": "Nhận +{{xp}} XP",
     "claimLogin": "Nhận quà hôm nay",
+    "claimGift": "Nhận",
+    "gift": {
+      "coins_one": "{{count}} Paw Coins",
+      "coins_other": "{{count}} Paw Coins",
+      "newFrame": "Khung mới!"
+    },
     "claimed": "Đã nhận",
     "collect": "Nhận",
     "dayStatus": {
@@ -17,7 +23,7 @@
       "TODAY": "nhận được hôm nay",
       "UPCOMING": "chưa mở"
     },
-    "chest": "Rương bí ẩn",
+    "chest": "Rương báu",
     "resetsIn": "Làm mới sau",
     "questsTitle": "Nhiệm vụ hôm nay",
     "bonusTitle": "Thưởng thợ săn nhiệm vụ",
@@ -55,10 +61,12 @@
       "title": "Quà đăng nhập hằng ngày",
       "greeting": "Chào mừng trở lại, nhà thám hiểm!",
       "claimedTitle": "Đã nhận quà!",
-      "gained": "+{{xp}} XP",
+      "gained": "Em nhận được {{gift}}!",
       "streakNow": "Bạn đang có chuỗi {{count}} ngày. Mai quay lại để nhận quà Ngày {{next}}!",
       "later": "Để sau",
-      "continue": "Cùng khám phá"
+      "continue": "Cùng khám phá",
+      "gainedFrame": "Em nhận được {{name}}! Em đang đeo khung này rồi.",
+      "gainedInstead": "Túi của em đã đầy {{item}}, nên em nhận {{coins}} Paw Coins thay thế!"
     },
     "levelUp": "Cấp {{level}}"
   },
@@ -74,6 +82,7 @@
       "single": "Chơi đơn",
       "multi": "Nhiều người",
       "party": "Tổ đội",
+      "review": "Ôn tập",
       "quiz": "Đố vui",
       "community": "Cộng đồng",
       "shop": "Cửa hàng",

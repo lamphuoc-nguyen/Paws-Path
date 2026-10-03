@@ -7,8 +7,10 @@ import Map, {
 } from 'react-map-gl/maplibre';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { config, Map as MaptilerMap } from '@maptiler/sdk';
-import '@maptiler/sdk/style.css';
+// Type only: the MapTiler SDK and weather layers load on demand (utils/maptilerWeather.ts).
+import type { Map as MaptilerMap } from '@maptiler/sdk';
+import { MAPTILER_KEY } from '../config/maptiler';
+import { maptilerSessionId } from '../utils/maptilerWeather';
 import type { ViewMode } from '../types';
 
 import GeologicalStratification from './GeologicalStratification';
@@ -26,7 +28,7 @@ import { useTitles } from '../hooks/useTitles';
 import { useToast } from './ui/Toast';
 import { useTranslation } from 'react-i18next';
 import { earthService } from '../services/earthService';
-import { recordMapDiscovery, fetchUserProgress } from '../services/progressApi';
+import { recordMapDiscovery, fetchUserProgress, type ProgressResponse } from '../services/progressApi';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { teacherService } from '../services/teacherService';
 import { WifiOff, Loader2, Wifi, AlertTriangle } from 'lucide-react';
@@ -57,6 +59,8 @@ import { useAdvancements } from '../hooks/useAdvancements';
 import type { Advancement } from '../services/booksApi';
 import WondersLayer, { SPARKLE_MIN_ZOOM as WONDER_SPARKLE_MIN_ZOOM } from './MapLayers/WondersLayer';
 import { GLOBE_BACKGROUNDS } from '../config/globeBackgrounds';
+import { landmarkColor } from '../config/landmarkColors';
+import { landmarkModel } from '../config/landmarkModels';
 import WonderCard from './HUD/WonderCard';
 import WonderRadar from './HUD/WonderRadar';
 import WeatherProbeCard from './HUD/WeatherProbeCard';
@@ -64,12 +68,15 @@ import WeatherProbePin from './MapLayers/WeatherProbePin';
 import { useWeatherProbe } from '../hooks/useWeatherProbe';
 import AvatarPicker from './avatar/AvatarPicker';
 import { useMyAvatar } from '../hooks/useMyAvatar';
-import { avatarUri } from '../utils/avatar';
+import { avatarUri, useAvatarStylesVersion } from '../utils/avatar';
 import { useGamePrefs } from '../utils/gamePrefs';
 import ShopPanel from './shop/ShopPanel';
+import MemoryTrip from './review/MemoryTrip';
+import MemoryQuiz from './review/MemoryQuiz';
 import { useShop } from '../hooks/useShop';
 import type { ShopItemCode } from '../services/shopApi';
 import { useWonders, useWonder3D } from '../hooks/useWonders';
+import { useMiddleMouseRotate } from '../hooks/useMiddleMouseRotate';
 import type { Wonder } from '../services/wondersApi';
 import DensityHeatmapLayer from './MapLayers/DensityHeatmapLayer';
 import ProvinceMarkers from './MapLayers/ProvinceMarkers';
@@ -81,10 +88,6 @@ import { usePlayerProgression } from '../hooks/usePlayerProgression';
 import NPCDialogueBox from './HUD/NPCDialogueBox';
 import { useProvinceGeoData } from '../hooks/useProvinceGeoData';
 import { useAuth } from '../context/AuthContext';
-
-// ─── MapTiler API Key ──────────────────────────────────────────────────────────
-// Must be set before any SDK map is instantiated.
-config.apiKey = 'BlEfBgEJM1KTHsL8GhXf';
 
 // ─── MapContainer ──────────────────────────────────────────────────────────────
 
@@ -205,6 +208,17 @@ export default function MapContainer() {
     setShopOpen(true);
     void refreshShop();
   }, [refreshShop]);
+  // Memory Trip and Memory Quiz: the lobby's review games.
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [quizOpen, setQuizOpen] = useState(false);
+  const openReview = useCallback(() => {
+    playSfx('mapOpen');
+    setReviewOpen(true);
+  }, []);
+  const openQuiz = useCallback(() => {
+    playSfx('bookOpen');
+    setQuizOpen(true);
+  }, []);
   const handleBuy = useCallback(async (code: ShopItemCode) => {
     await buyShopItem(code);
     if (code === 'STREAK_SHIELD') setShieldBuys((n) => n + 1); // the lobby's daily panel shows shields
@@ -218,7 +232,13 @@ export default function MapContainer() {
   const myAvatar = useMyAvatar(!!user?.id);
   const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
   const avatarFallbackSeed = user?.fullName || user?.username || 'Guest';
-  const avatarSrc = useMemo(() => avatarUri(myAvatar.code, avatarFallbackSeed), [myAvatar.code, avatarFallbackSeed]);
+  // The avatar's style artwork loads on demand; the version bumps (and this recomputes) when it arrives.
+  const avatarStylesVersion = useAvatarStylesVersion();
+  const avatarSrc = useMemo(
+    () => avatarUri(myAvatar.code, avatarFallbackSeed),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [myAvatar.code, avatarFallbackSeed, avatarStylesVersion]
+  );
   const openAvatarPicker = useCallback(() => setAvatarPickerOpen(true), []);
 
   // Tap-the-map weather card (only while a weather layer is on).
@@ -406,6 +426,8 @@ export default function MapContainer() {
   const wonders = useWonders(!!user?.id && !classId);
   const wonder3D = useWonder3D(mapRef);
   const { exit: exitWonder3D, enter: enterWonder3D } = wonder3D;
+  // Middle-mouse drag rotates/tilts the camera while a landmark or wonder is in 3D.
+  useMiddleMouseRotate(mapRef, landmark3D.active || wonder3D.active);
   const [openWonder, setOpenWonder] = useState<Wonder | null>(null);
   const [wonderJustFoundXp, setWonderJustFoundXp] = useState<number | null>(null);
   const { t: tWonders } = useTranslation('wonders');
@@ -680,10 +702,10 @@ export default function MapContainer() {
     // ── Polyfill MapTiler SDK methods for @maptiler/weather ──
     // react-map-gl uses raw maplibre-gl, but the weather SDK requires these MapTiler-specific methods.
     if (typeof (mlMap as any).getSdkConfig !== 'function') {
-      (mlMap as any).getSdkConfig = () => ({ apiKey: config.apiKey });
+      (mlMap as any).getSdkConfig = () => ({ apiKey: MAPTILER_KEY });
     }
     if (typeof (mlMap as any).getMaptilerSessionId !== 'function') {
-      (mlMap as any).getMaptilerSessionId = () => config.session ?? 'default-session-id';
+      (mlMap as any).getMaptilerSessionId = () => maptilerSessionId();
     }
 
     sdkMapRef.current = mlMap as unknown as MaptilerMap;
@@ -852,9 +874,11 @@ export default function MapContainer() {
     let animationFrameId: number;
     let lastTime = performance.now();
 
+    // Paused while Memory Trip / Memory Quiz cover the screen (no point redrawing a hidden globe).
+    const spinning = viewMode === 'LOBBY' && !reviewOpen && !quizOpen;
     const rotateGlobe = (time: number) => {
       const map = mapRef.current;
-      if (map && viewMode === 'LOBBY') {
+      if (map && spinning) {
         const dt = time - lastTime;
         lastTime = time;
         const degreesPerSecond = 2;
@@ -865,7 +889,7 @@ export default function MapContainer() {
       animationFrameId = requestAnimationFrame(rotateGlobe);
     };
 
-    if (viewMode === 'LOBBY') {
+    if (spinning) {
       lastTime = performance.now();
       animationFrameId = requestAnimationFrame(rotateGlobe);
     }
@@ -875,7 +899,7 @@ export default function MapContainer() {
         cancelAnimationFrame(animationFrameId);
       }
     };
-  }, [viewMode]);
+  }, [viewMode, reviewOpen, quizOpen]);
 
   // ── Play Now from Lobby ──────────────────────────────────────────────────────
   const handlePlayNow = useCallback(() => {
@@ -1092,6 +1116,7 @@ export default function MapContainer() {
                 selected={landmarkState.detail}
                 onSparkleClick={handleLandmarkSparkle}
                 showNames={mapVariant !== 'pixel'}
+                selectedModelShown={landmark3D.hasModel}
               />
             )}
 
@@ -1170,6 +1195,8 @@ export default function MapContainer() {
           level={level} 
           title={titles.equipped}
           onOpenTitles={openTitles}
+          onOpenReview={user?.id ? openReview : undefined}
+          onOpenQuiz={user?.id ? openQuiz : undefined}
           onProgress={(progress) => {
             const newMax = progress.xpRequiredForNextLevel === -1 ? progress.totalXp : progress.xpRequiredForNextLevel;
             setProgress(progress.currentLevel, progress.totalXp, newMax);
@@ -1177,6 +1204,29 @@ export default function MapContainer() {
           }}
         />
       )}
+
+      {/* ── Memory Trip and Memory Quiz (reviews of the player's own finds) ── */}
+      {(reviewOpen || quizOpen) && (() => {
+        const close = () => {
+          setReviewOpen(false);
+          setQuizOpen(false);
+        };
+        const props = {
+          open: true,
+          onClose: close,
+          onExplore: () => {
+            close();
+            handlePlayNow();
+          },
+          onProgress: (progress: ProgressResponse) => {
+            const newMax = progress.xpRequiredForNextLevel === -1 ? progress.totalXp : progress.xpRequiredForNextLevel;
+            setProgress(progress.currentLevel, progress.totalXp, newMax);
+            void refreshAdvancements();
+            void refreshShop();
+          },
+        };
+        return reviewOpen ? <MemoryTrip {...props} /> : <MemoryQuiz {...props} />;
+      })()}
 
 
 
@@ -1330,7 +1380,7 @@ export default function MapContainer() {
       )}
 
       {/* ── HUD: Right-side panel (Graphics + Weather) ── */}
-      <div className="absolute right-3 top-[158px] z-[60] flex flex-col items-end gap-2 sm:right-16 sm:top-4">
+      <div className="absolute right-3 top-[294px] z-[60] flex flex-col items-end gap-2 sm:right-16 sm:top-4">
 
         {viewMode === 'GLOBE' && (
           <SettingsDropdown
@@ -1456,7 +1506,7 @@ export default function MapContainer() {
             const d = landmarkState.detail;
             if (d) {
               playSfx('whoosh', 0.4);
-              landmark3D.enter(d.longitude, d.latitude);
+              landmark3D.enter(d.longitude, d.latitude, landmarkColor(d.wikidataId, d.categoryEn), landmarkModel(d.wikidataId));
             }
           }}
           onExit3D={() => exitLandmark3D(true)}

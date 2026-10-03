@@ -61,6 +61,36 @@
     "FRAME_GALAXY": {
       "name": "Galaxy frame"
     },
+    "FRAME_BUTTERFLY": {
+      "name": "Butterfly frame"
+    },
+    "FRAME_FLOWER": {
+      "name": "Flower frame"
+    },
+    "FRAME_FOX": {
+      "name": "Fox frame"
+    },
+    "FRAME_BUNNY": {
+      "name": "Bunny frame"
+    },
+    "FRAME_SKY": {
+      "name": "Rainbow cloud frame"
+    },
+    "FRAME_UNICORN": {
+      "name": "Unicorn frame"
+    },
+    "FRAME_PRINCESS": {
+      "name": "Princess frame"
+    },
+    "FRAME_WIZARD": {
+      "name": "Wizard frame"
+    },
+    "FRAME_MOON": {
+      "name": "Moon frame"
+    },
+    "FRAME_HORNS": {
+      "name": "Night horns frame"
+    },
     "BG_CANDY": {
       "name": "Candy sky"
     },
@@ -155,6 +185,8 @@
     "DISCOVERY": "Discovery",
     "MASTERY": "Mastery medal",
     "ADVANCEMENT": "Advancement",
+    "REVIEW_TRIP": "Memory Trip",
+    "QUIZ": "Memory Quiz",
     "SHOP": "Shop"
   },
   "use": "Use",

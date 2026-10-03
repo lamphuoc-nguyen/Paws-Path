@@ -61,6 +61,36 @@
     "FRAME_GALAXY": {
       "name": "Khung thiên hà"
     },
+    "FRAME_BUTTERFLY": {
+      "name": "Khung bươm bướm"
+    },
+    "FRAME_FLOWER": {
+      "name": "Khung hoa"
+    },
+    "FRAME_FOX": {
+      "name": "Khung cáo nhỏ"
+    },
+    "FRAME_BUNNY": {
+      "name": "Khung thỏ con"
+    },
+    "FRAME_SKY": {
+      "name": "Khung mây cầu vồng"
+    },
+    "FRAME_UNICORN": {
+      "name": "Khung kỳ lân"
+    },
+    "FRAME_PRINCESS": {
+      "name": "Khung công chúa"
+    },
+    "FRAME_WIZARD": {
+      "name": "Khung phù thủy"
+    },
+    "FRAME_MOON": {
+      "name": "Khung trăng khuyết"
+    },
+    "FRAME_HORNS": {
+      "name": "Khung sừng bóng đêm"
+    },
     "BG_CANDY": {
       "name": "Trời kẹo ngọt"
     },
@@ -155,6 +185,8 @@
     "DISCOVERY": "Khám phá",
     "MASTERY": "Huy chương",
     "ADVANCEMENT": "Thành tựu",
+    "REVIEW_TRIP": "Hành trình ghi nhớ",
+    "QUIZ": "Đố vui ghi nhớ",
     "SHOP": "Cửa hàng"
   },
   "use": "Dùng",
