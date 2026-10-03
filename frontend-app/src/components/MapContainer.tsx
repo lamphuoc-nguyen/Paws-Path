@@ -74,6 +74,7 @@ import { useGamePrefs } from '../utils/gamePrefs';
 import ShopPanel from './shop/ShopPanel';
 import MemoryTrip from './review/MemoryTrip';
 import MemoryQuiz from './review/MemoryQuiz';
+import PlayTimeReminder from './HUD/PlayTimeReminder';
 import { useShop } from '../hooks/useShop';
 import type { ShopItemCode } from '../services/shopApi';
 import { useWonders, useWonder3D } from '../hooks/useWonders';
@@ -1216,6 +1217,19 @@ export default function MapContainer() {
             const newMax = progress.xpRequiredForNextLevel === -1 ? progress.totalXp : progress.xpRequiredForNextLevel;
             setProgress(progress.currentLevel, progress.totalXp, newMax);
             void refreshAdvancements();
+          }}
+        />
+      )}
+
+      {/* ── Healthy play: break reminders and the parent's daily limit (not in class sessions) ── */}
+      {!classId && (
+        <PlayTimeReminder
+          userId={user?.id}
+          active={viewMode === 'GLOBE' || reviewOpen || quizOpen}
+          onBreak={() => {
+            setReviewOpen(false);
+            setQuizOpen(false);
+            setViewMode('LOBBY');
           }}
         />
       )}

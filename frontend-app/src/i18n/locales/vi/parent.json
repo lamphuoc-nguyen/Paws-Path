@@ -72,6 +72,15 @@
       "last": "lần gần nhất {{date}}",
       "never": "chưa chơi ôn tập",
       "nothingYet": "Khi con khám phá quả địa cầu, Hành trình ghi nhớ và Đố vui ghi nhớ sẽ cho thấy con nhớ được gì tại đây."
+    },
+    "playTime": {
+      "label": "Thời gian chơi mỗi ngày",
+      "off": "Không giới hạn",
+      "minutes_one": "{{count}} phút mỗi ngày",
+      "minutes_other": "{{count}} phút mỗi ngày",
+      "saved": "Đã lưu",
+      "error": "Không lưu được. Hãy thử lại.",
+      "help": "{{name}} sẽ nhận lời nhắc nhẹ nhàng khi hết giờ, và lời nhắc nghỉ ngắn sau mỗi 30 phút chơi."
     }
   },
   "reports": {

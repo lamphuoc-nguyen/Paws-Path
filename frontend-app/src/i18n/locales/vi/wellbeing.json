@@ -1,0 +1,17 @@
+{
+  "break": {
+    "title": "Nghỉ ngơi một chút nhé!",
+    "lead": "Em đã khám phá được {{minutes}} phút rồi. Giỏi lắm!",
+    "tipEyes": "Nhìn ra xa để mắt được nghỉ ngơi.",
+    "tipStretch": "Đứng dậy vươn vai như chú mèo.",
+    "tipWater": "Uống một chút nước.",
+    "rest": "Nghỉ một lát",
+    "fiveMore": "Thêm 5 phút"
+  },
+  "limit": {
+    "title": "Hết giờ chơi hôm nay rồi",
+    "lead": "Bố mẹ đã chọn {{minutes}} phút chơi mỗi ngày, và em đã khám phá hết rồi!",
+    "body": "Những gì em khám phá đã được lưu lại. Ngày mai quay lại phiêu lưu cùng Mai nhé!",
+    "ok": "Vâng, hẹn mai gặp lại"
+  }
+}

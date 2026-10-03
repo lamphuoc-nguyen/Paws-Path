@@ -73,6 +73,15 @@
       "last": "last played {{date}}",
       "never": "no review games yet",
       "nothingYet": "Once your child explores the globe, Memory Trip and Memory Quiz will show what they remember here."
+    },
+    "playTime": {
+      "label": "Daily play time",
+      "off": "No limit",
+      "minutes_one": "{{count}} minute a day",
+      "minutes_other": "{{count}} minutes a day",
+      "saved": "Saved",
+      "error": "Couldn't save. Try again.",
+      "help": "{{name}} gets a friendly reminder when the time is up. They also get a short break reminder every 30 minutes."
     }
   },
   "reports": {

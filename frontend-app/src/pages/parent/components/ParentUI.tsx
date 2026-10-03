@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { BarChart3, Brain, Crown } from "lucide-react";
+import { BarChart3, Brain, Clock, Crown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import Button from "../../../components/ui/Button";
 import type { ParentStudent } from "../parentTypes";
 import { reviewProgressApi } from "../../../services/reviewProgressApi";
+import { PLAY_LIMIT_CHOICES, playLimitApi } from "../../../services/playLimitApi";
 import type { ReviewSummary } from "../../../services/reviewProgressApi";
 import { formatDate } from "../parentUtils";
 
@@ -106,6 +107,66 @@ function ChildMemory({ studentId }: { studentId: string }) {
     );
 }
 
+/** Daily play-time limit for the child (the game reminds gently once it is reached). */
+function ChildPlayTime({ studentId, name }: { studentId: string; name: string }) {
+    const { t } = useTranslation("parent");
+    const [minutes, setMinutes] = useState<number | null | undefined>(undefined);
+    const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+
+    useEffect(() => {
+        let cancelled = false;
+        playLimitApi.forChild(studentId)
+            .then((l) => !cancelled && setMinutes(l.dailyMinutes))
+            .catch(() => undefined);
+        return () => {
+            cancelled = true;
+        };
+    }, [studentId]);
+
+    if (minutes === undefined) return null;
+    const id = `play-limit-${studentId}`;
+
+    const change = async (value: string) => {
+        const next = value === "" ? null : Number(value);
+        setStatus("saving");
+        try {
+            const saved = await playLimitApi.set(studentId, next);
+            setMinutes(saved.dailyMinutes);
+            setStatus("saved");
+        } catch {
+            setStatus("error");
+        }
+    };
+
+    return (
+        <div className="mt-4">
+            <label htmlFor={id} className="mb-1 flex items-center gap-2 text-sm font-semibold text-ink">
+                <Clock className="h-4 w-4 text-brand" aria-hidden="true" />
+                {t("children.playTime.label")}
+            </label>
+            <div className="flex flex-wrap items-center gap-3">
+                <select
+                    id={id}
+                    value={minutes ?? ""}
+                    onChange={(e) => void change(e.target.value)}
+                    disabled={status === "saving"}
+                    aria-describedby={`${id}-help`}
+                    className="min-h-[44px] rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                >
+                    <option value="">{t("children.playTime.off")}</option>
+                    {PLAY_LIMIT_CHOICES.map((m) => (
+                        <option key={m} value={m}>{t("children.playTime.minutes", { count: m })}</option>
+                    ))}
+                </select>
+                <span role="status" className="text-xs text-muted">
+                    {status === "saved" ? t("children.playTime.saved") : status === "error" ? t("children.playTime.error") : ""}
+                </span>
+            </div>
+            <p id={`${id}-help`} className="mt-1 text-xs text-muted">{t("children.playTime.help", { name })}</p>
+        </div>
+    );
+}
+
 export function ChildCard({
     student,
     onUpgrade,
@@ -159,6 +220,7 @@ export function ChildCard({
             </div>
 
             <ChildMemory studentId={student.id} />
+            <ChildPlayTime studentId={student.id} name={student.name} />
 
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
                 <Button variant="secondary" onClick={onViewReport} className="flex-1">
