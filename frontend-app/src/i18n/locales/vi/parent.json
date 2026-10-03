@@ -62,6 +62,16 @@
       "linkedToast": "Đã liên kết bé thành công.",
       "createFailed": "Không thể tạo tài khoản. Vui lòng thử lại.",
       "linkFailed": "Không thể liên kết. Hãy kiểm tra tên đăng nhập và mã mời."
+    },
+    "memory": {
+      "title": "Ghi nhớ",
+      "places": "Nhớ {{remembered}} / {{learned}} địa điểm đã khám phá",
+      "things": "Đã thuộc {{mastered}} / {{learned}} điều đã tìm thấy",
+      "week_one": "{{count}} lượt ôn tập tuần này",
+      "week_other": "{{count}} lượt ôn tập tuần này",
+      "last": "lần gần nhất {{date}}",
+      "never": "chưa chơi ôn tập",
+      "nothingYet": "Khi con khám phá quả địa cầu, Hành trình ghi nhớ và Đố vui ghi nhớ sẽ cho thấy con nhớ được gì tại đây."
     }
   },
   "reports": {

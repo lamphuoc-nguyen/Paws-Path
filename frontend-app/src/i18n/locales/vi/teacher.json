@@ -65,7 +65,12 @@
     "actions": "Thao tác",
     "progressOf": "Tiến độ của {{name}}",
     "feedback": "Nhận xét",
-    "feedbackFor": "Gửi nhận xét cho {{name}}"
+    "feedbackFor": "Gửi nhận xét cho {{name}}",
+    "memory": "Ghi nhớ",
+    "memoryNone": "Chưa ôn tập",
+    "memoryPlaces": "{{remembered}}/{{learned}} địa điểm",
+    "memoryFacts": "{{mastered}}/{{learned}} kiến thức",
+    "memoryLabel": "{{name}} nhớ {{remembered}} / {{places}} địa điểm và đã thuộc {{mastered}} / {{things}} kiến thức"
   },
   "dashboard": {
     "title": "Tổng quan",

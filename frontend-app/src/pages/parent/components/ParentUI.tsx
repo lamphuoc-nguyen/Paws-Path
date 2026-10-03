@@ -1,9 +1,12 @@
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { BarChart3, Crown } from "lucide-react";
+import { BarChart3, Brain, Crown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import Button from "../../../components/ui/Button";
 import type { ParentStudent } from "../parentTypes";
+import { reviewProgressApi } from "../../../services/reviewProgressApi";
+import type { ReviewSummary } from "../../../services/reviewProgressApi";
 import { formatDate } from "../parentUtils";
 
 /** Round initial avatar. Decorative: the name is always rendered next to it. */
@@ -48,6 +51,61 @@ export function PlanBadge({ premium }: { premium: boolean }) {
 }
 
 /** Friendly, scannable card for one linked child. */
+/** One labelled bar for the Memory block. */
+function MemoryBar({ label, value, max }: { label: string; value: number; max: number }) {
+    const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
+    return (
+        <div>
+            <p className="mb-1 text-sm text-muted">{label}</p>
+            <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} className="h-2 overflow-hidden rounded-full bg-slate-100">
+                <div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
+            </div>
+        </div>
+    );
+}
+
+/**
+ * What the child remembers from the review games (Memory Trip / Memory Quiz). Loaded per child;
+ * hidden when it can't be loaded (e.g. offline demo data).
+ */
+function ChildMemory({ studentId }: { studentId: string }) {
+    const { t, i18n } = useTranslation("parent");
+    const [memory, setMemory] = useState<ReviewSummary | null>(null);
+
+    useEffect(() => {
+        let cancelled = false;
+        reviewProgressApi.forChild(studentId)
+            .then((m) => !cancelled && setMemory(m))
+            .catch(() => undefined);
+        return () => {
+            cancelled = true;
+        };
+    }, [studentId]);
+
+    if (!memory) return null;
+    const last = memory.lastPlayedAt ? formatDate(memory.lastPlayedAt, i18n.language) : null;
+    return (
+        <section aria-label={t("children.memory.title")} className="mt-5 space-y-3 rounded-2xl bg-emerald-50/60 p-4">
+            <h4 className="flex items-center gap-2 text-sm font-extrabold text-ink">
+                <Brain className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                {t("children.memory.title")}
+            </h4>
+            {memory.placesLearned + memory.thingsLearned === 0 ? (
+                <p className="text-sm text-muted">{t("children.memory.nothingYet")}</p>
+            ) : (
+                <>
+                    <MemoryBar label={t("children.memory.places", { remembered: memory.placesRemembered, learned: memory.placesLearned })} value={memory.placesRemembered} max={memory.placesLearned} />
+                    <MemoryBar label={t("children.memory.things", { mastered: memory.thingsMastered, learned: memory.thingsLearned })} value={memory.thingsMastered} max={memory.thingsLearned} />
+                    <p className="text-xs text-muted">
+                        {t("children.memory.week", { count: memory.sessionsThisWeek })}
+                        {last ? ` · ${t("children.memory.last", { date: last })}` : ` · ${t("children.memory.never")}`}
+                    </p>
+                </>
+            )}
+        </section>
+    );
+}
+
 export function ChildCard({
     student,
     onUpgrade,
@@ -99,6 +157,8 @@ export function ChildCard({
                     <div className="h-full rounded-full bg-brand" style={{ width: `${score}%` }} />
                 </div>
             </div>
+
+            <ChildMemory studentId={student.id} />
 
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
                 <Button variant="secondary" onClick={onViewReport} className="flex-1">

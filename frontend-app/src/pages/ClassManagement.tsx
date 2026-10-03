@@ -6,6 +6,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import FeedbackModal from '../components/teacher/FeedbackModal';
 import { Avatar, SearchBox } from '../components/teacher/parts';
 import StudentRoster, { type RosterStudent } from '../components/teacher/StudentRoster';
+import { reviewProgressApi, type ReviewSummary } from '../services/reviewProgressApi';
 import { apiMessage, normalizeStatus } from '../components/teacher/utils';
 import { useFormatters } from '../components/teacher/useFormatters';
 import { useLoad } from '../components/teacher/useLoad';
@@ -138,11 +139,13 @@ const ClassManagement = () => {
 
   const loadClassData = useCallback(async () => {
     if (!classId) return null;
-    const [students, session] = await Promise.all([
+    const [students, session, review] = await Promise.all([
       teacherService.getStudentsInClass(classId),
       teacherService.getActiveSession(classId),
+      // Review-game progress is extra: the roster still loads if it fails.
+      reviewProgressApi.forClass(classId).catch(() => [] as ReviewSummary[]),
     ]);
-    return { students, session };
+    return { students, session, memory: Object.fromEntries(review.map((r) => [r.studentId, r])) };
   }, [classId]);
   const classQuery = useLoad(loadClassData);
   const students = classQuery.data?.students ?? [];
@@ -344,7 +347,7 @@ const ClassManagement = () => {
                 />
               </div>
             ) : (
-              <StudentRoster students={filtered} onFeedback={setFeedbackFor} />
+              <StudentRoster students={filtered} onFeedback={setFeedbackFor} memory={classQuery.data?.memory} />
             )}
           </Card>
         </>

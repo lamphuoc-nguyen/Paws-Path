@@ -63,6 +63,16 @@
       "linkedToast": "Child linked successfully.",
       "createFailed": "We couldn't create the account. Please try again.",
       "linkFailed": "We couldn't link this child. Check the username and invite code."
+    },
+    "memory": {
+      "title": "Memory",
+      "places": "Remembers {{remembered}} of {{learned}} places they explored",
+      "things": "Has mastered {{mastered}} of {{learned}} facts they found",
+      "week_one": "{{count}} review game this week",
+      "week_other": "{{count}} review games this week",
+      "last": "last played {{date}}",
+      "never": "no review games yet",
+      "nothingYet": "Once your child explores the globe, Memory Trip and Memory Quiz will show what they remember here."
     }
   },
   "reports": {

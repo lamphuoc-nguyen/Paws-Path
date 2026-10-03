@@ -66,7 +66,12 @@
     "actions": "Actions",
     "progressOf": "Progress of {{name}}",
     "feedback": "Feedback",
-    "feedbackFor": "Send feedback to {{name}}"
+    "feedbackFor": "Send feedback to {{name}}",
+    "memory": "Memory",
+    "memoryNone": "Not reviewed yet",
+    "memoryPlaces": "{{remembered}}/{{learned}} places",
+    "memoryFacts": "{{mastered}}/{{learned}} facts",
+    "memoryLabel": "{{name}} remembers {{remembered}} of {{places}} places and has mastered {{mastered}} of {{things}} facts"
   },
   "dashboard": {
     "title": "Dashboard",
