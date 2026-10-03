@@ -14,7 +14,17 @@ export type FrameCode =
     | "FRAME_FLAME"
     | "FRAME_LAVA"
     | "FRAME_GALAXY"
-    | "FRAME_RAINBOW";
+    | "FRAME_RAINBOW"
+    | "FRAME_BUTTERFLY"
+    | "FRAME_FLOWER"
+    | "FRAME_FOX"
+    | "FRAME_BUNNY"
+    | "FRAME_SKY"
+    | "FRAME_UNICORN"
+    | "FRAME_PRINCESS"
+    | "FRAME_WIZARD"
+    | "FRAME_MOON"
+    | "FRAME_HORNS";
 
 export type BackgroundCode = "BG_CANDY" | "BG_AURORA" | "BG_SUNSET" | "BG_GALAXY";
 

@@ -3,8 +3,10 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { FrameCode } from '../../services/shopApi';
 import { useGamePrefs } from '../../utils/gamePrefs';
 
+type RingFrame = { background: string; glow: string; flow?: boolean };
+
 /** Ring colours per avatar frame; `flow` frames animate (when Title effects are on). */
-const FRAME_STYLES: Record<FrameCode, { background: string; glow: string; flow?: boolean }> = {
+const RING_FRAMES: Partial<Record<FrameCode, RingFrame>> = {
     FRAME_GOLD: { background: 'linear-gradient(135deg,#fff7c2,#f5b301 40%,#a16207 70%,#fde68a)', glow: 'rgba(245,179,1,0.75)' },
     FRAME_LEAF: { background: 'linear-gradient(135deg,#d9f99d,#22c55e 45%,#166534 75%,#86efac)', glow: 'rgba(34,197,94,0.7)' },
     FRAME_OCEAN: { background: 'linear-gradient(135deg,#cffafe,#22d3ee 40%,#1d4ed8 75%,#a5f3fc)', glow: 'rgba(34,211,238,0.75)' },
@@ -20,35 +22,92 @@ const FRAME_STYLES: Record<FrameCode, { background: string; glow: string; flow?:
 };
 
 /**
- * Draws a bought avatar frame (a coloured ring with a glow) around an avatar. With no frame,
- * renders the avatar unchanged.
+ * Illustrated frames cut from the Vecteezy "game avatar frames with fantasy borders" sheet
+ * (/public/avatar-frames, made by scripts/avatar-frames/cut-frames.py). Each image is a square
+ * centred on the ring's hole; `hole` is the hole's diameter as a fraction of the image width.
+ */
+const ART_FRAMES: Partial<Record<FrameCode, { src: string; hole: number }>> = {
+    FRAME_BUTTERFLY: { src: '/avatar-frames/butterfly.webp', hole: 0.3846 },
+    FRAME_FLOWER: { src: '/avatar-frames/flower.webp', hole: 0.5283 },
+    FRAME_FOX: { src: '/avatar-frames/fox.webp', hole: 0.52 },
+    FRAME_BUNNY: { src: '/avatar-frames/bunny.webp', hole: 0.4409 },
+    FRAME_SKY: { src: '/avatar-frames/sky.webp', hole: 0.5417 },
+    FRAME_UNICORN: { src: '/avatar-frames/unicorn.webp', hole: 0.4212 },
+    FRAME_PRINCESS: { src: '/avatar-frames/princess.webp', hole: 0.429 },
+    FRAME_WIZARD: { src: '/avatar-frames/wizard.webp', hole: 0.4162 },
+    FRAME_MOON: { src: '/avatar-frames/moon.webp', hole: 0.5695 },
+    FRAME_HORNS: { src: '/avatar-frames/horns.webp', hole: 0.4878 },
+};
+
+/** The avatar reaches slightly under the ring so no gap shows at the hole's edge. */
+const HOLE_OVERLAP = 1.04;
+
+/**
+ * Draws a bought avatar frame around an avatar: a coloured ring with a glow, or an illustrated
+ * frame. Illustrated frames show the avatar as a circle in the ring's hole and spill outside the
+ * `size` box (about 25% each side) without changing the layout, so leave room around it.
+ * With no frame, renders the avatar unchanged.
  */
 export default function AvatarFrame({
     frame,
+    size,
+    inset = 0,
     thickness = 4,
     radius = 10,
     children,
     className = '',
 }: {
     frame: FrameCode | null | undefined;
+    /** Width/height of the avatar element (px); illustrated frames are scaled from it. */
+    size: number;
+    /** Border the avatar element draws itself (px), cropped away inside illustrated frames. */
+    inset?: number;
     thickness?: number;
     radius?: number;
     children: ReactNode;
     className?: string;
 }) {
     const { titleEffects } = useGamePrefs();
-    if (!frame) return <span className={`relative inline-block ${className}`}>{children}</span>;
-    const f = FRAME_STYLES[frame];
-    const ring: CSSProperties = {
+    const art = frame ? ART_FRAMES[frame] : undefined;
+    const ring = frame ? RING_FRAMES[frame] : undefined;
+
+    if (art) {
+        // Frame image size: 1.5x the avatar box, but never so big that the avatar shrinks below 62%.
+        const image = Math.max(size * 1.5, (0.62 * size) / (art.hole * HOLE_OVERLAP));
+        const avatar = image * art.hole * HOLE_OVERLAP;
+        return (
+            <span className={`relative inline-block ${className}`} style={{ width: size, height: size }}>
+                <span className="absolute left-1/2 top-1/2 overflow-hidden rounded-full" style={{ width: avatar, height: avatar, transform: 'translate(-50%,-50%)' }}>
+                    <span
+                        className="absolute left-1/2 top-1/2 block"
+                        style={{ width: size, height: size, transform: `translate(-50%,-50%) scale(${avatar / (size - 2 * inset)})` }}
+                    >
+                        {children}
+                    </span>
+                </span>
+                <img
+                    src={art.src}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    className="pointer-events-none absolute left-1/2 top-1/2 max-w-none select-none"
+                    style={{ width: image, height: image, transform: 'translate(-50%,-50%)' }}
+                />
+            </span>
+        );
+    }
+
+    if (!ring) return <span className={`relative inline-block ${className}`}>{children}</span>;
+    const ringStyle: CSSProperties = {
         inset: -thickness,
         borderRadius: radius,
-        backgroundImage: f.background,
-        backgroundSize: f.flow ? '300% 100%' : undefined,
-        boxShadow: `0 0 0 1.5px #2b2f45, 0 0 12px ${f.glow}`,
+        backgroundImage: ring.background,
+        backgroundSize: ring.flow ? '300% 100%' : undefined,
+        boxShadow: `0 0 0 1.5px #2b2f45, 0 0 12px ${ring.glow}`,
     };
     return (
         <span className={`relative inline-block ${className}`}>
-            <span aria-hidden="true" className={`absolute ${f.flow && titleEffects ? 'animate-title-flow' : ''}`} style={ring} />
+            <span aria-hidden="true" className={`absolute ${ring.flow && titleEffects ? 'animate-title-flow' : ''}`} style={ringStyle} />
             <span className="relative block">{children}</span>
         </span>
     );

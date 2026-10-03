@@ -230,7 +230,7 @@ export default function ShopPanel({ open, onClose, state, avatarSrc, onBuy, onEq
                         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                             {items('FRAME').map((item) =>
                                 card(item.code, <>
-                                    <AvatarFrame frame={item.code as FrameCode} thickness={5}>
+                                    <AvatarFrame frame={item.code as FrameCode} size={64} inset={9} thickness={5} className="my-3">
                                         <SkinFrame skin="portrait" className="h-16 w-16 overflow-hidden bg-[#2b2f45]">
                                             <img src={avatarSrc} alt="" aria-hidden="true" className="h-full w-full" />
                                         </SkinFrame>
