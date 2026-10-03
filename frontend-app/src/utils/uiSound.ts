@@ -24,6 +24,12 @@ export const SFX = {
     toggleOff: "/sfx/toggleOff.wav",
     error: "/sfx/error.wav",
     pop: "/sfx/pop.wav",
+    /** Mai's typewriter blip. */
+    talk: "/sfx/talk.wav",
+    select: "/sfx/select.wav",
+    popupOpen: "/sfx/popupOpen.wav",
+    popupClose: "/sfx/popupClose.wav",
+    swipe: "/sfx/swipe.wav",
 } as const;
 
 export type SfxName = keyof typeof SFX;

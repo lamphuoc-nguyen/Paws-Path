@@ -3,11 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Minus, SendHorizontal } from 'lucide-react';
 import GameIcon from './skin/GameIcon';
 import apiClient from '../../services/apiClient';
-import GameButton from './skin/GameButton';
-import GameIconButton from './skin/GameIconButton';
-import GamePanel, { GameWell } from './skin/GamePanel';
-import { skinStyle } from './skin/SkinFrame';
-import { buttonPiece, UI_SPRITES } from './skin/uiSkin';
+import { UI_SPRITES } from './skin/uiSkin';
+import { playSfx } from '../../utils/uiSound';
 
 type Emotion = 'idle' | 'happy' | 'surprised' | 'thinking';
 
@@ -131,6 +128,13 @@ export default function NPCDialogueBox({ selectedMapItem, onQuizAnswered }: NPCD
 
   // Animation State
   const [talkFrame, setTalkFrame] = useState(1);
+  // "Continue" finishes the current line at once; the typewriter blips only while Mai is visible.
+  const skipTypingRef = useRef(false);
+  const expandedRef = useRef(isExpanded);
+  useEffect(() => {
+    expandedRef.current = isExpanded;
+  }, [isExpanded]);
+  const [showHistory, setShowHistory] = useState(false);
 
   const latestMessage = messages[messages.length - 1];
   const latestContent = latestMessage?.content;
@@ -168,10 +172,14 @@ export default function NPCDialogueBox({ selectedMapItem, onQuizAnswered }: NPCD
     const parsed = parseMessage(latestContent);
     const cleanText = parsed.text || '';
     let i = 0;
+    skipTypingRef.current = false;
 
     const interval = setInterval(() => {
+      if (skipTypingRef.current) i = cleanText.length;
       if (i < cleanText.length) {
         i++;
+        // A soft blip every few letters, like a game character talking.
+        if (i % 3 === 1 && expandedRef.current && cleanText[i - 1] !== ' ') playSfx('talk', 0.12);
         setTyped({ key: typingKey, chars: i, done: false });
       } else {
         clearInterval(interval);
@@ -306,14 +314,28 @@ export default function NPCDialogueBox({ selectedMapItem, onQuizAnswered }: NPCD
       ? ''
       : [badgeText, finalDisplayedText].filter(Boolean).join(' ');
 
+  const expand = () => {
+    playSfx('popupOpen', 0.4);
+    setIsExpanded(true);
+  };
+  const minimise = () => {
+    playSfx('popupClose', 0.4);
+    setIsExpanded(false);
+  };
+
+  // Earlier lines for the history view (the hidden "(System: ...)" prompts are left out).
+  const history = messages
+    .filter((m) => m.role !== 'system' && !(m.role === 'user' && m.content.startsWith('(System:')))
+    .map((m) => ({ mine: m.role === 'user', text: m.role === 'assistant' ? parseMessage(m.content).text : m.content }));
+
   if (!isExpanded) {
     return (
       <button
         type="button"
-        onClick={() => setIsExpanded(true)}
+        onClick={expand}
         aria-label={t('openChat')}
         title={t('openChat')}
-        className="fixed bottom-4 right-4 z-50 min-h-[44px] min-w-[44px] rounded-2xl transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300/70 sm:bottom-8 sm:right-8"
+        className="fixed bottom-4 right-4 z-50 min-h-[44px] min-w-[44px] rounded-2xl transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ba464c]/60 sm:bottom-8 sm:right-8"
       >
         <img
           src="/images/AI/CHIBI_7.png"
@@ -328,39 +350,51 @@ export default function NPCDialogueBox({ selectedMapItem, onQuizAnswered }: NPCD
   const canSend = !isInputDisabled && inputText.trim() !== '';
 
   return (
-    <div className="pointer-events-none fixed inset-x-2 bottom-2 z-50 flex select-none items-end justify-end gap-4 font-sans sm:inset-x-auto sm:bottom-8 sm:right-8 sm:w-[calc(100vw-4rem)] sm:max-w-4xl">
+    <div className="pointer-events-none fixed inset-x-2 bottom-2 z-50 flex select-none items-end justify-end gap-2 font-sans sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[calc(100vw-3rem)] sm:max-w-4xl">
 
-      {/* Main Dialogue Box */}
-      <div className="pointer-events-auto relative z-20 min-w-0 flex-1 drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)] sm:max-w-2xl">
-        <GamePanel
-          aria-label={t('speakerName')}
-          title={t('speakerName')}
-          headerColor="blue"
-          headerExtra={
-            <GameIconButton label={t('minimise')} color="grey" onClick={() => setIsExpanded(false)}>
-              <Minus strokeWidth={3.5} />
-            </GameIconButton>
-          }
-          bodyClassName="flex flex-col gap-3 px-1.5 pb-1.5 sm:px-2 sm:pb-2"
+      {/* Main Dialogue Box (visual-novel style: name tag on a rounded box) */}
+      <section
+        aria-label={t('speakerName')}
+        className="pointer-events-auto relative z-20 min-w-0 flex-1 pt-4 drop-shadow-[0_8px_20px_rgba(0,0,0,0.35)] sm:max-w-2xl"
+      >
+        <span className="dlg-pill absolute left-7 top-0 z-10 flex min-h-[34px] items-center px-6 text-base font-black tracking-wide text-white">
+          {t('speakerName')}
+        </span>
+        <button
+          type="button"
+          onClick={minimise}
+          aria-label={t('minimise')}
+          title={t('minimise')}
+          className="absolute right-6 top-0 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#ba464c] shadow ring-2 ring-[#ba464c]/30 transition hover:ring-[#ba464c] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ba464c]/60"
         >
+          <Minus className="h-5 w-5" strokeWidth={3.5} aria-hidden="true" />
+        </button>
+
+        <div className="dlg-box flex flex-col gap-3 px-1 pb-0.5 pt-3 sm:px-2">
           {/* Message log */}
-          <GameWell className="px-3 py-2 sm:px-4 sm:py-3">
+          <div className="flex items-start gap-2">
             <div
               role="log"
               aria-live="polite"
               aria-atomic="true"
               aria-label={t('logLabel')}
               tabIndex={0}
-              className="max-h-[32vh] min-h-[72px] overflow-y-auto rounded-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300/70 sm:max-h-[40vh]"
+              className="max-h-[32vh] min-h-[72px] min-w-0 flex-1 overflow-y-auto rounded-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ba464c]/40 sm:max-h-[40vh]"
             >
+              {showHistory && history.length > 1 && (
+                <ol aria-label={t('historyLabel')} className="mb-2 flex flex-col gap-1.5 border-b border-[#ba464c]/20 pb-2">
+                  {history.slice(0, -1).map((m, i) => (
+                    <li key={i} className={`text-sm leading-snug ${m.mine ? 'text-right text-[#646a80]' : ''}`} style={m.mine ? undefined : { color: TEXT }}>
+                      <span className="font-black">{m.mine ? t('you') : t('speakerName')}: </span>
+                      {m.text}
+                    </li>
+                  ))}
+                </ol>
+              )}
               {showBadge && (
                 <span
                   aria-hidden="true"
-                  className="mb-2 inline-flex items-center gap-1 px-2 py-0.5 text-sm font-extrabold"
-                  style={{
-                    ...skinStyle(buttonPiece(showBadge === 'correct' ? 'green' : 'red', 'rectangle', 'border', 0.35)),
-                    color: TEXT,
-                  }}
+                  className={`dlg-pill ${showBadge === 'correct' ? 'dlg-pill-green' : ''} mb-2 inline-flex min-h-[30px] items-center gap-1 px-3 text-sm font-extrabold text-white`}
                 >
                   <GameIcon name={showBadge === 'correct' ? 'heart' : 'heartBroken'} size={20} />
                   {badgeText}
@@ -368,32 +402,59 @@ export default function NPCDialogueBox({ selectedMapItem, onQuizAnswered }: NPCD
               )}
               <p aria-hidden="true" className="text-base font-medium leading-relaxed sm:text-lg" style={{ color: TEXT }}>
                 {finalDisplayedText}
-                {isTyping && <span className="ml-1 inline-block h-5 w-2 animate-pulse bg-[#6b7088] align-middle" />}
+                {isTyping && <span className="ml-1 inline-block h-5 w-2 animate-pulse bg-[#ba464c]/70 align-middle" />}
               </p>
               <span className="sr-only">{announcedText}</span>
             </div>
-          </GameWell>
+
+            {/* Round controls: finish the line, show earlier messages */}
+            <div className="flex shrink-0 flex-col gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  skipTypingRef.current = true;
+                }}
+                disabled={!isTyping || isLoading}
+                aria-label={t('skip')}
+                title={t('skip')}
+                className="dlg-round dlg-round-continue h-10 w-10 rounded-full transition disabled:opacity-40"
+              />
+              <button
+                type="button"
+                onClick={() => setShowHistory((v) => !v)}
+                disabled={history.length < 2}
+                aria-pressed={showHistory}
+                aria-label={t('history')}
+                title={t('history')}
+                className="dlg-round dlg-round-history h-10 w-10 rounded-full transition disabled:opacity-40"
+              />
+            </div>
+          </div>
 
           {/* Options Area (Multiple Choice) */}
           {options && (
             <div role="group" aria-label={t('answersLabel')} className="flex flex-col gap-2">
               {options.map((opt, idx) => (
-                <GameButton
+                <button
                   key={idx}
-                  color="yellow"
-                  onClick={() => handleSend(opt)}
+                  type="button"
+                  onClick={() => {
+                    playSfx('select', 0.4);
+                    void handleSend(opt);
+                  }}
                   disabled={isLoading}
-                  className="w-full !justify-start py-2 text-left !text-base !normal-case !leading-snug"
+                  className="dlg-choice min-h-[44px] w-full px-4 py-1 text-left text-base font-bold leading-snug transition focus-visible:outline-none"
+                  style={{ color: TEXT }}
                 >
                   {opt}
-                </GameButton>
+                </button>
               ))}
             </div>
           )}
 
           {/* User Input Area */}
           <div className="flex items-stretch gap-2">
-            <GameWell className="flex min-w-0 flex-1 items-center focus-within:ring-4 focus-within:ring-sky-300/70">
+            <div className="flex min-w-0 flex-1 items-center rounded-full bg-white ring-2 ring-[#ba464c]/30 focus-within:ring-[#ba464c]">
               <label htmlFor={inputId} className="sr-only">{t('inputLabel')}</label>
               <input
                 id={inputId}
@@ -403,34 +464,37 @@ export default function NPCDialogueBox({ selectedMapItem, onQuizAnswered }: NPCD
                 onKeyDown={(e) => e.key === 'Enter' && !isInputDisabled && handleSend()}
                 placeholder={inputPlaceholder}
                 disabled={isInputDisabled}
-                className="min-h-[40px] w-full min-w-0 select-text bg-transparent px-2 text-base font-medium outline-none placeholder:text-[#646a80] disabled:cursor-not-allowed disabled:opacity-60"
+                className="min-h-[42px] w-full min-w-0 select-text rounded-full bg-transparent px-4 text-base font-medium outline-none placeholder:text-[#646a80] disabled:cursor-not-allowed disabled:opacity-60"
                 style={{ color: TEXT }}
               />
-            </GameWell>
-            <GameButton
-              color="green"
+            </div>
+            <button
+              type="button"
               onClick={() => handleSend()}
               disabled={!canSend}
               aria-label={t('send')}
-              icon={<SendHorizontal className="h-5 w-5" strokeWidth={2.75} aria-hidden="true" />}
-              className="min-w-[48px] shrink-0"
+              className="dlg-pill flex min-h-[42px] min-w-[48px] shrink-0 items-center justify-center gap-1.5 px-3 font-black text-white transition enabled:hover:brightness-110 disabled:cursor-not-allowed"
             >
+              <SendHorizontal className="h-5 w-5" strokeWidth={2.75} aria-hidden="true" />
               <span className="hidden sm:inline">{t('send')}</span>
-            </GameButton>
+            </button>
             {/* FIX 5: Quiz button disable condition */}
-            <GameButton
-              color="yellow"
-              onClick={handleStartQuiz}
+            <button
+              type="button"
+              onClick={() => {
+                playSfx('select', 0.4);
+                handleStartQuiz();
+              }}
               disabled={isTyping || isLoading || mode === 'quiz'}
               title={t('startQuiz')}
-              icon={<img src={UI_SPRITES.star} alt="" aria-hidden="true" className="h-5 w-5" draggable="false" />}
-              className="shrink-0"
+              className="dlg-pill dlg-pill-yellow flex min-h-[42px] shrink-0 items-center gap-1.5 px-3 font-black text-[#4a2c00] transition enabled:hover:brightness-105 disabled:cursor-not-allowed"
             >
+              <img src={UI_SPRITES.star} alt="" aria-hidden="true" className="h-5 w-5" draggable="false" />
               {t('quiz')}
-            </GameButton>
+            </button>
           </div>
-        </GamePanel>
-      </div>
+        </div>
+      </section>
 
       {/* Character Portrait: floats above the panel on phones, sits beside it on larger screens */}
       <div className="pointer-events-none absolute bottom-full right-2 z-10 w-20 shrink-0 sm:relative sm:bottom-auto sm:right-auto sm:mb-[-1rem] sm:w-44 md:w-64">

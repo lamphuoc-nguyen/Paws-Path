@@ -130,6 +130,58 @@
   cursor: url("/icon-assets/Cursors/Cursors_Crosshairs/Cursors_32px/Cursor2Clicked_32px.png") 4 2, auto;
 }
 
+/* Mai's dialogue (Dialogue UI pack, /public/dialogue-ui): 9-sliced box, name tag, answer pills and
+   round buttons. The source pieces are big (box corners 64px, pills 100px tall): drawn at ~half size. */
+.dlg-box,
+.dlg-pill,
+.dlg-choice {
+  border: 0 solid transparent;
+}
+.dlg-box {
+  border-image: url("/dialogue-ui/textbox_light_red.png") 64 fill / 30px stretch;
+  /* The pack's fill is 90% opaque: back the inside so map labels don't show through the text. */
+  background: rgba(255, 255, 255, 0.85) padding-box;
+  border-width: 18px;
+}
+.dlg-pill {
+  border-image: url("/dialogue-ui/namebox_red.png") 32 fill / 16px stretch;
+}
+.dlg-pill-green { border-image-source: url("/dialogue-ui/namebox_green.png"); }
+.dlg-pill-yellow { border-image-source: url("/dialogue-ui/namebox_yellow.png"); }
+/* Disabled pills: solid light grey with dark text (fading the coloured pill made labels unreadable). */
+.dlg-pill:disabled {
+  border-image: none;
+  border-radius: 9999px;
+  background: #ececf1;
+  box-shadow: inset 0 0 0 2px #d3d4dd;
+  color: #5b6070;
+}
+.dlg-pill:disabled img {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.dlg-choice {
+  border-image: url("/dialogue-ui/choice_light_idle.png") 50 fill / 22px stretch;
+  box-shadow: inset 0 0 0 2px rgba(186, 70, 76, 0.4);
+  border-radius: 9999px;
+}
+.dlg-choice:hover:not(:disabled),
+.dlg-choice:focus-visible {
+  border-image-source: url("/dialogue-ui/choice_light_hover.png");
+}
+.dlg-choice:disabled {
+  border-image-source: url("/dialogue-ui/choice_light_disabled.png");
+  color: #fff;
+}
+.dlg-round {
+  background: center / contain no-repeat;
+}
+.dlg-round-continue { background-image: url("/dialogue-ui/btn_light_continue_idle.png"); }
+.dlg-round-continue:hover { background-image: url("/dialogue-ui/btn_light_continue_hover.png"); }
+.dlg-round-history { background-image: url("/dialogue-ui/btn_light_history_idle.png"); }
+.dlg-round-history:hover,
+.dlg-round-history[aria-pressed="true"] { background-image: url("/dialogue-ui/btn_light_history_hover.png"); }
+
 /* Pixel globe: the map renders at low resolution (MapContainer sets pixelRatio); upscale it
    with nearest-neighbour so map pixels become crisp blocks. HUD/markers stay sharp. */
 .pixel-globe .maplibregl-canvas {

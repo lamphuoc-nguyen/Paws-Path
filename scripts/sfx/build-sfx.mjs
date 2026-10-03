@@ -34,6 +34,12 @@ const PICKS = {
     toggleOff: "UI/toggle_off.wav",
     error: "UI/cancel.wav",
     pop: "UI/pop_1.wav",
+    // JDSherbert "Ultimate UI SFX Pack" (Mono, wav SD)
+    talk: "JDSherbert UI SFX/Mono/wav (SD)/JDSherbert - Ultimate UI SFX Pack - Cursor - 4.wav",
+    select: "JDSherbert UI SFX/Mono/wav (SD)/JDSherbert - Ultimate UI SFX Pack - Select - 2.wav",
+    popupOpen: "JDSherbert UI SFX/Mono/wav (SD)/JDSherbert - Ultimate UI SFX Pack - Popup Open - 1.wav",
+    popupClose: "JDSherbert UI SFX/Mono/wav (SD)/JDSherbert - Ultimate UI SFX Pack - Popup Close - 1.wav",
+    swipe: "JDSherbert UI SFX/Mono/wav (SD)/JDSherbert - Ultimate UI SFX Pack - Swipe - 2.wav",
 };
 
 function readWav(file) {

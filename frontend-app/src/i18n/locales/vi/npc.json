@@ -15,5 +15,9 @@
   "correct": "Đúng rồi!",
   "incorrect": "Chưa đúng!",
   "greeting": "Xin chào! Mình là Mai! Bấm vào bất cứ thứ gì trên bản đồ để cùng nhau khám phá nhé!",
-  "connectionError": "Ôi không, bản đồ của Mai bị gió thổi bay mất rồi! (Lỗi kết nối)"
+  "connectionError": "Ôi không, bản đồ của Mai bị gió thổi bay mất rồi! (Lỗi kết nối)",
+  "skip": "Hiện hết tin nhắn",
+  "history": "Xem các tin nhắn trước",
+  "historyLabel": "Cuộc trò chuyện với Mai",
+  "you": "Em"
 }
