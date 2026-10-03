@@ -113,6 +113,36 @@ class ReviewTripServiceTest {
     }
 
     @Test
+    void normalDecksHaveNoPinsToChooseFrom() {
+        assertThat(service.deck(userId, 5).cards()).allMatch(c -> c.choices().isEmpty());
+    }
+
+    @Test
+    void easyModeOffersTheAnswerAndTwoFarDecoys() {
+        Landmark tokyo = new Landmark();
+        ReflectionTestUtils.setField(tokyo, "latitude", 35.68);
+        ReflectionTestUtils.setField(tokyo, "longitude", 139.69);
+        Landmark cairo = new Landmark();
+        ReflectionTestUtils.setField(cairo, "latitude", 30.04);
+        ReflectionTestUtils.setField(cairo, "longitude", 31.24);
+        Landmark london = new Landmark();
+        ReflectionTestUtils.setField(london, "latitude", 51.5);
+        ReflectionTestUtils.setField(london, "longitude", -0.12);
+        when(landmarkRepository.findAll()).thenReturn(List.of(tokyo, cairo, london));
+        when(wonderRepository.findAll()).thenReturn(List.of());
+        when(reviewRepository.provinceCentres()).thenReturn(List.of(new double[]{21.0, 105.8}, new double[]{10.8, 106.7}, new double[]{16.0, 108.2}));
+
+        ReviewTripDtos.Deck deck = service.deck(userId, 5, true);
+
+        ReviewTripDtos.Card eiffel = deck.cards().stream().filter(c -> c.ref().equals(eiffelId.toString())).findFirst().orElseThrow();
+        assertThat(eiffel.choices()).hasSize(3).contains(new ReviewTripDtos.Choice(48.8584, 2.2945));
+        // London (~340 km) is too close to be a fair decoy for Paris; Tokyo and Cairo are used.
+        assertThat(eiffel.choices()).doesNotContain(new ReviewTripDtos.Choice(51.5, -0.12));
+        ReviewTripDtos.Card province = deck.cards().stream().filter(c -> c.kind().equals("PROVINCE")).findFirst().orElseThrow();
+        assertThat(province.choices()).hasSize(3).contains(new ReviewTripDtos.Choice(21.1, 107.3));
+    }
+
+    @Test
     void deckIsEmptyUntilEnoughPlacesAreFound() {
         when(reviewRepository.exploredProvinces(userId)).thenReturn(List.of());
         when(wonderRepository.findFinds(userId)).thenReturn(List.of());

@@ -51,7 +51,10 @@
     "hintLabel": "Gợi ý:",
     "hintLookHere": "Nó ở đâu đó quanh đây!",
     "hintCost": "Khi dùng gợi ý, em nhận được tối đa 2 sao.",
-    "guess": "Đoán!"
+    "guess": "Đoán!",
+    "pickPin": "Ghim nào là đúng chỗ?",
+    "pinChosen": "Em đã chọn ghim {{n}}.",
+    "pinN": "Ghim {{n}}"
   },
   "reveal": {
     "msg3": "Tuyệt vời! Em nhớ rất giỏi!",
@@ -75,5 +78,11 @@
   "errors": {
     "guess": "Không kiểm tra được lượt đoán. Em thử lại nhé!",
     "finish": "Không lưu được chuyến đi. Em thử lại nhé!"
+  },
+  "easy": {
+    "toggle": "Chế độ dễ",
+    "on": "Bật",
+    "off": "Tắt",
+    "help": "Chế độ dễ hiện 3 ghim: em chọn ghim đúng thay vì chạm lên bản đồ."
   }
 }

@@ -88,6 +88,15 @@ public class ReviewTripService {
 
     @Transactional(readOnly = true)
     public ReviewTripDtos.Deck deck(UUID userId, int rounds) {
+        return deck(userId, rounds, false);
+    }
+
+    /**
+     * {@code easy}: each card also gets three pins to choose from (for small fingers and keyboards).
+     * Picking one sends its coordinates as the guess, so scoring is unchanged.
+     */
+    @Transactional(readOnly = true)
+    public ReviewTripDtos.Deck deck(UUID userId, int rounds, boolean easy) {
         List<Place> pool = places(userId);
         Map<String, CardStats> stats = reviewRepository.cards(userId);
         ReviewTripDtos.Overview overview = overview(userId, pool, stats);
@@ -95,10 +104,51 @@ public class ReviewTripService {
 
         RandomGenerator rnd = ThreadLocalRandom.current();
         int size = Math.max(MIN_PLACES, Math.min(MAX_ROUNDS, rounds));
-        List<ReviewTripDtos.Card> cards = pick(pool, stats, size, Instant.now(), rnd).stream()
-                .map(p -> card(p, stats.get(p.key()), rnd))
+        List<Place> picked = pick(pool, stats, size, Instant.now(), rnd);
+        List<double[]> world = easy ? worldPoints() : List.of();
+        List<double[]> provinces = easy && picked.stream().anyMatch(p -> p.kind() == Kind.PROVINCE)
+                ? reviewRepository.provinceCentres() : List.of();
+        List<ReviewTripDtos.Card> cards = picked.stream()
+                .map(p -> card(p, stats.get(p.key()), rnd,
+                        easy ? choices(p, p.kind() == Kind.PROVINCE ? provinces : world, rnd) : List.of()))
                 .toList();
         return new ReviewTripDtos.Deck(cards, overview);
+    }
+
+    /** Every landmark and wonder location, as decoy pins for world places. */
+    private List<double[]> worldPoints() {
+        List<double[]> points = new ArrayList<>();
+        landmarkRepository.findAll().forEach(l -> points.add(new double[]{l.getLatitude(), l.getLongitude()}));
+        wonderRepository.findAll().forEach(w -> points.add(new double[]{w.getLatitude(), w.getLongitude()}));
+        return points;
+    }
+
+    /** Decoy distance (km) from the answer: far enough to score nothing, near enough to need thought. */
+    static final double WORLD_DECOY_MIN = 2_500, WORLD_DECOY_MAX = 7_000;
+    static final double PROVINCE_DECOY_MIN = 200, PROVINCE_DECOY_MAX = 750;
+
+    /** The place plus two decoys from {@code candidates}, shuffled. */
+    static List<ReviewTripDtos.Choice> choices(Place p, List<double[]> candidates, RandomGenerator rnd) {
+        boolean province = p.kind() == Kind.PROVINCE;
+        double min = province ? PROVINCE_DECOY_MIN : WORLD_DECOY_MIN;
+        double max = province ? PROVINCE_DECOY_MAX : WORLD_DECOY_MAX;
+        List<double[]> shuffled = new ArrayList<>(candidates);
+        java.util.Collections.shuffle(shuffled, new java.util.Random(rnd.nextLong()));
+        List<double[]> decoys = new ArrayList<>();
+        // Prefer the sweet spot; if there aren't enough there, anything far enough to score nothing.
+        for (double upper : new double[]{max, Double.MAX_VALUE}) {
+            for (double[] c : shuffled) {
+                if (decoys.size() == 2) break;
+                double km = distanceKm(p.lat(), p.lng(), c[0], c[1]);
+                boolean farFromOthers = decoys.stream().allMatch(d -> distanceKm(d[0], d[1], c[0], c[1]) >= min);
+                if (km >= min && km <= upper && farFromOthers && !decoys.contains(c)) decoys.add(c);
+            }
+        }
+        List<ReviewTripDtos.Choice> out = new ArrayList<>();
+        out.add(new ReviewTripDtos.Choice(p.lat(), p.lng()));
+        decoys.forEach(d -> out.add(new ReviewTripDtos.Choice(d[0], d[1])));
+        java.util.Collections.shuffle(out, new java.util.Random(rnd.nextLong()));
+        return out;
     }
 
     /** Scores one guess and reveals the answer. Nothing is saved until the trip is finished. */
@@ -239,13 +289,13 @@ public class ReviewTripService {
                 .toList();
     }
 
-    private static ReviewTripDtos.Card card(Place p, CardStats stats, RandomGenerator rnd) {
+    private static ReviewTripDtos.Card card(Place p, CardStats stats, RandomGenerator rnd, List<ReviewTripDtos.Choice> choices) {
         boolean province = p.kind() == Kind.PROVINCE;
         // The hint zooms near the place, never centred on it.
         double[] hint = offset(p.lat(), p.lng(), rnd.nextDouble() * (province ? 35 : 350), rnd.nextDouble() * 2 * Math.PI);
         return new ReviewTripDtos.Card(p.kind().name(), p.ref(), p.kind().scope, p.nameEn(), p.nameVi(), p.clueEn(),
                 p.clueVi(), p.imageUrl(), p.imagePageUrl(), p.imageLicense(), p.imageArtist(), p.finds(),
-                hint[0], hint[1], province ? 7 : 4, stats == null ? null : stats.lastStars());
+                hint[0], hint[1], province ? 7 : 4, stats == null ? null : stats.lastStars(), choices);
     }
 
     // ── Scoring ────────────────────────────────────────────────────────────────

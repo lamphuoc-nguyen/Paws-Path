@@ -51,7 +51,10 @@
     "hintLabel": "Hint:",
     "hintLookHere": "It's somewhere around here!",
     "hintCost": "With a hint, you can get up to 2 stars.",
-    "guess": "Guess!"
+    "guess": "Guess!",
+    "pickPin": "Which pin is the right place?",
+    "pinChosen": "You picked pin {{n}}.",
+    "pinN": "Pin {{n}}"
   },
   "reveal": {
     "msg3": "Amazing! You remembered!",
@@ -75,5 +78,11 @@
   "errors": {
     "guess": "We couldn't check that guess. Please try again!",
     "finish": "We couldn't save your trip. Please try again!"
+  },
+  "easy": {
+    "toggle": "Easy mode",
+    "on": "On",
+    "off": "Off",
+    "help": "Easy mode shows 3 pins: pick the right one instead of tapping the map."
   }
 }

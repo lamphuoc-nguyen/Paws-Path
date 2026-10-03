@@ -27,6 +27,8 @@ export interface ReviewCard {
     hintZoom: number;
     /** Stars last time; null when never reviewed. */
     lastStars: number | null;
+    /** Easy mode only: three pins (the place and two far decoys) in random order; empty otherwise. */
+    choices: { latitude: number; longitude: number }[];
 }
 
 export interface ReviewOverview {
@@ -88,8 +90,9 @@ interface ApiWrapper<T> {
 }
 
 export const reviewTripApi = {
-    async deck(rounds = 5): Promise<ReviewDeck> {
-        const res = await apiClient.get<ApiWrapper<ReviewDeck>>("/review-trip/deck", { params: { rounds } });
+    /** `easy`: each card comes with three pins to choose from instead of a free tap on the map. */
+    async deck(rounds = 5, easy = false): Promise<ReviewDeck> {
+        const res = await apiClient.get<ApiWrapper<ReviewDeck>>("/review-trip/deck", { params: { rounds, easy } });
         return res.data.data;
     },
 

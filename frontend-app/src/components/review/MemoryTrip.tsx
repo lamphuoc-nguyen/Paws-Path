@@ -38,6 +38,16 @@ type Props = {
 type Phase = 'loading' | 'error' | 'locked' | 'intro' | 'guess' | 'reveal' | 'saving' | 'summary';
 
 const ROUNDS = 5;
+/** Easy mode (pick one of three pins) is remembered on this device. */
+const EASY_KEY = 'pawpaths_trip_easy';
+
+function readEasy(): boolean {
+  try {
+    return localStorage.getItem(EASY_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 const SCOPE_BOUNDS: Record<ReviewScope, LngLatBoundsLike> = {
   WORLD: [[-170, -55], [180, 75]],
   VIETNAM: [[102.1, 8.3], [109.6, 23.4]],
@@ -137,6 +147,7 @@ export default function MemoryTrip({ open, onClose, onExplore, onProgress }: Pro
   const [guesses, setGuesses] = useState<ReviewGuess[]>([]);
   const [result, setResult] = useState<ReviewFinishResult | null>(null);
   const [provinces, setProvinces] = useState<FeatureCollection | null>(null);
+  const [easy, setEasy] = useState(readEasy);
 
   const card: ReviewCard | undefined = deck?.cards[round];
   const total = deck?.cards.length ?? 0;
@@ -150,13 +161,24 @@ export default function MemoryTrip({ open, onClose, onExplore, onProgress }: Pro
     setResult(null);
     setHintUsed(false);
     try {
-      const d = await reviewTripApi.deck(ROUNDS);
+      const d = await reviewTripApi.deck(ROUNDS, easy);
       setDeck(d);
       setPhase(d.cards.length === 0 ? 'locked' : 'intro');
     } catch {
       setPhase('error');
     }
-  }, []);
+  }, [easy]);
+
+  const toggleEasy = () => {
+    const next = !easy;
+    setEasy(next); // loadDeck changes with it, so the deck reloads with (or without) pins
+    try {
+      localStorage.setItem(EASY_KEY, next ? '1' : '0');
+    } catch {
+      // preference only
+    }
+  };
+  const choices = easy && card ? card.choices : [];
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -172,13 +194,24 @@ export default function MemoryTrip({ open, onClose, onExplore, onProgress }: Pro
       .catch((err) => console.error('Memory Trip: province outlines unavailable', err));
   }, [open, needsProvinces, provinces]);
 
-  // Each new round starts from the whole world (or all of Vietnam).
-  const frameScope = useCallback((scope: ReviewScope) => {
+  // Each new round starts from the whole world (or all of Vietnam); in easy mode, from the three pins.
+  const frameScope = useCallback((scope: ReviewScope, pins: { latitude: number; longitude: number }[]) => {
+    if (pins.length > 0) {
+      const lats = pins.map((c) => c.latitude);
+      const lngs = pins.map((c) => c.longitude);
+      // Extra room so pins near the edge stay easy to tap.
+      const pad = mapPadding();
+      mapRef.current?.fitBounds(
+        [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]],
+        { padding: { top: (pad.top ?? 0) + 40, bottom: (pad.bottom ?? 0) + 20, left: (pad.left ?? 0) + 40, right: (pad.right ?? 0) + 40 }, maxZoom: scope === 'VIETNAM' ? 7 : 4, duration: 900 },
+      );
+      return;
+    }
     mapRef.current?.fitBounds(SCOPE_BOUNDS[scope], { padding: mapPadding(), duration: 900 });
   }, []);
   useEffect(() => {
-    if (phase === 'guess' && card) frameScope(card.scope);
-  }, [phase, card, frameScope]);
+    if (phase === 'guess' && card) frameScope(card.scope, easy ? card.choices : []);
+  }, [phase, card, easy, frameScope]);
 
   // Esc closes the trip.
   useEffect(() => {
@@ -189,11 +222,20 @@ export default function MemoryTrip({ open, onClose, onExplore, onProgress }: Pro
   }, [open, onClose]);
 
   const handleMapClick = useCallback((e: MapLayerMouseEvent) => {
-    if (phase !== 'guess') return;
+    // Easy mode: the kid picks one of the pins instead of tapping anywhere.
+    if (phase !== 'guess' || easy) return;
     const p = e.lngLat.wrap();
     setPin({ lat: p.lat, lng: p.lng });
     playSfx('pop', 0.35);
-  }, [phase]);
+  }, [phase, easy]);
+
+  const pickChoice = (i: number) => {
+    const c = choices[i];
+    if (!c || phase !== 'guess') return;
+    setPin({ lat: c.latitude, lng: c.longitude });
+    playSfx('pop', 0.35);
+  };
+  const chosenIndex = pin ? choices.findIndex((c) => c.latitude === pin.lat && c.longitude === pin.lng) : -1;
 
   const takeHint = () => {
     if (!card) return;
@@ -307,7 +349,25 @@ export default function MemoryTrip({ open, onClose, onExplore, onProgress }: Pro
                 <Layer id="trip-answer-line" type="line" paint={{ 'line-color': '#1b2440', 'line-width': 3, 'line-dasharray': [2, 1.5] }} />
               </Source>
             )}
-            {playing && pin && (
+            {phase === 'guess' && choices.map((c, i) => (
+              <Marker key={i} longitude={c.longitude} latitude={c.latitude} anchor="bottom">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    pickChoice(i);
+                  }}
+                  aria-label={t('round.pinN', { n: i + 1 })}
+                  aria-pressed={chosenIndex === i}
+                  className={`flex h-11 w-11 items-center justify-center rounded-full border-4 text-lg font-black shadow-lg transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300 ${
+                    chosenIndex === i ? 'scale-110 border-white bg-[#ef4444] text-white' : 'border-[#ef4444] bg-white text-[#ef4444]'
+                  }`}
+                >
+                  {i + 1}
+                </button>
+              </Marker>
+            ))}
+            {playing && pin && !(phase === 'guess' && choices.length > 0) && (
               <Marker longitude={pin.lng} latitude={pin.lat} anchor="bottom">
                 <GameIcon name="pin" size={44} className="drop-shadow-[0_2px_2px_rgba(0,0,0,0.4)]" />
               </Marker>
@@ -386,6 +446,15 @@ export default function MemoryTrip({ open, onClose, onExplore, onProgress }: Pro
               ? t('intro.rewardsLeft', { count: deck.overview.rewardedTripsLeft })
               : t('intro.practice')}
           </p>
+          <GameButton
+            color={easy ? 'green' : 'grey'}
+            aria-pressed={easy}
+            onClick={toggleEasy}
+            className="w-full !normal-case !tracking-normal"
+          >
+            {t('easy.toggle')}: {easy ? t('easy.on') : t('easy.off')}
+          </GameButton>
+          <p className="-mt-1 text-[11px] text-[#4a4f68]">{t('easy.help')}</p>
           <GameButton color="green" size="lg" className="w-full" onClick={() => { playSfx('mapOpen', 0.4); setPhase('guess'); }}>
             {t('intro.start', { count: total })}
           </GameButton>
@@ -473,8 +542,20 @@ export default function MemoryTrip({ open, onClose, onExplore, onProgress }: Pro
             <>
               <p className="flex items-center gap-1.5 px-1 text-sm font-bold" role="status">
                 <GameIcon name="pin" size={20} />
-                {pin ? t('round.pinDropped') : t('round.tapMap')}
+                {choices.length > 0
+                  ? (chosenIndex >= 0 ? t('round.pinChosen', { n: chosenIndex + 1 }) : t('round.pickPin'))
+                  : pin ? t('round.pinDropped') : t('round.tapMap')}
               </p>
+              {choices.length > 0 && (
+                // The same three pins as buttons: big targets that also work with a keyboard.
+                <div className="grid grid-cols-3 gap-2" role="group" aria-label={t('round.pickPin')}>
+                  {choices.map((_, i) => (
+                    <GameButton key={i} color={chosenIndex === i ? 'yellow' : 'blue'} aria-pressed={chosenIndex === i} onClick={() => pickChoice(i)}>
+                      {t('round.pinN', { n: i + 1 })}
+                    </GameButton>
+                  ))}
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-2">
                 <GameButton color="yellow" disabled={hintUsed || busy} onClick={takeHint} title={t('round.hintCost')}>
                   {t('round.hint')}

@@ -27,8 +27,9 @@ public class ReviewTripController {
     @GetMapping("/deck")
     public ResponseEntity<ApiResponse<ReviewTripDtos.Deck>> deck(
             @RequestParam(defaultValue = "" + ReviewTripService.DEFAULT_ROUNDS) int rounds,
+            @RequestParam(defaultValue = "false") boolean easy,
             @AuthenticationPrincipal UserDetails principal) {
-        return ResponseEntity.ok(ApiResponse.ok(reviewTripService.deck(CurrentUser.id(principal), rounds)));
+        return ResponseEntity.ok(ApiResponse.ok(reviewTripService.deck(CurrentUser.id(principal), rounds, easy)));
     }
 
     @Operation(summary = "Score one guess and reveal where the place really is (nothing is saved)")

@@ -58,6 +58,12 @@ public class ReviewTripRepository {
                 rs.getString("fun_fact"), rs.getInt("finds")));
     }
 
+    /** Every province centre as [lat, lng] (decoy pins for easy mode). */
+    public List<double[]> provinceCentres() {
+        return jdbc.query("SELECT center_lat, center_lng FROM provinces WHERE center_lat IS NOT NULL AND center_lng IS NOT NULL",
+                (rs, i) -> new double[]{rs.getDouble("center_lat"), rs.getDouble("center_lng")});
+    }
+
     /** Whether the point is inside the province, and how far it is from its border (empty without an outline). */
     public Optional<ProvinceHit> provinceHit(String slug, double lat, double lng) {
         List<ProvinceHit> rows = jdbc.query("""
