@@ -27,6 +27,8 @@ interface SettingsDropdownProps {
   /** Fog of war (stored by usePassport; also switchable in the passport). */
   fogEnabled?: boolean;
   onFogChange?: (on: boolean) => void;
+  /** Starts Mai's tutorial again (from the lobby). */
+  onReplayTutorial?: () => void;
 }
 
 const WEATHER_OPTIONS: ReadonlyArray<{ id: WeatherLayer; Icon: LucideIcon }> = [
@@ -100,8 +102,10 @@ const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
   onReturnToLobby,
   fogEnabled,
   onFogChange,
+  onReplayTutorial,
 }) => {
   const { t } = useTranslation('mapui');
+  const { t: tTutorial } = useTranslation('tutorial');
   const [soundOn, setSoundOn] = useSoundEnabled();
   const gamePrefs = useGamePrefs();
   const gameHeadingId = useId();
@@ -221,6 +225,20 @@ const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
               />
             </GameWell>
             <p className="mt-1.5 text-xs leading-snug text-[#3d4257]">{t('settings.game.note')}</p>
+            {onReplayTutorial && (
+              <GameButton
+                size="sm"
+                color="yellow"
+                className="mt-2 w-full !normal-case !tracking-normal"
+                icon={<img src="/images/AI/CHIBI_4.png" alt="" aria-hidden="true" className="h-6 w-6 object-contain" />}
+                onClick={() => {
+                  setIsOpen(false);
+                  onReplayTutorial();
+                }}
+              >
+                {tTutorial('replay')}
+              </GameButton>
+            )}
           </div>
 
           {/* Weather */}

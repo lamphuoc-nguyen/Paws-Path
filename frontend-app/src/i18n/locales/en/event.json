@@ -1,0 +1,48 @@
+{
+  "GRAND_OPENING": {
+    "title": "Grand Opening",
+    "lead": "Paws & Path is open! Celebrate with six geography missions. Each one pays XP and Paw Coins, and finishing them all wins a frame you can't buy.",
+    "prize": "Grand Opening frame"
+  },
+  "dates": "{{start}} – {{end}}",
+  "daysLeft_one": "Last day!",
+  "daysLeft_other": "{{count}} days left",
+  "ended": "Ended · claim rewards by {{date}}",
+  "endedShort": "Event ended: claim your rewards",
+  "missions": "Missions",
+  "missionsDone": "{{done}}/{{total}} missions done",
+  "mission": {
+    "EXPLORE_PROVINCES_one": "Explore {{count}} province",
+    "EXPLORE_PROVINCES_other": "Explore {{count}} different provinces",
+    "DISCOVER_one": "Make {{count}} discovery",
+    "DISCOVER_other": "Make {{count}} discoveries",
+    "STAMP_LANDMARKS_one": "Stamp {{count}} world landmark",
+    "STAMP_LANDMARKS_other": "Stamp {{count}} world landmarks",
+    "FIND_WONDER_one": "Find a hidden wonder",
+    "FIND_WONDER_other": "Find {{count}} hidden wonders",
+    "MEMORY_TRIP_one": "Finish a Memory Trip",
+    "MEMORY_TRIP_other": "Finish {{count}} Memory Trips",
+    "MEMORY_QUIZ_one": "Finish a Memory Quiz",
+    "MEMORY_QUIZ_other": "Finish {{count}} Memory Quizzes"
+  },
+  "claim": "Claim",
+  "claimed": "Claimed ✓",
+  "go": "Go",
+  "goAria": "Go: {{mission}}",
+  "prize": {
+    "label": "Grand prize",
+    "howTo": "Claim all {{count}} missions to win it. It can't be bought in the shop!",
+    "claim": "Claim prize",
+    "claimed": "It's yours, and you're wearing it now. Change frames any time in the shop.",
+    "claimedShort": "Grand prize won!"
+  },
+  "cardOpen": "See missions",
+  "cardReady_one": "{{count}} reward to claim!",
+  "cardReady_other": "{{count}} rewards to claim!",
+  "fineprint": "Only things you do during the event count. Rewards can be claimed until {{date}}.",
+  "toast": {
+    "mission": "+{{xp}} XP and +{{coins}} Paw Coins!",
+    "prize": "You won the Grand Opening frame!"
+  },
+  "claimError": "Couldn't claim that reward. Try again."
+}

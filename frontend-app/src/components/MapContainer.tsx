@@ -88,6 +88,8 @@ import { PIXEL_RATIO } from '../config/kidStyles';
 import { usePopulationDensity } from '../hooks/usePopulationDensity';
 import { usePlayerProgression } from '../hooks/usePlayerProgression';
 import NPCDialogueBox from './HUD/NPCDialogueBox';
+import TutorialOverlay from './tutorial/TutorialOverlay';
+import { useTutorial } from '../hooks/useTutorial';
 import { useProvinceGeoData } from '../hooks/useProvinceGeoData';
 import { useAuth } from '../context/AuthContext';
 
@@ -343,6 +345,15 @@ export default function MapContainer() {
     setSelectedProvince,
     selectedProvince
   );
+
+  // ── First-run tutorial: Mai shows a new student around (never in class sessions) ──
+  const tutorial = useTutorial({
+    userId: user?.id,
+    enabled: user?.role === 'STUDENT' && !classId,
+    viewMode,
+    countrySelected: !!selectedCountry,
+    provinceSelected: !!selectedProvince,
+  });
 
   // ── Map Discovery Interaction ──────────────────────────────────────────────────
   const handleLayerClick = useCallback(async (event: MapLayerMouseEvent) => {
@@ -1156,6 +1167,9 @@ export default function MapContainer() {
           onOpenReview={user?.id ? reviewGames.openTrip : undefined}
           onOpenQuiz={user?.id ? reviewGames.openQuiz : undefined}
           reviewRefreshKey={reviewGames.refreshKey}
+          promptsPaused={tutorial.active}
+          eventsEnabled={!!user?.id}
+          onShopChanged={() => void shop.refresh()}
           onProgress={(progress) => {
             const newMax = progress.xpRequiredForNextLevel === -1 ? progress.totalXp : progress.xpRequiredForNextLevel;
             setProgress(progress.currentLevel, progress.totalXp, newMax);
@@ -1266,6 +1280,10 @@ export default function MapContainer() {
             onReturnToLobby={() => setViewMode('LOBBY')}
             fogEnabled={passport.fogEnabled}
             onFogChange={passport.setFog}
+            onReplayTutorial={user?.role === 'STUDENT' && !classId ? () => {
+              tutorial.replay();
+              setViewMode('LOBBY');
+            } : undefined}
           />
         )}
 
@@ -1282,13 +1300,27 @@ export default function MapContainer() {
         {stampAnnouncement}
       </p>
 
+      {/* Mai's tutorial; her chat box waits until it's over (then opens to take questions). */}
+      {tutorial.visible && tutorial.step && (
+        <TutorialOverlay
+          step={tutorial.step}
+          number={tutorial.number}
+          total={tutorial.total}
+          onNext={tutorial.step.id === 'play' ? handlePlayNow : tutorial.next}
+          onSkip={tutorial.skip}
+          onFinish={tutorial.finish}
+        />
+      )}
+
       {viewMode !== 'LOBBY' && (
         <>
-          <NPCDialogueBox
-            selectedMapItem={selectedMapItem}
-            onQuizAnswered={handleQuizAnswered}
-            onReward={handleMaiReward}
-          />
+          {!tutorial.active && (
+            <NPCDialogueBox
+              selectedMapItem={selectedMapItem}
+              onQuizAnswered={handleQuizAnswered}
+              onReward={handleMaiReward}
+            />
+          )}
           {!classId && viewMode !== 'PROVINCE_STRATIGRAPHY' && (
             <PlayerHud
               avatarSrc={avatarSrc}

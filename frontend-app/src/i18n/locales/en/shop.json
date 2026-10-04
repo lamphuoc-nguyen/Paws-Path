@@ -91,6 +91,10 @@
     "FRAME_HORNS": {
       "name": "Night horns frame"
     },
+    "FRAME_GRAND_OPENING": {
+      "name": "Grand Opening frame",
+      "desc": "Prize from the Grand Opening event. It can't be bought."
+    },
     "BG_CANDY": {
       "name": "Candy sky"
     },
@@ -241,7 +245,8 @@
     "QUIZ": "Memory Quiz",
     "MAI_QUIZ": "Quiz with Mai",
     "SHOP": "Shop",
-    "STICKER": "Sticker earned"
+    "STICKER": "Sticker earned",
+    "EVENT": "Event mission"
   },
   "use": "Use",
   "tabs": {

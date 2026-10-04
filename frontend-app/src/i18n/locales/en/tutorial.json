@@ -1,0 +1,29 @@
+{
+  "speaker": "Mai",
+  "title": "Tutorial with Mai, step {{n}} of {{total}}",
+  "stepOf": "{{n}} / {{total}}",
+  "next": "Next",
+  "more": "More",
+  "finish": "Let's explore!",
+  "orNext": "Try it, or press Next",
+  "skip": "Skip tutorial",
+  "skipConfirm": "Skip the tutorial? You can replay it any time in Settings.",
+  "keepGoing": "Keep going",
+  "skipYes": "Skip",
+  "replay": "Replay tutorial with Mai",
+  "steps": {
+    "welcome": "Xin chào! I'm Mai, your travel buddy. Let me show you around Paws & Path. It only takes a minute!",
+    "daily": "Come back every day! Your daily gift and three daily quests are here. Finish quests for XP and Paw Coins.",
+    "event": "Ooh, it's our Grand Opening! Finish six missions before it ends to win a special frame.",
+    "review": "After you explore, play Memory Trip and Memory Quiz. They help you remember what you found for a long time!",
+    "coins": "These are your Paw Coins. You earn them by learning, and spend them in the shop on frames, hats and more.",
+    "news": "New things and events show up here. A red dot means there's something new to read!",
+    "play": "Ready for an adventure? Press Play Now and we'll fly to the globe!",
+    "globe": "This is Earth! Drag to spin it, and scroll or pinch to zoom. Now click on Vietnam.",
+    "province": "Great! Vietnam is made of provinces. Click any province to see what's special there.",
+    "dig": "Press this button to look inside the province. Plants, animals and minerals are hiding underground!",
+    "discover": "Tap anything you see to discover it. Every discovery goes in your book and gives you XP!",
+    "sparkles": "Super explorer! Back on the globe, look for sparkles: they hide world landmarks and secret wonders for your passport.",
+    "askMai": "That's the tour! Got a question? Tap me in the corner and ask me anything. I can quiz you too!"
+  }
+}

@@ -24,7 +24,8 @@ export type FrameCode =
     | "FRAME_PRINCESS"
     | "FRAME_WIZARD"
     | "FRAME_MOON"
-    | "FRAME_HORNS";
+    | "FRAME_HORNS"
+    | "FRAME_GRAND_OPENING";
 
 export type BackgroundCode = "BG_CANDY" | "BG_AURORA" | "BG_SUNSET" | "BG_GALAXY";
 

@@ -167,6 +167,7 @@ export default function DailyPanel({
     return (
         <GamePanel
             as="aside"
+            data-tour="daily"
             title={t("daily.title")}
             headerExtra={streakChip}
             className="pointer-events-auto order-first col-span-12 self-center lg:order-none lg:col-span-3 lg:max-h-[calc(100dvh-8.5rem)]"
@@ -264,7 +265,7 @@ export default function DailyPanel({
                 </>
             )}
 
-            <GameButton color="green" size="lg" className="w-full" onClick={onPlayNow}>
+            <GameButton color="green" size="lg" className="w-full" onClick={onPlayNow} data-tour="play">
                 {t("daily.playNow")}
             </GameButton>
         </GamePanel>

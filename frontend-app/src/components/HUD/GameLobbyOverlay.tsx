@@ -1,5 +1,5 @@
 import logo from '../../assets/LOGO.svg';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDailyRewards } from '../../hooks/useDailyRewards';
 import { playSfx } from '../../utils/uiSound';
@@ -22,6 +22,11 @@ import { reviewProgressApi, type ReviewSummary } from '../../services/reviewProg
 import { stickerApi, type StickerAlbum as Album } from '../../services/stickerApi';
 import PawsCompanion from '../companion/PawsCompanion';
 import StickerAlbum from '../review/StickerAlbum';
+import EventCard from '../event/EventCard';
+import EventPanel from '../event/EventPanel';
+import WhatsNewPanel from '../news/WhatsNewPanel';
+import { eventApi, type EventMissionCode, type GameEvent } from '../../services/eventApi';
+import { markNewsSeen, unreadNewsCount } from '../../config/whatsNew';
 
 interface GameLobbyOverlayProps {
   onPlayNow: () => void;
@@ -53,6 +58,12 @@ interface GameLobbyOverlayProps {
   onOpenQuiz?: () => void;
   /** Bumped when a review game closes, so the "to review" counts refresh. */
   reviewRefreshKey?: number;
+  /** Signed-in player: show the current event (Grand Opening...). */
+  eventsEnabled?: boolean;
+  /** Called after an event reward changed coins or worn items, so the shop state reloads. */
+  onShopChanged?: () => void;
+  /** Hold the popups that open by themselves (daily login, What's New), e.g. during the tutorial. */
+  promptsPaused?: boolean;
 }
 
 /** Places/facts needed before the review games unlock (ReviewTripService/QuizService MIN). */
@@ -73,28 +84,97 @@ function DueBadge({ count, label }: { count: number; label: string }) {
 
 const LOGIN_PROMPT_KEY = 'pawpaths_daily_login_prompt';
 
-export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAvatarClick, coins, onOpenShop, avatarFrame, avatarHat, petAccessory, wornBadge, dailyRefreshKey = 0, level, onProgress, title, onOpenTitles, onOpenReview, onOpenQuiz, reviewRefreshKey = 0 }: GameLobbyOverlayProps) {
+export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAvatarClick, coins, onOpenShop, avatarFrame, avatarHat, petAccessory, wornBadge, dailyRefreshKey = 0, level, onProgress, title, onOpenTitles, onOpenReview, onOpenQuiz, reviewRefreshKey = 0, eventsEnabled = false, onShopChanged, promptsPaused = false }: GameLobbyOverlayProps) {
   const { t: tTitles } = useTranslation('titles');
   const { t } = useTranslation('game');
   const { t: tAvatar } = useTranslation('avatar');
   const { t: tShop } = useTranslation('shop');
+  const { t: tEvent } = useTranslation('event');
+  const { t: tNews } = useTranslation('news');
   const toast = useToast();
   const daily = useDailyRewards(onProgress);
   const [loginOpen, setLoginOpen] = useState(false);
 
+  // What's New: unread posts get a dot; the panel opens by itself once, after the login reward.
+  const [unreadNews, setUnreadNews] = useState(unreadNewsCount);
+  const [newsOpen, setNewsOpen] = useState(false);
+  const [newsUnreadAtOpen, setNewsUnreadAtOpen] = useState(0);
+  const openNews = useCallback(() => {
+    playSfx('bookOpen');
+    setNewsUnreadAtOpen(unreadNewsCount());
+    markNewsSeen();
+    setUnreadNews(0);
+    setNewsOpen(true);
+  }, []);
+  const [dailyChecked, setDailyChecked] = useState(false);
+
   // Offer the login reward once per day when the lobby first shows it as claimable.
   useEffect(() => {
     const state = daily.state;
-    if (!state?.login.canClaim) return;
+    if (!state || promptsPaused) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDailyChecked(true);
+    if (!state.login.canClaim) return;
     try {
       if (sessionStorage.getItem(LOGIN_PROMPT_KEY) === state.today) return;
       sessionStorage.setItem(LOGIN_PROMPT_KEY, state.today);
     } catch {
       // storage unavailable: still show the prompt
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoginOpen(true);
-  }, [daily.state]);
+  }, [daily.state, promptsPaused]);
+
+  // Then (once the login prompt is closed, or when there is none) open What's New by itself, at
+  // most once per visit, if there are unread posts.
+  const newsPromptedRef = useRef(false);
+  const dailySettled = dailyChecked || !!daily.error;
+  useEffect(() => {
+    if (!dailySettled || loginOpen || promptsPaused || newsPromptedRef.current) return;
+    newsPromptedRef.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (unreadNewsCount() > 0) openNews();
+  }, [dailySettled, loginOpen, promptsPaused, openNews]);
+
+  // The current event (Grand Opening): missions, claims and the grand prize.
+  const [event, setEvent] = useState<GameEvent | null>(null);
+  const [eventOpen, setEventOpen] = useState(false);
+  const [eventClaiming, setEventClaiming] = useState<string | null>(null);
+  const loadEvent = useCallback(() => eventApi.current().then(setEvent, () => undefined), []);
+  useEffect(() => {
+    if (!eventsEnabled) return;
+    let cancelled = false;
+    eventApi.current()
+      .then((e) => !cancelled && setEvent(e))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [eventsEnabled, reviewRefreshKey]);
+  const openEvent = useCallback(() => {
+    playSfx('bookOpen');
+    setEventOpen(true);
+    void loadEvent();
+  }, [loadEvent]);
+  const claimEvent = async (code: EventMissionCode | 'PRIZE') => {
+    if (!event || eventClaiming) return;
+    setEventClaiming(code);
+    try {
+      const result = await eventApi.claim(event.code, code);
+      setEvent(result.event);
+      playSfx(result.itemCode ? 'medal' : 'reward', 0.5);
+      toast.success(result.itemCode
+        ? tEvent('toast.prize')
+        : tEvent('toast.mission', { xp: result.xpAwarded, coins: result.coinsAwarded }));
+      if (result.xpAwarded > 0) onProgress?.(result.progress);
+      onShopChanged?.();
+    } catch {
+      playSfx('error', 0.4);
+      toast.error(tEvent('claimError'));
+      void loadEvent();
+    } finally {
+      setEventClaiming(null);
+    }
+  };
 
   const { reload: reloadDaily, claimQuest: claimDailyQuest } = daily;
   const reloadSilently = useCallback(() => void reloadDaily(true), [reloadDaily]);
@@ -167,7 +247,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
         skin={buttonPiece('blue', 'rectangle', 'depth_flat')}
         className="pointer-events-auto mx-2 mt-2 flex min-h-[56px] items-center justify-between gap-3 px-3 sm:mx-4"
       >
-        <img src={logo} alt="Paw & Paths" className="h-8 w-auto object-contain drop-shadow-[0_1px_0_rgba(0,0,0,0.3)]" />
+        <img src={logo} alt="Paw & Paths" className="h-6 w-auto shrink-0 object-contain sm:h-8 drop-shadow-[0_1px_0_rgba(0,0,0,0.3)]" />
 
         <nav aria-label={t('lobby.nav.label')} className="hidden items-center gap-1.5 xl:flex">
           {navItems.map((item) => {
@@ -185,6 +265,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
               title={item.active || opens ? undefined : t('lobby.nav.comingSoon')}
               sound={opens}
               onClick={shop ? onOpenShop : review ? onOpenReview : quiz ? onOpenQuiz : undefined}
+              data-tour={item.key === 'review' ? 'review' : undefined}
               className="relative min-w-[96px] whitespace-nowrap"
             >
               {t(`lobby.nav.${item.key}`)}
@@ -194,7 +275,21 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
           })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <GameButton
+            size="sm"
+            color="yellow"
+            onClick={openNews}
+            data-tour="news"
+            aria-label={unreadNews > 0 ? tNews('openAria', { count: unreadNews }) : tNews('open')}
+            icon={<GameIcon name="scroll" size={22} />}
+            className="relative whitespace-nowrap !normal-case !tracking-normal"
+          >
+            <span className="hidden md:inline">{tNews('open')}</span>
+            {unreadNews > 0 && (
+              <span aria-hidden="true" className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full bg-[#ef4444] ring-2 ring-white motion-safe:animate-pulse" />
+            )}
+          </GameButton>
           {title && onOpenTitles && (
             <button
               type="button"
@@ -221,7 +316,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
                 <img src={avatarSrc} alt="" className="block h-8 w-8 rounded-md bg-[#2b2f45] object-cover" />
               )}
             </AvatarFrame>
-            <span className="max-w-[120px] truncate text-sm font-extrabold text-[#2b2f45]">{username || t('lobby.guest')}</span>
+            <span className="hidden max-w-[120px] truncate text-sm sm:inline font-extrabold text-[#2b2f45]">{username || t('lobby.guest')}</span>
             <span className="relative flex h-8 w-8 items-center justify-center">
               <img src={UI_SPRITES.levelBadge} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full" />
               <span className="relative -mt-0.5 font-game text-sm text-[#5a3200]">{level || 1}</span>
@@ -230,6 +325,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
               <button
                 type="button"
                 onClick={onOpenShop}
+                data-tour="coins"
                 aria-label={tShop('hud', { count: coins })}
                 title={tShop('hud', { count: coins })}
                 className="inline-flex min-h-[28px] items-center gap-1 rounded-full bg-[#fff7d6] px-2 text-xs font-black tabular-nums text-[#7c4a03] ring-1 ring-[#f5b301] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
@@ -245,15 +341,16 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
       {/* ── MAIN GRID ── */}
       <div className="grid w-full flex-1 grid-cols-12 items-center gap-6 p-4 max-lg:pointer-events-auto max-lg:overflow-y-auto max-lg:overscroll-contain lg:p-8">
 
-        {/* Left: subscription promo */}
+        {/* Left: the current event, then the subscription promo */}
+        <div className="scroll-slim pointer-events-auto col-span-12 flex flex-col gap-4 self-center lg:col-span-3 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
+        {event && <EventCard event={event} onOpen={openEvent} />}
         <GamePanel
           as="aside"
           title={t('lobby.promoTitle')}
           headerColor="yellow"
-          className="pointer-events-auto col-span-12 self-center lg:col-span-3"
           bodyClassName="flex flex-col gap-3"
         >
-          <SkinFrame skin="portrait" className="h-36 w-full overflow-hidden bg-[#2b2f45]">
+          <SkinFrame skin="portrait" className="h-36 w-full overflow-hidden bg-[#2b2f45] [@media(max-height:760px)]:hidden">
             <img src="/images/lobby/lobby1.gif" alt="" className="h-full w-full object-cover" />
           </SkinFrame>
           <ul className="flex flex-col gap-1.5 text-sm font-semibold">
@@ -268,12 +365,13 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
             {t('lobby.viewPlans')}
           </GameButton>
         </GamePanel>
+        </div>
 
         {/* Centre: globe space + hint */}
         <div className="col-span-12 flex h-full flex-col items-center justify-end gap-3 pb-6 lg:col-span-6">
           {(onOpenReview || onOpenQuiz) && (
             // The top nav only fits on wide screens: offer the review games here too.
-            <div className="pointer-events-auto flex gap-2 xl:hidden">
+            <div className="pointer-events-auto flex gap-2 xl:hidden" data-tour="review">
               {onOpenReview && <GameButton color="green" onClick={onOpenReview} className="relative">{t('lobby.nav.review')}{dueBadge('review')}</GameButton>}
               {onOpenQuiz && <GameButton color="green" onClick={onOpenQuiz} className="relative">{t('lobby.nav.quiz')}{dueBadge('quiz')}</GameButton>}
             </div>
@@ -345,6 +443,33 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
           claiming={daily.claiming === 'LOGIN_DAY'}
           onClaim={daily.claimLogin}
           onClose={() => setLoginOpen(false)}
+        />
+      )}
+
+      {event && eventOpen && (
+        <EventPanel
+          open
+          onClose={() => setEventOpen(false)}
+          event={event}
+          claiming={eventClaiming}
+          onClaim={(code) => void claimEvent(code)}
+          onGo={{ play: onPlayNow, review: onOpenReview, quiz: onOpenQuiz }}
+          avatarSrc={avatarSrc}
+        />
+      )}
+
+      {newsOpen && (
+        <WhatsNewPanel
+          open
+          onClose={() => setNewsOpen(false)}
+          unread={newsUnreadAtOpen}
+          actions={{
+            event: event ? openEvent : undefined,
+            quiz: onOpenQuiz,
+            review: onOpenReview,
+            album: album ? () => { setAlbumOpen(true); void loadAlbum(); } : undefined,
+            play: onPlayNow,
+          }}
         />
       )}
     </div>

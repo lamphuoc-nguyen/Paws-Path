@@ -20,6 +20,12 @@ const RING_FRAMES: Partial<Record<FrameCode, RingFrame>> = {
         glow: 'rgba(168,85,247,0.7)',
         flow: true,
     },
+    /** Grand Opening event prize (not sold): red ribbon and gold, like an opening-day ribbon. */
+    FRAME_GRAND_OPENING: {
+        background: 'linear-gradient(90deg,#b91c1c,#fbbf24,#fff7c2,#fbbf24,#dc2626,#fbbf24,#fff7c2,#b91c1c)',
+        glow: 'rgba(251,191,36,0.9)',
+        flow: true,
+    },
 };
 
 /**

@@ -91,6 +91,10 @@
     "FRAME_HORNS": {
       "name": "Khung sừng bóng đêm"
     },
+    "FRAME_GRAND_OPENING": {
+      "name": "Khung Khai trương",
+      "desc": "Phần thưởng sự kiện Khai trương. Không bán trong cửa hàng."
+    },
     "BG_CANDY": {
       "name": "Trời kẹo ngọt"
     },
@@ -241,7 +245,8 @@
     "QUIZ": "Đố vui ghi nhớ",
     "MAI_QUIZ": "Đố vui cùng Mai",
     "SHOP": "Cửa hàng",
-    "STICKER": "Nhận sticker"
+    "STICKER": "Nhận sticker",
+    "EVENT": "Nhiệm vụ sự kiện"
   },
   "use": "Dùng",
   "tabs": {
