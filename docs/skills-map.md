@@ -39,7 +39,7 @@ Today the checks are Memory Trip (where is it? for landmarks, wonders and provin
 |---|---|---|---|---|---|
 | PLC.1 | Find Vietnam on the globe and name its neighbours and the East Sea | 5 | Country outline on the globe | none | ◐ |
 | PLC.2 | Find and name the 34 provinces | 4–5 | Provinces layer, discoveries, fog of war | Memory Trip (PROVINCE) | ● |
-| PLC.3 | Group provinces into Vietnam's regions (Northern mountains and midlands, Red River Delta, Central coast, Central Highlands, Southeast, Mekong Delta) | 4 | Mentioned in regional lore text only | none | ○ |
+| PLC.3 | Group provinces into Vietnam's regions (Northern mountains and midlands, Red River Delta, Central coast, Central Highlands, Southeast, Mekong Delta) | 4 | Five natural regions (V43): the globe's Regions view, each province's cross-section landscape and soil | Memory Quiz (SPECIES_REGION): which region a province where the kid found something is in | ◐ |
 | PLC.4 | Say what makes a province special (its title, e.g. "Coffee Capital") | 4 | 20 province titles | none | ◐ |
 | PLC.5 | Name Vietnam's extremes: highest peak, southernmost point, longest coastline | 5 | Titles "Roof of Indochina", "Southernmost Point", "Longest Coastline" | none | ◐ |
 
@@ -109,21 +109,21 @@ These skills join the other strands together and need L2–L3 questions.
 
 | Strand | Skills | ● | ◐ | ○ |
 |---|---|---|---|---|
-| Places and regions | 5 | 1 | 3 | 1 |
+| Places and regions | 5 | 1 | 4 | 0 |
 | Map skills | 6 | 1 | 2 | 3 |
 | Physical Earth | 6 | 1 | 4 | 1 |
 | Living world | 3 | 2 | 0 | 1 |
 | People and places | 5 | 1 | 2 | 2 |
 | The world | 5 | 3 | 1 | 1 |
 | Connections | 3 | 1 | 0 | 2 |
-| **Total** | **33** | **10** | **12** | **11** |
+| **Total** | **33** | **10** | **13** | **10** |
 
 Apart from LNK.1, every ● skill is checked only at L1.
 
 ## Biggest gaps, ranked by value for effort
 
 1. **Ask "why" about content we already have.** Done for crops and farm animals (LNK.1, V40). Still open: the weather explanations (PHY.3, PHY.4) and wonder facts about landforms and the changing Earth (PHY.1, PHY.6).
-2. **Regions (PLC.3).** All of grade 4 is organised by region, and the app has no regions. Adding one region field to the 34 provinces opens region colouring, region quizzes and region expeditions.
+2. **Regions (PLC.3).** Started: provinces have a region (V43), coloured on the globe and asked in Memory Quiz. The app uses five natural regions (delta, highlands, karst, coast, mountains), not yet the curriculum's six socio-economic ones. Still open: region expeditions, and the six-region grouping.
 3. **Map skills (MAP.1, MAP.3, MAP.4).** These are the core of "using a map" in grades 4 and 6, and nothing teaches them. They fit the game naturally: "Fly 300 km north-east of Đà Nẵng. Where are you?"
 4. **Water and the world around Vietnam (PHY.2, WLD.1, WLD.3).** Rivers, seas, oceans, neighbours and ASEAN. This is mostly new content on top of layers we already draw.
 5. **People and nature (HUM.3, HUM.5, LIF.3).** Ethnic groups, natural disasters, wildlife and national parks. This needs careful, checked writing in both languages, so it comes last.
@@ -147,7 +147,7 @@ When a piece of content is added, it gets these tags by default. Individual item
 | Density heat map | n/a | HUM.1, MAP.2 |
 | 3D terrain | n/a | PHY.1 |
 
-## Storing it (for the skills migration, V41)
+## Storing it (for the skills migration, V44)
 
 - `lu_skills`: `code` (e.g. `PLC.2`, primary key), `strand`, `name_en`, `name_vi`, `grade_from`, `curriculum_ref`.
 - `content_skills`: `kind`, `ref`, `skill_code`, `level`. Use the same `kind` + `ref` pair that `user_review_cards` and `user_quiz_cards` already use. A skill's retention score is then a join from content to the memory boxes we already keep, with no new tracking.
@@ -157,7 +157,7 @@ When a piece of content is added, it gets these tags by default. Individual item
 
 - `lu_climates` has only one row ("Nhiệt đới gió mùa"), so PHY.3 has no climate data per region.
 - V6 seeds placeholder rows that look like leftovers: coffee listed as a mineral, and a lone "Voi Bản Đôn" species.
-- Nothing in the database marks provinces with their region.
+- Provinces now have a natural region (`provinces.region_code`, V43), but not the curriculum's six regions.
 
 ## Open questions
 

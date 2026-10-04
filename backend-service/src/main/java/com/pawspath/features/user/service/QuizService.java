@@ -12,6 +12,7 @@ import com.pawspath.features.user.dto.StickerDtos;
 import com.pawspath.features.user.repository.ReviewTripRepository;
 import com.pawspath.features.user.repository.StickerRepository;
 import com.pawspath.features.user.repository.ReviewTripRepository.QuizReason;
+import com.pawspath.features.user.repository.ReviewTripRepository.Region;
 import com.pawspath.features.user.repository.ReviewTripRepository.QuizStats;
 import com.pawspath.features.user.repository.ReviewTripRepository.SpeciesPlaceReason;
 import com.pawspath.features.user.repository.UserLandmarkStampRepository;
@@ -68,7 +69,7 @@ public class QuizService {
     public enum Type {
         LANDMARK_NAME(Kind.LANDMARK), LANDMARK_COUNTRY(Kind.LANDMARK),
         WONDER_NAME(Kind.WONDER), WONDER_RIDDLE(Kind.WONDER),
-        SPECIES_TYPE(Kind.SPECIES), SPECIES_PLACE(Kind.SPECIES), SPECIES_WHY(Kind.SPECIES);
+        SPECIES_TYPE(Kind.SPECIES), SPECIES_REGION(Kind.SPECIES), SPECIES_PLACE(Kind.SPECIES), SPECIES_WHY(Kind.SPECIES);
 
         final Kind kind;
 
@@ -96,11 +97,13 @@ public class QuizService {
 
     /**
      * Everything a quiz needs: the whole catalogue (for wrong options) and what the player learned.
-     * {@code placeReasons} are keyed by {@code speciesId:provinceSlug}.
+     * {@code placeReasons} are keyed by {@code speciesId:provinceSlug}; {@code provinceRegions} maps a
+     * province slug to its region code.
      */
     record Learned(Map<UUID, Landmark> landmarks, Set<UUID> stamped, Map<String, Wonder> wonders,
                    Set<String> found, Map<String, DiscoveryBookDtos.Entry> species, Map<String, String> provinces,
                    Map<String, QuizReason> reasons, Map<String, SpeciesPlaceReason> placeReasons,
+                   Map<String, Region> regions, Map<String, String> provinceRegions,
                    List<Item> items) {
 
         Item item(Kind kind, String ref) {
@@ -264,7 +267,8 @@ public class QuizService {
         }
         species.forEach((id, e) -> items.add(new Item(Kind.SPECIES, id, e.name(), e.nameVi() != null ? e.nameVi() : e.name())));
         return new Learned(landmarks, stamped, wonders, found, species, reviewRepository.provinceNames(),
-                reviewRepository.quizReasons(), reviewRepository.speciesPlaceReasons(), items);
+                reviewRepository.quizReasons(), reviewRepository.speciesPlaceReasons(), reviewRepository.regions(),
+                reviewRepository.provinceRegions(), items);
     }
 
     private QuizDtos.Overview overview(UUID userId, Learned learned, Map<String, QuizStats> stats) {
@@ -358,6 +362,11 @@ public class QuizService {
                                 options, level, shuffler);
                     }
                 }
+                // Once the kid knows what it is: which region is the province they found it in?
+                if (level >= 1) {
+                    QuizDtos.Question region = regionQuestion(item, e, icon, n, level, l, shuffler);
+                    if (region != null) yield region;
+                }
                 List<QuizDtos.Option> options = SPECIES_TYPES.stream().map(t -> new QuizDtos.Option(t, null, null)).toList();
                 yield new QuizDtos.Question(Type.SPECIES_TYPE.name(), Kind.SPECIES.name(), item.ref(), item.nameEn(), item.nameVi(),
                         null, null, icon, null, null, null, options, level, null);
@@ -391,6 +400,26 @@ public class QuizService {
         List<QuizDtos.Option> options = new ArrayList<>(List.of(reasonOption(slug, right)));
         wrong.stream().limit(n - 1).forEach(r -> options.add(reasonOption(slug, r)));
         return question(Type.SPECIES_WHY, item, item.nameEn(), item.nameVi(), null, null, icon, null, null, null,
+                options, level, shuffler, l.provinces().getOrDefault(slug, slug));
+    }
+
+    /**
+     * "You found it in Đắk Lắk. Which region is Đắk Lắk in?" about a province where the player found
+     * the species, or null when none of them has a region (outside Vietnam). Option values are
+     * {@code provinceSlug:regionCode}, so the answer says which province was asked about.
+     */
+    static QuizDtos.Question regionQuestion(Item item, DiscoveryBookDtos.Entry e, String icon, int n, int level,
+                                            Learned l, Random shuffler) {
+        List<String> askable = e.discoveries().stream().map(DiscoveryBookDtos.Find::provinceSlug).distinct()
+                .filter(slug -> l.regions().containsKey(l.provinceRegions().getOrDefault(slug, ""))).toList();
+        if (askable.isEmpty() || l.regions().size() < n) return null;
+        String slug = askable.get(shuffler.nextInt(askable.size()));
+        String right = l.provinceRegions().get(slug);
+        List<Region> wrong = new ArrayList<>(l.regions().values().stream().filter(r -> !r.code().equals(right)).toList());
+        Collections.shuffle(wrong, shuffler);
+        List<QuizDtos.Option> options = new ArrayList<>(List.of(regionOption(slug, l.regions().get(right))));
+        wrong.stream().limit(n - 1).forEach(r -> options.add(regionOption(slug, r)));
+        return question(Type.SPECIES_REGION, item, item.nameEn(), item.nameVi(), null, null, icon, null, null, null,
                 options, level, shuffler, l.provinces().getOrDefault(slug, slug));
     }
 
@@ -437,6 +466,10 @@ public class QuizService {
 
     private static QuizDtos.Option reasonOption(String slug, QuizReason r) {
         return new QuizDtos.Option(slug + ":" + r.code(), r.textEn(), r.textVi());
+    }
+
+    private static QuizDtos.Option regionOption(String slug, Region r) {
+        return new QuizDtos.Option(slug + ":" + r.code(), r.nameEn(), r.nameVi());
     }
 
     private static QuizDtos.Option provinceOption(String slug, Map<String, String> names) {
@@ -489,6 +522,17 @@ public class QuizService {
                     QuizReason right = l.reasons().get(asked.reasonCode());
                     yield result(type, ref, given.substring(sep + 1).equals(asked.reasonCode()),
                             slug + ":" + asked.reasonCode(), right.textEn(), right.textVi(), asked.factEn(), asked.factVi());
+                }
+                if (type == Type.SPECIES_REGION) {
+                    int sep = given.indexOf(':');
+                    String slug = sep < 0 ? "" : given.substring(0, sep);
+                    Region region = l.regions().get(l.provinceRegions().getOrDefault(slug, ""));
+                    boolean foundThere = e.discoveries().stream().anyMatch(f -> f.provinceSlug().equals(slug));
+                    if (region == null || !foundThere) throw AppException.badRequest("No region question about this place");
+                    String place = l.provinces().getOrDefault(slug, slug);
+                    yield result(type, ref, given.substring(sep + 1).equals(region.code()), slug + ":" + region.code(),
+                            region.nameEn(), region.nameVi(),
+                            place + ": " + region.soilEn() + ".", place + ": " + region.soilVi() + ".");
                 }
                 List<String> foundAt = e.discoveries().stream().map(DiscoveryBookDtos.Find::provinceSlug).distinct().toList();
                 boolean right = foundAt.contains(given);

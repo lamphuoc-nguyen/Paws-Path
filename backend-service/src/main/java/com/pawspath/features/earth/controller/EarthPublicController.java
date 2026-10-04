@@ -7,6 +7,8 @@ import com.pawspath.features.earth.service.EarthGeographyService;
 import com.pawspath.features.earth.dto.GeoTargetDto;
 import com.pawspath.features.earth.dto.ProvinceDto;
 import com.pawspath.features.earth.dto.ProvinceDetailsDto;
+import com.pawspath.features.earth.dto.SpeciesReasonDto;
+import com.pawspath.features.earth.repository.SpeciesReasonRepository;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +27,7 @@ public class EarthPublicController {
 
     private final EarthGeographyService geographyService;
     private final EarthGeoDataService geoDataService;
+    private final SpeciesReasonRepository speciesReasonRepository;
 
     // ── Navigation ─────────────────────────────────────────────────────────────
 
@@ -116,5 +119,11 @@ public class EarthPublicController {
             @PathVariable String slug) {
         UUID targetId = geoDataService.resolveTargetId(targetType, slug);
         return ResponseEntity.ok(ApiResponse.ok("Thành công", geoDataService.getProvinceDetails(targetId)));
+    }
+
+    @Operation(summary = "Vì sao các loài cây/vật nuôi hợp với một tỉnh (lý do địa lý và lời giải thích)")
+    @GetMapping("/provinces/{slug}/species-reasons")
+    public ResponseEntity<ApiResponse<List<SpeciesReasonDto>>> getSpeciesReasons(@PathVariable String slug) {
+        return ResponseEntity.ok(ApiResponse.ok("Thành công", speciesReasonRepository.findByProvinceSlug(slug)));
     }
 }

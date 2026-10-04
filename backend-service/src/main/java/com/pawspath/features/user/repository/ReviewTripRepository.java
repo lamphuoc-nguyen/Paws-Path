@@ -134,6 +134,28 @@ public class ReviewTripRepository {
         return out;
     }
 
+    /** A natural region of Vietnam (V43), with a short description of its land. */
+    public record Region(String code, String nameEn, String nameVi, String soilEn, String soilVi) {}
+
+    /** Every region by code. */
+    public Map<String, Region> regions() {
+        Map<String, Region> out = new LinkedHashMap<>();
+        jdbc.query("SELECT code, name_en, name_vi, soil_en, soil_vi FROM regions ORDER BY code", rs -> {
+            out.put(rs.getString("code"), new Region(rs.getString("code"), rs.getString("name_en"),
+                    rs.getString("name_vi"), rs.getString("soil_en"), rs.getString("soil_vi")));
+        });
+        return out;
+    }
+
+    /** Region code of each province that has one (Vietnam's), by slug. */
+    public Map<String, String> provinceRegions() {
+        Map<String, String> out = new LinkedHashMap<>();
+        jdbc.query("SELECT slug, region_code FROM provinces WHERE region_code IS NOT NULL", rs -> {
+            out.put(rs.getString("slug"), rs.getString("region_code"));
+        });
+        return out;
+    }
+
     /** A short geographic reason, an answer button of a "why" quiz question. */
     public record QuizReason(String code, String family, String textEn, String textVi) {}
 

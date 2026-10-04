@@ -186,6 +186,55 @@ class QuizServiceTest {
         when(reviewRepository.speciesPlaceReasons()).thenReturn(places);
     }
 
+    /** Quảng Ngãi (where the buffalo was found) is on the coast. */
+    private void withRegions() {
+        Map<String, ReviewTripRepository.Region> regions = new LinkedHashMap<>();
+        for (String code : List.of("COAST", "DELTA", "HIGHLANDS", "KARST", "MOUNTAINS")) {
+            regions.put(code, new ReviewTripRepository.Region(code, "Region " + code, "Vùng " + code, "land of " + code, "đất " + code));
+        }
+        when(reviewRepository.regions()).thenReturn(regions);
+        when(reviewRepository.provinceRegions()).thenReturn(Map.of("quang-ngai", "COAST", "ha-noi", "DELTA", "lam-dong", "HIGHLANDS"));
+    }
+
+    @Test
+    void speciesTheKidKnowsGetRegionQuestionsAboutWhereTheyFoundIt() {
+        withRegions();
+        cards.put("SPECIES:" + buffaloId, new QuizStats(1, 1, 1, Instant.now()));
+
+        QuizDtos.Question species = questionOf(service.deck(userId, 5), "SPECIES");
+
+        assertThat(species.type()).isEqualTo("SPECIES_REGION");
+        assertThat(species.place()).isEqualTo("Quảng Ngãi");
+        assertThat(species.options()).hasSize(3).extracting(QuizDtos.Option::value)
+                .contains("quang-ngai:COAST").doesNotHaveDuplicates()
+                .allMatch(v -> v.startsWith("quang-ngai:"));
+    }
+
+    @Test
+    void newSpeciesStillGetTheEasyTypeQuestion() {
+        withRegions();
+
+        assertThat(questionOf(service.deck(userId, 5), "SPECIES").type()).isEqualTo("SPECIES_TYPE");
+    }
+
+    @Test
+    void regionAnswersAreCheckedForTheProvinceAsked() {
+        withRegions();
+        String ref = buffaloId.toString();
+
+        QuizDtos.Result right = service.answer(userId, new QuizDtos.Answer("SPECIES_REGION", ref, "quang-ngai:COAST"));
+        QuizDtos.Result wrong = service.answer(userId, new QuizDtos.Answer("SPECIES_REGION", ref, "quang-ngai:DELTA"));
+
+        assertThat(right.correct()).isTrue();
+        assertThat(right.factEn()).isEqualTo("Quảng Ngãi: land of COAST.");
+        assertThat(wrong.correct()).isFalse();
+        assertThat(wrong.answer()).isEqualTo("quang-ngai:COAST");
+        assertThat(wrong.answerLabelVi()).isEqualTo("Vùng COAST");
+        // Hà Nội has a region, but the kid never found a buffalo there.
+        assertThatThrownBy(() -> service.answer(userId, new QuizDtos.Answer("SPECIES_REGION", ref, "ha-noi:DELTA")))
+                .isInstanceOf(AppException.class);
+    }
+
     @Test
     void masteredSpeciesGetWhyQuestionsWithReasonsThatDontHalfFit() {
         withReasons();
