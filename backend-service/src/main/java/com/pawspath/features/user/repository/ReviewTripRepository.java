@@ -134,6 +134,37 @@ public class ReviewTripRepository {
         return out;
     }
 
+    /** A short geographic reason, an answer button of a "why" quiz question. */
+    public record QuizReason(String code, String family, String textEn, String textVi) {}
+
+    /** Why a species does well in a province ({@code reasonCode}), with the explanation. */
+    public record SpeciesPlaceReason(String speciesId, String provinceSlug, String reasonCode,
+                                     String factEn, String factVi) {}
+
+    /** Every "why" reason by code. */
+    public Map<String, QuizReason> quizReasons() {
+        Map<String, QuizReason> out = new LinkedHashMap<>();
+        jdbc.query("SELECT code, family, text_en, text_vi FROM quiz_reasons ORDER BY code", rs -> {
+            out.put(rs.getString("code"), new QuizReason(rs.getString("code"), rs.getString("family"),
+                    rs.getString("text_en"), rs.getString("text_vi")));
+        });
+        return out;
+    }
+
+    /** Every species/province reason, keyed by {@code speciesId:provinceSlug}. */
+    public Map<String, SpeciesPlaceReason> speciesPlaceReasons() {
+        Map<String, SpeciesPlaceReason> out = new LinkedHashMap<>();
+        jdbc.query("""
+                SELECT species_id, province_slug, reason_code, fact_en, fact_vi
+                FROM species_place_reasons ORDER BY species_id, province_slug
+                """, rs -> {
+            SpeciesPlaceReason r = new SpeciesPlaceReason(rs.getString("species_id"), rs.getString("province_slug"),
+                    rs.getString("reason_code"), rs.getString("fact_en"), rs.getString("fact_vi"));
+            out.put(r.speciesId() + ":" + r.provinceSlug(), r);
+        });
+        return out;
+    }
+
     /** Trips of a mode (MAP or QUIZ) since {@code from} that paid a reward. */
     public int rewardedTripsSince(UUID userId, String mode, Instant from) {
         Integer n = jdbc.queryForObject("""

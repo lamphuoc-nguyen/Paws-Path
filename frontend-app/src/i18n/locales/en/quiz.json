@@ -23,7 +23,8 @@
     "WONDER_NAME": "Which wonder is this?",
     "WONDER_RIDDLE": "Which wonder is this riddle about?",
     "SPECIES_TYPE": "Is {{name}} a plant, an animal or a mineral?",
-    "SPECIES_PLACE": "Where did you find {{name}}?"
+    "SPECIES_PLACE": "Where did you find {{name}}?",
+    "SPECIES_WHY": "Why is {{name}} such a good fit for {{place}}?"
   },
   "feedback": {
     "right": "Correct! Great memory!",

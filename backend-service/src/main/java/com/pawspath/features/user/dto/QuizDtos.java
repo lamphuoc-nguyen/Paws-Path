@@ -14,12 +14,15 @@ public final class QuizDtos {
      * A question about one learned item. {@code type} decides the wording:
      * LANDMARK_NAME / WONDER_NAME (photo, pick the name), LANDMARK_COUNTRY (pick the country of
      * {@code subject}), WONDER_RIDDLE ({@code prompt} is the riddle, pick the wonder), SPECIES_TYPE
-     * (plant, animal or mineral?), SPECIES_PLACE (where did you find {@code subject}?).
+     * (plant, animal or mineral?), SPECIES_PLACE (where did you find {@code subject}?), SPECIES_WHY (why
+     * does {@code subject} do well in {@code place}? Options are reasons, valued {@code provinceSlug:reasonCode}).
      * {@code level} is the item's memory level (0-5); higher levels get harder question types and more options.
+     * {@code place} is a province name (the same in every language), only set for SPECIES_WHY.
      */
     public record Question(String type, String kind, String ref, String subjectEn, String subjectVi,
                            String promptEn, String promptVi, String imageUrl, String imagePageUrl,
-                           String imageLicense, String imageArtist, List<Option> options, int level) {}
+                           String imageLicense, String imageArtist, List<Option> options, int level,
+                           String place) {}
 
     /**
      * What the player can be quizzed on. {@code mastered} items are at memory level 3 or more.

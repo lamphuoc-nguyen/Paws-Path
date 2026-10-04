@@ -23,7 +23,8 @@
     "WONDER_NAME": "Đây là kỳ quan nào?",
     "WONDER_RIDDLE": "Câu đố này nói về kỳ quan nào?",
     "SPECIES_TYPE": "{{name}} là thực vật, động vật hay khoáng sản?",
-    "SPECIES_PLACE": "Em đã tìm thấy {{name}} ở đâu?"
+    "SPECIES_PLACE": "Em đã tìm thấy {{name}} ở đâu?",
+    "SPECIES_WHY": "Vì sao {{name}} hợp với {{place}}?"
   },
   "feedback": {
     "right": "Chính xác! Trí nhớ tuyệt vời!",

@@ -240,7 +240,7 @@ export default function MemoryQuiz({ open, onClose, onExplore, onProgress }: Pro
             )}
 
             <h2 className="px-1 text-lg font-black leading-snug sm:text-xl">
-              {t(`ask.${question.type}`, { name: pickLang(question.subjectEn, question.subjectVi) ?? '' })}
+              {t(`ask.${question.type}`, { name: pickLang(question.subjectEn, question.subjectVi) ?? '', place: question.place ?? '' })}
             </h2>
             {question.promptEn && (
               <GameWell className="px-3 py-2 text-sm italic leading-snug">

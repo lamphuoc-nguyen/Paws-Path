@@ -11,7 +11,9 @@ import com.pawspath.features.user.dto.QuizDtos;
 import com.pawspath.features.user.dto.StickerDtos;
 import com.pawspath.features.user.repository.ReviewTripRepository;
 import com.pawspath.features.user.repository.StickerRepository;
+import com.pawspath.features.user.repository.ReviewTripRepository.QuizReason;
 import com.pawspath.features.user.repository.ReviewTripRepository.QuizStats;
+import com.pawspath.features.user.repository.ReviewTripRepository.SpeciesPlaceReason;
 import com.pawspath.features.user.repository.UserLandmarkStampRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,6 +28,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
@@ -38,8 +41,9 @@ import java.util.stream.Collectors;
  * Memory Quiz: multiple-choice questions, each about something the player has already learned
  * (a stamped landmark, a found wonder, a species or mineral from their discovery book). Every item
  * has a memory level (0-5): right answers raise it and unlock harder questions with more options,
- * wrong answers lower it, and low or long-unseen items come up more often. Answers are checked here,
- * and only the first quizzes each day pay XP and coins.
+ * wrong answers lower it, and low or long-unseen items come up more often. Mastered crops and farm
+ * animals get "why" questions (why does it do well in a province it was found in?). Answers are checked
+ * here, and only the first quizzes each day pay XP and coins.
  */
 @Service
 @RequiredArgsConstructor
@@ -64,7 +68,7 @@ public class QuizService {
     public enum Type {
         LANDMARK_NAME(Kind.LANDMARK), LANDMARK_COUNTRY(Kind.LANDMARK),
         WONDER_NAME(Kind.WONDER), WONDER_RIDDLE(Kind.WONDER),
-        SPECIES_TYPE(Kind.SPECIES), SPECIES_PLACE(Kind.SPECIES);
+        SPECIES_TYPE(Kind.SPECIES), SPECIES_PLACE(Kind.SPECIES), SPECIES_WHY(Kind.SPECIES);
 
         final Kind kind;
 
@@ -90,9 +94,13 @@ public class QuizService {
         }
     }
 
-    /** Everything a quiz needs: the whole catalogue (for wrong options) and what the player learned. */
+    /**
+     * Everything a quiz needs: the whole catalogue (for wrong options) and what the player learned.
+     * {@code placeReasons} are keyed by {@code speciesId:provinceSlug}.
+     */
     record Learned(Map<UUID, Landmark> landmarks, Set<UUID> stamped, Map<String, Wonder> wonders,
                    Set<String> found, Map<String, DiscoveryBookDtos.Entry> species, Map<String, String> provinces,
+                   Map<String, QuizReason> reasons, Map<String, SpeciesPlaceReason> placeReasons,
                    List<Item> items) {
 
         Item item(Kind kind, String ref) {
@@ -255,7 +263,8 @@ public class QuizService {
             items.add(new Item(Kind.WONDER, code, w.getNameEn(), w.getNameVi()));
         }
         species.forEach((id, e) -> items.add(new Item(Kind.SPECIES, id, e.name(), e.nameVi() != null ? e.nameVi() : e.name())));
-        return new Learned(landmarks, stamped, wonders, found, species, reviewRepository.provinceNames(), items);
+        return new Learned(landmarks, stamped, wonders, found, species, reviewRepository.provinceNames(),
+                reviewRepository.quizReasons(), reviewRepository.speciesPlaceReasons(), items);
     }
 
     private QuizDtos.Overview overview(UUID userId, Learned learned, Map<String, QuizStats> stats) {
@@ -329,6 +338,10 @@ public class QuizService {
             case SPECIES -> {
                 DiscoveryBookDtos.Entry e = l.species().get(item.ref());
                 String icon = icon(e.iconUrl());
+                if (level >= MASTERED_LEVEL) {
+                    QuizDtos.Question why = whyQuestion(item, e, icon, n, level, l, shuffler);
+                    if (why != null) yield why;
+                }
                 if (hard) {
                     List<String> foundAt = e.discoveries().stream().map(DiscoveryBookDtos.Find::provinceSlug)
                             .filter(l.provinces()::containsKey).distinct().toList();
@@ -347,18 +360,55 @@ public class QuizService {
                 }
                 List<QuizDtos.Option> options = SPECIES_TYPES.stream().map(t -> new QuizDtos.Option(t, null, null)).toList();
                 yield new QuizDtos.Question(Type.SPECIES_TYPE.name(), Kind.SPECIES.name(), item.ref(), item.nameEn(), item.nameVi(),
-                        null, null, icon, null, null, null, options, level);
+                        null, null, icon, null, null, null, options, level, null);
             }
         };
+    }
+
+    /**
+     * "Why does this species do well here?" about a province where the player found it, or null when
+     * none of those provinces has a reason. Option values are {@code provinceSlug:reasonCode}, so the
+     * answer says which province was asked about.
+     */
+    static QuizDtos.Question whyQuestion(Item item, DiscoveryBookDtos.Entry e, String icon, int n, int level,
+                                         Learned l, Random shuffler) {
+        List<SpeciesPlaceReason> askable = e.discoveries().stream().map(DiscoveryBookDtos.Find::provinceSlug).distinct()
+                .map(slug -> l.placeReasons().get(item.ref() + ":" + slug)).filter(Objects::nonNull).toList();
+        if (askable.isEmpty()) return null;
+        SpeciesPlaceReason asked = askable.get(shuffler.nextInt(askable.size()));
+        QuizReason right = l.reasons().get(asked.reasonCode());
+        if (right == null) return null;
+        // Wrong options come from another family so they don't half-fit, and are never a reason this
+        // species has somewhere else or this province has for something else.
+        Set<String> taken = l.placeReasons().values().stream()
+                .filter(r -> r.speciesId().equals(asked.speciesId()) || r.provinceSlug().equals(asked.provinceSlug()))
+                .map(SpeciesPlaceReason::reasonCode).collect(Collectors.toSet());
+        List<QuizReason> wrong = new ArrayList<>(l.reasons().values().stream()
+                .filter(r -> !r.family().equals(right.family()) && !taken.contains(r.code())).toList());
+        if (wrong.size() < n - 1) return null;
+        Collections.shuffle(wrong, shuffler);
+        String slug = asked.provinceSlug();
+        List<QuizDtos.Option> options = new ArrayList<>(List.of(reasonOption(slug, right)));
+        wrong.stream().limit(n - 1).forEach(r -> options.add(reasonOption(slug, r)));
+        return question(Type.SPECIES_WHY, item, item.nameEn(), item.nameVi(), null, null, icon, null, null, null,
+                options, level, shuffler, l.provinces().getOrDefault(slug, slug));
     }
 
     private static QuizDtos.Question question(Type type, Item item, String subjectEn, String subjectVi, String promptEn,
                                               String promptVi, String imageUrl, String imagePageUrl, String imageLicense,
                                               String imageArtist, List<QuizDtos.Option> options, int level, Random shuffler) {
+        return question(type, item, subjectEn, subjectVi, promptEn, promptVi, imageUrl, imagePageUrl, imageLicense,
+                imageArtist, options, level, shuffler, null);
+    }
+
+    private static QuizDtos.Question question(Type type, Item item, String subjectEn, String subjectVi, String promptEn,
+                                              String promptVi, String imageUrl, String imagePageUrl, String imageLicense,
+                                              String imageArtist, List<QuizDtos.Option> options, int level, Random shuffler,
+                                              String place) {
         List<QuizDtos.Option> shuffled = new ArrayList<>(options);
         Collections.shuffle(shuffled, shuffler);
         return new QuizDtos.Question(type.name(), type.kind.name(), item.ref(), subjectEn, subjectVi, promptEn, promptVi,
-                imageUrl, imagePageUrl, imageLicense, imageArtist, shuffled, level);
+                imageUrl, imagePageUrl, imageLicense, imageArtist, shuffled, level, place);
     }
 
     /** Every key except {@code self}, shuffled, with the player's own (learned) ones first. */
@@ -383,6 +433,10 @@ public class QuizService {
 
     private static QuizDtos.Option wonderOption(Wonder w) {
         return new QuizDtos.Option(w.getCode(), w.getNameEn(), w.getNameVi());
+    }
+
+    private static QuizDtos.Option reasonOption(String slug, QuizReason r) {
+        return new QuizDtos.Option(slug + ":" + r.code(), r.textEn(), r.textVi());
     }
 
     private static QuizDtos.Option provinceOption(String slug, Map<String, String> names) {
@@ -425,6 +479,16 @@ public class QuizService {
                 String factVi = ReviewTripService.shortFact(e.descriptionVi());
                 if (type == Type.SPECIES_TYPE) {
                     yield result(type, ref, given.equalsIgnoreCase(e.type()), e.type(), null, null, fact, factVi);
+                }
+                if (type == Type.SPECIES_WHY) {
+                    int sep = given.indexOf(':');
+                    String slug = sep < 0 ? "" : given.substring(0, sep);
+                    SpeciesPlaceReason asked = l.placeReasons().get(ref + ":" + slug);
+                    boolean foundThere = e.discoveries().stream().anyMatch(f -> f.provinceSlug().equals(slug));
+                    if (asked == null || !foundThere) throw AppException.badRequest("No why question about this place");
+                    QuizReason right = l.reasons().get(asked.reasonCode());
+                    yield result(type, ref, given.substring(sep + 1).equals(asked.reasonCode()),
+                            slug + ":" + asked.reasonCode(), right.textEn(), right.textVi(), asked.factEn(), asked.factVi());
                 }
                 List<String> foundAt = e.discoveries().stream().map(DiscoveryBookDtos.Find::provinceSlug).distinct().toList();
                 boolean right = foundAt.contains(given);

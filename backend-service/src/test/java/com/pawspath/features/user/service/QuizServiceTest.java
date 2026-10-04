@@ -168,6 +168,67 @@ class QuizServiceTest {
         assertThat(deck.overview().mastered()).isEqualTo(1);
     }
 
+    /** Buffaloes do well in Quảng Ngãi (found there) and Lâm Đồng (not found there); ducks in Quảng Ngãi. */
+    private void withReasons() {
+        Map<String, ReviewTripRepository.QuizReason> reasons = new LinkedHashMap<>();
+        for (String[] r : new String[][]{{"DELTA_SILT", "WATER"}, {"WETLANDS", "WATER"}, {"COOL_MISTY", "HIGHLAND"},
+                {"BASALT_PLATEAU", "HIGHLAND"}, {"STEEP_FIELDS", "ROCKY"}, {"LIMESTONE_CLIFFS", "ROCKY"}, {"HOT_DRY_WIND", "HOT"}}) {
+            reasons.put(r[0], new ReviewTripRepository.QuizReason(r[0], r[1], "Because " + r[0], "Vì " + r[0]));
+        }
+        when(reviewRepository.quizReasons()).thenReturn(reasons);
+        Map<String, ReviewTripRepository.SpeciesPlaceReason> places = new LinkedHashMap<>();
+        for (ReviewTripRepository.SpeciesPlaceReason r : List.of(
+                new ReviewTripRepository.SpeciesPlaceReason(buffaloId.toString(), "quang-ngai", "STEEP_FIELDS", "Steep fields.", "Ruộng dốc."),
+                new ReviewTripRepository.SpeciesPlaceReason(buffaloId.toString(), "lam-dong", "COOL_MISTY", "Cool.", "Mát."),
+                new ReviewTripRepository.SpeciesPlaceReason(UUID.randomUUID().toString(), "quang-ngai", "WETLANDS", "Ponds.", "Ao."))) {
+            places.put(r.speciesId() + ":" + r.provinceSlug(), r);
+        }
+        when(reviewRepository.speciesPlaceReasons()).thenReturn(places);
+    }
+
+    @Test
+    void masteredSpeciesGetWhyQuestionsWithReasonsThatDontHalfFit() {
+        withReasons();
+        cards.put("SPECIES:" + buffaloId, new QuizStats(3, 3, 3, Instant.now()));
+
+        QuizDtos.Question species = questionOf(service.deck(userId, 5), "SPECIES");
+
+        assertThat(species.type()).isEqualTo("SPECIES_WHY");
+        assertThat(species.subjectEn()).isEqualTo("Water Buffalo");
+        assertThat(species.place()).isEqualTo("Quảng Ngãi");
+        // Not the other ROCKY reason, not the buffalo's Lâm Đồng reason, not the ducks' Quảng Ngãi reason.
+        assertThat(species.options()).extracting(QuizDtos.Option::value).containsExactlyInAnyOrder(
+                "quang-ngai:STEEP_FIELDS", "quang-ngai:DELTA_SILT", "quang-ngai:BASALT_PLATEAU", "quang-ngai:HOT_DRY_WIND");
+        assertThat(species.options()).extracting(QuizDtos.Option::labelVi).contains("Vì STEEP_FIELDS");
+    }
+
+    @Test
+    void masteredSpeciesWithoutAReasonStillGetWhereQuestions() {
+        cards.put("SPECIES:" + buffaloId, new QuizStats(3, 3, 3, Instant.now()));
+
+        assertThat(questionOf(service.deck(userId, 5), "SPECIES").type()).isEqualTo("SPECIES_PLACE");
+    }
+
+    @Test
+    void whyAnswersAreCheckedForTheProvinceAsked() {
+        withReasons();
+        String ref = buffaloId.toString();
+
+        QuizDtos.Result right = service.answer(userId, new QuizDtos.Answer("SPECIES_WHY", ref, "quang-ngai:STEEP_FIELDS"));
+        QuizDtos.Result wrong = service.answer(userId, new QuizDtos.Answer("SPECIES_WHY", ref, "quang-ngai:HOT_DRY_WIND"));
+
+        assertThat(right.correct()).isTrue();
+        assertThat(right.factVi()).isEqualTo("Ruộng dốc.");
+        assertThat(wrong.correct()).isFalse();
+        assertThat(wrong.answer()).isEqualTo("quang-ngai:STEEP_FIELDS");
+        assertThat(wrong.answerLabelEn()).isEqualTo("Because STEEP_FIELDS");
+        // Lâm Đồng has a reason, but the kid never found a buffalo there.
+        assertThatThrownBy(() -> service.answer(userId, new QuizDtos.Answer("SPECIES_WHY", ref, "lam-dong:COOL_MISTY")))
+                .isInstanceOf(AppException.class);
+        assertThatThrownBy(() -> service.answer(userId, new QuizDtos.Answer("SPECIES_WHY", ref, "STEEP_FIELDS")))
+                .isInstanceOf(AppException.class);
+    }
+
     @Test
     void answersAreCheckedOnTheServer() {
         QuizDtos.Result right = service.answer(userId, new QuizDtos.Answer("LANDMARK_COUNTRY", eiffel.getId().toString(), "FR"));
