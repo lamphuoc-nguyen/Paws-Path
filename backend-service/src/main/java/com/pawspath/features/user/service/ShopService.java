@@ -22,7 +22,8 @@ import java.util.stream.Collectors;
  * The Paw Coins shop: cosmetics (frames, globe backgrounds, badges, hats, companion accessories)
  * and search helpers only. Nothing here sells XP, levels or
  * learning content, and there are no random rewards. Geology badges are earned (BadgeService),
- * not sold; fun badges are sold.
+ * not sold; fun badges are sold. Event prizes are catalog items that aren't sold either: they only
+ * show in the shop once owned, so they can be worn.
  */
 @Service
 @RequiredArgsConstructor
@@ -39,12 +40,15 @@ public class ShopService {
         }
     }
 
-    public record Def(String code, Kind kind, int price, int maxOwned) {
+    /** {@code forSale} is false for event prizes (price 0, only ever granted). */
+    public record Def(String code, Kind kind, int price, int maxOwned, boolean forSale) {
     }
 
     public static final String SPARKLE_HINT = "SPARKLE_HINT";
     public static final String WONDER_WHISPER = "WONDER_WHISPER";
     public static final String STREAK_SHIELD = "STREAK_SHIELD";
+    /** Grand prize of the Grand Opening event (EventService). */
+    public static final String FRAME_GRAND_OPENING = "FRAME_GRAND_OPENING";
 
     /** Catalog, in shop order. */
     static final Map<String, Def> CATALOG = new LinkedHashMap<>();
@@ -103,10 +107,16 @@ public class ShopService {
         add("PET_GLASSES", Kind.PET, 120, 1);
         add("PET_EXPLORER", Kind.PET, 140, 1);
         add("PET_CAPE", Kind.PET, 180, 1);
+        // Event prizes (not sold).
+        addPrize(FRAME_GRAND_OPENING, Kind.FRAME);
     }
 
     private static void add(String code, Kind kind, int price, int maxOwned) {
-        CATALOG.put(code, new Def(code, kind, price, maxOwned));
+        CATALOG.put(code, new Def(code, kind, price, maxOwned, true));
+    }
+
+    private static void addPrize(String code, Kind kind) {
+        CATALOG.put(code, new Def(code, kind, 0, 1, false));
     }
 
     private final CoinService coinService;
@@ -126,7 +136,7 @@ public class ShopService {
             UserShopItem row = owned.get(d.code());
             int count = STREAK_SHIELD.equals(d.code()) ? shields : row == null ? 0 : row.getQuantity();
             return new ShopDtos.Item(d.code(), d.kind().name(), d.price(), count, d.maxOwned(), row != null && row.isEquipped());
-        }).toList();
+        }).filter(i -> CATALOG.get(i.code()).forSale() || i.owned() > 0).toList();
 
         List<ShopDtos.Badge> badges = badgeService.geology(userId).stream().map(p -> {
             UserShopItem row = owned.get(p.code());
@@ -145,6 +155,7 @@ public class ShopService {
     public ShopDtos.State buy(UUID userId, String code) {
         Def def = CATALOG.get(code);
         if (def == null) throw AppException.notFound("Unknown shop item");
+        if (!def.forSale()) throw AppException.badRequest("This item can't be bought");
 
         if (STREAK_SHIELD.equals(code)) {
             // Shields live with the daily streak (same cap as the bonus chest's free shield).
@@ -203,7 +214,7 @@ public class ShopService {
     }
 
     /**
-     * Gives the player an item for free (a daily login reward): a helper goes in the bag, a frame,
+     * Gives the player an item for free (a daily login reward or an event prize): a helper goes in the bag, a frame,
      * background or badge is owned and worn right away. Returns false, changing nothing, when the
      * bag already holds the most allowed. Streak shields are granted by DailyRewardService instead.
      */
@@ -224,7 +235,7 @@ public class ShopService {
                 .filter(i -> i.getQuantity() > 0).map(UserShopItem::getItemCode)
                 .collect(Collectors.toSet());
         return CATALOG.values().stream()
-                .filter(d -> d.kind() == Kind.FRAME && !owned.contains(d.code()))
+                .filter(d -> d.kind() == Kind.FRAME && d.forSale() && !owned.contains(d.code()))
                 .min(java.util.Comparator.comparingInt(Def::price))
                 .map(Def::code)
                 .orElse(null);

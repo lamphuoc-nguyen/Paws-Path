@@ -157,6 +157,26 @@ class ShopServiceTest {
         verify(itemRepository).equipOnly(userId, "BG_", "");
     }
 
+    @Test
+    void eventPrizesAreNotSoldAndOnlyShowOnceOwned() throws Exception {
+        assertThatThrownBy(() -> service.buy(userId, ShopService.FRAME_GRAND_OPENING)).isInstanceOf(AppException.class);
+        verify(coinService, never()).spend(any(), anyInt(), anyString());
+        assertThat(service.getState(userId).items()).extracting(i -> i.code()).doesNotContain(ShopService.FRAME_GRAND_OPENING);
+        assertThat(service.nextGiftFrame(userId)).isNotEqualTo(ShopService.FRAME_GRAND_OPENING);
+
+        UserShopItem prize = owned(ShopService.FRAME_GRAND_OPENING, 1);
+        when(itemRepository.findByUserId(userId)).thenReturn(List.of(prize));
+        assertThat(service.getState(userId).items()).extracting(i -> i.code()).contains(ShopService.FRAME_GRAND_OPENING);
+    }
+
+    @Test
+    void anEventPrizeCanBeGrantedAndIsWornRightAway() {
+        assertThat(service.grantItem(userId, ShopService.FRAME_GRAND_OPENING)).isTrue();
+
+        verify(itemRepository).addQuantity(userId, ShopService.FRAME_GRAND_OPENING, 1);
+        verify(itemRepository).equipOnly(userId, "FRAME_", ShopService.FRAME_GRAND_OPENING);
+    }
+
     private UserShopItem owned(String code, int quantity) throws Exception {
         UserShopItem item = new UserShopItem();
         set(item, "userId", userId);
