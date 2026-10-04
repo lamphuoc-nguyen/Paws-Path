@@ -42,7 +42,7 @@ export default function PlayerHudProgressBar({ progressData }: PlayerHudProgress
         <span className="font-game text-xs text-[#9a4a06]">
           {t('hud.lv')} {currentLevel}
         </span>
-        {/* Inter, not Kenney Future: in that font "XP" reads as "HP" and 5 looks like S */}
+        {/* Not Kenney Future: in that font "XP" reads as "HP" and 5 looks like S */}
         <span className="inline-flex items-center gap-0.5 text-xs font-bold tabular-nums text-[#3b3f58]">
           {!isMaxLevel && <GameIcon name="xp" size={14} />}
           {label}

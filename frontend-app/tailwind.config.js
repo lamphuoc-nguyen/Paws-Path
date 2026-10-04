@@ -14,8 +14,12 @@ export default {
         muted: '#5B6280',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        game: ['"Kenney Future"', 'Inter', 'system-ui', 'sans-serif'],
+        // Nunito: rounded and easy to read, with full Vietnamese support (body and UI text).
+        sans: ['Nunito', 'system-ui', 'sans-serif'],
+        // Baloo 2: chunky, playful titles and buttons (also has Vietnamese).
+        display: ['"Baloo 2"', 'Nunito', 'system-ui', 'sans-serif'],
+        // Kenney Future matches the UI pack but is Latin only: digits and short labels.
+        game: ['"Kenney Future"', '"Baloo 2"', 'system-ui', 'sans-serif'],
       },
       animation: {
         'pulse-slow': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',

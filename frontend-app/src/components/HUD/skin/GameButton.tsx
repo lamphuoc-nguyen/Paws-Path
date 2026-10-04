@@ -60,7 +60,7 @@ export default function GameButton({
                 if (sound) playUiSound("click");
                 onClick?.(e);
             }}
-            className={`inline-flex select-none items-center justify-center gap-2 font-extrabold uppercase leading-none transition-[transform,filter] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0b2545]/80 focus-visible:ring-offset-2 focus-visible:ring-offset-white enabled:hover:brightness-105 enabled:active:translate-y-0.5 enabled:active:brightness-95 disabled:cursor-not-allowed ${
+            className={`inline-flex select-none items-center justify-center gap-2 font-display font-extrabold uppercase leading-none transition-[transform,filter] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0b2545]/80 focus-visible:ring-offset-2 focus-visible:ring-offset-white enabled:hover:brightness-105 enabled:active:translate-y-0.5 enabled:active:brightness-95 disabled:cursor-not-allowed ${
                 inactive ? "opacity-80" : ""
             } ${SIZE[size]} ${className}`}
             style={css}

@@ -21,7 +21,14 @@
     padding: 0;
     width: 100%;
     min-height: 100%;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'Nunito', system-ui, sans-serif;
+  }
+
+  /* Titles in the playful display face; body text stays in Nunito. */
+  h1,
+  h2,
+  h3 {
+    font-family: 'Baloo 2', 'Nunito', system-ui, sans-serif;
   }
 
   html {
@@ -209,6 +216,7 @@
 }
 .dlg-pill {
   border-image: url("/dialogue-ui/namebox_red.png") 31 fill / 16px stretch;
+  font-family: 'Baloo 2', 'Nunito', system-ui, sans-serif;
 }
 .dlg-pill-green { border-image-source: url("/dialogue-ui/namebox_green.png"); }
 .dlg-pill-yellow { border-image-source: url("/dialogue-ui/namebox_yellow.png"); }
