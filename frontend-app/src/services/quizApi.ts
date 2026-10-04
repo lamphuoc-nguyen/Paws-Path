@@ -10,6 +10,7 @@ export type QuizType =
     | "WONDER_RIDDLE"
     | "SPECIES_TYPE"
     | "SPECIES_PLACE"
+    | "SPECIES_REGION"
     | "SPECIES_WHY";
 
 /** Highest memory level; from MASTERED_LEVEL an item counts as mastered. */
@@ -41,7 +42,7 @@ export interface QuizQuestion {
     options: QuizOption[];
     /** Memory level 0-5: higher levels get harder questions. */
     level: number;
-    /** Province name (the same in every language), for SPECIES_WHY ("why does it do well in {place}?"). */
+    /** Province name (the same in every language), for SPECIES_REGION and SPECIES_WHY ("which region is {place} in?", "why does it do well in {place}?"). */
     place: string | null;
 }
 

@@ -1,3 +1,5 @@
+import { tutorialApi } from "../services/tutorialApi";
+
 /** Mai's expressions (her chibi sprites, /images/AI/CHIBI_4-7.png). */
 export type MaiEmotion = "idle" | "happy" | "surprised" | "thinking";
 
@@ -45,7 +47,10 @@ export const FIRST_GAME_STEP = TUTORIAL_STEPS.findIndex((s) => s.phase === "game
 
 const key = (userId: string) => `pawpaths_tutorial_${userId}`;
 
-/** Whether this player finished or skipped the tutorial (per player, on this device). */
+/**
+ * Whether this player finished or skipped the tutorial, as cached on this device. The account's
+ * own record is on the server (tutorialApi); useTutorial asks it when this cache has nothing.
+ */
 export function tutorialSeen(userId: string): boolean {
     try {
         return localStorage.getItem(key(userId)) !== null;
@@ -55,12 +60,18 @@ export function tutorialSeen(userId: string): boolean {
     }
 }
 
-export function markTutorialSeen(userId: string, how: "done" | "skipped"): void {
+/** Caches the outcome on this device only (e.g. what the server already knows). */
+export function cacheTutorialSeen(userId: string, how: "done" | "skipped"): void {
     try {
         localStorage.setItem(key(userId), how);
     } catch {
         // storage unavailable: nothing to remember
     }
+}
+
+export function markTutorialSeen(userId: string, how: "done" | "skipped"): void {
+    cacheTutorialSeen(userId, how);
+    tutorialApi.save(how === "done" ? "DONE" : "SKIPPED").catch(() => undefined); // the device cache still works
 }
 
 export function resetTutorial(userId: string): void {
@@ -69,4 +80,5 @@ export function resetTutorial(userId: string): void {
     } catch {
         // storage unavailable
     }
+    tutorialApi.clear().catch(() => undefined);
 }

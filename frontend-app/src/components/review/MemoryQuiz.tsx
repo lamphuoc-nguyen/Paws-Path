@@ -29,6 +29,20 @@ type Phase = 'loading' | 'error' | 'locked' | 'intro' | 'question' | 'saving' | 
 
 const QUESTIONS = 5;
 
+/** Names that stay capitalised inside a sentence (places and people). */
+const PROPER_WORDS = new Set(['Mekong', 'Ban', 'Don', 'Yến', 'Sào', 'Mê', 'Kông', 'Bản', 'Đôn']);
+const SPECIES_QUESTIONS = new Set(['SPECIES_TYPE', 'SPECIES_REGION', 'SPECIES_PLACE', 'SPECIES_WHY']);
+
+/**
+ * A species name as it reads mid-sentence: the API stores them title-cased ("Coffee Plant"), which
+ * looks odd in "Why is Coffee Plant such a good fit...?". English lowercases every word but proper
+ * nouns ("Mekong duck"); Vietnamese only needs the first letter ("vịt Mê Kông").
+ */
+function nameInSentence(name: string, lang: string): string {
+  if (lang.startsWith('vi')) return name.charAt(0).toLocaleLowerCase('vi') + name.slice(1);
+  return name.replace(/[\p{L}]+/gu, (w) => (PROPER_WORDS.has(w) ? w : w.toLocaleLowerCase('en')));
+}
+
 /** The item's memory level as a row of paws (0-5). */
 function MemoryLevel({ level, label, size = 16 }: { level: number; label: string; size?: number }) {
   return (
@@ -137,6 +151,14 @@ export default function MemoryQuiz({ open, onClose, onExplore, onProgress }: Pro
 
   const pickLang = (en: string | null, vi: string | null) => (en ? localized(lang, vi, en) : null);
   const optionLabel = (o: QuizOption) => pickLang(o.labelEn, o.labelVi) ?? t(`speciesType.${o.value}`);
+  /** The question line; species names are written as they read in a sentence, unless they start it. */
+  const askText = (q: QuizQuestion) => {
+    const name = pickLang(q.subjectEn, q.subjectVi) ?? '';
+    const key = `ask.${q.type}`;
+    const startsWithName = t(key, { name: '\u0001', place: q.place ?? '' }).startsWith('\u0001');
+    const shown = SPECIES_QUESTIONS.has(q.type) && !startsWithName ? nameInSentence(name, lang) : name;
+    return t(key, { name: shown, place: q.place ?? '' });
+  };
   const answerLabel = (r: QuizResult) => pickLang(r.answerLabelEn, r.answerLabelVi) ?? t(`speciesType.${r.answer}`);
   const fact = result ? (lang.startsWith('vi') ? result.factVi : result.factEn) : null;
   const optionColor = (o: QuizOption): GameColor => {
@@ -240,7 +262,7 @@ export default function MemoryQuiz({ open, onClose, onExplore, onProgress }: Pro
             )}
 
             <h2 className="px-1 text-lg font-black leading-snug sm:text-xl">
-              {t(`ask.${question.type}`, { name: pickLang(question.subjectEn, question.subjectVi) ?? '', place: question.place ?? '' })}
+              {askText(question)}
             </h2>
             {question.promptEn && (
               <GameWell className="px-3 py-2 text-sm italic leading-snug">

@@ -7,6 +7,8 @@ import Map, {
   Popup
 } from 'react-map-gl/maplibre';
 import maplibregl from 'maplibre-gl';
+import type { FilterSpecification, LayerSpecification, MapGeoJSONFeature, MapMouseEvent } from 'maplibre-gl';
+import type { FeatureCollection } from 'geojson';
 import 'maplibre-gl/dist/maplibre-gl.css';
 // Type only: the MapTiler SDK and weather layers load on demand (utils/maptilerWeather.ts).
 import type { Map as MaptilerMap } from '@maptiler/sdk';
@@ -15,6 +17,7 @@ import { maptilerSessionId } from '../utils/maptilerWeather';
 import type { ViewMode } from '../types';
 
 import GeologicalStratification from './GeologicalStratification';
+import { provinceCenter, provinceDisplayName } from '../utils/provinceName';
 import ProvinceDetailsPanel from './HUD/ProvinceDetailsPanel';
 import { useWeather, type GraphicsTier, type WeatherLayer } from '../hooks/useWeather';
 import { useMapInteractions } from '../hooks/useMapInteractions';
@@ -106,11 +109,18 @@ export default function MapContainer() {
   const [viewMode, setViewMode] = useState<ViewMode>(classId ? 'GLOBE' : 'LOBBY');
   const [isTransitioning, setIsTransitioning] = useState(false);
   // The player's last picked style is remembered per device.
-  const [mapVariant, setMapVariant] = useState<MapVariant>(getSavedMapVariant);
+  const [chosenVariant, setChosenVariant] = useState<MapVariant>(getSavedMapVariant);
   const [weatherLayer, setWeatherLayer] = useState<WeatherLayer>('none');
+  // Temperature and rain read best on the dark basemap: it's shown while they're on, and the
+  // player's own choice comes back when they're turned off.
+  const weatherNeedsDark = weatherLayer === 'temp' || weatherLayer === 'precipitation';
+  const mapVariant: MapVariant = weatherNeedsDark ? 'dark' : chosenVariant;
   const [showWindOverlay, setShowWindOverlay] = useState<boolean>(true);
+  /** The globe's Regions view: Vietnam's provinces coloured by natural region. */
+  const [showRegions, setShowRegions] = useState(false);
   const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
-  const [provincesGeoJson, setProvincesGeoJson] = useState<any>(null);
+  /** The selected country's provinces, tagged with the country they belong to. */
+  const [loadedProvinces, setLoadedProvinces] = useState<{ slug: string; data: FeatureCollection } | null>(null);
 
   // ── Player Progression State ─────────────────────────────────────────────────
   const { level, xp, maxXp, addXp, setProgress } = usePlayerProgression(1, 0, 1000);
@@ -191,7 +201,7 @@ export default function MapContainer() {
   const { data: provinceGeoData } = useProvinceGeoData(selectedProvince);
 
   // ── Filter Caching Ref ───────────────────────────────────────────────────────
-  const originalFiltersRef = useRef<Record<string, any>>({});
+  const originalFiltersRef = useRef<Record<string, unknown>>({});
 
   // ── Teacher Monitoring Mode ──────────────────────────────────────────────────
   const [endingSession, setEndingSession] = useState(false);
@@ -283,14 +293,9 @@ export default function MapContainer() {
 
   // Ref mirror so applyGlobe callbacks read the live weatherLayer value
   const weatherLayerRef = useRef<WeatherLayer>('none');
-  weatherLayerRef.current = weatherLayer;
-
-  // Ref mirror so the weather auto-switch effect reads the CURRENT mapVariant
-  // without needing it in the dependency array (which would cause an infinite loop).
-  const mapVariantRef = useRef<MapVariant>(mapVariant);
-  mapVariantRef.current = mapVariant;
-
-  const previousMapVariant = useRef<MapVariant>(mapVariant);
+  useEffect(() => {
+    weatherLayerRef.current = weatherLayer;
+  }, [weatherLayer]);
 
   // ── Graphics Tier: lazy init reads localStorage / hardware once ─────────────
   const [graphicsTier, setGraphicsTier] = useState<GraphicsTier>(getOptimalGraphicsTier);
@@ -298,7 +303,9 @@ export default function MapContainer() {
   // Ref mirror so applyGlobe (closed inside handleMapLoad) always reads the
   // current tier without being part of the closure's capture list.
   const graphicsTierRef = useRef<GraphicsTier>(graphicsTier);
-  graphicsTierRef.current = graphicsTier;
+  useEffect(() => {
+    graphicsTierRef.current = graphicsTier;
+  }, [graphicsTier]);
 
   const handleGraphicsChange = useCallback((tier: GraphicsTier) => {
     localStorage.setItem(GRAPHICS_STORAGE_KEY, tier);
@@ -564,6 +571,10 @@ export default function MapContainer() {
   const { weatherStatus, cityWeatherLabels } = useWeather(sdkMapRef, weatherLayer, showWindOverlay, graphicsTier, legendCanvasRef);
 
   // ── Geography Hook ──────────────────────────────────────────────────────────
+  // IT MUST LOOK EXACTLY LIKE THIS:
+  const activeSlug = selectedCountry ? INTERACTIVE_COUNTRIES[selectedCountry]?.slug : null;
+  // Only the selected country's provinces count; another country's stay cached until replaced.
+  const provincesGeoJson = selectedCountry && activeSlug && loadedProvinces?.slug === activeSlug ? loadedProvinces.data : null;
   const activeCountryName = selectedCountry ? INTERACTIVE_COUNTRIES[selectedCountry]?.name || selectedCountry : '';
 
   const selectedMapItem = useMemo(() => {
@@ -573,10 +584,7 @@ export default function MapContainer() {
       return { name: d.nameEn, type: 'Landmark', description: d.descriptionEn || `${d.nameEn}, ${d.countryNameEn}` };
     }
     if (selectedProvince && provinceGeoData?.details) {
-      const provinceName = selectedProvince
-        .split('-')
-        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-        .join(' ');
+      const provinceName = provinceDisplayName(selectedProvince, provincesGeoJson);
       const description = provinceGeoData.details.description || 'A beautiful province.';
       return { name: provinceName, type: 'Province', description };
     }
@@ -589,7 +597,7 @@ export default function MapContainer() {
       };
     }
     return null;
-  }, [selectedProvince, provinceGeoData, selectedCountry, activeCountryName, landmarkState.detail]);
+  }, [selectedProvince, provinceGeoData, provincesGeoJson, selectedCountry, activeCountryName, landmarkState.detail]);
 
   const handleQuizAnswered = useCallback((result: { correct: boolean; streak: number }) => {
     playSfx(result.correct ? 'correct' : 'wrong', result.correct ? 0.5 : 0.4);
@@ -603,37 +611,34 @@ export default function MapContainer() {
     void refreshAdvancements();
   }, [setProgress, showXpPopup, refreshAdvancements]);
 
-  // IT MUST LOOK EXACTLY LIKE THIS:
-  const activeSlug = selectedCountry ? INTERACTIVE_COUNTRIES[selectedCountry]?.slug : null;
 
   const activeFlag = selectedCountry ? getFlagEmoji(selectedCountry) : '🌍';
-  const loadedCountrySlugRef = useRef<string | null>(null);
-
   useEffect(() => {
-    if (selectedCountry && activeSlug) {
-      if (loadedCountrySlugRef.current === activeSlug && provincesGeoJson) return;
-      earthService.getProvincesGeoJson(activeSlug)
-        .then(data => {
-          loadedCountrySlugRef.current = activeSlug;
-          setProvincesGeoJson(data);
-        })
-        .catch(err => console.error("Failed to fetch provinces GeoJSON", err));
-    } else {
-      setProvincesGeoJson(null);
-      loadedCountrySlugRef.current = null;
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedCountry, activeSlug]);
+    if (!selectedCountry || !activeSlug || loadedProvinces?.slug === activeSlug) return;
+    let cancelled = false;
+    earthService.getProvincesGeoJson(activeSlug)
+      .then((data: FeatureCollection) => {
+        if (!cancelled) setLoadedProvinces({ slug: activeSlug, data });
+      })
+      .catch(err => console.error("Failed to fetch provinces GeoJSON", err));
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedCountry, activeSlug, loadedProvinces?.slug]);
 
   useEffect(() => {
     if (hasCameraSettled && provincesGeoJson) {
+      // The fly-in ends when both the camera and the province shapes are ready (two async sources).
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsTransitioning(false);
     }
   }, [hasCameraSettled, provincesGeoJson, setIsTransitioning]);
 
   useEffect(() => {
     if (viewMode === 'LOBBY') {
+      // Many paths lead back to the lobby (Home, session end, logout...): reset the map here once.
       setSelectedCountry(null);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSelectedProvince(null);
       if (mapRef.current) {
         mapRef.current.getMap().flyTo({
@@ -646,7 +651,7 @@ export default function MapContainer() {
         });
       }
     }
-  }, [viewMode]);
+  }, [viewMode, setSelectedCountry]);
 
   // ── Map init ────────────────────────────────────────────────────────────────
   const handleMapLoad = (evt: MapEvent) => {
@@ -664,11 +669,12 @@ export default function MapContainer() {
 
     // ── Polyfill MapTiler SDK methods for @maptiler/weather ──
     // react-map-gl uses raw maplibre-gl, but the weather SDK requires these MapTiler-specific methods.
-    if (typeof (mlMap as any).getSdkConfig !== 'function') {
-      (mlMap as any).getSdkConfig = () => ({ apiKey: MAPTILER_KEY });
+    const sdkMap = mlMap as typeof mlMap & { getSdkConfig?: () => { apiKey: string }; getMaptilerSessionId?: () => unknown };
+    if (typeof sdkMap.getSdkConfig !== 'function') {
+      sdkMap.getSdkConfig = () => ({ apiKey: MAPTILER_KEY });
     }
-    if (typeof (mlMap as any).getMaptilerSessionId !== 'function') {
-      (mlMap as any).getMaptilerSessionId = () => maptilerSessionId();
+    if (typeof sdkMap.getMaptilerSessionId !== 'function') {
+      sdkMap.getMaptilerSessionId = () => maptilerSessionId();
     }
 
     sdkMapRef.current = mlMap as unknown as MaptilerMap;
@@ -704,7 +710,7 @@ export default function MapContainer() {
       const forbiddenWords = ['south china sea', 'sansha', 'nansha', 'paracel', 'spratly', 'xisha'];
       const textProperties = ['name:en', 'name', 'name:latin', 'name_en', 'name_int', 'name:nonlatin'];
 
-      const conditions: any[] = [];
+      const conditions: unknown[] = [];
       forbiddenWords.forEach(word => {
         textProperties.forEach(prop => {
           conditions.push([
@@ -723,7 +729,7 @@ export default function MapContainer() {
 
       const conditions = buildConditions();
 
-      style.layers.forEach((layer: any) => {
+      style.layers.forEach((layer: LayerSpecification) => {
         // Skip custom app layers, weather SDK-managed layers, and non-symbol types.
         // The weather SDK owns its own layers (prefixed 'mt-weather-') and
         // calling setFilter on them causes 'detached layer' errors.
@@ -738,7 +744,7 @@ export default function MapContainer() {
         // them causes: "string expected, array found".
         if (layer.type !== 'symbol') return;
 
-        const textField = layer.layout?.['text-field'];
+        const textField = (layer.layout as Record<string, unknown> | undefined)?.['text-field'];
         if (!textField) return;
         const textStr = JSON.stringify(textField);
         if (!textStr.includes('name')) return;
@@ -756,7 +762,7 @@ export default function MapContainer() {
         const isOurs = Array.isArray(current) && current[0] === 'case' && JSON.stringify(current).includes('south china sea');
         if (!isOurs) originalFiltersRef.current[layer.id] = current ?? null;
 
-        const convertOldToNew = (f: any): any => {
+        const convertOldToNew = (f: unknown): unknown => {
           if (!Array.isArray(f) || f.length === 0) return f;
           const op = f[0];
 
@@ -788,7 +794,7 @@ export default function MapContainer() {
 
         const baseFilter = convertOldToNew(originalFiltersRef.current[layer.id]);
 
-        let newFilter: any[];
+        let newFilter: unknown[];
         if (baseFilter && Array.isArray(baseFilter)) {
           newFilter = ['all', baseFilter, ...conditions];
         } else {
@@ -799,7 +805,7 @@ export default function MapContainer() {
         const finalFilter = ['case', newFilter, true, false];
 
         try {
-          map.setFilter(layer.id, finalFilter as any);
+          map.setFilter(layer.id, finalFilter as FilterSpecification);
         } catch (err) {
           console.warn(`[applyFilters] Could not apply filter to layer ${layer.id}`, err);
         }
@@ -818,13 +824,13 @@ export default function MapContainer() {
 
 
     // Native debug click listener to bypass React-Map-GL's interactiveLayerIds filter
-    map.on('click', (e: any) => {
+    map.on('click', (e: MapMouseEvent) => {
       console.log('\n--- 🛑 NATIVE MAP CLICK DEBUG ---');
       const features = map.queryRenderedFeatures(e.point);
       if (features.length === 0) {
         console.log('No features found at this point.');
       } else {
-        features.forEach((f: any) => {
+        features.forEach((f: MapGeoJSONFeature) => {
           console.log(`Layer: ${f.layer.id} (Type: ${f.layer.type})`);
           console.log('Props:', f.properties);
         });
@@ -889,21 +895,6 @@ export default function MapContainer() {
     setViewMode('GLOBE');
   }, []);
 
-  // ── Auto-switch basemap for weather contrast ─────────────────────────────────
-  useEffect(() => {
-    if (weatherLayer === 'temp' || weatherLayer === 'precipitation') {
-      // Only cache and switch if we aren't already in dark mode
-      if (mapVariant !== 'dark') {
-        previousMapVariant.current = mapVariant;
-        setMapVariant('dark');
-      }
-    } else {
-      // Restore the user's previously selected variant when weather is turned off
-      if (mapVariant !== previousMapVariant.current) {
-        setMapVariant(previousMapVariant.current);
-      }
-    }
-  }, [weatherLayer, mapVariant]);
 
   // ── Re-apply projection when tier changes (map already loaded) ───────────────
   // The applyGlobe inside handleMapLoad fires on styledata, but when the user
@@ -940,17 +931,16 @@ export default function MapContainer() {
   const mapHidden = viewMode === 'PROVINCE_STRATIGRAPHY';
   const isInteractiveHover = hoveredCountry ? !!INTERACTIVE_COUNTRIES[hoveredCountry.iso] : false;
 
-  // Handler that also keeps `previousMapVariant` ref in sync before switching.
-  // We always save the chosen variant so that turning weather off restores the
-  // correct style — including 'dark' if the user explicitly selected it.
+  const toggleRegions = useCallback(() => setShowRegions((on) => !on), []);
+
+  // The player's pick is saved, and shown again once a dark-basemap weather layer is turned off.
   const handleVariantChange = useCallback((variant: MapVariant) => {
     // Lock the manual style switcher while weather layers are active
-    if (weatherLayer === 'temp' || weatherLayer === 'precipitation') return;
+    if (weatherNeedsDark) return;
 
-    previousMapVariant.current = variant;
     saveMapVariant(variant);
-    setMapVariant(variant);
-  }, [weatherLayer]);
+    setChosenVariant(variant);
+  }, [weatherNeedsDark]);
 
   const handleCloseProvinceDetails = useCallback(() => {
     setSelectedProvince(null);
@@ -1070,6 +1060,7 @@ export default function MapContainer() {
               currentZoom={currentZoom}
               provincesGeoJson={provincesGeoJson}
               selectedProvince={selectedProvince}
+              showRegions={showRegions}
             />
 
             <DensityHeatmapLayer densityGeoJson={densityGeoJson} />
@@ -1138,6 +1129,7 @@ export default function MapContainer() {
       {viewMode === 'GLOBE' && selectedProvince && (
         <ProvinceDetailsPanel
           provinceSlug={selectedProvince}
+          provinceName={provinceDisplayName(selectedProvince, provincesGeoJson)}
           onClose={handleCloseProvinceDetails}
           onLookForward={handleLookForward}
           onPopulationClick={handleFetchPopulationDensity}
@@ -1167,7 +1159,7 @@ export default function MapContainer() {
           onOpenReview={user?.id ? reviewGames.openTrip : undefined}
           onOpenQuiz={user?.id ? reviewGames.openQuiz : undefined}
           reviewRefreshKey={reviewGames.refreshKey}
-          promptsPaused={tutorial.active}
+          promptsPaused={tutorial.active || tutorial.pending}
           eventsEnabled={!!user?.id}
           onShopChanged={() => void shop.refresh()}
           onProgress={(progress) => {
@@ -1208,10 +1200,8 @@ export default function MapContainer() {
       {viewMode === 'PROVINCE_STRATIGRAPHY' && selectedProvince && (
         <GeologicalStratification
           provinceSlug={selectedProvince}
-          provinceName={selectedProvince
-            .split('-')
-            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-            .join(' ')}
+          provinceName={provinceDisplayName(selectedProvince, provincesGeoJson)}
+          center={provinceCenter(selectedProvince, provincesGeoJson)}
           countryFlag={activeFlag}
           onBack={handleBackFromStratigraphy}
           onInteract={async (itemId) => {
@@ -1236,7 +1226,11 @@ export default function MapContainer() {
 
       {/* ── HUD: Top-centre Branding + Style Switcher ── */}
       {viewMode === 'GLOBE' && (
-        <StyleSwitcher mapVariant={mapVariant} onVariantChange={handleVariantChange} />
+        <StyleSwitcher
+          mapVariant={mapVariant}
+          onVariantChange={handleVariantChange}
+          regions={selectedCountry === 'VN' && provincesGeoJson ? { on: showRegions, onToggle: toggleRegions } : undefined}
+        />
       )}
 
       {/* ── HUD: Teacher Monitoring Mode (Top Left) ── */}

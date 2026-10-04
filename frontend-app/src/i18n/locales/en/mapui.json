@@ -72,5 +72,9 @@
   },
   "xp": {
     "gained": "+{{xp}} XP for a new discovery!"
+  },
+  "regions": {
+    "toggle": "Regions",
+    "legend": "Vietnam's regions"
   }
 }

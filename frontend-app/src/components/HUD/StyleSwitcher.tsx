@@ -2,6 +2,7 @@ import React, { useId } from 'react';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { REGION_COLOR, REGION_KEYS } from '../../config/crossSectionThemes';
 import { playUiSound } from '../../utils/uiSound';
 import SkinFrame, { skinStyle } from './skin/SkinFrame';
 import { buttonPiece, ON_COLOR } from './skin/uiSkin';
@@ -13,6 +14,8 @@ export type MapVariant = 'satellite' | 'streets' | 'cartoon' | 'pixel' | 'dark';
 interface StyleSwitcherProps {
   mapVariant: MapVariant;
   onVariantChange: (variant: MapVariant) => void;
+  /** The Regions view toggle, for a country that has regions (Vietnam); absent: no toggle. */
+  regions?: { on: boolean; onToggle: () => void };
 }
 
 /** Little patterned swatch hinting at what each basemap looks like. */
@@ -51,12 +54,10 @@ const OPTIONS = ['satellite', 'streets', 'cartoon', 'pixel'] as const;
  * only set automatically by temperature/rain weather layers, during which the
  * parent ignores changes, so both tiles are shown locked.
  *
- * NOTE: `onVariantChange` is expected to also update any `previousMapVariant`
- * ref in the parent (MapContainer) before calling setMapVariant, so that the
- * auto-dark-switch weather effect can restore the correct variant.
+ * With `regions`, a Regions switch colours the country's provinces by natural region and shows a legend.
  */
-const StyleSwitcher = React.memo(function StyleSwitcher({ mapVariant, onVariantChange }: StyleSwitcherProps) {
-  const { t } = useTranslation('mapui');
+const StyleSwitcher = React.memo(function StyleSwitcher({ mapVariant, onVariantChange, regions }: StyleSwitcherProps) {
+  const { t } = useTranslation(['mapui', 'geology']);
   const labelId = useId();
   const lockedId = useId();
   const locked = mapVariant === 'dark';
@@ -100,6 +101,37 @@ const StyleSwitcher = React.memo(function StyleSwitcher({ mapVariant, onVariantC
           );
         })}
       </div>
+      {regions && (
+        <div className="mt-1.5">
+          <button
+            type="button"
+            aria-pressed={regions.on}
+            onClick={() => {
+              playUiSound('click');
+              regions.onToggle();
+            }}
+            className="flex min-h-[40px] w-full items-center justify-center gap-1.5 text-xs font-extrabold transition-[transform,filter] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-700 hover:brightness-105 active:translate-y-0.5"
+            style={{ ...skinStyle(buttonPiece(regions.on ? 'green' : 'grey', 'rectangle', 'depth_flat')), color: ON_COLOR[regions.on ? 'green' : 'grey'] }}
+          >
+            <span aria-hidden="true" className="flex gap-0.5">
+              {REGION_KEYS.map((key) => (
+                <span key={key} className="block h-2.5 w-1.5 rounded-sm" style={{ background: REGION_COLOR[key] }} />
+              ))}
+            </span>
+            {t('regions.toggle')}
+          </button>
+          {regions.on && (
+            <ul aria-label={t('regions.legend')} className="mt-1 flex max-w-[142px] flex-col gap-0.5 px-0.5">
+              {REGION_KEYS.map((key) => (
+                <li key={key} className="flex items-center gap-1.5 text-[11px] font-bold leading-tight text-[#2b2f45]">
+                  <span aria-hidden="true" className="block h-3 w-3 shrink-0 rounded-sm ring-1 ring-[#2b2f45]/40" style={{ background: REGION_COLOR[key] }} />
+                  {t(`geology:regions.${key}.name`)}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
       {locked && (
         <p id={lockedId} className="mt-1 max-w-[142px] px-0.5 text-[11px] leading-snug text-[#3d4257]">
           {t('mapStyle.locked')}

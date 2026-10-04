@@ -71,5 +71,9 @@
   },
   "xp": {
     "gained": "+{{xp}} XP cho khám phá mới!"
+  },
+  "regions": {
+    "toggle": "Các vùng",
+    "legend": "Các vùng của Việt Nam"
   }
 }

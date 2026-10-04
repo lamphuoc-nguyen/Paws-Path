@@ -25,12 +25,10 @@ interface ProvinceFeatureProperties {
 
 interface ProvinceFeature {
   properties?: ProvinceFeatureProperties | null;
-  [key: string]: unknown;
 }
 
 interface ProvincesGeoJson {
   features?: ProvinceFeature[];
-  [key: string]: unknown;
 }
 
 function useDeclusteredMarkers(

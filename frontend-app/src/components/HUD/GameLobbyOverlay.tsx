@@ -150,6 +150,9 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
       cancelled = true;
     };
   }, [eventsEnabled, reviewRefreshKey]);
+  const eventReady = event
+    ? event.missions.filter((m) => !m.claimed && m.progress >= m.target).length + (event.prize.claimable ? 1 : 0)
+    : 0;
   const openEvent = useCallback(() => {
     playSfx('bookOpen');
     setEventOpen(true);
@@ -245,9 +248,9 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
       {/* ── TOP BAR: pack header strip ── */}
       <SkinFrame
         skin={buttonPiece('blue', 'rectangle', 'depth_flat')}
-        className="pointer-events-auto mx-2 mt-2 flex min-h-[56px] items-center justify-between gap-3 px-3 sm:mx-4"
+        className="pointer-events-auto mx-2 mt-2 flex min-h-[56px] items-center justify-between gap-2 px-2 sm:mx-4 sm:gap-3 sm:px-3"
       >
-        <img src={logo} alt="Paw & Paths" className="h-6 w-auto shrink-0 object-contain sm:h-8 drop-shadow-[0_1px_0_rgba(0,0,0,0.3)]" />
+        <img src={logo} alt="Paw & Paths" className="hidden h-8 w-auto shrink-0 object-contain md:block drop-shadow-[0_1px_0_rgba(0,0,0,0.3)]" />
 
         <nav aria-label={t('lobby.nav.label')} className="hidden items-center gap-1.5 xl:flex">
           {navItems.map((item) => {
@@ -255,18 +258,20 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
             const review = item.key === 'review' && !!onOpenReview;
             const quiz = item.key === 'quiz' && !!onOpenQuiz;
             const opens = shop || review || quiz;
+            // "Coming soon" modes only fit next to the rest of the top bar on very wide screens.
+            const comingSoon = !item.active && !opens;
             return (
             <GameButton
               key={item.key}
               size="sm"
               color={item.active ? 'yellow' : review || quiz ? 'green' : 'grey'}
-              disabled={!item.active && !opens}
+              disabled={comingSoon}
               aria-current={item.active ? 'page' : undefined}
               title={item.active || opens ? undefined : t('lobby.nav.comingSoon')}
               sound={opens}
               onClick={shop ? onOpenShop : review ? onOpenReview : quiz ? onOpenQuiz : undefined}
               data-tour={item.key === 'review' ? 'review' : undefined}
-              className="relative min-w-[96px] whitespace-nowrap"
+              className={`relative min-w-[96px] whitespace-nowrap ${comingSoon ? 'hidden 2xl:inline-flex' : ''}`}
             >
               {t(`lobby.nav.${item.key}`)}
               {dueBadge(item.key)}
@@ -275,7 +280,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
           })}
         </nav>
 
-        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
           <GameButton
             size="sm"
             color="yellow"
@@ -283,13 +288,28 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
             data-tour="news"
             aria-label={unreadNews > 0 ? tNews('openAria', { count: unreadNews }) : tNews('open')}
             icon={<GameIcon name="scroll" size={22} />}
-            className="relative whitespace-nowrap !normal-case !tracking-normal"
+            className="relative whitespace-nowrap !normal-case !tracking-normal max-md:!px-2"
           >
             <span className="hidden md:inline">{tNews('open')}</span>
             {unreadNews > 0 && (
               <span aria-hidden="true" className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full bg-[#ef4444] ring-2 ring-white motion-safe:animate-pulse" />
             )}
           </GameButton>
+          {event && (
+            // Phones: the event card is below the fold, so the top bar has a way in (tablets have room for the card).
+            <GameButton
+              size="sm"
+              color="red"
+              onClick={openEvent}
+              aria-label={`${tEvent(`${event.code}.title`)} · ${tEvent('cardOpen')}`}
+              icon={<GameIcon name="gift" size={22} />}
+              className="relative max-md:!px-2 md:hidden"
+            >
+              {eventReady > 0 && (
+                <span aria-hidden="true" className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full bg-[#22c55e] ring-2 ring-white motion-safe:animate-pulse" />
+              )}
+            </GameButton>
+          )}
           {title && onOpenTitles && (
             <button
               type="button"
