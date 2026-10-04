@@ -371,10 +371,6 @@ export default function GeologicalStratification({
           15% { transform: translate(-50%, -150%) scale(1.2); opacity: 1; }
           100% { transform: translate(-50%, -300%) scale(1); opacity: 0; }
         }
-        /* Hide scrollbar chrome but keep scrolling functional */
-        #geological-stratification::-webkit-scrollbar { width: 6px; }
-        #geological-stratification::-webkit-scrollbar-track { background: transparent; }
-        #geological-stratification::-webkit-scrollbar-thumb { background: rgba(134,239,172,0.25); border-radius: 3px; }
       `}</style>
 
       {/* ── XP Popups ── (Inter, not the pixel font: "XP" must stay legible) */}
@@ -432,7 +428,7 @@ export default function GeologicalStratification({
       </div>
 
       {/* ── Scrollable Cross-Section Content ── */}
-      <div className="custom-scrollbar w-full flex-1 overflow-y-auto overflow-x-hidden bg-[#0a1628]">
+      <div className="scroll-slim scroll-dark w-full flex-1 overflow-y-auto overflow-x-hidden bg-[#0a1628]">
 
         {/* 1. Sky & Crops (The space above the ground) */}
         <div
@@ -549,7 +545,7 @@ export default function GeologicalStratification({
               </div>
             </div>
 
-            <GameWell className="custom-scrollbar max-h-60 overflow-y-auto px-3 py-2 text-sm leading-relaxed">
+            <GameWell className="scroll-slim max-h-60 overflow-y-auto px-3 py-2 text-sm leading-relaxed">
               {!selectedCrop.layerKey && selectedCrop.regionalDescription && (
                 <SkinFrame
                   skin={buttonPiece('yellow', 'rectangle', 'flat', 0.25)}

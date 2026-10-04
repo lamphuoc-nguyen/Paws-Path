@@ -85,10 +85,6 @@ export default function ProvinceDetailsPanel({
         }
         .pdp-anim { animation: pdp-slide-in 0.35s cubic-bezier(0.16,1,0.3,1) both; }
         @media (prefers-reduced-motion: reduce) { .pdp-anim { animation: none; } }
-        .pdp-scroll::-webkit-scrollbar { width: 6px; }
-        .pdp-scroll::-webkit-scrollbar-track { background: transparent; }
-        .pdp-scroll::-webkit-scrollbar-thumb { background: rgba(43,47,69,0.3); border-radius: 4px; }
-        .pdp-scroll::-webkit-scrollbar-thumb:hover { background: rgba(43,47,69,0.5); }
       `}</style>
 
       <GamePanel
@@ -100,7 +96,7 @@ export default function ProvinceDetailsPanel({
           <GameIconButton id="btn-province-panel-close" label={t('panel.close')} sprite="close" onClick={onClose} />
         }
         className="max-h-[70vh] font-sans drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)] sm:max-h-[calc(100vh-120px)]"
-        bodyClassName="pdp-scroll flex flex-col gap-3 overflow-y-auto overflow-x-hidden px-1.5"
+        bodyClassName="scroll-slim flex flex-col gap-3 overflow-y-auto overflow-x-hidden px-1.5"
       >
         {/* ── Photo carousel (keyed so the photo index resets per province) ── */}
         <ProvinceCarousel

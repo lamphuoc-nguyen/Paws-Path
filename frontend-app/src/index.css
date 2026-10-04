@@ -38,6 +38,68 @@
   }
 }
 
+/* ── Scrollbars: a chunky game-style thumb (the blue Kenney button, dark outline, glossy top) in a
+   soft inset rail, gold while dragged like the selected buttons. `.scroll-slim` for narrow side
+   panels, `.scroll-dark` on dark backgrounds. Chromium/Safari draw it with ::-webkit-scrollbar;
+   Firefox gets the same colours from scrollbar-color (setting that in Chromium would switch off
+   the custom drawing, hence the @supports split). */
+:root {
+  --scroll-size: 14px;
+  --scroll-rail: rgba(43, 47, 69, 0.16);
+  --scroll-outline: #2b2f45;
+  --scroll-thumb: linear-gradient(90deg, #8fd8ff 0%, #3ea7fe 45%, #1f7fd6 100%);
+  --scroll-thumb-hover: linear-gradient(90deg, #b3e5ff 0%, #5cb8ff 45%, #2b8fe8 100%);
+  --scroll-thumb-active: linear-gradient(90deg, #fff1a8 0%, #fbbf24 45%, #d97706 100%);
+  --scroll-thumb-flat: #3ea7fe;
+}
+.scroll-slim {
+  --scroll-size: 10px;
+}
+.scroll-dark {
+  --scroll-rail: rgba(255, 255, 255, 0.12);
+  --scroll-outline: #061229;
+}
+@supports selector(::-webkit-scrollbar) {
+  ::-webkit-scrollbar {
+    width: var(--scroll-size);
+    height: var(--scroll-size);
+  }
+  ::-webkit-scrollbar-track {
+    /* The transparent border narrows the rail so the thumb sits proud of it. */
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background: var(--scroll-rail) padding-box;
+  }
+  ::-webkit-scrollbar-thumb {
+    min-height: 40px;
+    min-width: 40px;
+    border: 2px solid var(--scroll-outline);
+    border-radius: 9999px;
+    background: var(--scroll-thumb);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--scroll-thumb-hover);
+  }
+  ::-webkit-scrollbar-thumb:active {
+    background: var(--scroll-thumb-active);
+  }
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: var(--scroll-thumb-flat) var(--scroll-rail);
+  }
+  .scroll-slim {
+    scrollbar-width: thin;
+  }
+}
+
 @layer utilities {
   .scrollbar-hide {
     -ms-overflow-style: none;
@@ -131,7 +193,9 @@
 }
 
 /* Mai's dialogue (Dialogue UI pack, /public/dialogue-ui): 9-sliced box, name tag, answer pills and
-   round buttons. The source pieces are big (box corners 64px, pills 100px tall): drawn at ~half size. */
+   round buttons. The source pieces are big (box corners 64px, pills 100px tall): drawn at ~half size.
+   Pills and choices are sliced 1px short of half their height so a middle strip exists to stretch;
+   slicing exactly in half left a pale line across any button taller than its two caps. */
 .dlg-box,
 .dlg-pill,
 .dlg-choice {
@@ -144,7 +208,7 @@
   border-width: 18px;
 }
 .dlg-pill {
-  border-image: url("/dialogue-ui/namebox_red.png") 32 fill / 16px stretch;
+  border-image: url("/dialogue-ui/namebox_red.png") 31 fill / 16px stretch;
 }
 .dlg-pill-green { border-image-source: url("/dialogue-ui/namebox_green.png"); }
 .dlg-pill-yellow { border-image-source: url("/dialogue-ui/namebox_yellow.png"); }
@@ -161,7 +225,7 @@
   opacity: 0.6;
 }
 .dlg-choice {
-  border-image: url("/dialogue-ui/choice_light_idle.png") 50 fill / 22px stretch;
+  border-image: url("/dialogue-ui/choice_light_idle.png") 49 fill / 22px stretch;
   box-shadow: inset 0 0 0 2px rgba(186, 70, 76, 0.4);
   border-radius: 9999px;
 }
