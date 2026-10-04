@@ -1,17 +1,23 @@
 import { useState, useRef, useCallback, useEffect, useMemo, type CSSProperties } from 'react';
 import Map, {
+  AttributionControl,
   type MapRef,
   type MapEvent,
   type MapLayerMouseEvent,
   Popup
 } from 'react-map-gl/maplibre';
 import maplibregl from 'maplibre-gl';
+import type { FilterSpecification, LayerSpecification, MapGeoJSONFeature, MapMouseEvent } from 'maplibre-gl';
+import type { FeatureCollection } from 'geojson';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { config, Map as MaptilerMap } from '@maptiler/sdk';
-import '@maptiler/sdk/style.css';
+// Type only: the MapTiler SDK and weather layers load on demand (utils/maptilerWeather.ts).
+import type { Map as MaptilerMap } from '@maptiler/sdk';
+import { MAPTILER_KEY } from '../config/maptiler';
+import { maptilerSessionId } from '../utils/maptilerWeather';
 import type { ViewMode } from '../types';
 
 import GeologicalStratification from './GeologicalStratification';
+import { provinceCenter, provinceDisplayName } from '../utils/provinceName';
 import ProvinceDetailsPanel from './HUD/ProvinceDetailsPanel';
 import { useWeather, type GraphicsTier, type WeatherLayer } from '../hooks/useWeather';
 import { useMapInteractions } from '../hooks/useMapInteractions';
@@ -21,27 +27,74 @@ import StyleSwitcher, { type MapVariant } from './HUD/StyleSwitcher';
 import MapOverlays from './HUD/MapOverlays';
 import PlayerHud from './PlayerHud';
 import GameLobbyOverlay from './HUD/GameLobbyOverlay';
+import TeacherMonitorPanel from './HUD/TeacherMonitorPanel';
+import TitleBook from './titles/TitleBook';
+import { useTitles } from '../hooks/useTitles';
+import { useToast } from './ui/Toast';
+import { useTranslation } from 'react-i18next';
 import { earthService } from '../services/earthService';
-import { recordMapDiscovery, fetchUserProgress } from '../services/progressApi';
+import { recordMapDiscovery, fetchUserProgress, type ProgressResponse } from '../services/progressApi';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { teacherService } from '../services/teacherService';
-import { WifiOff, Loader2, Wifi, AlertTriangle } from 'lucide-react';
 import { useStompMonitoring } from '../hooks/useStompMonitoring';
+import { skinStyle } from './HUD/skin/SkinFrame';
+import { buttonPiece, ON_COLOR } from './HUD/skin/uiSkin';
+import GameIcon from './HUD/skin/GameIcon';
 import BaseMapLayers from './MapLayers/BaseMapLayers';
 import ProvincesLayer from './MapLayers/ProvincesLayer';
+import LandmarksLayer, { LANDMARK_LAYER_ID } from './MapLayers/LandmarksLayer';
+import LandmarkCard from './HUD/LandmarkCard';
+import { useLandmarks, useLandmark3DView } from '../hooks/useLandmarks';
+import FogOfWarLayer from './MapLayers/FogOfWarLayer';
+import PassportBook from './passport/PassportBook';
+import { usePassport } from '../hooks/usePassport';
+import { PASSPORT_STAMP_XP } from '../services/passportApi';
+import type { LandmarkSummary } from '../services/landmarkApi';
+import { playSfx } from '../utils/uiSound';
+import MasteryPanel from './mastery/MasteryPanel';
+import { useMastery } from '../hooks/useMastery';
+import { claimableCount } from '../services/masteryApi';
+import AdvancementBook from './books/AdvancementBook';
+import AdvancementToast from './books/AdvancementToast';
+import DiscoveryBook from './books/DiscoveryBook';
+import { useAdvancements } from '../hooks/useAdvancements';
+import type { Advancement } from '../services/booksApi';
+import WondersLayer from './MapLayers/WondersLayer';
+import { GLOBE_BACKGROUNDS } from '../config/globeBackgrounds';
+import { landmarkColor } from '../config/landmarkColors';
+import { landmarkModel } from '../config/landmarkModels';
+import WonderCard from './HUD/WonderCard';
+import WonderRadar from './HUD/WonderRadar';
+import WeatherProbeCard from './HUD/WeatherProbeCard';
+import WeatherProbePin from './MapLayers/WeatherProbePin';
+import { useWeatherProbe } from '../hooks/useWeatherProbe';
+import AvatarPicker from './avatar/AvatarPicker';
+import { useMyAvatar } from '../hooks/useMyAvatar';
+import { avatarUri, useAvatarStylesVersion } from '../utils/avatar';
+import { useGamePrefs } from '../utils/gamePrefs';
+import ShopPanel from './shop/ShopPanel';
+import ReviewGames, { useReviewGames } from './review/ReviewGames';
+import PlayTimeReminder from './HUD/PlayTimeReminder';
+import { useShop } from '../hooks/useShop';
+import type { ShopItemCode } from '../services/shopApi';
+import { useWonders, useWonder3D } from '../hooks/useWonders';
+import { useMiddleMouseRotate } from '../hooks/useMiddleMouseRotate';
+import { useShopHelpers } from '../hooks/useShopHelpers';
+import type { Wonder } from '../services/wondersApi';
 import DensityHeatmapLayer from './MapLayers/DensityHeatmapLayer';
 import ProvinceMarkers from './MapLayers/ProvinceMarkers';
-import { getFlagEmoji, getOptimalGraphicsTier, GRAPHICS_STORAGE_KEY } from '../utils/mapHelpers';
+import { getFlagEmoji, getOptimalGraphicsTier, getSavedMapVariant, GRAPHICS_STORAGE_KEY, saveMapVariant } from '../utils/mapHelpers';
 import { useMapStyle } from '../hooks/useMapStyle';
+import { reportMapError, useMapTilerHealth } from '../utils/mapTilerHealth';
+import { transformMapRequest } from '../config/fallbackStyles';
+import { PIXEL_RATIO } from '../config/kidStyles';
 import { usePopulationDensity } from '../hooks/usePopulationDensity';
 import { usePlayerProgression } from '../hooks/usePlayerProgression';
 import NPCDialogueBox from './HUD/NPCDialogueBox';
+import TutorialOverlay from './tutorial/TutorialOverlay';
+import { useTutorial } from '../hooks/useTutorial';
 import { useProvinceGeoData } from '../hooks/useProvinceGeoData';
 import { useAuth } from '../context/AuthContext';
-
-// ─── MapTiler API Key ──────────────────────────────────────────────────────────
-// Must be set before any SDK map is instantiated.
-config.apiKey = 'BlEfBgEJM1KTHsL8GhXf';
 
 // ─── MapContainer ──────────────────────────────────────────────────────────────
 
@@ -55,20 +108,88 @@ export default function MapContainer() {
   const { user } = useAuth();
   const [viewMode, setViewMode] = useState<ViewMode>(classId ? 'GLOBE' : 'LOBBY');
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const [mapVariant, setMapVariant] = useState<MapVariant>('satellite');
+  // The player's last picked style is remembered per device.
+  const [chosenVariant, setChosenVariant] = useState<MapVariant>(getSavedMapVariant);
   const [weatherLayer, setWeatherLayer] = useState<WeatherLayer>('none');
+  // Temperature and rain read best on the dark basemap: it's shown while they're on, and the
+  // player's own choice comes back when they're turned off.
+  const weatherNeedsDark = weatherLayer === 'temp' || weatherLayer === 'precipitation';
+  const mapVariant: MapVariant = weatherNeedsDark ? 'dark' : chosenVariant;
   const [showWindOverlay, setShowWindOverlay] = useState<boolean>(true);
+  /** The globe's Regions view: Vietnam's provinces coloured by natural region. */
+  const [showRegions, setShowRegions] = useState(false);
   const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
-  const [provincesGeoJson, setProvincesGeoJson] = useState<any>(null);
+  /** The selected country's provinces, tagged with the country they belong to. */
+  const [loadedProvinces, setLoadedProvinces] = useState<{ slug: string; data: FeatureCollection } | null>(null);
 
   // ── Player Progression State ─────────────────────────────────────────────────
   const { level, xp, maxXp, addXp, setProgress } = usePlayerProgression(1, 0, 1000);
-  const [xpPopups, setXpPopups] = useState<Array<{ id: number; lng: number; lat: number }>>([]);
+
+  // ── Passport stamps + fog of war (players only, not teacher monitoring) ──────
+  const passport = usePassport(!!user?.id && !classId);
+  const [passportOpen, setPassportOpen] = useState(false);
+
+  // ── Mastery tracks ───────────────────────────────────────────────────────────
+  const mastery = useMastery(!!user?.id && !classId);
+  const { refresh: refreshMastery } = mastery;
+  const [masteryOpen, setMasteryOpen] = useState(false);
+  const { t: tMastery } = useTranslation('mastery');
+
+  // ── Advancement + discovery books ────────────────────────────────────────────
+  const [advancementToasts, setAdvancementToasts] = useState<Advancement[]>([]);
+  const advancements = useAdvancements(user?.id, !!user?.id && !classId, (fresh) =>
+    setAdvancementToasts((q) => [...q, ...fresh])
+  );
+  const { refresh: refreshAdvancements } = advancements;
+  const [advancementsOpen, setAdvancementsOpen] = useState(false);
+  const [discoveryOpen, setDiscoveryOpen] = useState(false);
+  const { t: tBooks } = useTranslation('books');
+  const shiftAdvancementToast = useCallback(() => setAdvancementToasts((q) => q.slice(1)), []);
+  /** Anything that can move progress (stamps, discoveries, claims) refreshes both trackers. */
+  const refreshProgressBooks = useCallback(() => {
+    void refreshMastery();
+    void refreshAdvancements();
+  }, [refreshMastery, refreshAdvancements]);
+
+  // ── Titles (danh hiệu) ───────────────────────────────────────────────────────
+  const masteryState = mastery.state;
+  const titles = useTitles(user?.id, level, {
+    stamps: passport.loaded ? passport.stampCount : null,
+    discoveries: masteryState?.tracks.find((tr) => tr.code === 'RESEARCHER')?.value ?? null,
+    medals: masteryState ? masteryState.tracks.reduce((n, tr) => n + tr.tiers.filter((x) => x.claimed).length, 0) : null,
+  });
+  const { loadStats: loadTitleStats } = titles;
+  const [titlesOpen, setTitlesOpen] = useState(false);
+  const toast = useToast();
+  const { t: tTitles } = useTranslation('titles');
+  useEffect(() => {
+    void loadTitleStats();
+  }, [loadTitleStats]);
+  const openTitles = useCallback(() => {
+    setTitlesOpen(true);
+    playSfx('bookOpen');
+    void loadTitleStats();
+  }, [loadTitleStats]);
+  // Level-up fanfare: compare against the level loaded from the server, so login doesn't play it.
+  const levelBaselineRef = useRef<number | null>(null);
+  useEffect(() => {
+    const base = levelBaselineRef.current;
+    if (base === null) return;
+    if (level > base) playSfx('levelUp', 0.6);
+    levelBaselineRef.current = level;
+  }, [level]);
+  const [xpPopups, setXpPopups] = useState<Array<{ id: number; lng: number; lat: number; xp: number }>>([]);
+  const showXpPopup = useCallback((lng: number, lat: number, xpAmount: number) => {
+    const popup = { id: Date.now(), lng, lat, xp: xpAmount };
+    setXpPopups(prev => [...prev, popup]);
+    setTimeout(() => setXpPopups(prev => prev.filter(p => p.id !== popup.id)), 2000);
+  }, []);
 
   useEffect(() => {
     if (user?.id) {
       fetchUserProgress(user.id)
         .then(progress => {
+          levelBaselineRef.current = progress.currentLevel;
           const newMax = progress.xpRequiredForNextLevel === -1 ? progress.totalXp : progress.xpRequiredForNextLevel;
           setProgress(progress.currentLevel, progress.totalXp, newMax);
         })
@@ -80,11 +201,58 @@ export default function MapContainer() {
   const { data: provinceGeoData } = useProvinceGeoData(selectedProvince);
 
   // ── Filter Caching Ref ───────────────────────────────────────────────────────
-  const originalFiltersRef = useRef<Record<string, any>>({});
+  const originalFiltersRef = useRef<Record<string, unknown>>({});
 
   // ── Teacher Monitoring Mode ──────────────────────────────────────────────────
   const [endingSession, setEndingSession] = useState(false);
+  // i18n key (namespace `mapui`) of the last stop-session error, if any.
   const [monitorError, setMonitorError] = useState<string | null>(null);
+  const { t: tMap, i18n } = useTranslation('mapui');
+  // Settings → Game switches (visual only; XP and rewards are unaffected).
+  const gamePrefs = useGamePrefs();
+
+  // ── Paw Coins & shop ─────────────────────────────────────────────────────────
+  const shop = useShop(!!user?.id && !classId);
+  const { refresh: refreshShop, spend: spendHelper, buy: buyShopItem } = shop;
+  const { t: tShop } = useTranslation('shop');
+  const [shopOpen, setShopOpen] = useState(false);
+  const [shieldBuys, setShieldBuys] = useState(0);
+  const openShop = useCallback(() => {
+    playSfx('bookOpen');
+    setShopOpen(true);
+    void refreshShop();
+  }, [refreshShop]);
+  // Memory Trip and Memory Quiz: the lobby's review games.
+  const reviewGames = useReviewGames();
+  const handleBuy = useCallback(async (code: ShopItemCode) => {
+    await buyShopItem(code);
+    if (code === 'STREAK_SHIELD') setShieldBuys((n) => n + 1); // the lobby's daily panel shows shields
+  }, [buyShopItem]);
+  // Coins are paid together with XP on the server: refresh the balance whenever XP goes up.
+  useEffect(() => {
+    if (xp > 0) void refreshShop();
+  }, [xp, refreshShop]);
+
+  // DiceBear avatar (drawn locally; only "style:seed" is saved).
+  const myAvatar = useMyAvatar(!!user?.id);
+  const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
+  const avatarFallbackSeed = user?.fullName || user?.username || 'Guest';
+  // The avatar's style artwork loads on demand; the version bumps (and this recomputes) when it arrives.
+  const avatarStylesVersion = useAvatarStylesVersion();
+  const avatarSrc = useMemo(
+    () => avatarUri(myAvatar.code, avatarFallbackSeed),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [myAvatar.code, avatarFallbackSeed, avatarStylesVersion]
+  );
+  const openAvatarPicker = useCallback(() => setAvatarPickerOpen(true), []);
+
+  // Tap-the-map weather card (only while a weather layer is on).
+  const weatherProbe = useWeatherProbe(i18n.language);
+  const { probe: probeWeather, close: closeWeatherProbe } = weatherProbe;
+  const changeWeatherLayer = useCallback((layer: WeatherLayer) => {
+    setWeatherLayer(layer);
+    if (layer === 'none') closeWeatherProbe();
+  }, [closeWeatherProbe]);
 
   // Live STOMP connection to the presentation channel. Only active when classId
   // is present. Cleanup on unmount deactivates the socket so the backend's
@@ -94,18 +262,22 @@ export default function MapContainer() {
   const handleStopMonitoring = async () => {
     if (!classId) return;
     setEndingSession(true);
+    setMonitorError(null);
     try {
       await teacherService.endSession(classId);
       // Navigating unmounts MapContainer -> useStompMonitoring cleanup closes the socket.
       navigate(`/teacher-dashboard?class=${classId}`);
     } catch (err) {
       console.error('Failed to end session:', err);
-      setMonitorError('Không thể kết thúc buổi học. Vui lòng thử lại.');
+      setMonitorError('monitor.stopError');
       setEndingSession(false);
     }
   };
 
   const customMapStyle = useMapStyle(mapVariant);
+  // Free fallback basemaps need their credit shown (MapTiler's is off by design).
+  const mapTilerDown = useMapTilerHealth() === 'down';
+
 
   // ── Clear filter cache when base style changes ───────────────────────────────
   useEffect(() => {
@@ -121,14 +293,9 @@ export default function MapContainer() {
 
   // Ref mirror so applyGlobe callbacks read the live weatherLayer value
   const weatherLayerRef = useRef<WeatherLayer>('none');
-  weatherLayerRef.current = weatherLayer;
-
-  // Ref mirror so the weather auto-switch effect reads the CURRENT mapVariant
-  // without needing it in the dependency array (which would cause an infinite loop).
-  const mapVariantRef = useRef<MapVariant>(mapVariant);
-  mapVariantRef.current = mapVariant;
-
-  const previousMapVariant = useRef<MapVariant>('satellite');
+  useEffect(() => {
+    weatherLayerRef.current = weatherLayer;
+  }, [weatherLayer]);
 
   // ── Graphics Tier: lazy init reads localStorage / hardware once ─────────────
   const [graphicsTier, setGraphicsTier] = useState<GraphicsTier>(getOptimalGraphicsTier);
@@ -136,7 +303,9 @@ export default function MapContainer() {
   // Ref mirror so applyGlobe (closed inside handleMapLoad) always reads the
   // current tier without being part of the closure's capture list.
   const graphicsTierRef = useRef<GraphicsTier>(graphicsTier);
-  graphicsTierRef.current = graphicsTier;
+  useEffect(() => {
+    graphicsTierRef.current = graphicsTier;
+  }, [graphicsTier]);
 
   const handleGraphicsChange = useCallback((tier: GraphicsTier) => {
     localStorage.setItem(GRAPHICS_STORAGE_KEY, tier);
@@ -146,6 +315,14 @@ export default function MapContainer() {
   // ── Map refs ────────────────────────────────────────────────────────────────
   // The react-map-gl MapRef — gives us access to the underlying maplibre-gl Map
   const mapRef = useRef<MapRef>(null);
+
+  // Pixel globe: draw the map at a fraction of the screen resolution; CSS upscales it with
+  // nearest-neighbour (.pixel-globe in index.css) so every map pixel becomes a chunky block.
+  useEffect(() => {
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+    map.setPixelRatio(mapVariant === 'pixel' ? PIXEL_RATIO : window.devicePixelRatio || 1);
+  }, [mapVariant, customMapStyle]);
 
   // Ref for the generated ColorRamp legend canvas (passed to useWeather)
   const legendCanvasRef = useRef<HTMLDivElement>(null);
@@ -176,6 +353,15 @@ export default function MapContainer() {
     selectedProvince
   );
 
+  // ── First-run tutorial: Mai shows a new student around (never in class sessions) ──
+  const tutorial = useTutorial({
+    userId: user?.id,
+    enabled: user?.role === 'STUDENT' && !classId,
+    viewMode,
+    countrySelected: !!selectedCountry,
+    provinceSelected: !!selectedProvince,
+  });
+
   // ── Map Discovery Interaction ──────────────────────────────────────────────────
   const handleLayerClick = useCallback(async (event: MapLayerMouseEvent) => {
     if (!user || !user.id || viewMode !== 'GLOBE') return;
@@ -197,47 +383,208 @@ export default function MapContainer() {
         if (progress) {
           // Unique discovery!
           addXp(50);
-
-          const newPopup = {
-            id: Date.now(),
-            lng: event.lngLat.lng,
-            lat: event.lngLat.lat
-          };
-          setXpPopups(prev => [...prev, newPopup]);
-
-          setTimeout(() => {
-            setXpPopups(prev => prev.filter(p => p.id !== newPopup.id));
-          }, 2000);
+          showXpPopup(event.lngLat.lng, event.lngLat.lat, 50);
+          playSfx('reward');
+          refreshProgressBooks();
         } else {
           // Already discovered
-          const audio = new Audio('/sounds/muted-click.mp3');
-          audio.volume = 0.2;
-          audio.play().catch(() => { });
+          playSfx('pop', 0.25);
         }
       } catch (err) {
         console.error("Failed to record map discovery", err);
       }
     }
-  }, [user, viewMode, addXp]);
+  }, [user, viewMode, addXp, showXpPopup, refreshProgressBooks]);
+
+  // ── World landmarks (one iconic landmark per country) ───────────────────────
+  const landmarkState = useLandmarks(viewMode === 'GLOBE');
+  const { select: selectLandmark, clear: clearLandmark } = landmarkState;
+  const landmark3D = useLandmark3DView(mapRef);
+  const { exit: exitLandmark3D } = landmark3D;
+
+  const { visit: visitLandmark, clearCardStamp } = passport;
+  const closeLandmark = useCallback(() => {
+    if (landmark3D.active) exitLandmark3D(true);
+    clearLandmark();
+    clearCardStamp();
+  }, [landmark3D.active, exitLandmark3D, clearLandmark, clearCardStamp]);
+
+  // Opening a landmark's card stamps the passport (XP + fog lifts on the first visit only).
+  const [stampAnnouncement, setStampAnnouncement] = useState('');
+  const { t: tPassport } = useTranslation('passport');
+  const openedLandmark = landmarkState.detail;
+  useEffect(() => {
+    if (!openedLandmark || !user?.id || classId) return;
+    let cancelled = false;
+    visitLandmark(openedLandmark.id)
+      .then((result) => {
+        if (cancelled || !result?.newStamp) return;
+        const p = result.progress;
+        setProgress(p.currentLevel, p.totalXp, p.xpRequiredForNextLevel === -1 ? p.totalXp : p.xpRequiredForNextLevel);
+        showXpPopup(openedLandmark.longitude, openedLandmark.latitude, result.xpAwarded);
+        playSfx('stamp', 0.6);
+        playSfx('reward', 0.35);
+        const name = i18n.language.startsWith('vi') && openedLandmark.nameVi ? openedLandmark.nameVi : openedLandmark.nameEn;
+        setStampAnnouncement(tPassport('card.announce', { name, xp: result.xpAwarded }));
+        refreshProgressBooks();
+      })
+      .catch((err) => console.warn('Passport stamp failed', err));
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- stamp once per opened landmark
+  }, [openedLandmark?.id, user?.id, classId]);
+
+  // ── Hidden wonders (sparkle hunt + radar + 3D terrain reveal) ────────────────
+  const wonders = useWonders(!!user?.id && !classId);
+  const wonder3D = useWonder3D(mapRef);
+  const { exit: exitWonder3D, enter: enterWonder3D } = wonder3D;
+  // Middle-mouse drag rotates/tilts the camera while a landmark or wonder is in 3D.
+  useMiddleMouseRotate(mapRef, landmark3D.active || wonder3D.active);
+  const [openWonder, setOpenWonder] = useState<Wonder | null>(null);
+  const [wonderJustFoundXp, setWonderJustFoundXp] = useState<number | null>(null);
+  const { t: tWonders } = useTranslation('wonders');
+
+  /** Leave any open landmark (without its zoom-out) before showing a wonder, and vice versa. */
+  const leaveLandmark = useCallback(() => {
+    if (landmark3D.active) exitLandmark3D(false);
+    clearLandmark();
+    clearCardStamp();
+  }, [landmark3D.active, exitLandmark3D, clearLandmark, clearCardStamp]);
+  const closeWonder = useCallback((zoomOut = true) => {
+    if (wonder3D.active) exitWonder3D(zoomOut);
+    setOpenWonder(null);
+    setWonderJustFoundXp(null);
+  }, [wonder3D.active, exitWonder3D]);
+
+  const showWonder = useCallback((w: Wonder, in3D: boolean) => {
+    leaveLandmark();
+    setOpenWonder(w);
+    if (in3D) {
+      playSfx('whoosh', 0.4);
+      enterWonder3D(w);
+    }
+  }, [leaveLandmark, enterWonder3D]);
+
+  const { discover: discoverWonder } = wonders;
+  const handleWonderSparkle = useCallback((w: Wonder) => {
+    discoverWonder(w.code)
+      .then((result) => {
+        const p = result.progress;
+        if (result.newFind) {
+          setProgress(p.currentLevel, p.totalXp, p.xpRequiredForNextLevel === -1 ? p.totalXp : p.xpRequiredForNextLevel);
+          showXpPopup(w.longitude, w.latitude, result.xpAwarded);
+          playSfx('levelUp', 0.6);
+          const name = i18n.language.startsWith('vi') ? result.wonder.nameVi : result.wonder.nameEn;
+          toast.success(tWonders('discoveredToast', { name }));
+          refreshProgressBooks();
+        }
+        setWonderJustFoundXp(result.xpAwarded);
+        showWonder(result.wonder, true);
+      })
+      .catch(() => {
+        playSfx('error', 0.4);
+        toast.error(tWonders('discoverError'));
+      });
+  }, [discoverWonder, setProgress, showXpPopup, i18n.language, toast, tWonders, refreshProgressBooks, showWonder]);
+
+  const flyToLandmark = useCallback((l: LandmarkSummary, zoom: number) => {
+    playSfx('whoosh', 0.4);
+    mapRef.current?.getMap().flyTo({ center: [l.longitude, l.latitude], zoom, duration: 2200, essential: true });
+  }, []);
+  const openFromPassport = useCallback((l: LandmarkSummary) => {
+    setPassportOpen(false);
+    if (landmark3D.active) exitLandmark3D(false);
+    selectLandmark(l.id);
+    flyToLandmark(l, 5);
+  }, [landmark3D.active, exitLandmark3D, selectLandmark, flyToLandmark]);
+  const flyFromPassport = useCallback((l: LandmarkSummary) => {
+    setPassportOpen(false);
+    // Leave the current landmark: the player has to find the new one on the map.
+    if (landmark3D.active) exitLandmark3D(false);
+    clearLandmark();
+    clearCardStamp();
+    flyToLandmark(l, 4);
+  }, [landmark3D.active, exitLandmark3D, clearLandmark, clearCardStamp, flyToLandmark]);
+  const landmarkIsos = useMemo(() => landmarkState.landmarks.map((l) => l.countryIso2), [landmarkState.landmarks]);
+
+  // Open a landmark from its gold pin (stamped) or its sparkle (still hidden).
+  const openLandmarkAt = useCallback((id: string, lng: number, lat: number) => {
+    if (openWonder) closeWonder(false);
+    closeWeatherProbe();
+    selectLandmark(id);
+    const map = mapRef.current?.getMap();
+    map?.flyTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 5), duration: 1800, essential: true });
+  }, [openWonder, closeWonder, closeWeatherProbe, selectLandmark]);
+
+  const handleLandmarkSparkle = useCallback((l: LandmarkSummary) => {
+    playSfx('reward', 0.4);
+    openLandmarkAt(l.id, l.longitude, l.latitude);
+  }, [openLandmarkAt]);
+
+  const stampedLandmarkIds = useMemo(() => new Set(passport.stamps.keys()), [passport.stamps]);
+
+  // Shop helpers (Sparkle hint, Wonder whisper): fly near something not found yet.
+  const { handleSparkleHint, handleWonderWhisper } = useShopHelpers({
+    mapRef,
+    landmarks: landmarkState.landmarks,
+    stampedLandmarkIds,
+    wonders: wonders.wonders,
+    spendHelper,
+    closeShop: () => setShopOpen(false),
+  });
 
   const onGlobalMapClick = useCallback((evt: MapLayerMouseEvent) => {
+    const landmark = evt.features?.find((f) => f.layer?.id === LANDMARK_LAYER_ID);
+    if (landmark) {
+      const id = landmark.properties?.id as string | undefined;
+      const [lng, lat] = (landmark.geometry as GeoJSON.Point).coordinates;
+      if (id) openLandmarkAt(id, lng, lat);
+      return;
+    }
+    // Weather on: a tap shows the weather at that spot instead of zooming into the country.
+    if (weatherLayer !== 'none' && viewMode === 'GLOBE') {
+      if (openWonder) closeWonder(false);
+      if (landmarkState.selectedId) closeLandmark();
+      playSfx('pop', 0.3);
+      probeWeather(evt.lngLat.lng, evt.lngLat.lat);
+      return;
+    }
     handleMapClick(evt);
     handleLayerClick(evt);
-  }, [handleMapClick, handleLayerClick]);
+  }, [handleMapClick, handleLayerClick, openLandmarkAt, openWonder, closeWonder, weatherLayer, viewMode, landmarkState.selectedId, closeLandmark, probeWeather]);
+
+  const onGlobalMouseMove = useCallback((evt: MapLayerMouseEvent) => {
+    handleMouseMove(evt);
+    const canvas = mapRef.current?.getMap().getCanvas();
+    if (!canvas) return;
+    if (evt.features?.some((f) => f.layer?.id === LANDMARK_LAYER_ID)) {
+      canvas.style.cursor = 'pointer';
+    } else if (weatherLayer !== 'none' && viewMode === 'GLOBE') {
+      // Taps probe the weather, not the country: drop the country "pointer" for the game crosshair.
+      canvas.style.cursor = '';
+    }
+  }, [handleMouseMove, weatherLayer, viewMode]);
 
   // ── Weather hook ────────────────────────────────────────────────────────────
   // Owns the entire MapTiler weather layer lifecycle + legend canvas rendering.
   const { weatherStatus, cityWeatherLabels } = useWeather(sdkMapRef, weatherLayer, showWindOverlay, graphicsTier, legendCanvasRef);
 
   // ── Geography Hook ──────────────────────────────────────────────────────────
+  // IT MUST LOOK EXACTLY LIKE THIS:
+  const activeSlug = selectedCountry ? INTERACTIVE_COUNTRIES[selectedCountry]?.slug : null;
+  // Only the selected country's provinces count; another country's stay cached until replaced.
+  const provincesGeoJson = selectedCountry && activeSlug && loadedProvinces?.slug === activeSlug ? loadedProvinces.data : null;
   const activeCountryName = selectedCountry ? INTERACTIVE_COUNTRIES[selectedCountry]?.name || selectedCountry : '';
 
   const selectedMapItem = useMemo(() => {
+    // A selected world landmark takes priority so Mai can talk about it.
+    if (landmarkState.detail) {
+      const d = landmarkState.detail;
+      return { name: d.nameEn, type: 'Landmark', description: d.descriptionEn || `${d.nameEn}, ${d.countryNameEn}` };
+    }
     if (selectedProvince && provinceGeoData?.details) {
-      const provinceName = selectedProvince
-        .split('-')
-        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-        .join(' ');
+      const provinceName = provinceDisplayName(selectedProvince, provincesGeoJson);
       const description = provinceGeoData.details.description || 'A beautiful province.';
       return { name: provinceName, type: 'Province', description };
     }
@@ -250,45 +597,48 @@ export default function MapContainer() {
       };
     }
     return null;
-  }, [selectedProvince, provinceGeoData, selectedCountry, activeCountryName]);
+  }, [selectedProvince, provinceGeoData, provincesGeoJson, selectedCountry, activeCountryName, landmarkState.detail]);
 
   const handleQuizAnswered = useCallback((result: { correct: boolean; streak: number }) => {
-    if (result.correct) {
-      addXp(50 + result.streak * 25);
-    }
-  }, [addXp]);
+    playSfx(result.correct ? 'correct' : 'wrong', result.correct ? 0.5 : 0.4);
+  }, []);
+  // Mai's quiz XP is paid (and saved) by the server; show it like any other reward.
+  const handleMaiReward = useCallback((progress: ProgressResponse, xpGained: number) => {
+    const newMax = progress.xpRequiredForNextLevel === -1 ? progress.totalXp : progress.xpRequiredForNextLevel;
+    setProgress(progress.currentLevel, progress.totalXp, newMax);
+    const centre = mapRef.current?.getCenter();
+    if (centre) showXpPopup(centre.lng, centre.lat, xpGained);
+    void refreshAdvancements();
+  }, [setProgress, showXpPopup, refreshAdvancements]);
 
-  // IT MUST LOOK EXACTLY LIKE THIS:
-  const activeSlug = selectedCountry ? INTERACTIVE_COUNTRIES[selectedCountry]?.slug : null;
 
   const activeFlag = selectedCountry ? getFlagEmoji(selectedCountry) : '🌍';
-  const loadedCountrySlugRef = useRef<string | null>(null);
-
   useEffect(() => {
-    if (selectedCountry && activeSlug) {
-      if (loadedCountrySlugRef.current === activeSlug && provincesGeoJson) return;
-      earthService.getProvincesGeoJson(activeSlug)
-        .then(data => {
-          loadedCountrySlugRef.current = activeSlug;
-          setProvincesGeoJson(data);
-        })
-        .catch(err => console.error("Failed to fetch provinces GeoJSON", err));
-    } else {
-      setProvincesGeoJson(null);
-      loadedCountrySlugRef.current = null;
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedCountry, activeSlug]);
+    if (!selectedCountry || !activeSlug || loadedProvinces?.slug === activeSlug) return;
+    let cancelled = false;
+    earthService.getProvincesGeoJson(activeSlug)
+      .then((data: FeatureCollection) => {
+        if (!cancelled) setLoadedProvinces({ slug: activeSlug, data });
+      })
+      .catch(err => console.error("Failed to fetch provinces GeoJSON", err));
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedCountry, activeSlug, loadedProvinces?.slug]);
 
   useEffect(() => {
     if (hasCameraSettled && provincesGeoJson) {
+      // The fly-in ends when both the camera and the province shapes are ready (two async sources).
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsTransitioning(false);
     }
   }, [hasCameraSettled, provincesGeoJson, setIsTransitioning]);
 
   useEffect(() => {
     if (viewMode === 'LOBBY') {
+      // Many paths lead back to the lobby (Home, session end, logout...): reset the map here once.
       setSelectedCountry(null);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSelectedProvince(null);
       if (mapRef.current) {
         mapRef.current.getMap().flyTo({
@@ -301,7 +651,7 @@ export default function MapContainer() {
         });
       }
     }
-  }, [viewMode]);
+  }, [viewMode, setSelectedCountry]);
 
   // ── Map init ────────────────────────────────────────────────────────────────
   const handleMapLoad = (evt: MapEvent) => {
@@ -319,11 +669,12 @@ export default function MapContainer() {
 
     // ── Polyfill MapTiler SDK methods for @maptiler/weather ──
     // react-map-gl uses raw maplibre-gl, but the weather SDK requires these MapTiler-specific methods.
-    if (typeof (mlMap as any).getSdkConfig !== 'function') {
-      (mlMap as any).getSdkConfig = () => ({ apiKey: config.apiKey });
+    const sdkMap = mlMap as typeof mlMap & { getSdkConfig?: () => { apiKey: string }; getMaptilerSessionId?: () => unknown };
+    if (typeof sdkMap.getSdkConfig !== 'function') {
+      sdkMap.getSdkConfig = () => ({ apiKey: MAPTILER_KEY });
     }
-    if (typeof (mlMap as any).getMaptilerSessionId !== 'function') {
-      (mlMap as any).getMaptilerSessionId = () => config.session ?? 'default-session-id';
+    if (typeof sdkMap.getMaptilerSessionId !== 'function') {
+      sdkMap.getMaptilerSessionId = () => maptilerSessionId();
     }
 
     sdkMapRef.current = mlMap as unknown as MaptilerMap;
@@ -359,7 +710,7 @@ export default function MapContainer() {
       const forbiddenWords = ['south china sea', 'sansha', 'nansha', 'paracel', 'spratly', 'xisha'];
       const textProperties = ['name:en', 'name', 'name:latin', 'name_en', 'name_int', 'name:nonlatin'];
 
-      const conditions: any[] = [];
+      const conditions: unknown[] = [];
       forbiddenWords.forEach(word => {
         textProperties.forEach(prop => {
           conditions.push([
@@ -378,7 +729,7 @@ export default function MapContainer() {
 
       const conditions = buildConditions();
 
-      style.layers.forEach((layer: any) => {
+      style.layers.forEach((layer: LayerSpecification) => {
         // Skip custom app layers, weather SDK-managed layers, and non-symbol types.
         // The weather SDK owns its own layers (prefixed 'mt-weather-') and
         // calling setFilter on them causes 'detached layer' errors.
@@ -393,20 +744,25 @@ export default function MapContainer() {
         // them causes: "string expected, array found".
         if (layer.type !== 'symbol') return;
 
-        const textField = layer.layout?.['text-field'];
+        const textField = (layer.layout as Record<string, unknown> | undefined)?.['text-field'];
         if (!textField) return;
         const textStr = JSON.stringify(textField);
         if (!textStr.includes('name')) return;
 
-        if (!(layer.id in originalFiltersRef.current)) {
-          try {
-            originalFiltersRef.current[layer.id] = map.getFilter(layer.id) ?? null;
-          } catch {
-            return; // layer may not be ready yet
-          }
+        // Remember the layer's own filter. Read it from the map each time: a style switch can
+        // replace a layer without a 'style.load' (diffed styles), so a cached value may belong to
+        // the previous style. Only when the current filter is already ours (it contains the
+        // forbidden-words check) do we fall back to the cached original.
+        let current: unknown;
+        try {
+          current = map.getFilter(layer.id);
+        } catch {
+          return; // layer may not be ready yet
         }
+        const isOurs = Array.isArray(current) && current[0] === 'case' && JSON.stringify(current).includes('south china sea');
+        if (!isOurs) originalFiltersRef.current[layer.id] = current ?? null;
 
-        const convertOldToNew = (f: any): any => {
+        const convertOldToNew = (f: unknown): unknown => {
           if (!Array.isArray(f) || f.length === 0) return f;
           const op = f[0];
 
@@ -438,7 +794,7 @@ export default function MapContainer() {
 
         const baseFilter = convertOldToNew(originalFiltersRef.current[layer.id]);
 
-        let newFilter: any[];
+        let newFilter: unknown[];
         if (baseFilter && Array.isArray(baseFilter)) {
           newFilter = ['all', baseFilter, ...conditions];
         } else {
@@ -449,7 +805,7 @@ export default function MapContainer() {
         const finalFilter = ['case', newFilter, true, false];
 
         try {
-          map.setFilter(layer.id, finalFilter as any);
+          map.setFilter(layer.id, finalFilter as FilterSpecification);
         } catch (err) {
           console.warn(`[applyFilters] Could not apply filter to layer ${layer.id}`, err);
         }
@@ -468,13 +824,13 @@ export default function MapContainer() {
 
 
     // Native debug click listener to bypass React-Map-GL's interactiveLayerIds filter
-    map.on('click', (e: any) => {
+    map.on('click', (e: MapMouseEvent) => {
       console.log('\n--- 🛑 NATIVE MAP CLICK DEBUG ---');
       const features = map.queryRenderedFeatures(e.point);
       if (features.length === 0) {
         console.log('No features found at this point.');
       } else {
-        features.forEach((f: any) => {
+        features.forEach((f: MapGeoJSONFeature) => {
           console.log(`Layer: ${f.layer.id} (Type: ${f.layer.type})`);
           console.log('Props:', f.properties);
         });
@@ -487,9 +843,11 @@ export default function MapContainer() {
     let animationFrameId: number;
     let lastTime = performance.now();
 
+    // Paused while Memory Trip / Memory Quiz cover the screen (no point redrawing a hidden globe).
+    const spinning = viewMode === 'LOBBY' && !reviewGames.anyOpen;
     const rotateGlobe = (time: number) => {
       const map = mapRef.current;
-      if (map && viewMode === 'LOBBY') {
+      if (map && spinning) {
         const dt = time - lastTime;
         lastTime = time;
         const degreesPerSecond = 2;
@@ -500,7 +858,7 @@ export default function MapContainer() {
       animationFrameId = requestAnimationFrame(rotateGlobe);
     };
 
-    if (viewMode === 'LOBBY') {
+    if (spinning) {
       lastTime = performance.now();
       animationFrameId = requestAnimationFrame(rotateGlobe);
     }
@@ -510,7 +868,7 @@ export default function MapContainer() {
         cancelAnimationFrame(animationFrameId);
       }
     };
-  }, [viewMode]);
+  }, [viewMode, reviewGames.anyOpen]);
 
   // ── Play Now from Lobby ──────────────────────────────────────────────────────
   const handlePlayNow = useCallback(() => {
@@ -537,21 +895,6 @@ export default function MapContainer() {
     setViewMode('GLOBE');
   }, []);
 
-  // ── Auto-switch basemap for weather contrast ─────────────────────────────────
-  useEffect(() => {
-    if (weatherLayer === 'temp' || weatherLayer === 'precipitation') {
-      // Only cache and switch if we aren't already in dark mode
-      if (mapVariant !== 'dark') {
-        previousMapVariant.current = mapVariant;
-        setMapVariant('dark');
-      }
-    } else {
-      // Restore the user's previously selected variant when weather is turned off
-      if (mapVariant !== previousMapVariant.current) {
-        setMapVariant(previousMapVariant.current);
-      }
-    }
-  }, [weatherLayer, mapVariant]);
 
   // ── Re-apply projection when tier changes (map already loaded) ───────────────
   // The applyGlobe inside handleMapLoad fires on styledata, but when the user
@@ -588,16 +931,16 @@ export default function MapContainer() {
   const mapHidden = viewMode === 'PROVINCE_STRATIGRAPHY';
   const isInteractiveHover = hoveredCountry ? !!INTERACTIVE_COUNTRIES[hoveredCountry.iso] : false;
 
-  // Handler that also keeps `previousMapVariant` ref in sync before switching.
-  // We always save the chosen variant so that turning weather off restores the
-  // correct style — including 'dark' if the user explicitly selected it.
+  const toggleRegions = useCallback(() => setShowRegions((on) => !on), []);
+
+  // The player's pick is saved, and shown again once a dark-basemap weather layer is turned off.
   const handleVariantChange = useCallback((variant: MapVariant) => {
     // Lock the manual style switcher while weather layers are active
-    if (weatherLayer === 'temp' || weatherLayer === 'precipitation') return;
+    if (weatherNeedsDark) return;
 
-    previousMapVariant.current = variant;
-    setMapVariant(variant);
-  }, [weatherLayer]);
+    saveMapVariant(variant);
+    setChosenVariant(variant);
+  }, [weatherNeedsDark]);
 
   const handleCloseProvinceDetails = useCallback(() => {
     setSelectedProvince(null);
@@ -618,19 +961,44 @@ export default function MapContainer() {
           backgroundColor: '#050510',
           transition: 'background 0.6s ease',
         }
-        : {
+        : mapVariant === 'cartoon'
+          ? {
+            // Bright storybook sky around the globe.
+            background: 'radial-gradient(circle at center, #f0fbff 0%, #8fdcff 45%, #3a8ee6 100%)',
+            transition: 'background 0.6s ease',
+          }
+          : mapVariant === 'pixel'
+            ? {
+              // Night sky with chunky pixel stars.
+              backgroundColor: '#1d2260',
+              backgroundImage:
+                'linear-gradient(#fff 0 0), linear-gradient(#fde68a 0 0), linear-gradient(#fff 0 0), linear-gradient(#93c5fd 0 0)',
+              backgroundSize: '4px 4px, 4px 4px, 4px 4px, 4px 4px',
+              backgroundRepeat: 'no-repeat',
+              backgroundPosition: '12% 18%, 78% 12%, 64% 82%, 22% 70%',
+              imageRendering: 'pixelated',
+              transition: 'background-color 0.6s ease',
+            }
+            : {
           background: 'radial-gradient(circle at center, #c5e1eb 0%, #4a729c 40%, #243b55 100%)',
           transition: 'background 0.6s ease',
         }
   ), [mapVariant]);
+  // A sky bought in the shop replaces the map style's own background.
+  const equippedBackground = shop.state?.equippedBackground;
+  const globeBackground: CSSProperties = useMemo(
+    () => (equippedBackground ? { ...GLOBE_BACKGROUNDS[equippedBackground], transition: 'background 0.6s ease' } : wrapperStyle),
+    [equippedBackground, wrapperStyle]
+  );
 
   const interactiveLayerIds = useMemo(() => [
     ...(!selectedCountry ? ['countries-hover-fill'] : []),
-    ...(selectedCountry && currentZoom >= CROSS_SECTION_ZOOM_THRESHOLD - 2 ? ['provinces-fill'] : [])
-  ], [selectedCountry, currentZoom]);
+    ...(selectedCountry && currentZoom >= CROSS_SECTION_ZOOM_THRESHOLD - 2 ? ['provinces-fill'] : []),
+    ...(landmarkState.landmarks.length > 0 ? [LANDMARK_LAYER_ID] : [])
+  ], [selectedCountry, currentZoom, landmarkState.landmarks.length]);
 
   return (
-    <div className="w-screen h-screen relative overflow-clip" style={wrapperStyle}>
+    <div className={`game-map w-screen h-screen relative overflow-clip ${mapVariant === 'pixel' ? 'pixel-globe' : ''}`} style={globeBackground}>
 
       {/* ── MapLibre Globe ── */}
       <div
@@ -656,7 +1024,9 @@ export default function MapContainer() {
             mapStyle={customMapStyle || "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json"}
             style={{ width: '100%', height: '100%', backgroundColor: 'transparent' }}
             onLoad={handleMapLoad}
-            onMouseMove={handleMouseMove}
+            onError={(e) => reportMapError((e.error as { url?: string } | undefined)?.url)}
+            transformRequest={transformMapRequest}
+            onMouseMove={onGlobalMouseMove}
             onMouseLeave={handleMouseLeave}
             onClick={onGlobalMapClick}
             onZoom={handleZoom}
@@ -672,16 +1042,50 @@ export default function MapContainer() {
             touchZoomRotate={viewMode !== 'LOBBY'}
             touchPitch={viewMode !== 'LOBBY'}
           >
-            <BaseMapLayers weatherLayer={weatherLayer} cityWeatherLabels={cityWeatherLabels} />
+            {/* Free fallback basemaps need their credit (OpenFreeMap / OSM, EOX). */}
+            {mapTilerDown && <AttributionControl compact position="bottom-right" />}
+            <BaseMapLayers weatherLayer={weatherLayer} cityWeatherLabels={cityWeatherLabels} hideCountryHover={!!selectedCountry} />
+
+            {passport.loaded && landmarkIsos.length > 0 && (
+              <FogOfWarLayer
+                landmarkIsos={landmarkIsos}
+                exploredIsos={passport.exploredIsos}
+                visible={viewMode === 'GLOBE' && passport.fogEnabled && !selectedCountry}
+                tone={mapVariant === 'satellite' || mapVariant === 'dark' ? 'dark' : 'mist'}
+              />
+            )}
 
             <ProvincesLayer
               selectedCountry={selectedCountry}
               currentZoom={currentZoom}
               provincesGeoJson={provincesGeoJson}
               selectedProvince={selectedProvince}
+              showRegions={showRegions}
             />
 
             <DensityHeatmapLayer densityGeoJson={densityGeoJson} />
+
+            {viewMode === 'GLOBE' && landmarkState.landmarks.length > 0 && (
+              <LandmarksLayer
+                landmarks={landmarkState.landmarks}
+                stampedIds={stampedLandmarkIds}
+                zoom={currentZoom}
+                selectedId={landmarkState.selectedId}
+                selected={landmarkState.detail}
+                onSparkleClick={handleLandmarkSparkle}
+                showNames={mapVariant !== 'pixel'}
+                selectedModelShown={landmark3D.hasModel}
+              />
+            )}
+
+            {viewMode === 'GLOBE' && wonders.wonders.length > 0 && (
+              <WondersLayer
+                wonders={wonders.wonders}
+                zoom={currentZoom}
+                onDiscover={handleWonderSparkle}
+                onOpen={(w) => showWonder(w, false)}
+              />
+            )}
 
             <ProvinceMarkers
               selectedCountry={selectedCountry}
@@ -691,7 +1095,11 @@ export default function MapContainer() {
               mapRef={mapRef}
             />
 
-            {xpPopups.map(popup => (
+            {viewMode === 'GLOBE' && weatherLayer !== 'none' && weatherProbe.point && (
+              <WeatherProbePin lng={weatherProbe.point.lng} lat={weatherProbe.point.lat} />
+            )}
+
+            {gamePrefs.xpPopups && xpPopups.map(popup => (
               <Popup
                 key={popup.id}
                 longitude={popup.lng}
@@ -699,11 +1107,18 @@ export default function MapContainer() {
                 closeButton={false}
                 closeOnClick={false}
                 anchor="bottom"
-                className="xp-popup pointer-events-none"
+                className="xp-popup pointer-events-none [&_.maplibregl-popup-content]:!bg-transparent [&_.maplibregl-popup-content]:!p-0 [&_.maplibregl-popup-content]:!shadow-none [&_.maplibregl-popup-tip]:!hidden"
               >
-                <div className="text-xl font-black text-amber-400 drop-shadow-md animate-bounce" style={{ textShadow: "0px 2px 4px rgba(0,0,0,0.8)" }}>
-                  +50 XP
-                </div>
+                {/* Decorative gold pack chip; screen readers get the live-region announcement below. */}
+                <span
+                  aria-hidden="true"
+                  className="inline-flex items-center gap-1 px-2.5 pb-0.5 pt-0.5 drop-shadow-[0_3px_6px_rgba(0,0,0,0.55)] motion-safe:animate-bounce"
+                  style={{ ...skinStyle(buttonPiece('yellow', 'rectangle', 'depth_gloss')), color: ON_COLOR.yellow }}
+                >
+                  <GameIcon name="xp" size={22} />
+                  <span className="font-game text-xl leading-none">+{popup.xp}</span>
+                  <span className="text-sm font-extrabold leading-none">XP</span>
+                </span>
               </Popup>
             ))}
           </Map>
@@ -714,6 +1129,7 @@ export default function MapContainer() {
       {viewMode === 'GLOBE' && selectedProvince && (
         <ProvinceDetailsPanel
           provinceSlug={selectedProvince}
+          provinceName={provinceDisplayName(selectedProvince, provincesGeoJson)}
           onClose={handleCloseProvinceDetails}
           onLookForward={handleLookForward}
           onPopulationClick={handleFetchPopulationDensity}
@@ -728,9 +1144,55 @@ export default function MapContainer() {
         <GameLobbyOverlay 
           onPlayNow={handlePlayNow} 
           username={user?.username || user?.fullName} 
+          avatarSrc={avatarSrc}
+          onAvatarClick={user?.id ? openAvatarPicker : undefined}
+          coins={shop.state?.balance}
+          onOpenShop={shop.state ? openShop : undefined}
+          avatarFrame={shop.state?.equippedFrame}
+          avatarHat={shop.state?.equippedHat}
+          petAccessory={shop.state?.equippedPet}
+          wornBadge={shop.state?.equippedBadge}
+          dailyRefreshKey={shieldBuys}
           level={level} 
+          title={titles.equipped}
+          onOpenTitles={openTitles}
+          onOpenReview={user?.id ? reviewGames.openTrip : undefined}
+          onOpenQuiz={user?.id ? reviewGames.openQuiz : undefined}
+          reviewRefreshKey={reviewGames.refreshKey}
+          promptsPaused={tutorial.active || tutorial.pending}
+          eventsEnabled={!!user?.id}
+          onShopChanged={() => void shop.refresh()}
+          onProgress={(progress) => {
+            const newMax = progress.xpRequiredForNextLevel === -1 ? progress.totalXp : progress.xpRequiredForNextLevel;
+            setProgress(progress.currentLevel, progress.totalXp, newMax);
+            void refreshAdvancements();
+          }}
         />
       )}
+
+      {/* ── Healthy play: break reminders and the parent's daily limit (not in class sessions) ── */}
+      {!classId && (
+        <PlayTimeReminder
+          userId={user?.id}
+          active={viewMode === 'GLOBE' || reviewGames.anyOpen}
+          onBreak={() => {
+            reviewGames.close();
+            setViewMode('LOBBY');
+          }}
+        />
+      )}
+
+      {/* ── Memory Trip and Memory Quiz (reviews of the player's own finds) ── */}
+      <ReviewGames
+        games={reviewGames}
+        onExplore={handlePlayNow}
+        onProgress={(progress: ProgressResponse) => {
+          const newMax = progress.xpRequiredForNextLevel === -1 ? progress.totalXp : progress.xpRequiredForNextLevel;
+          setProgress(progress.currentLevel, progress.totalXp, newMax);
+          void refreshAdvancements();
+          void refreshShop();
+        }}
+      />
 
 
 
@@ -738,10 +1200,8 @@ export default function MapContainer() {
       {viewMode === 'PROVINCE_STRATIGRAPHY' && selectedProvince && (
         <GeologicalStratification
           provinceSlug={selectedProvince}
-          provinceName={selectedProvince
-            .split('-')
-            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-            .join(' ')}
+          provinceName={provinceDisplayName(selectedProvince, provincesGeoJson)}
+          center={provinceCenter(selectedProvince, provincesGeoJson)}
           countryFlag={activeFlag}
           onBack={handleBackFromStratigraphy}
           onInteract={async (itemId) => {
@@ -751,6 +1211,7 @@ export default function MapContainer() {
                 console.log("Discovery saved. Dispatching map-discovery event...");
                 window.dispatchEvent(new CustomEvent('map-discovery'));
                 addXp(15);
+                refreshProgressBooks();
               } catch (err) {
                 console.warn('Item already discovered or network error', err);
                 throw err;
@@ -765,93 +1226,22 @@ export default function MapContainer() {
 
       {/* ── HUD: Top-centre Branding + Style Switcher ── */}
       {viewMode === 'GLOBE' && (
-        <StyleSwitcher mapVariant={mapVariant} onVariantChange={handleVariantChange} />
+        <StyleSwitcher
+          mapVariant={mapVariant}
+          onVariantChange={handleVariantChange}
+          regions={selectedCountry === 'VN' && provincesGeoJson ? { on: showRegions, onToggle: toggleRegions } : undefined}
+        />
       )}
 
       {/* ── HUD: Teacher Monitoring Mode (Top Left) ── */}
       {classId && (
-        <div className="absolute top-5 left-5 z-30 flex flex-col gap-2 w-80 max-w-[80vw]">
-          {/* Status badge */}
-          <div className={[
-            'text-white px-4 py-2.5 rounded-2xl backdrop-blur-md shadow-lg flex items-center gap-3',
-            monitorStatus === 'connected'
-              ? 'bg-green-600/90 border border-green-500/50'
-              : monitorStatus === 'connecting'
-                ? 'bg-slate-700/90 border border-slate-500/50'
-                : 'bg-red-600/90 border border-red-500/50',
-          ].join(' ')}>
-            {/* Status dot */}
-            {monitorStatus === 'connected' ? (
-              <span className="flex h-3 w-3 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-300 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
-              </span>
-            ) : monitorStatus === 'connecting' ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : monitorStatus === 'error' ? (
-              <AlertTriangle className="w-3.5 h-3.5" />
-            ) : (
-              <Wifi className="w-3.5 h-3.5" />
-            )}
-            <span className="font-bold text-sm tracking-wide">
-              {monitorStatus === 'connected'
-                ? 'LIVE — CONNECTED'
-                : monitorStatus === 'connecting'
-                  ? 'CONNECTING…'
-                  : monitorStatus === 'error'
-                    ? 'DISCONNECTED'
-                    : 'IDLE'}
-            </span>
-            <button
-              onClick={handleStopMonitoring}
-              disabled={endingSession}
-              className="ml-auto bg-white/20 hover:bg-white/30 transition-colors px-3 py-1.5 rounded-xl text-sm font-medium flex items-center gap-2 disabled:opacity-50"
-            >
-              {endingSession ? <Loader2 className="w-4 h-4 animate-spin" /> : <WifiOff className="w-4 h-4" />}
-              Stop Session
-            </button>
-          </div>
-
-          {/* Stop error toast */}
-          {monitorError && (
-            <div className="bg-red-100 text-red-700 px-3 py-2 rounded-xl text-xs font-medium border border-red-200 flex items-center gap-2">
-              <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
-              {monitorError}
-            </div>
-          )}
-
-          {/* Live sync feed */}
-          <div className="bg-black/40 backdrop-blur-md rounded-2xl shadow-lg border border-white/10 text-white max-h-64 overflow-y-auto">
-            <div className="px-4 py-2 border-b border-white/10 text-xs font-semibold uppercase tracking-wider text-white/70 flex items-center justify-between">
-              <span>Live sync feed</span>
-              <span className="text-white/50">{monitorEvents.length}</span>
-            </div>
-            {monitorEvents.length === 0 ? (
-              <p className="px-4 py-3 text-xs text-white/50 italic">Chưa có sự kiện. Đang chờ dữ liệu trình chiếu…</p>
-            ) : (
-              <ul className="divide-y divide-white/5">
-                {monitorEvents.map(evt => (
-                  <li key={evt.id} className="px-4 py-2 text-xs">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono font-bold text-green-300">
-                        {evt.message.action || 'EVENT'}
-                      </span>
-                      <span className="text-white/40">
-                        {new Date(evt.receivedAt).toLocaleTimeString('vi-VN')}
-                      </span>
-                    </div>
-                    <div className="text-white/70 mt-0.5 truncate">
-                      {evt.message.slug ? `target: ${evt.message.slug}` : ''}
-                      {evt.message.cameraPosition
-                        ? ` · cam: ${evt.message.cameraPosition.longitude?.toFixed?.(1) ?? '?'}, ${evt.message.cameraPosition.latitude?.toFixed?.(1) ?? '?'}`
-                        : ''}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
+        <TeacherMonitorPanel
+          monitorStatus={monitorStatus}
+          monitorEvents={monitorEvents}
+          monitorError={monitorError}
+          endingSession={endingSession}
+          onStop={handleStopMonitoring}
+        />
       )}
 
       {/* ── HUD: Bottom overlays (tooltips, hints, drill button) ── */}
@@ -863,47 +1253,310 @@ export default function MapContainer() {
           isTransitioning={isTransitioning}
           isInteractiveHover={isInteractiveHover}
           interactiveCountries={INTERACTIVE_COUNTRIES}
+          weatherMode={weatherLayer !== 'none'}
+          hideIdleHint={!!weatherProbe.point}
         />
       )}
 
       {/* ── HUD: Right-side panel (Graphics + Weather) ── */}
-      <div className="absolute top-4 right-16 z-50 flex flex-col items-end gap-2">
+      <div className="absolute right-3 top-[294px] z-[60] flex flex-col items-end gap-2 sm:right-16 sm:top-4">
 
         {viewMode === 'GLOBE' && (
           <SettingsDropdown
             graphicsTier={graphicsTier}
             onGraphicsChange={handleGraphicsChange}
             weatherLayer={weatherLayer}
-            setWeatherLayer={setWeatherLayer}
+            setWeatherLayer={changeWeatherLayer}
             weatherStatus={weatherStatus}
             legendCanvasRef={legendCanvasRef}
             showWindOverlay={showWindOverlay}
             setShowWindOverlay={setShowWindOverlay}
             onReturnToLobby={() => setViewMode('LOBBY')}
+            fogEnabled={passport.fogEnabled}
+            onFogChange={passport.setFog}
+            onReplayTutorial={user?.role === 'STUDENT' && !classId ? () => {
+              tutorial.replay();
+              setViewMode('LOBBY');
+            } : undefined}
           />
         )}
 
 
       </div>
 
+      {/* ── Screen-reader announcement for the decorative "+50 XP" map chips ── */}
+      <p className="sr-only" role="status" aria-live="polite">
+        {xpPopups.length > 0 && (
+          <span key={xpPopups[xpPopups.length - 1].id}>{tMap('xp.gained', { xp: xpPopups[xpPopups.length - 1].xp })}</span>
+        )}
+      </p>
+      <p className="sr-only" role="status" aria-live="polite">
+        {stampAnnouncement}
+      </p>
+
+      {/* Mai's tutorial; her chat box waits until it's over (then opens to take questions). */}
+      {tutorial.visible && tutorial.step && (
+        <TutorialOverlay
+          step={tutorial.step}
+          number={tutorial.number}
+          total={tutorial.total}
+          onNext={tutorial.step.id === 'play' ? handlePlayNow : tutorial.next}
+          onSkip={tutorial.skip}
+          onFinish={tutorial.finish}
+        />
+      )}
+
       {viewMode !== 'LOBBY' && (
         <>
-          <NPCDialogueBox
-            selectedMapItem={selectedMapItem}
-            onQuizAnswered={handleQuizAnswered}
-          />
+          {!tutorial.active && (
+            <NPCDialogueBox
+              selectedMapItem={selectedMapItem}
+              onQuizAnswered={handleQuizAnswered}
+              onReward={handleMaiReward}
+            />
+          )}
           {!classId && viewMode !== 'PROVINCE_STRATIGRAPHY' && (
             <PlayerHud
+              avatarSrc={avatarSrc}
+              onAvatarClick={user?.id ? openAvatarPicker : undefined}
+              coins={shop.state?.balance}
+              coinGain={shop.gain}
+              onCoinsClick={openShop}
+              avatarFrame={shop.state?.equippedFrame}
+              avatarHat={shop.state?.equippedHat}
+              wornBadge={shop.state?.equippedBadge}
               name={user?.fullName || user?.username || 'Nguyễn Trần Gia Bảo'}
               level={level}
               xp={xp}
               maxXp={maxXp}
-              title="Falling Blossom"
-              titleEffect="blossom"
+              title={titles.equipped}
+              onTitleClick={openTitles}
+              passport={passport.loaded ? { count: passport.stampCount, total: landmarkState.landmarks.length } : undefined}
+              onPassportClick={() => {
+                setPassportOpen(true);
+                playSfx('mapOpen');
+                if (passport.error) void passport.reload();
+              }}
+              books={[
+                {
+                  key: 'mastery',
+                  label: claimableCount(mastery.state) > 0 ? tMastery('openAriaClaimable', { count: claimableCount(mastery.state) }) : tMastery('openAria'),
+                  icon: <GameIcon name="medalGold" size={26} />,
+                  badge: claimableCount(mastery.state),
+                  onClick: () => {
+                    setMasteryOpen(true);
+                    void refreshMastery();
+                  },
+                },
+                {
+                  key: 'advancements',
+                  label: advancements.claimable > 0 ? tBooks('open.advancementsClaimable', { count: advancements.claimable }) : tBooks('open.advancements'),
+                  icon: <GameIcon name="scroll" size={26} />,
+                  badge: advancements.claimable,
+                  onClick: () => {
+                    playSfx('bookOpen');
+                    setAdvancementsOpen(true);
+                    void refreshAdvancements();
+                  },
+                },
+                {
+                  key: 'discovery',
+                  label: tBooks('open.discovery'),
+                  icon: <GameIcon name="magnifier" size={26} />,
+                  onClick: () => {
+                    playSfx('bookOpen');
+                    setDiscoveryOpen(true);
+                    void wonders.refresh();
+                  },
+                },
+                ...(shop.owned('SPARKLE_HINT') > 0
+                  ? [{
+                      key: 'hint',
+                      label: tShop('hintButton', { count: shop.owned('SPARKLE_HINT') }),
+                      icon: <GameIcon name="target" size={26} />,
+                      badge: shop.owned('SPARKLE_HINT'),
+                      onClick: () => void handleSparkleHint(),
+                    }]
+                  : []),
+                ...(shop.owned('WONDER_WHISPER') > 0
+                  ? [{
+                      key: 'whisper',
+                      label: tShop('whisperButton', { count: shop.owned('WONDER_WHISPER') }),
+                      icon: <GameIcon name="star" size={26} />,
+                      badge: shop.owned('WONDER_WHISPER'),
+                      onClick: () => void handleWonderWhisper(),
+                    }]
+                  : []),
+              ]}
             />
           )}
         </>
       )}
+      {viewMode === 'GLOBE' && landmarkState.selectedId && (
+        <LandmarkCard
+          detail={landmarkState.detail}
+          loading={landmarkState.loadingDetail}
+          error={landmarkState.detailError}
+          in3D={landmark3D.active}
+          orbiting={landmark3D.orbiting}
+          onRetry={landmarkState.retry}
+          onClose={closeLandmark}
+          onView3D={() => {
+            const d = landmarkState.detail;
+            if (d) {
+              playSfx('whoosh', 0.4);
+              landmark3D.enter(d.longitude, d.latitude, landmarkColor(d.wikidataId, d.categoryEn), landmarkModel(d.wikidataId));
+            }
+          }}
+          onExit3D={() => exitLandmark3D(true)}
+          onResumeOrbit={landmark3D.startOrbit}
+          stamp={passport.cardStamp}
+        />
+      )}
+      {viewMode === 'GLOBE' && openWonder && (
+        <WonderCard
+          wonder={openWonder}
+          justFoundXp={wonderJustFoundXp}
+          in3D={wonder3D.active}
+          orbiting={wonder3D.orbiting}
+          onClose={() => closeWonder(true)}
+          onView3D={() => {
+            playSfx('whoosh', 0.4);
+            enterWonder3D(openWonder);
+          }}
+          onExit3D={() => exitWonder3D(true)}
+          onResumeOrbit={wonder3D.startOrbit}
+        />
+      )}
+      {viewMode === 'GLOBE' && weatherLayer !== 'none' && !landmarkState.selectedId && !openWonder && (
+        <WeatherProbeCard
+          probe={weatherProbe}
+          focus={weatherLayer}
+          onClose={closeWeatherProbe}
+          onRetry={() => weatherProbe.point && probeWeather(weatherProbe.point.lng, weatherProbe.point.lat)}
+        />
+      )}
+      <ShopPanel
+        open={shopOpen}
+        onClose={() => setShopOpen(false)}
+        state={shop.state}
+        avatarSrc={avatarSrc}
+        onBuy={handleBuy}
+        onEquip={shop.equip}
+        onUseHelper={viewMode === 'GLOBE'
+          ? (code) => void (code === 'SPARKLE_HINT' ? handleSparkleHint() : handleWonderWhisper())
+          : undefined}
+      />
+      {avatarPickerOpen && (
+        <AvatarPicker
+          current={myAvatar.code}
+          fallbackSeed={avatarFallbackSeed}
+          onSave={myAvatar.save}
+          onClose={() => setAvatarPickerOpen(false)}
+        />
+      )}
+      {viewMode === 'GLOBE' && wonders.tracked && (
+        <WonderRadar wonder={wonders.tracked} mapRef={mapRef} onStop={() => wonders.setTracked(null)} />
+      )}
+
+      <PassportBook
+        open={passportOpen}
+        onClose={() => setPassportOpen(false)}
+        landmarks={landmarkState.landmarks}
+        stamps={passport.stamps}
+        stampXp={PASSPORT_STAMP_XP}
+        loading={!passport.loaded}
+        error={passport.error}
+        onRetry={() => void passport.reload()}
+        fogEnabled={passport.fogEnabled}
+        onFogChange={passport.setFog}
+        onOpenLandmark={openFromPassport}
+        onFlyTo={flyFromPassport}
+      />
+
+      <MasteryPanel
+        open={masteryOpen}
+        onClose={() => setMasteryOpen(false)}
+        state={mastery.state}
+        error={mastery.error}
+        onRetry={() => void refreshMastery()}
+        claiming={mastery.claiming}
+        onClaim={(track, tier) => {
+          mastery
+            .claim(track, tier)
+            .then((result) => {
+              const p = result.state.progress;
+              setProgress(p.currentLevel, p.totalXp, p.xpRequiredForNextLevel === -1 ? p.totalXp : p.xpRequiredForNextLevel);
+              playSfx('medal');
+              void refreshAdvancements();
+              toast.success(tMastery('claimedToast', { tier: tMastery(`tiers.${tier}`), xp: result.xpAwarded }));
+            })
+            .catch(() => {
+              playSfx('error', 0.4);
+              toast.error(tMastery('claimError'));
+            });
+        }}
+      />
+
+      <AdvancementBook
+        open={advancementsOpen}
+        onClose={() => setAdvancementsOpen(false)}
+        state={advancements.state}
+        error={advancements.error}
+        claiming={advancements.claiming}
+        onClaim={(code) => {
+          advancements
+            .claim(code)
+            .then((result) => {
+              const p = result.state.progress;
+              setProgress(p.currentLevel, p.totalXp, p.xpRequiredForNextLevel === -1 ? p.totalXp : p.xpRequiredForNextLevel);
+              playSfx('reward');
+              toast.success(tBooks('toast.claimed', { name: tBooks(`advancements.items.${code}.name`), xp: result.xpAwarded }));
+            })
+            .catch(() => {
+              playSfx('error', 0.4);
+              toast.error(tBooks('toast.claimError'));
+            });
+        }}
+      />
+
+      <DiscoveryBook
+        open={discoveryOpen}
+        onClose={() => setDiscoveryOpen(false)}
+        wonders={wonders.wonders}
+        trackedCode={wonders.tracked?.code ?? null}
+        onTrack={wonders.setTracked}
+        onVisit={(w) => {
+          setDiscoveryOpen(false);
+          showWonder(w, true);
+        }}
+      />
+
+      {!classId && (
+        <AdvancementToast
+          queue={advancementToasts}
+          onShown={shiftAdvancementToast}
+          muted={!gamePrefs.achievementPopups}
+          onOpen={() => {
+            setAdvancementsOpen(true);
+            void refreshAdvancements();
+          }}
+        />
+      )}
+
+      <TitleBook
+        open={titlesOpen}
+        onClose={() => setTitlesOpen(false)}
+        titles={titles.titles}
+        equippedId={titles.equipped.id}
+        stats={titles.stats}
+        loadingStats={titles.loadingStats}
+        statsError={titles.statsError}
+        onEquip={(title) => {
+          titles.equip(title);
+          toast.success(tTitles('equippedToast', { name: tTitles(`names.${title.id}`) }));
+        }}
+      />
     </div>
   );
 }

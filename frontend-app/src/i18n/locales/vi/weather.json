@@ -1,0 +1,103 @@
+{
+  "hint": "Chạm vào bất kỳ đâu trên bản đồ để xem thời tiết ở đó.",
+  "card": {
+    "title": "Thời tiết ở đây",
+    "aria": "Thời tiết tại {{place}}",
+    "close": "Đóng thời tiết",
+    "loading": "Đang xem bầu trời…",
+    "error": "Không lấy được thời tiết ở điểm này.",
+    "retry": "Thử lại",
+    "localTime": "Giờ địa phương {{time}}",
+    "source": "Dữ liệu trực tiếp từ Open-Meteo. Màu trên bản đồ là dự báo nên có thể hơi khác."
+  },
+  "sky": {
+    "clear": "Trời quang",
+    "clearNight": "Đêm quang",
+    "partly": "Có mây",
+    "cloudy": "Nhiều mây",
+    "fog": "Sương mù",
+    "drizzle": "Mưa phùn",
+    "rain": "Mưa",
+    "snow": "Tuyết",
+    "showers": "Mưa rào",
+    "thunder": "Dông"
+  },
+  "temp": {
+    "heading": "Nhiệt độ",
+    "feelsLike": "Cảm giác như {{t}}°C",
+    "humidity": "Độ ẩm {{h}}%",
+    "level": {
+      "freezing": "Lạnh cóng! Nước đóng thành băng. Hãy mặc áo khoác dày, đội mũ và đeo găng tay.",
+      "cold": "Lạnh. Nên mặc áo khoác ấm.",
+      "cool": "Mát. Một chiếc áo khoác mỏng là đủ.",
+      "mild": "Dễ chịu. Thật hợp để ra ngoài chơi.",
+      "warm": "Ấm. Mặc áo phông và nhớ uống nước.",
+      "hot": "Rất nóng! Hãy ở chỗ râm mát và uống thật nhiều nước."
+    },
+    "muggy": "Không khí chứa nhiều hơi nước nên mồ hôi khó khô, vì vậy ta thấy nóng hơn nhiệt độ thật.",
+    "windChill": "Gió mang hơi ấm cơ thể đi mất, nên ta thấy lạnh hơn nhiệt độ thật."
+  },
+  "rain": {
+    "heading": "Mưa",
+    "now": "{{mm}} mm/giờ",
+    "nowLabel": "đang rơi",
+    "today": "Hôm nay: {{mm}} mm",
+    "level": {
+      "none": "Lúc này không có mưa.",
+      "drizzle": "Mưa phùn: hạt rất nhỏ, gần như không ướt.",
+      "light": "Mưa nhỏ: nhớ mang ô.",
+      "moderate": "Mưa vừa: bắt đầu có vũng nước.",
+      "heavy": "Mưa to! Đường phố có thể ngập.",
+      "violent": "Mưa cực lớn! Hãy ở trong nhà."
+    },
+    "mmExplain": "Lượng mưa 1 mm nghĩa là có 1 lít nước rơi xuống mỗi mét vuông mặt đất.",
+    "todayLitres": "Hôm nay khoảng {{litres}} lít nước rơi trên mỗi mét vuông. Bằng {{bottles}} chai nước nhỏ 500 ml đấy!",
+    "todayDry": "Hôm nay ở đây gần như không có mưa."
+  },
+  "wind": {
+    "heading": "Gió",
+    "speed": "{{kmh}} km/h",
+    "gusts": "Gió giật tới {{kmh}} km/h",
+    "from": "từ hướng {{dir}}",
+    "arrow": "Thổi về hướng {{dir}}",
+    "level": {
+      "calm": "Lặng gió: khói bay thẳng lên trời.",
+      "light": "Gió nhẹ: thấy mát trên mặt, lá cây xào xạc.",
+      "breeze": "Gió vừa: cành nhỏ đung đưa, thả diều rất tốt.",
+      "strong": "Gió mạnh: cành lớn lay động, khó cầm ô.",
+      "gale": "Gió rất mạnh: cây bị uốn cong, khó đi bộ.",
+      "storm": "Gió bão: có thể làm gãy cây và tốc mái nhà."
+    },
+    "whyHeading": "Vì sao gió thổi theo hướng này?",
+    "why": {
+      "calm": "Lúc này không khí gần như đứng yên nên hầu như không có gió.",
+      "pressure": "Không khí luôn di chuyển từ nơi áp suất cao sang nơi áp suất thấp, giống như hơi thoát ra khỏi quả bóng bay. Phía {{high}} áp suất cao hơn ({{highHpa}} hPa), phía {{low}} áp suất thấp hơn ({{lowHpa}} hPa), nên không khí bị đẩy về phía {{low}}.",
+      "flatPressure": "Áp suất không khí xung quanh gần như bằng nhau, không có lực đẩy mạnh nên gió nhẹ hoặc hay đổi hướng.",
+      "storm": "Áp suất ở đây rất thấp ({{hpa}} hPa). Không khí từ mọi phía ùa vào lấp chỗ trống, có thể tạo thành bão.",
+      "spin_right": "Trái Đất tự quay nên không khí đang chuyển động bị lệch sang phải ở nửa phía bắc thế giới. Vì vậy gió không thổi thẳng từ nơi áp cao sang nơi áp thấp.",
+      "spin_left": "Trái Đất tự quay nên không khí đang chuyển động bị lệch sang trái ở nửa phía nam thế giới. Vì vậy gió không thổi thẳng từ nơi áp cao sang nơi áp thấp.",
+      "equator": "Gần xích đạo, sự tự quay của Trái Đất hầu như không làm gió bị lệch, nên không khí đi thẳng hơn.",
+      "belt": {
+        "trade": "Nơi này nằm trong vành đai gió mậu dịch gần xích đạo, gió thường thổi từ hướng {{dir}}. Ngày xưa các thuyền buồm nhờ gió này để vượt đại dương!",
+        "westerlies": "Nơi này nằm trong vành đai gió Tây ôn đới, gió thường thổi từ hướng {{dir}}. Vì thế thời tiết ở đây hay đến từ phía tây.",
+        "polar": "Nơi này nằm trong vành đai gió Đông cực gần địa cực, gió lạnh buốt thường thổi từ hướng {{dir}}."
+      },
+      "beltMatches": "Hôm nay gió đang thổi đúng như thường lệ.",
+      "beltDiffers": "Hôm nay một hệ thống thời tiết đi qua đang đẩy gió theo hướng khác.",
+      "monsoon_summer": "Đang là gió mùa mùa hạ: đất liền nóng lên nhanh hơn biển, nên không khí ẩm từ biển thổi vào theo hướng tây nam và mang theo nhiều mưa.",
+      "monsoon_winter": "Đang là gió mùa đông bắc: không khí lạnh và khô tràn ra từ vùng giá lạnh giữa châu Á, nên gió thường thổi từ hướng đông bắc.",
+      "monsoon_switching": "Tháng này gió mùa đang đổi hướng (mỗi năm đổi hai lần), nên gió ở đây thường nhẹ và hay thay đổi.",
+      "mountain": "Điểm này cao {{m}} m. Trên núi cao không có gì cản gió nên gió thường mạnh hơn."
+    }
+  },
+  "dir": {
+    "N": "bắc",
+    "NE": "đông bắc",
+    "E": "đông",
+    "SE": "đông nam",
+    "S": "nam",
+    "SW": "tây nam",
+    "W": "tây",
+    "NW": "tây bắc"
+  }
+}

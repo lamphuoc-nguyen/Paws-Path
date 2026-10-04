@@ -1,0 +1,202 @@
+[
+  {
+    "code": "HA_LONG_BAY", "kind": "NATURAL", "title": "Hạ Long Bay", "lat": 20.9101, "lng": 107.1839, "radiusKm": 40, "zoom": 11.5,
+    "nameEn": "Hạ Long Bay", "nameVi": "Vịnh Hạ Long",
+    "riddleEn": "Legend says a mother dragon spat jewels into the sea here, and they became nearly 2,000 limestone islands in northern Vietnam.",
+    "riddleVi": "Truyền thuyết kể rằng rồng mẹ nhả ngọc xuống biển, hóa thành gần 2.000 hòn đảo đá vôi ở miền Bắc Việt Nam.",
+    "factEn": "Hạ Long Bay has about 1,600 limestone islands and islets rising from emerald water. Waves and rain carved its caves and arches over millions of years. It is a UNESCO World Heritage Site.",
+    "factVi": "Vịnh Hạ Long có khoảng 1.600 hòn đảo đá vôi nhô lên từ làn nước xanh ngọc. Sóng và mưa đã tạc nên hang động và vòm đá qua hàng triệu năm. Đây là Di sản Thiên nhiên Thế giới UNESCO."
+  },
+  {
+    "code": "SON_DOONG", "kind": "NATURAL", "title": "Sơn Đoòng cave", "lat": 17.4570, "lng": 106.2880, "radiusKm": 25, "zoom": 13,
+    "nameEn": "Sơn Đoòng Cave", "nameVi": "Hang Sơn Đoòng",
+    "riddleEn": "I am the biggest cave on Earth, so large I have my own jungle and clouds. Look in the karst mountains of central Vietnam.",
+    "riddleVi": "Ta là hang động lớn nhất Trái Đất, rộng đến mức có cả rừng và mây riêng. Hãy tìm trong núi đá vôi miền Trung Việt Nam.",
+    "factEn": "Sơn Đoòng in Phong Nha – Kẻ Bàng National Park is over 5 km long, and parts are tall enough to fit a 40-storey building. A local man found its entrance in 1991, and explorers first went inside in 2009.",
+    "factVi": "Hang Sơn Đoòng ở Vườn quốc gia Phong Nha – Kẻ Bàng dài hơn 5 km, có đoạn cao đủ chứa một tòa nhà 40 tầng. Một người dân địa phương tìm ra cửa hang năm 1991, và các nhà thám hiểm lần đầu vào bên trong năm 2009."
+  },
+  {
+    "code": "EVEREST", "kind": "NATURAL", "title": "Mount Everest", "lat": 27.9881, "lng": 86.9250, "radiusKm": 40, "zoom": 12,
+    "nameEn": "Mount Everest", "nameVi": "Đỉnh Everest",
+    "riddleEn": "I am the highest point on the planet, standing on the border between Nepal and China in the Himalayas.",
+    "riddleVi": "Ta là điểm cao nhất hành tinh, đứng trên biên giới Nepal và Trung Quốc thuộc dãy Himalaya.",
+    "factEn": "Everest is 8,849 m above sea level. The Himalayas are still rising by a few millimetres a year because the Indian plate keeps pushing into Asia. People first reached the summit in 1953.",
+    "factVi": "Everest cao 8.849 m so với mực nước biển. Dãy Himalaya vẫn cao thêm vài milimét mỗi năm vì mảng Ấn Độ tiếp tục đẩy vào châu Á. Con người lần đầu lên tới đỉnh vào năm 1953."
+  },
+  {
+    "code": "GRAND_CANYON", "kind": "NATURAL", "title": "Grand Canyon", "lat": 36.1069, "lng": -112.1129, "radiusKm": 60, "zoom": 11.5,
+    "nameEn": "Grand Canyon", "nameVi": "Hẻm núi Grand Canyon",
+    "riddleEn": "A river spent millions of years cutting me almost 2 km deep into the rocks of Arizona, USA.",
+    "riddleVi": "Một dòng sông đã mất hàng triệu năm để khoét ta sâu gần 2 km vào lớp đá ở Arizona, Hoa Kỳ.",
+    "factEn": "The Colorado River carved the Grand Canyon, which is about 446 km long. Its walls show rock layers almost 2 billion years old, like pages in a history book of the Earth.",
+    "factVi": "Sông Colorado đã tạo nên hẻm núi Grand Canyon dài khoảng 446 km. Vách đá lộ ra các lớp đá gần 2 tỷ năm tuổi, như những trang sách ghi lại lịch sử Trái Đất."
+  },
+  {
+    "code": "GREAT_BARRIER_REEF", "kind": "NATURAL", "title": "Great Barrier Reef", "lat": -18.2871, "lng": 147.6992, "radiusKm": 250, "zoom": 8,
+    "nameEn": "Great Barrier Reef", "nameVi": "Rạn san hô Great Barrier",
+    "riddleEn": "I am the largest living structure on Earth, built by tiny animals in the sea off north-eastern Australia.",
+    "riddleVi": "Ta là cấu trúc sống lớn nhất Trái Đất, do những sinh vật bé nhỏ xây dưới biển ngoài khơi Đông Bắc Úc.",
+    "factEn": "The reef stretches for about 2,300 km and is made of nearly 3,000 separate reefs. It is home to thousands of kinds of fish, turtles and corals, and you can see it from space.",
+    "factVi": "Rạn san hô trải dài khoảng 2.300 km, gồm gần 3.000 rạn riêng lẻ. Nơi đây là nhà của hàng nghìn loài cá, rùa và san hô, và có thể nhìn thấy từ ngoài không gian."
+  },
+  {
+    "code": "VICTORIA_FALLS", "kind": "NATURAL", "title": "Victoria Falls", "lat": -17.9243, "lng": 25.8572, "radiusKm": 30, "zoom": 13,
+    "nameEn": "Victoria Falls", "nameVi": "Thác Victoria",
+    "riddleEn": "Locals call me \"the smoke that thunders\". I am a giant waterfall on the Zambezi River between Zambia and Zimbabwe.",
+    "riddleVi": "Người dân gọi ta là \"làn khói biết sấm rền\". Ta là thác nước khổng lồ trên sông Zambezi, giữa Zambia và Zimbabwe.",
+    "factEn": "Victoria Falls is about 1.7 km wide and 108 m high, making it one of the largest sheets of falling water in the world. Its spray can rise over 400 m and be seen from far away.",
+    "factVi": "Thác Victoria rộng khoảng 1,7 km và cao 108 m, là một trong những màn nước đổ lớn nhất thế giới. Hơi nước của thác có thể bốc cao hơn 400 m và nhìn thấy từ rất xa."
+  },
+  {
+    "code": "IGUAZU_FALLS", "kind": "NATURAL", "title": "Iguazu Falls", "lat": -25.6953, "lng": -54.4367, "radiusKm": 30, "zoom": 13,
+    "nameEn": "Iguazú Falls", "nameVi": "Thác Iguazú",
+    "riddleEn": "I am a horseshoe of about 275 waterfalls on the border of Argentina and Brazil. My deepest drop is called the Devil's Throat.",
+    "riddleVi": "Ta là một vòng móng ngựa gồm khoảng 275 thác nước trên biên giới Argentina và Brazil. Nơi đổ sâu nhất của ta tên là Họng Quỷ.",
+    "factEn": "The Iguazú Falls stretch for nearly 3 km through subtropical rainforest full of toucans, butterflies and coatis. Both countries protect the area as national parks.",
+    "factVi": "Thác Iguazú trải dài gần 3 km giữa rừng mưa cận nhiệt đới đầy chim toucan, bướm và gấu mèo coati. Cả hai nước đều bảo vệ khu vực này thành vườn quốc gia."
+  },
+  {
+    "code": "ULURU", "kind": "NATURAL", "title": "Uluru", "lat": -25.3444, "lng": 131.0369, "radiusKm": 30, "zoom": 13,
+    "nameEn": "Uluru", "nameVi": "Uluru",
+    "riddleEn": "I am a giant red rock in the middle of the Australian desert. I glow orange and purple at sunset.",
+    "riddleVi": "Ta là một khối đá đỏ khổng lồ giữa sa mạc nước Úc. Lúc hoàng hôn, ta rực lên màu cam và tím.",
+    "factEn": "Uluru is a sandstone monolith 348 m high. It is sacred to the Aṉangu, the Aboriginal people who have lived there for tens of thousands of years, and climbing it is no longer allowed.",
+    "factVi": "Uluru là một khối đá sa thạch cao 348 m. Nơi đây là thánh địa của người Aṉangu, cư dân bản địa đã sống ở đó hàng chục nghìn năm, và hiện không còn được phép leo lên."
+  },
+  {
+    "code": "MOUNT_FUJI", "kind": "NATURAL", "title": "Mount Fuji", "lat": 35.3606, "lng": 138.7274, "radiusKm": 30, "zoom": 11.5,
+    "nameEn": "Mount Fuji", "nameVi": "Núi Phú Sĩ",
+    "riddleEn": "I am Japan's tallest mountain, a nearly perfect cone with a snowy cap, and I am a volcano that is only sleeping.",
+    "riddleVi": "Ta là ngọn núi cao nhất Nhật Bản, có hình nón gần hoàn hảo với chóp tuyết trắng, và là một ngọn núi lửa đang ngủ.",
+    "factEn": "Mount Fuji is 3,776 m high and last erupted in 1707. It has inspired Japanese art and poetry for centuries, and hundreds of thousands of people climb it every summer.",
+    "factVi": "Núi Phú Sĩ cao 3.776 m và phun trào lần cuối năm 1707. Ngọn núi đã truyền cảm hứng cho hội họa và thơ ca Nhật Bản suốt nhiều thế kỷ, và mỗi mùa hè có hàng trăm nghìn người leo lên."
+  },
+  {
+    "code": "GALAPAGOS", "kind": "NATURAL", "title": "Galápagos Islands", "lat": -0.9538, "lng": -90.9656, "radiusKm": 150, "zoom": 9,
+    "nameEn": "Galápagos Islands", "nameVi": "Quần đảo Galápagos",
+    "riddleEn": "My volcanic islands sit on the equator far off Ecuador. Giant tortoises live here, and a young scientist named Darwin learned a lot from my animals.",
+    "riddleVi": "Quần đảo núi lửa của ta nằm trên đường xích đạo, xa ngoài khơi Ecuador. Rùa khổng lồ sống ở đây, và nhà khoa học trẻ Darwin đã học được rất nhiều từ các loài vật của ta.",
+    "factEn": "Many animals on the Galápagos live nowhere else, like marine iguanas that swim and giant tortoises that can live over 100 years. Charles Darwin visited in 1835, which helped him form his ideas about evolution.",
+    "factVi": "Nhiều loài vật ở Galápagos không sống ở nơi nào khác, như kỳ nhông biển biết bơi và rùa khổng lồ có thể sống hơn 100 năm. Charles Darwin đến đây năm 1835, giúp ông hình thành ý tưởng về tiến hóa."
+  },
+  {
+    "code": "AMAZON", "kind": "NATURAL", "title": "Amazon rainforest", "lat": -3.1366, "lng": -59.9010, "radiusKm": 120, "zoom": 10,
+    "nameEn": "Amazon Rainforest", "nameVi": "Rừng mưa Amazon",
+    "riddleEn": "I am the largest rainforest on Earth. Near the city of Manaus, my dark river and a sandy river flow side by side without mixing.",
+    "riddleVi": "Ta là khu rừng mưa lớn nhất Trái Đất. Gần thành phố Manaus, dòng sông sẫm màu và dòng sông màu cát của ta chảy song song mà không hòa vào nhau.",
+    "factEn": "The Amazon rainforest covers about 5.5 million km², mostly in Brazil, and holds around one in ten known species. Its trees release so much water that they help make their own rain.",
+    "factVi": "Rừng Amazon rộng khoảng 5,5 triệu km², phần lớn ở Brazil, và chứa khoảng một phần mười số loài đã biết. Cây rừng tỏa ra nhiều hơi nước đến mức góp phần tạo ra mưa cho chính khu rừng."
+  },
+  {
+    "code": "NORTHERN_LIGHTS", "kind": "NATURAL", "title": "Aurora", "lat": 69.6496, "lng": 18.9560, "radiusKm": 120, "zoom": 9,
+    "nameEn": "Northern Lights", "nameVi": "Cực quang phương Bắc",
+    "riddleEn": "I am green and purple curtains of light dancing in the winter sky above the Arctic Circle in Norway.",
+    "riddleVi": "Ta là những dải rèm ánh sáng xanh lục và tím nhảy múa trên bầu trời mùa đông phía trên Vòng Bắc Cực ở Na Uy.",
+    "factEn": "Auroras happen when particles from the Sun hit gases high in our atmosphere and make them glow. Tromsø in northern Norway is one of the best places on Earth to see them.",
+    "factVi": "Cực quang xuất hiện khi các hạt từ Mặt Trời va vào chất khí trên tầng cao khí quyển và khiến chúng phát sáng. Tromsø ở miền bắc Na Uy là một trong những nơi ngắm cực quang đẹp nhất Trái Đất."
+  },
+  {
+    "code": "PARICUTIN", "kind": "NATURAL", "title": "Parícutin", "lat": 19.4931, "lng": -102.2514, "radiusKm": 25, "zoom": 13,
+    "nameEn": "Parícutin Volcano", "nameVi": "Núi lửa Parícutin",
+    "riddleEn": "In 1943 I suddenly grew out of a farmer's cornfield in Mexico. People watched me be born.",
+    "riddleVi": "Năm 1943, ta bất ngờ mọc lên từ một cánh đồng ngô của người nông dân ở Mexico. Con người đã chứng kiến ta ra đời.",
+    "factEn": "Parícutin grew to more than 300 m in its first year and erupted for nine years. It is one of the youngest volcanoes on Earth and the first whose whole life scientists could study.",
+    "factVi": "Parícutin cao hơn 300 m chỉ trong năm đầu và phun trào suốt chín năm. Đây là một trong những ngọn núi lửa trẻ nhất Trái Đất và là ngọn núi lửa đầu tiên được các nhà khoa học theo dõi trọn đời."
+  },
+  {
+    "code": "KILIMANJARO", "kind": "NATURAL", "title": "Mount Kilimanjaro", "lat": -3.0674, "lng": 37.3556, "radiusKm": 40, "zoom": 11.5,
+    "nameEn": "Mount Kilimanjaro", "nameVi": "Núi Kilimanjaro",
+    "riddleEn": "I am Africa's highest mountain and I stand all alone on the plains of Tanzania, wearing snow near the equator.",
+    "riddleVi": "Ta là ngọn núi cao nhất châu Phi, đứng một mình giữa đồng bằng Tanzania và đội tuyết dù ở gần xích đạo.",
+    "factEn": "Kilimanjaro is 5,895 m high and is made of three volcanic cones. Climbers pass through rainforest, heath and rocky desert before reaching the icy summit.",
+    "factVi": "Kilimanjaro cao 5.895 m, gồm ba nón núi lửa. Người leo núi đi qua rừng mưa, đồng cỏ bụi và sa mạc đá trước khi tới đỉnh phủ băng."
+  },
+  {
+    "code": "SAHARA", "kind": "NATURAL", "title": "Erg Chebbi", "lat": 31.1462, "lng": -3.9764, "radiusKm": 60, "zoom": 11,
+    "nameEn": "Sahara Desert", "nameVi": "Sa mạc Sahara",
+    "riddleEn": "I am the largest hot desert in the world. At the edge of Morocco my sand dunes rise as tall as a 50-storey tower.",
+    "riddleVi": "Ta là sa mạc nóng lớn nhất thế giới. Ở rìa Maroc, những đụn cát của ta cao như một tòa tháp 50 tầng.",
+    "factEn": "The Sahara covers about 9 million km² of North Africa. Thousands of years ago it was green, with lakes and grassland. The Erg Chebbi dunes in Morocco reach about 150 m high.",
+    "factVi": "Sahara rộng khoảng 9 triệu km² ở Bắc Phi. Hàng nghìn năm trước, nơi đây từng xanh tươi với hồ nước và đồng cỏ. Các đụn cát Erg Chebbi ở Maroc cao tới khoảng 150 m."
+  },
+  {
+    "code": "ANGEL_FALLS", "kind": "NATURAL", "title": "Angel Falls", "lat": 5.9701, "lng": -62.5362, "radiusKm": 30, "zoom": 12.5,
+    "nameEn": "Angel Falls", "nameVi": "Thác Angel",
+    "riddleEn": "I am the tallest waterfall in the world. I fall from a flat-topped mountain in the jungle of Venezuela.",
+    "riddleVi": "Ta là thác nước cao nhất thế giới, đổ xuống từ một ngọn núi đỉnh bằng giữa rừng rậm Venezuela.",
+    "factEn": "Angel Falls drops 979 m from Auyán-tepui, so high that much of the water turns to mist before reaching the bottom. It is in Canaima National Park.",
+    "factVi": "Thác Angel đổ cao 979 m từ núi Auyán-tepui, cao đến mức phần lớn nước hóa thành sương trước khi chạm đáy. Thác nằm trong Vườn quốc gia Canaima."
+  },
+  {
+    "code": "NIAGARA_FALLS", "kind": "NATURAL", "title": "Niagara Falls", "lat": 43.0962, "lng": -79.0377, "radiusKm": 25, "zoom": 13,
+    "nameEn": "Niagara Falls", "nameVi": "Thác Niagara",
+    "riddleEn": "Three waterfalls pour together on the border of Canada and the USA, between two of the Great Lakes.",
+    "riddleVi": "Ba thác nước cùng đổ xuống trên biên giới Canada và Hoa Kỳ, nằm giữa hai trong số Ngũ Đại Hồ.",
+    "factEn": "More water falls over Niagara each second than almost any other waterfall in North America. Its power has made electricity for the region since the 1890s.",
+    "factVi": "Mỗi giây, lượng nước đổ qua Niagara nhiều hơn hầu hết các thác khác ở Bắc Mỹ. Sức nước của thác đã được dùng để làm ra điện cho cả vùng từ những năm 1890."
+  },
+  {
+    "code": "MATTERHORN", "kind": "NATURAL", "title": "Matterhorn", "lat": 45.9763, "lng": 7.6586, "radiusKm": 25, "zoom": 12.5,
+    "nameEn": "Matterhorn", "nameVi": "Núi Matterhorn",
+    "riddleEn": "I am a sharp, pyramid-shaped peak in the Alps on the border of Switzerland and Italy.",
+    "riddleVi": "Ta là một đỉnh núi nhọn hình kim tự tháp trên dãy Alps, nằm ở biên giới Thụy Sĩ và Ý.",
+    "factEn": "The Matterhorn is 4,478 m high. Glaciers carved its four steep faces, which point roughly north, south, east and west. It was first climbed in 1865.",
+    "factVi": "Matterhorn cao 4.478 m. Các sông băng đã tạc nên bốn mặt dốc đứng của núi, hướng gần đúng về bắc, nam, đông và tây. Ngọn núi được chinh phục lần đầu năm 1865."
+  },
+  {
+    "code": "DEAD_SEA", "kind": "NATURAL", "title": "Dead Sea", "lat": 31.5590, "lng": 35.4732, "radiusKm": 40, "zoom": 10.5,
+    "nameEn": "Dead Sea", "nameVi": "Biển Chết",
+    "riddleEn": "I am the lowest land on Earth's surface, and my water is so salty that you float like a cork. Look between Jordan and Israel.",
+    "riddleVi": "Ta là vùng đất thấp nhất trên bề mặt Trái Đất, nước của ta mặn đến mức bạn nổi như nút bần. Hãy tìm giữa Jordan và Israel.",
+    "factEn": "The shore of the Dead Sea is more than 430 m below sea level. Its water is about ten times saltier than the ocean, so fish cannot live in it, which gave it its name.",
+    "factVi": "Bờ Biển Chết thấp hơn mực nước biển hơn 430 m. Nước ở đây mặn gấp khoảng mười lần nước biển nên cá không thể sống, vì thế mới có tên gọi này."
+  },
+  {
+    "code": "HANGING_GARDENS", "kind": "ANCIENT", "title": "Hanging Gardens of Babylon", "lat": 32.5422, "lng": 44.4211, "radiusKm": 20, "zoom": 13,
+    "nameEn": "Hanging Gardens of Babylon", "nameVi": "Vườn treo Babylon",
+    "riddleEn": "I was a mountain of terraced gardens said to grow in a desert city by the Euphrates River in today's Iraq. Nobody has found my ruins.",
+    "riddleVi": "Ta là ngọn núi vườn bậc thang được kể là mọc giữa một thành phố sa mạc bên sông Euphrates, nay thuộc Iraq. Chưa ai tìm thấy tàn tích của ta.",
+    "factEn": "Ancient writers described the Hanging Gardens as one of the Seven Wonders of the Ancient World, watered by clever machines lifting water from the river. Some historians think they were really in Nineveh, or never existed.",
+    "factVi": "Các tác giả cổ đại mô tả Vườn treo là một trong Bảy kỳ quan thế giới cổ đại, được tưới bằng những cỗ máy khéo léo đưa nước lên từ sông. Một số nhà sử học cho rằng vườn thật ra ở Nineveh, hoặc chưa từng tồn tại."
+  },
+  {
+    "code": "TEMPLE_OF_ARTEMIS", "kind": "ANCIENT", "title": "Temple of Artemis", "lat": 37.9497, "lng": 27.3639, "radiusKm": 15, "zoom": 14,
+    "nameEn": "Temple of Artemis", "nameVi": "Đền Artemis",
+    "riddleEn": "I was a huge marble temple with over 100 columns in the ancient city of Ephesus, on the coast of today's Turkey. Only one column stands now.",
+    "riddleVi": "Ta là ngôi đền cẩm thạch khổng lồ với hơn 100 cột trong thành phố cổ Ephesus, trên bờ biển Thổ Nhĩ Kỳ ngày nay. Giờ chỉ còn một cột đứng.",
+    "factEn": "The Temple of Artemis was rebuilt several times and was one of the Seven Wonders of the Ancient World. It was finally destroyed in the 3rd–4th centuries; a single rebuilt column marks the spot today.",
+    "factVi": "Đền Artemis được xây lại nhiều lần và là một trong Bảy kỳ quan thế giới cổ đại. Ngôi đền bị phá hủy hẳn vào khoảng thế kỷ 3–4; ngày nay chỉ một cột dựng lại đánh dấu vị trí."
+  },
+  {
+    "code": "STATUE_OF_ZEUS", "kind": "ANCIENT", "title": "Statue of Zeus at Olympia", "lat": 37.6379, "lng": 21.6300, "radiusKm": 15, "zoom": 14,
+    "nameEn": "Statue of Zeus at Olympia", "nameVi": "Tượng thần Zeus ở Olympia",
+    "riddleEn": "I was a giant seated god made of ivory and gold, in the Greek town where the first Olympic Games were held.",
+    "riddleVi": "Ta là bức tượng thần ngồi khổng lồ làm bằng ngà voi và vàng, ở thị trấn Hy Lạp nơi Thế vận hội đầu tiên được tổ chức.",
+    "factEn": "The sculptor Phidias made the 12 m statue around 435 BC. It was one of the Seven Wonders of the Ancient World and was later lost; the ruins of its temple can still be visited at Olympia.",
+    "factVi": "Nhà điêu khắc Phidias tạc bức tượng cao 12 m vào khoảng năm 435 TCN. Đây là một trong Bảy kỳ quan thế giới cổ đại và sau này bị thất lạc; tàn tích ngôi đền vẫn có thể tham quan ở Olympia."
+  },
+  {
+    "code": "MAUSOLEUM", "kind": "ANCIENT", "title": "Mausoleum at Halicarnassus", "lat": 37.0379, "lng": 27.4241, "radiusKm": 15, "zoom": 14,
+    "nameEn": "Mausoleum at Halicarnassus", "nameVi": "Lăng mộ Halicarnassus",
+    "riddleEn": "I was a grand tomb so famous that every great tomb is now named after the king I was built for. Look in the seaside town of Bodrum, Turkey.",
+    "riddleVi": "Ta là lăng mộ tráng lệ nổi tiếng đến mức mọi lăng mộ lớn ngày nay đều mang tên vị vua được chôn trong ta. Hãy tìm ở thị trấn ven biển Bodrum, Thổ Nhĩ Kỳ.",
+    "factEn": "The tomb of King Mausolus was about 45 m tall and covered in sculptures. Earthquakes later toppled it, and its stones were reused to build a castle nearby, which still stands.",
+    "factVi": "Lăng mộ vua Mausolus cao khoảng 45 m và phủ đầy tượng điêu khắc. Động đất sau đó làm lăng sụp đổ, và đá của lăng được dùng để xây một tòa lâu đài gần đó, nay vẫn còn."
+  },
+  {
+    "code": "COLOSSUS_OF_RHODES", "kind": "ANCIENT", "title": "Colossus of Rhodes", "lat": 36.4510, "lng": 28.2278, "radiusKm": 15, "zoom": 14,
+    "nameEn": "Colossus of Rhodes", "nameVi": "Tượng khổng lồ Rhodes",
+    "riddleEn": "I was a bronze giant of the Sun god standing by a harbour on a Greek island. An earthquake knocked me down after only 54 years.",
+    "riddleVi": "Ta là người khổng lồ bằng đồng hình thần Mặt Trời đứng cạnh bến cảng trên một hòn đảo Hy Lạp. Một trận động đất đã quật ngã ta chỉ sau 54 năm.",
+    "factEn": "The Colossus was about 33 m tall, as tall as the Statue of Liberty without its base. It fell in 226 BC and its pieces lay on the ground for centuries, still amazing visitors.",
+    "factVi": "Tượng khổng lồ cao khoảng 33 m, ngang Tượng Nữ thần Tự do khi không tính bệ. Tượng đổ năm 226 TCN và các mảnh nằm trên mặt đất hàng thế kỷ, vẫn khiến du khách kinh ngạc."
+  },
+  {
+    "code": "LIGHTHOUSE_OF_ALEXANDRIA", "kind": "ANCIENT", "title": "Lighthouse of Alexandria", "lat": 31.2140, "lng": 29.8856, "radiusKm": 15, "zoom": 14,
+    "nameEn": "Lighthouse of Alexandria", "nameVi": "Ngọn hải đăng Alexandria",
+    "riddleEn": "I was one of the tallest buildings of the ancient world, guiding ships into a great Egyptian port with fire and mirrors.",
+    "riddleVi": "Ta là một trong những công trình cao nhất thế giới cổ đại, dẫn đường cho tàu vào một hải cảng lớn của Ai Cập bằng lửa và gương.",
+    "factEn": "Built on the island of Pharos around 280 BC, the lighthouse was about 100 m tall. Earthquakes destroyed it by the 1300s, and a fort now stands on the spot. Its name, pharos, still means lighthouse in many languages.",
+    "factVi": "Được xây trên đảo Pharos khoảng năm 280 TCN, ngọn hải đăng cao khoảng 100 m. Động đất đã phá hủy nó trước thế kỷ 14, và nay một pháo đài đứng ở vị trí đó. Tên Pharos vẫn có nghĩa là hải đăng trong nhiều ngôn ngữ."
+  }
+]

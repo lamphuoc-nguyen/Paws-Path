@@ -1,0 +1,289 @@
+{
+  "title": "Paw Coins Shop",
+  "balance": "Your Paw Coins",
+  "loading": "Opening the shop…",
+  "howToEarn": "Earn Paw Coins by playing: daily rewards and quests, passport stamps, hidden wonders, discoveries, medals and advancements.",
+  "helpers": "Helpers",
+  "frames": "Avatar frames",
+  "owned": "You have {{count}} / {{max}}",
+  "buyAria": "Buy {{name}} for {{price}} Paw Coins",
+  "useHint": "Use a hint",
+  "wear": "Wear",
+  "takeOff": "Take off",
+  "wearing": "Wearing now",
+  "history": "Recent Paw Coins",
+  "hud": "{{count}} Paw Coins · open the shop",
+  "hintButton": "Sparkle hint ({{count}} left)",
+  "gain": "+{{count}} Paw Coins",
+  "hint": {
+    "flying": "Follow the sparkle! A hidden landmark is near here.",
+    "none": "You've found every landmark already!",
+    "error": "Couldn't use the hint. Try again."
+  },
+  "errors": {
+    "cant": "You can't buy that right now (not enough Paw Coins, or you already have the most you can hold).",
+    "generic": "Something went wrong. Please try again."
+  },
+  "items": {
+    "SPARKLE_HINT": {
+      "name": "Sparkle hint",
+      "desc": "Flies you close to a landmark you haven't found yet. You still have to spot the sparkle!"
+    },
+    "STREAK_SHIELD": {
+      "name": "Streak shield",
+      "desc": "Protects your daily streak if you miss a day (up to 2)."
+    },
+    "FRAME_GOLD": {
+      "name": "Gold frame"
+    },
+    "FRAME_LEAF": {
+      "name": "Jungle frame"
+    },
+    "FRAME_OCEAN": {
+      "name": "Ocean frame"
+    },
+    "FRAME_FLAME": {
+      "name": "Flame frame"
+    },
+    "FRAME_RAINBOW": {
+      "name": "Rainbow frame"
+    },
+    "WONDER_WHISPER": {
+      "name": "Wonder whisper",
+      "desc": "Flies you close to a hidden wonder you haven't found. Zoom in and hunt for its sparkle!"
+    },
+    "FRAME_CRYSTAL": {
+      "name": "Crystal frame"
+    },
+    "FRAME_LAVA": {
+      "name": "Lava frame"
+    },
+    "FRAME_GALAXY": {
+      "name": "Galaxy frame"
+    },
+    "FRAME_BUTTERFLY": {
+      "name": "Butterfly frame"
+    },
+    "FRAME_FLOWER": {
+      "name": "Flower frame"
+    },
+    "FRAME_FOX": {
+      "name": "Fox frame"
+    },
+    "FRAME_BUNNY": {
+      "name": "Bunny frame"
+    },
+    "FRAME_SKY": {
+      "name": "Rainbow cloud frame"
+    },
+    "FRAME_UNICORN": {
+      "name": "Unicorn frame"
+    },
+    "FRAME_PRINCESS": {
+      "name": "Princess frame"
+    },
+    "FRAME_WIZARD": {
+      "name": "Wizard frame"
+    },
+    "FRAME_MOON": {
+      "name": "Moon frame"
+    },
+    "FRAME_HORNS": {
+      "name": "Night horns frame"
+    },
+    "FRAME_GRAND_OPENING": {
+      "name": "Grand Opening frame",
+      "desc": "Prize from the Grand Opening event. It can't be bought."
+    },
+    "BG_CANDY": {
+      "name": "Candy sky"
+    },
+    "BG_AURORA": {
+      "name": "Aurora"
+    },
+    "BG_SUNSET": {
+      "name": "Sunset"
+    },
+    "BG_GALAXY": {
+      "name": "Galaxy"
+    },
+    "BADGE_FUN_CANDY": {
+      "name": "Candy Fan"
+    },
+    "BADGE_FUN_CHEF": {
+      "name": "Head Chef"
+    },
+    "BADGE_FUN_BAKER": {
+      "name": "Pastry Master"
+    },
+    "BADGE_FUN_SWEET_CAT": {
+      "name": "Sweet Ambassador"
+    },
+    "BADGE_FUN_PRIDE_STAR": {
+      "name": "Pride Star"
+    },
+    "BADGE_FUN_PRIDE_MONTH": {
+      "name": "Pride Month"
+    },
+    "BADGE_FUN_THUNDER": {
+      "name": "Thunder Knight"
+    },
+    "BADGE_FUN_RACER": {
+      "name": "Speed Racer"
+    },
+    "BADGE_GEO_EXPLORER": {
+      "name": "Geology Explorer"
+    },
+    "BADGE_GEO_EARTH": {
+      "name": "Understanding Earth"
+    },
+    "BADGE_GEO_VOLCANO": {
+      "name": "Volcano Power"
+    },
+    "BADGE_GEO_MINERAL_TREASURE": {
+      "name": "Mineral Treasure"
+    },
+    "BADGE_GEO_TIME": {
+      "name": "Traces of Time"
+    },
+    "BADGE_GEO_SEDIMENT": {
+      "name": "Sedimentary Layers"
+    },
+    "BADGE_GEO_EROSION": {
+      "name": "Weathering & Erosion"
+    },
+    "BADGE_GEO_MAPS": {
+      "name": "Geology & Maps"
+    },
+    "BADGE_GEO_MINERAL_COLLECTOR": {
+      "name": "Mineral Collector"
+    },
+    "BADGE_GEO_TECTONICS": {
+      "name": "Plate Tectonics"
+    },
+    "BADGE_GEO_MOUNTAINS": {
+      "name": "Mighty Mountains"
+    },
+    "BADGE_GEO_COAST": {
+      "name": "Coastal Geology"
+    },
+    "BADGE_GEO_CRYSTAL": {
+      "name": "Brilliant Crystals"
+    },
+    "BADGE_GEO_TERRAIN": {
+      "name": "Terrain Explorer"
+    },
+    "BADGE_GEO_FOSSIL": {
+      "name": "Fossils & Ancient Life"
+    },
+    "BADGE_GEO_PLANET": {
+      "name": "Planetary Geology"
+    },
+    "HAT_PARTY": {
+      "name": "Party hat",
+      "desc": "A stripy hat for celebrating."
+    },
+    "HAT_EXPLORER": {
+      "name": "Explorer hat",
+      "desc": "Ready for any adventure."
+    },
+    "HAT_NON_LA": {
+      "name": "Conical hat",
+      "desc": "The nón lá from Vietnam."
+    },
+    "HAT_FLOWER": {
+      "name": "Flower crown",
+      "desc": "A ring of bright flowers."
+    },
+    "HAT_GRAD": {
+      "name": "Graduation cap",
+      "desc": "For a very clever explorer."
+    },
+    "HAT_WIZARD": {
+      "name": "Wizard hat",
+      "desc": "Covered in tiny stars."
+    },
+    "HAT_CROWN": {
+      "name": "Crown",
+      "desc": "Fit for a geography king or queen."
+    },
+    "PET_BANDANA": {
+      "name": "Red bandana",
+      "desc": "A spotty scarf for Paws."
+    },
+    "PET_BOW": {
+      "name": "Pink bow",
+      "desc": "A pretty bow on one ear."
+    },
+    "PET_SCARF": {
+      "name": "Cosy scarf",
+      "desc": "Warm and stripy."
+    },
+    "PET_GLASSES": {
+      "name": "Smart glasses",
+      "desc": "Paws looks so clever!"
+    },
+    "PET_EXPLORER": {
+      "name": "Little explorer hat",
+      "desc": "Paws joins the expedition."
+    },
+    "PET_CAPE": {
+      "name": "Hero cape",
+      "desc": "A purple cape for a super pup."
+    }
+  },
+  "reasons": {
+    "WELCOME": "Welcome gift",
+    "DAILY_LOGIN": "Daily reward",
+    "DAILY_QUEST": "Daily quest",
+    "STAMP": "Passport stamp",
+    "WONDER": "Hidden wonder",
+    "DISCOVERY": "Discovery",
+    "MASTERY": "Mastery medal",
+    "ADVANCEMENT": "Advancement",
+    "REVIEW_TRIP": "Memory Trip",
+    "QUIZ": "Memory Quiz",
+    "MAI_QUIZ": "Quiz with Mai",
+    "SHOP": "Shop",
+    "STICKER": "Sticker earned",
+    "EVENT": "Event mission"
+  },
+  "use": "Use",
+  "tabs": {
+    "helpers": "Helpers",
+    "badges": "Badges",
+    "frames": "Frames",
+    "backgrounds": "Backgrounds",
+    "hats": "Hats",
+    "pets": "Paws"
+  },
+  "badgesIntro": "A worn badge shows in place of your title. Shop badges cost Paw Coins; geology badges can only be earned by learning.",
+  "funBadges": "Shop badges",
+  "geologyBadges": "Geology badges (earned)",
+  "backgroundsIntro": "Changes the sky behind the globe.",
+  "whisperButton": "Wonder whisper ({{count}} left)",
+  "whisper": {
+    "flying": "Listen closely… a hidden wonder is somewhere near here. Zoom in to find its sparkle!",
+    "none": "You've found every hidden wonder already!",
+    "error": "Couldn't use the wonder whisper. Try again."
+  },
+  "badgeHow": {
+    "BADGE_GEO_EXPLORER": "Make your first discovery on the map.",
+    "BADGE_GEO_EARTH": "Reach level 5.",
+    "BADGE_GEO_VOLCANO": "Find a volcano wonder: Parícutin, Mount Fuji or Kilimanjaro.",
+    "BADGE_GEO_MINERAL_TREASURE": "Discover your first mineral.",
+    "BADGE_GEO_TIME": "Find the Grand Canyon, where rock layers record millions of years.",
+    "BADGE_GEO_SEDIMENT": "Discover every soil layer.",
+    "BADGE_GEO_EROSION": "Find 2 wonders shaped by water and wind: Grand Canyon, Sơn Đoòng, Uluru or Hạ Long Bay.",
+    "BADGE_GEO_MAPS": "Collect 10 passport stamps.",
+    "BADGE_GEO_MINERAL_COLLECTOR": "Discover every mineral.",
+    "BADGE_GEO_TECTONICS": "Find 2 wonders made by moving plates: Everest, the Dead Sea, Mount Fuji or Kilimanjaro.",
+    "BADGE_GEO_MOUNTAINS": "Find 2 great mountains: Everest, the Matterhorn or Kilimanjaro.",
+    "BADGE_GEO_COAST": "Find 2 coastal wonders: Hạ Long Bay, the Great Barrier Reef or the Galápagos.",
+    "BADGE_GEO_CRYSTAL": "Make 25 discoveries.",
+    "BADGE_GEO_TERRAIN": "Make discoveries in 10 provinces.",
+    "BADGE_GEO_FOSSIL": "Make 100 discoveries.",
+    "BADGE_GEO_PLANET": "Find 10 hidden wonders."
+  },
+  "petsIntro": "Dress up Paws, your puppy friend in the lobby. Paws grows and learns tricks as you fill your sticker album."
+}

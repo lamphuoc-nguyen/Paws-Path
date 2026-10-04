@@ -1,0 +1,347 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "courses": "Classes",
+    "teachers": "Teachers",
+    "students": "Students",
+    "subscription": "Subscription",
+    "profile": "School profile"
+  },
+  "shell": {
+    "role": "School",
+    "fallbackName": "Your school"
+  },
+  "dashboard": {
+    "loading": "Loading school dashboard…",
+    "loadError": "We couldn't load the school dashboard."
+  },
+  "comingSoon": "Coming soon",
+  "chooseFile": "Choose file",
+  "grade": "Grade {{n}}",
+  "noResults": {
+    "title": "No matches",
+    "description": "Try a different search or filter."
+  },
+  "status": {
+    "active": "Active",
+    "notActivated": "Not activated",
+    "pending": "Pending confirmation",
+    "inactive": "Inactive"
+  },
+  "roles": {
+    "owner": "Owner",
+    "accountant": "Accountant",
+    "student": "Student"
+  },
+  "plans": {
+    "SCHOOL": "School plan"
+  },
+  "overview": {
+    "title": "Overview",
+    "subtitleActive": "School plan is active: unlimited students",
+    "subtitlePending": "School plan is awaiting payment confirmation",
+    "totalStudents": "Total students",
+    "totalClasses": "Total classes",
+    "activeReports": "Active reports",
+    "quickActions": "Quick actions",
+    "addStudents": {
+      "title": "Add students",
+      "desc": "Enter manually or import a student list"
+    },
+    "createClasses": {
+      "title": "Create classes",
+      "desc": "Organize students into classes"
+    },
+    "viewReports": {
+      "title": "View reports",
+      "desc": "Track learning progress across the school"
+    },
+    "schoolStats": {
+      "title": "School-wide statistics",
+      "desc": "Overview of student engagement and exploration performance"
+    },
+    "avgHours": "Average interaction hours / week",
+    "trend": "{{value}} vs. last week",
+    "completion": "Task completion rate",
+    "mostActive": "Most active class",
+    "mostActiveNote": "{{value}} of students active this week",
+    "chart": {
+      "title": "Daily 3D map interaction hours",
+      "subtitle": "Last 7 days",
+      "bar": "{{day}}: {{value}} hours",
+      "days": {
+        "mon": "Mon",
+        "tue": "Tue",
+        "wed": "Wed",
+        "thu": "Thu",
+        "fri": "Fri",
+        "sat": "Sat",
+        "sun": "Sun"
+      }
+    },
+    "top": {
+      "title": "Top active classes and teachers",
+      "teacher": "Teacher: {{name}}"
+    }
+  },
+  "courses": {
+    "title": "Classroom management",
+    "subtitle": "Create classes and review every grade at a glance.",
+    "new": "New class",
+    "active": "Active classes",
+    "search": "Search classes",
+    "searchPlaceholder": "Class name",
+    "classCount_one": "{{count}} class",
+    "classCount_other": "{{count}} classes",
+    "viewClass": "View details for {{name}}",
+    "unassigned": "Not assigned",
+    "back": "Back",
+    "continue": "Continue",
+    "creating": "Creating…",
+    "empty": {
+      "title": "No classes yet",
+      "description": "Create your first class to start organizing students."
+    },
+    "info": {
+      "title": "Class info",
+      "name": "Class name",
+      "grade": "Grade",
+      "students": "Students enrolled",
+      "teacher": "Teacher"
+    },
+    "steps": {
+      "label": "Create class progress",
+      "info": "Class info",
+      "review": "Review",
+      "done": "Done"
+    },
+    "create": {
+      "title": "Create new class",
+      "subtitle": "Set up the grade, class name and homeroom teacher.",
+      "submit": "Create class"
+    },
+    "form": {
+      "title": "Class details",
+      "grade": "Grade",
+      "name": "Class name",
+      "namePlaceholder": "e.g. Class 6D",
+      "teacher": "Homeroom teacher"
+    },
+    "review": {
+      "title": "Review and create",
+      "desc": "Check the details below before creating the class."
+    },
+    "upload": {
+      "title": "Upload the list of students",
+      "desc": "Use an Excel file to invite multiple students at once. Accounts will be created automatically.",
+      "heading": "Upload Excel file",
+      "format": "Student list (.xlsx)"
+    },
+    "done": {
+      "success": "Class created successfully.",
+      "title": "Class data and accounts",
+      "emptyTitle": "No accounts yet",
+      "emptyDesc": "Student accounts will appear here once they are added to the class.",
+      "exportPdf": "Export PDF",
+      "viewClasses": "View classes"
+    },
+    "accounts": {
+      "name": "Full name",
+      "role": "Role",
+      "code": "Parent link code",
+      "qr": "QR code"
+    },
+    "errors": {
+      "nameRequired": "Enter a class name."
+    },
+    "toast": {
+      "created": "Class created successfully.",
+      "createFailed": "Couldn't create the class. Please try again."
+    }
+  },
+  "teachers": {
+    "title": "Teacher management",
+    "subtitle": "Add teachers, assign classes, and monitor account status.",
+    "add": "Add teacher",
+    "listTitle": "Teachers",
+    "search": "Search teachers",
+    "searchPlaceholder": "Search by name or email",
+    "columns": {
+      "name": "Full name",
+      "email": "Email",
+      "assigned": "Assigned subject / class",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "activateAria": "Activate {{name}}",
+    "deactivateAria": "Deactivate {{name}}",
+    "empty": {
+      "title": "No teachers yet",
+      "description": "Add your first teacher to start assigning classes."
+    },
+    "form": {
+      "title": "Add teacher",
+      "name": "Full name",
+      "email": "Email",
+      "assigned": "Assigned class",
+      "assignedHint": "Optional. Defaults to unassigned."
+    },
+    "bulk": {
+      "title": "Bulk add teachers",
+      "desc": "Use an Excel file to invite multiple teachers at once. Accounts will be created automatically.",
+      "upload": "Upload Excel file",
+      "format": "Teacher list (.xlsx)"
+    },
+    "errors": {
+      "nameRequired": "Enter the teacher's full name.",
+      "emailRequired": "Enter an email address.",
+      "emailInvalid": "Enter a valid email address."
+    },
+    "toast": {
+      "added": "Teacher added successfully.",
+      "addFailed": "Couldn't add the teacher. Please try again.",
+      "statusUpdated": "Teacher status updated.",
+      "statusFailed": "Couldn't update the status. Please try again."
+    }
+  },
+  "students": {
+    "title": "Student management",
+    "subtitle": "A complete list of students and their parent connection status.",
+    "add": "Add student",
+    "listTitle": "Students",
+    "search": "Search students",
+    "searchPlaceholder": "Name, username, class or parent",
+    "classFilter": "Class",
+    "allClasses": "All classes",
+    "notLinked": "Not linked",
+    "columns": {
+      "name": "Full name",
+      "username": "Username",
+      "class": "Class",
+      "parent": "Linked parent",
+      "activity": "Recent activity",
+      "status": "Status"
+    },
+    "empty": {
+      "title": "No students yet",
+      "description": "Add your first student to create their account."
+    },
+    "metrics": {
+      "total": "Total students",
+      "linked": "Linked parents",
+      "active": "Active students",
+      "share": "{{value}} of all students"
+    },
+    "form": {
+      "title": "Add student",
+      "name": "Student full name",
+      "class": "Class",
+      "noClasses": "No classes available",
+      "birthYear": "Birth year"
+    },
+    "credentials": {
+      "title": "Student account created",
+      "desc": "Share these sign-in details with the student. The temporary password is only shown once.",
+      "username": "Username",
+      "password": "Temporary password"
+    },
+    "errors": {
+      "nameRequired": "Enter the student's full name.",
+      "classRequired": "Choose a class. Create a class first if none exist.",
+      "birthYearInvalid": "Enter a year between {{min}} and {{max}}."
+    },
+    "toast": {
+      "added": "Student added successfully.",
+      "addFailed": "Couldn't add the student. Please try again."
+    }
+  },
+  "payment": {
+    "title": "Pay for school plan",
+    "subtitle": "Complete the bank transfer so an admin can confirm and activate the school plan.",
+    "summary": "Plan summary",
+    "currentPlan": "Current plan",
+    "status": "Status",
+    "nextRenewal": "Next renewal",
+    "copied": "Copied to clipboard.",
+    "copyFailed": "Couldn't copy. Please copy it manually.",
+    "copyLabel": "Copy {{label}}",
+    "bank": {
+      "title": "Bank transfer payment",
+      "desc": "Upload your transfer receipt for verification within 1 to 2 business days."
+    },
+    "details": {
+      "title": "Bank transfer details",
+      "bank": "Bank",
+      "account": "Account number",
+      "holder": "Account holder",
+      "amount": "Amount",
+      "content": "Transfer content"
+    },
+    "upload": {
+      "title": "Upload transfer receipt",
+      "file": "Receipt file",
+      "hint": "JPG, PNG or PDF, up to 10 MB.",
+      "note": "Note (optional)",
+      "notePlaceholder": "e.g. Transfer completed at 14:20",
+      "submit": "Confirm payment",
+      "sending": "Sending…"
+    },
+    "errors": {
+      "fileRequired": "Choose your transfer receipt file.",
+      "fileTooLarge": "The file is larger than 10 MB."
+    },
+    "toast": {
+      "sent": "Payment receipt sent. It is pending admin confirmation.",
+      "failed": "Couldn't submit the payment. Please try again."
+    }
+  },
+  "profile": {
+    "title": "School profile and settings",
+    "subtitle": "Manage school details, billing, and administrator roles.",
+    "details": {
+      "title": "School details",
+      "name": "School name",
+      "email": "School email address",
+      "address": "School address",
+      "contact": "Contact person",
+      "phone": "Phone",
+      "save": "Save changes"
+    },
+    "billing": {
+      "title": "Plan and billing",
+      "plan": "Current plan",
+      "renewal": "Next renewal",
+      "autoRenewal": "Auto-renewal",
+      "view": "View billing details"
+    },
+    "admins": {
+      "title": "School admins",
+      "name": "Full name",
+      "email": "Email",
+      "role": "Role",
+      "actions": "Actions",
+      "remove": "Remove access",
+      "removeAria": "Remove access for {{name}}",
+      "protected": "Cannot be removed",
+      "confirmTitle": "Remove admin access",
+      "confirmBody": "Are you sure you want to remove access for {{name}}?",
+      "emptyTitle": "No administrators",
+      "emptyDesc": "Administrators of your school will appear here."
+    },
+    "errors": {
+      "nameRequired": "Enter the school name.",
+      "emailRequired": "Enter an email address.",
+      "emailInvalid": "Enter a valid email address."
+    },
+    "toast": {
+      "saved": "School profile updated.",
+      "saveFailed": "Couldn't save the profile. Please try again.",
+      "renewalUpdated": "Auto-renewal updated.",
+      "renewalFailed": "Couldn't update auto-renewal. Please try again.",
+      "adminRemoved": "Admin access removed.",
+      "adminRemoveFailed": "Couldn't remove admin access. Please try again."
+    }
+  }
+}

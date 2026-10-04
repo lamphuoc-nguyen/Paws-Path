@@ -1,0 +1,45 @@
+{
+  "panel": {
+    "aria": "Thông tin về {{name}}",
+    "close": "Đóng thông tin tỉnh",
+    "city": "Thành phố",
+    "province": "Tỉnh",
+    "imageAlt": "{{name}}, ảnh {{index}}",
+    "prevImage": "Ảnh trước",
+    "nextImage": "Ảnh tiếp theo",
+    "imageStatus": "Ảnh {{index}} / {{total}}",
+    "population": "Dân số",
+    "noData": "Chưa có dữ liệu",
+    "heatMap": {
+      "show": "Bản đồ nhiệt",
+      "hide": "Tắt",
+      "loading": "Đang tải…",
+      "showTitle": "Hiện bản đồ nhiệt mật độ dân số",
+      "hideTitle": "Tắt bản đồ nhiệt mật độ dân số",
+      "loadingTitle": "Đang tải bản đồ nhiệt…"
+    },
+    "about": "Giới thiệu",
+    "funFacts": "Điều thú vị",
+    "showLess": "Thu gọn",
+    "showMore_one": "Xem thêm {{count}} điều",
+    "showMore_other": "Xem thêm {{count}} điều",
+    "formedFrom": "Được hợp nhất từ:",
+    "minerals": "Khoáng sản",
+    "species": "Sinh vật",
+    "speciesType": {
+      "FLORA": "Thực vật",
+      "FAUNA": "Động vật",
+      "MINERAL": "Khoáng vật"
+    },
+    "explore": "Khám phá",
+    "lookForward": "Nhìn vào lòng đất",
+    "lookForwardHint": "Xem các lớp đất đá bên dưới tỉnh",
+    "layers": "Lớp hữu cơ · Tầng mặt · Tầng dưới · Đá gốc"
+  },
+  "map": {
+    "clickToZoom": "Nhấn để phóng to",
+    "idleHint": "Di chuột lên một quốc gia · Nhấn để phóng to",
+    "flyingTo": "Đang bay tới {{name}}…",
+    "countryFallback": "quốc gia"
+  }
+}

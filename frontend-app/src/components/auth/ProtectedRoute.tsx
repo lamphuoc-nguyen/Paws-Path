@@ -1,4 +1,4 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import type { ReactNode } from "react";
 
 import { useAuth } from "../../context/AuthContext";
@@ -14,17 +14,18 @@ export default function ProtectedRoute({
     roles,
 }: ProtectedRouteProps) {
     const { user, loading } = useAuth();
+    const location = useLocation();
 
     if (loading) {
         return (
-            <div className="flex min-h-screen items-center justify-center text-[24px] font-bold text-[#002DAC]">
+            <div role="status" className="flex min-h-screen items-center justify-center text-[24px] font-bold text-[#002DAC]">
                 Loading...
             </div>
         );
     }
 
     if (!user) {
-        return <Navigate to="/login" replace />;
+        return <Navigate to="/login" replace state={{ from: location }} />;
     }
 
     if (roles && !roles.includes(user.role)) {

@@ -1,4 +1,4 @@
-import { Source, Layer } from 'react-map-gl/maplibre';
+import { Source, Layer, type LayerProps } from 'react-map-gl/maplibre';
 import {
   countryBorderLayer,
   hoverFillLayer,
@@ -11,10 +11,13 @@ import {
 
 interface BaseMapLayersProps {
   weatherLayer: string;
+  /** While a country is selected the provinces layer owns hover, so the country highlight is hidden. */
+  hideCountryHover?: boolean;
   cityWeatherLabels: GeoJSON.FeatureCollection;
 }
 
-export default function BaseMapLayers({ weatherLayer, cityWeatherLabels }: BaseMapLayersProps) {
+export default function BaseMapLayers({ weatherLayer, cityWeatherLabels, hideCountryHover = false }: BaseMapLayersProps) {
+  const hoverLayout = { visibility: hideCountryHover ? 'none' : 'visible' } as const;
   return (
     <>
       <Source
@@ -24,8 +27,8 @@ export default function BaseMapLayers({ weatherLayer, cityWeatherLabels }: BaseM
         promoteId="ISO_A2"
       >
         <Layer {...countryBorderLayer} />
-        <Layer {...hoverFillLayer} />
-        <Layer {...hoverBorderLayer} />
+        <Layer {...({ ...hoverFillLayer, layout: hoverLayout } as LayerProps)} />
+        <Layer {...({ ...hoverBorderLayer, layout: hoverLayout } as LayerProps)} />
       </Source>
 
       {weatherLayer === 'temp' && cityWeatherLabels?.features?.length > 0 && (

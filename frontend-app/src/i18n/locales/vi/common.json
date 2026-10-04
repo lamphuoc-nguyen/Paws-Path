@@ -1,0 +1,23 @@
+{
+  "appName": "Paws & Paths",
+  "language": "Ngôn ngữ",
+  "loading": "Đang tải…",
+  "retry": "Thử lại",
+  "cancel": "Hủy",
+  "save": "Lưu",
+  "close": "Đóng",
+  "logout": "Đăng xuất",
+  "openMenu": "Mở menu",
+  "closeMenu": "Đóng menu",
+  "mainNavigation": "Điều hướng chính",
+  "skipToContent": "Bỏ qua đến nội dung",
+  "errors": {
+    "generic": "Đã có lỗi xảy ra. Vui lòng thử lại.",
+    "load": "Không thể tải dữ liệu.",
+    "network": "Không kết nối được máy chủ. Hãy kiểm tra mạng của bạn."
+  },
+  "empty": {
+    "title": "Chưa có dữ liệu",
+    "description": "Hiện chưa có gì để hiển thị."
+  }
+}

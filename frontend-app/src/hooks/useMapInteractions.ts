@@ -26,6 +26,19 @@ export function useMapInteractions(
   const zoomRef = useRef(initialZoom);
   const throttleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Remove the country highlight (fill + border) so it never draws on top of the provinces layer.
+  const clearCountryHover = useCallback(() => {
+    const map = mapRef.current;
+    if (map && hoveredFeatureId.current !== undefined) {
+      map.setFeatureState(
+        { source: 'natural-earth', id: hoveredFeatureId.current },
+        { hovered: false }
+      );
+    }
+    hoveredFeatureId.current = undefined;
+    setHoveredCountry(null);
+  }, [mapRef]);
+
   const handleZoom = useCallback(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -33,20 +46,15 @@ export function useMapInteractions(
     zoomRef.current = zoom;
     setCurrentZoom(zoom);
 
-    if (zoom >= CROSS_SECTION_ZOOM_THRESHOLD && hoveredFeatureId.current !== undefined) {
-      map.setFeatureState(
-        { source: 'natural-earth', id: hoveredFeatureId.current },
-        { hovered: false }
-      );
-      hoveredFeatureId.current = undefined;
-      setHoveredCountry(null);
+    if (zoom >= CROSS_SECTION_ZOOM_THRESHOLD - 2 && hoveredFeatureId.current !== undefined) {
+      clearCountryHover();
       map.getCanvas().style.cursor = '';
     }
 
     if (zoom < initialZoom + 1) {
       setSelectedCountry(null);
     }
-  }, [mapRef, initialZoom]);
+  }, [mapRef, initialZoom, clearCountryHover]);
 
   const handleMouseMove = useCallback((evt: MapLayerMouseEvent) => {
     if (isTransitioning || viewMode !== 'GLOBE') return;
@@ -113,6 +121,15 @@ export function useMapInteractions(
       }
     }
 
+    // A country is selected: the provinces layer owns hover. Falling through here used to
+    // re-highlight the whole country on top of the provinces whenever the cursor was not
+    // exactly over a province polygon (coast gaps, islands, sub-pixel borders).
+    if (selectedCountry) {
+      clearCountryHover();
+      map.getCanvas().style.cursor = '';
+      return;
+    }
+
     let features: maplibregl.MapGeoJSONFeature[] = [];
     try {
       if (map.getLayer('countries-hover-fill')) {
@@ -147,7 +164,7 @@ export function useMapInteractions(
     } else {
       map.getCanvas().style.cursor = '';
     }
-  }, [isTransitioning, viewMode, mapRef, selectedCountry, selectedProvince]);
+  }, [isTransitioning, viewMode, mapRef, selectedCountry, selectedProvince, clearCountryHover]);
 
   const handleMouseLeave = useCallback(() => {
     const map = mapRef.current;
@@ -222,8 +239,8 @@ export function useMapInteractions(
       if (!country) return;
 
       setIsTransitioning(true);
+      clearCountryHover();
       setSelectedCountry(iso);
-      setHoveredCountry(null);
       setHasCameraSettled(false);
 
       map.once('moveend', () => {
@@ -239,7 +256,7 @@ export function useMapInteractions(
         essential: true,
       });
     }
-  }, [isTransitioning, viewMode, mapRef, setIsTransitioning, setSelectedProvince, selectedProvince, selectedCountry, setHoveredCountry, setHasCameraSettled]);
+  }, [isTransitioning, viewMode, mapRef, setIsTransitioning, setSelectedProvince, selectedProvince, selectedCountry, clearCountryHover, setHasCameraSettled]);
 
   return {
     hoveredCountry,

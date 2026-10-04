@@ -1,233 +1,220 @@
 import { useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import { FileSpreadsheet, Plus } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
-import type {
-    SchoolTeacher,
-    TeacherCreatePayload,
-    TeacherStatus,
-} from "../schoolTypes";
-
-import {
-    PageTitle,
-    StatusPill,
-    WhitePanel,
-} from "../components/SchoolUI";
+import Button from "../../../components/ui/Button";
+import Field from "../../../components/ui/Field";
+import Modal from "../../../components/ui/Modal";
+import { Card, PageHeader } from "../../../components/ui/PageHeader";
+import { EmptyState } from "../../../components/ui/States";
+import { useToast } from "../../../components/ui/Toast";
+import { apiErrorMessage, isValidEmail } from "../schoolUtils";
+import type { SchoolTeacher, TeacherCreatePayload, TeacherStatus } from "../schoolTypes";
+import { DataTable, StatusPill } from "../components/SchoolUI";
+import type { Column } from "../components/SchoolUI";
 
 type TeacherManagementPageProps = {
     teachers: SchoolTeacher[];
     onAddTeacher: (payload: TeacherCreatePayload) => Promise<void>;
-    onUpdateTeacherStatus: (
-        teacherId: string,
-        status: TeacherStatus
-    ) => Promise<void>;
+    onUpdateTeacherStatus: (teacherId: string, status: TeacherStatus) => Promise<void>;
 };
+
+/** Value stored by the backend when no class is chosen. */
+const DEFAULT_ASSIGNED = "Geography – Unassigned";
+
+type FormErrors = { name?: string; email?: string };
 
 export default function TeacherManagementPage({
     teachers,
     onAddTeacher,
     onUpdateTeacherStatus,
 }: TeacherManagementPageProps) {
+    const { t } = useTranslation("school");
+    const toast = useToast();
+
     const [keyword, setKeyword] = useState("");
-    const [showAddForm, setShowAddForm] = useState(false);
+    const [formOpen, setFormOpen] = useState(false);
+    const [form, setForm] = useState<TeacherCreatePayload>({ name: "", email: "", assigned: "" });
+    const [errors, setErrors] = useState<FormErrors>({});
+    const [saving, setSaving] = useState(false);
+    const [togglingId, setTogglingId] = useState<string | null>(null);
 
-    const [form, setForm] = useState<TeacherCreatePayload>({
-        name: "",
-        email: "",
-        assigned: "Geography – Unassigned",
-    });
-
-    const [message, setMessage] = useState("");
-    const [error, setError] = useState("");
-
-    const filteredTeachers = useMemo(() => {
-        return teachers.filter((teacher) => {
-            const text = `${teacher.name} ${teacher.email} ${teacher.assigned}`;
-            return text.toLowerCase().includes(keyword.toLowerCase());
-        });
+    const filtered = useMemo(() => {
+        const q = keyword.trim().toLowerCase();
+        return teachers.filter((teacher) =>
+            `${teacher.name} ${teacher.email} ${teacher.assigned}`.toLowerCase().includes(q)
+        );
     }, [teachers, keyword]);
 
-    async function handleAddTeacher() {
-        setMessage("");
-        setError("");
+    function openForm() {
+        setErrors({});
+        setFormOpen(true);
+    }
 
+    async function handleSubmit(event: FormEvent) {
+        event.preventDefault();
+        const next: FormErrors = {};
+        if (!form.name.trim()) next.name = t("teachers.errors.nameRequired");
+        if (!form.email.trim()) next.email = t("teachers.errors.emailRequired");
+        else if (!isValidEmail(form.email)) next.email = t("teachers.errors.emailInvalid");
+        setErrors(next);
+        if (next.name || next.email) return;
+
+        setSaving(true);
         try {
-            await onAddTeacher(form);
-
-            setForm({
-                name: "",
-                email: "",
-                assigned: "Geography – Unassigned",
+            await onAddTeacher({
+                name: form.name.trim(),
+                email: form.email.trim(),
+                assigned: form.assigned.trim() || DEFAULT_ASSIGNED,
             });
-
-            setShowAddForm(false);
-            setMessage("Teacher added successfully.");
+            setForm({ name: "", email: "", assigned: "" });
+            setFormOpen(false);
+            toast.success(t("teachers.toast.added"));
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Failed to add teacher.");
+            toast.error(apiErrorMessage(err, t("teachers.toast.addFailed")));
+        } finally {
+            setSaving(false);
         }
     }
 
-    async function handleToggleStatus(teacher: SchoolTeacher) {
-        const nextStatus: TeacherStatus =
-            teacher.status === "Active" ? "Not Activated" : "Active";
-
-        setMessage("");
-        setError("");
-
+    async function handleToggle(teacher: SchoolTeacher) {
+        const next: TeacherStatus = teacher.status === "Active" ? "Not Activated" : "Active";
+        setTogglingId(teacher.id);
         try {
-            await onUpdateTeacherStatus(teacher.id, nextStatus);
-            setMessage("Teacher status updated successfully.");
+            await onUpdateTeacherStatus(teacher.id, next);
+            toast.success(t("teachers.toast.statusUpdated"));
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Update failed.");
+            toast.error(apiErrorMessage(err, t("teachers.toast.statusFailed")));
+        } finally {
+            setTogglingId(null);
         }
     }
+
+    const columns: Column<SchoolTeacher>[] = [
+        { key: "name", header: t("teachers.columns.name"), cell: (row) => row.name },
+        { key: "email", header: t("teachers.columns.email"), cell: (row) => row.email },
+        { key: "assigned", header: t("teachers.columns.assigned"), cell: (row) => row.assigned },
+        { key: "status", header: t("teachers.columns.status"), cell: (row) => <StatusPill status={row.status} /> },
+        {
+            key: "actions",
+            header: t("teachers.columns.actions"),
+            action: true,
+            cell: (row) => (
+                <Button
+                    variant="secondary"
+                    loading={togglingId === row.id}
+                    disabled={togglingId !== null}
+                    onClick={() => handleToggle(row)}
+                    aria-label={t(row.status === "Active" ? "teachers.deactivateAria" : "teachers.activateAria", {
+                        name: row.name,
+                    })}
+                >
+                    {t(row.status === "Active" ? "teachers.deactivate" : "teachers.activate")}
+                </Button>
+            ),
+        },
+    ];
 
     return (
         <section>
-            <PageTitle
-                title="Teacher Management"
-                desc="Add teachers, assign classes, and monitor account status."
+            <PageHeader
+                title={t("teachers.title")}
+                subtitle={t("teachers.subtitle")}
+                actions={
+                    <Button onClick={openForm}>
+                        <Plus className="h-4 w-4" aria-hidden="true" />
+                        {t("teachers.add")}
+                    </Button>
+                }
             />
 
-            {message && (
-                <p className="mt-5 rounded-xl bg-green-100 px-5 py-3 text-green-700">
-                    {message}
-                </p>
-            )}
+            <Card>
+                <h2 className="text-lg font-extrabold text-ink">{t("teachers.listTitle")}</h2>
+                <Field
+                    className="mt-4 max-w-xl"
+                    label={t("teachers.search")}
+                    type="search"
+                    value={keyword}
+                    onChange={(event) => setKeyword(event.target.value)}
+                    placeholder={t("teachers.searchPlaceholder")}
+                />
 
-            {error && (
-                <p className="mt-5 rounded-xl bg-red-100 px-5 py-3 text-red-700">
-                    {error}
-                </p>
-            )}
+                <div className="mt-5">
+                    {teachers.length === 0 ? (
+                        <EmptyState
+                            title={t("teachers.empty.title")}
+                            description={t("teachers.empty.description")}
+                            action={<Button onClick={openForm}>{t("teachers.add")}</Button>}
+                        />
+                    ) : filtered.length === 0 ? (
+                        <EmptyState title={t("noResults.title")} description={t("noResults.description")} />
+                    ) : (
+                        <DataTable
+                            caption={t("teachers.listTitle")}
+                            columns={columns}
+                            rows={filtered}
+                            getKey={(row) => row.id}
+                        />
+                    )}
+                </div>
+            </Card>
 
-            <WhitePanel className="mt-10 px-4 py-7">
-                <h3 className="text-[16px] font-extrabold">
-                    Search Teachers
-                </h3>
+            <Card className="mt-6">
+                <h2 className="text-lg font-extrabold text-ink">{t("teachers.bulk.title")}</h2>
+                <p className="mt-1 text-sm text-muted">{t("teachers.bulk.desc")}</p>
+                <div className="mt-5 flex flex-col items-center rounded-2xl bg-surface px-4 py-8 text-center">
+                    <FileSpreadsheet className="h-10 w-10 text-emerald-700" aria-hidden="true" />
+                    <h3 className="mt-3 text-lg font-extrabold text-ink">{t("teachers.bulk.upload")}</h3>
+                    <p className="mt-1 text-sm text-muted">{t("teachers.bulk.format")}</p>
+                    <Button variant="secondary" className="mt-4" disabled title={t("comingSoon")}>
+                        {t("chooseFile")}
+                    </Button>
+                    <p className="mt-2 text-sm text-muted">{t("comingSoon")}</p>
+                </div>
+            </Card>
 
-                <div className="mt-5 flex gap-5">
-                    <input
-                        value={keyword}
-                        onChange={(event) => setKeyword(event.target.value)}
-                        className="h-[67px] flex-1 rounded-[20px] border px-6 text-[16px] outline-none placeholder:text-[#A6A6A6]"
-                        placeholder="Search by name or email..."
+            <Modal
+                open={formOpen}
+                onClose={() => !saving && setFormOpen(false)}
+                title={t("teachers.form.title")}
+                footer={
+                    <>
+                        <Button variant="secondary" onClick={() => setFormOpen(false)} disabled={saving}>
+                            {t("cancel", { ns: "common" })}
+                        </Button>
+                        <Button type="submit" form="teacher-form" loading={saving}>
+                            {t("save", { ns: "common" })}
+                        </Button>
+                    </>
+                }
+            >
+                <form id="teacher-form" onSubmit={handleSubmit} noValidate className="space-y-4">
+                    <Field
+                        label={t("teachers.form.name")}
+                        required
+                        autoComplete="off"
+                        value={form.name}
+                        error={errors.name}
+                        onChange={(event) => setForm({ ...form, name: event.target.value })}
                     />
-
-                    <button
-                        type="button"
-                        onClick={() => setShowAddForm(!showAddForm)}
-                        className="h-[67px] w-[190px] rounded-[20px] border text-[16px] text-[#A6A6A6] transition hover:border-[#0037B8] hover:text-[#0037B8]"
-                    >
-                        <Plus className="mr-2 inline text-[#7B4EF6]" />
-                        Add Teacher
-                    </button>
-                </div>
-
-                {showAddForm && (
-                    <div className="mt-6 grid grid-cols-[1fr_1fr_1fr_160px] gap-4">
-                        <input
-                            value={form.name}
-                            onChange={(event) =>
-                                setForm({ ...form, name: event.target.value })
-                            }
-                            placeholder="Full name"
-                            className="h-[48px] rounded-[14px] border px-4 outline-none"
-                        />
-
-                        <input
-                            value={form.email}
-                            onChange={(event) =>
-                                setForm({ ...form, email: event.target.value })
-                            }
-                            placeholder="Email"
-                            className="h-[48px] rounded-[14px] border px-4 outline-none"
-                        />
-
-                        <input
-                            value={form.assigned}
-                            onChange={(event) =>
-                                setForm({ ...form, assigned: event.target.value })
-                            }
-                            placeholder="Assigned class"
-                            className="h-[48px] rounded-[14px] border px-4 outline-none"
-                        />
-
-                        <button
-                            type="button"
-                            onClick={handleAddTeacher}
-                            className="h-[48px] rounded-[14px] bg-[#0037B8] text-white"
-                        >
-                            Save
-                        </button>
-                    </div>
-                )}
-
-                <table className="mt-5 w-full text-left text-[16px]">
-                    <thead>
-                        <tr className="font-extrabold">
-                            <th>FULL NAME</th>
-                            <th>EMAIL</th>
-                            <th>Assigned Subject / Class</th>
-                            <th>STATUS</th>
-                            <th />
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {filteredTeachers.map((teacher) => (
-                            <tr key={teacher.id} className="h-[44px]">
-                                <td>{teacher.name}</td>
-                                <td>{teacher.email}</td>
-                                <td>{teacher.assigned}</td>
-
-                                <td>
-                                    <StatusPill status={teacher.status} />
-                                </td>
-
-                                <td>
-                                    <button
-                                        type="button"
-                                        onClick={() => handleToggleStatus(teacher)}
-                                        className="h-[30px] rounded-full border px-5 transition hover:border-[#0037B8] hover:text-[#0037B8]"
-                                    >
-                                        Toggle
-                                    </button>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </WhitePanel>
-
-            <WhitePanel className="mt-10 px-4 py-7">
-                <h3 className="text-[16px] font-extrabold">
-                    Bulk add teachers
-                </h3>
-
-                <p className="text-[16px] text-[#A6A6A6]">
-                    Use an Excel file to invite multiple teachers at once – accounts
-                    will be created automatically.
-                </p>
-
-                <div className="mt-[68px] flex h-[192px] flex-col items-center justify-center rounded-[18px] bg-[#FFF0F0]">
-                    <FileSpreadsheet size={40} className="text-green-600" />
-
-                    <h3 className="mt-3 text-[24px] font-extrabold">
-                        Upload File Excel
-                    </h3>
-
-                    <p className="mt-3 text-[16px] text-[#A6A6A6]">
-                        Teacher List (.xlsx)
-                    </p>
-
-                    <button
-                        type="button"
-                        className="mt-7 h-[31px] rounded-full border bg-white px-5 text-[16px] font-extrabold transition hover:bg-gray-100"
-                    >
-                        Choose File
-                    </button>
-                </div>
-            </WhitePanel>
+                    <Field
+                        label={t("teachers.form.email")}
+                        type="email"
+                        required
+                        autoComplete="off"
+                        value={form.email}
+                        error={errors.email}
+                        onChange={(event) => setForm({ ...form, email: event.target.value })}
+                    />
+                    <Field
+                        label={t("teachers.form.assigned")}
+                        hint={t("teachers.form.assignedHint")}
+                        value={form.assigned}
+                        onChange={(event) => setForm({ ...form, assigned: event.target.value })}
+                    />
+                </form>
+            </Modal>
         </section>
     );
 }

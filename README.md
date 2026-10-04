@@ -39,11 +39,18 @@ npm run dev
 
 ## Test Credentials
 
-| Role | Email | Password |
-|------|-------|----------|
-| Teacher | `teacher_test_2@pawspath.com` | `Password123` |
-| Teacher | `teacher@pawspath.com` | `Password123` |
-| Student | `an.nguyen.0001` | `password123` |
+Seeded by the `V21__seed_users_for_all_roles.sql` migration, so they exist on every fresh database:
+
+| Role | Email / Username | Password |
+|------|------------------|----------|
+| Admin | `admin@pawspath.com` | `password` |
+| School admin | `school@pawspath.com` | `password` |
+| Teacher | `teacher@pawspath.com` | `password` |
+| Parent | `parent@pawspath.com` | `password` |
+| Student | `student.demo` | `password` |
+
+A larger demo class (`lan.nguyen@phanboichau.edu.vn`, `an.nguyen.0001`, ...) can be loaded by hand, see
+[backend-service/src/main/resources/test-data/README.md](backend-service/src/main/resources/test-data/README.md).
 
 ## Test Suite
 

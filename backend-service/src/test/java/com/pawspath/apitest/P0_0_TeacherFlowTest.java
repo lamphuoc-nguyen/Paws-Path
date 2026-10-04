@@ -52,7 +52,7 @@ public class P0_0_TeacherFlowTest extends BaseApiTest {
                 .get("/api/teacher/classes/" + SharedState.classId + "/students")
         .then()
                 .statusCode(200)
-                .body("student.id", hasItem(SharedState.studentId.toString()));
+                .body("id", hasItem(SharedState.studentId.toString()));
 
         // 4. Submit Attendance
         given()

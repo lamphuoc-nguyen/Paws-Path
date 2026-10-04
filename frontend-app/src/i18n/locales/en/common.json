@@ -1,0 +1,23 @@
+{
+  "appName": "Paws & Paths",
+  "language": "Language",
+  "loading": "Loading…",
+  "retry": "Try again",
+  "cancel": "Cancel",
+  "save": "Save",
+  "close": "Close",
+  "logout": "Log out",
+  "openMenu": "Open menu",
+  "closeMenu": "Close menu",
+  "mainNavigation": "Main navigation",
+  "skipToContent": "Skip to content",
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "load": "We couldn't load this data.",
+    "network": "Can't reach the server. Check your connection."
+  },
+  "empty": {
+    "title": "Nothing here yet",
+    "description": "There is no data to show right now."
+  }
+}

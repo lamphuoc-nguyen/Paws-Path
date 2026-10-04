@@ -1,0 +1,48 @@
+{
+  "GRAND_OPENING": {
+    "title": "Khai trương",
+    "lead": "Paws & Path chính thức khai trương! Cùng mừng với sáu nhiệm vụ địa lý. Mỗi nhiệm vụ tặng XP và Paw Coins, hoàn thành tất cả để nhận khung ảnh không bán trong cửa hàng.",
+    "prize": "Khung Khai trương"
+  },
+  "dates": "{{start}} – {{end}}",
+  "daysLeft_one": "Ngày cuối cùng!",
+  "daysLeft_other": "Còn {{count}} ngày",
+  "ended": "Đã kết thúc · nhận thưởng trước {{date}}",
+  "endedShort": "Sự kiện đã kết thúc: hãy nhận thưởng",
+  "missions": "Nhiệm vụ",
+  "missionsDone": "Xong {{done}}/{{total}} nhiệm vụ",
+  "mission": {
+    "EXPLORE_PROVINCES_one": "Khám phá {{count}} tỉnh",
+    "EXPLORE_PROVINCES_other": "Khám phá {{count}} tỉnh khác nhau",
+    "DISCOVER_one": "Có {{count}} phát hiện",
+    "DISCOVER_other": "Có {{count}} phát hiện",
+    "STAMP_LANDMARKS_one": "Đóng dấu {{count}} địa danh thế giới",
+    "STAMP_LANDMARKS_other": "Đóng dấu {{count}} địa danh thế giới",
+    "FIND_WONDER_one": "Tìm một kỳ quan ẩn",
+    "FIND_WONDER_other": "Tìm {{count}} kỳ quan ẩn",
+    "MEMORY_TRIP_one": "Hoàn thành một Hành trình ghi nhớ",
+    "MEMORY_TRIP_other": "Hoàn thành {{count}} Hành trình ghi nhớ",
+    "MEMORY_QUIZ_one": "Hoàn thành một Đố vui ghi nhớ",
+    "MEMORY_QUIZ_other": "Hoàn thành {{count}} Đố vui ghi nhớ"
+  },
+  "claim": "Nhận",
+  "claimed": "Đã nhận ✓",
+  "go": "Đi",
+  "goAria": "Đi làm: {{mission}}",
+  "prize": {
+    "label": "Phần thưởng lớn",
+    "howTo": "Nhận đủ {{count}} nhiệm vụ để giành phần thưởng. Không bán trong cửa hàng!",
+    "claim": "Nhận thưởng",
+    "claimed": "Khung đã là của em và đang được đeo. Em có thể đổi khung trong cửa hàng bất cứ lúc nào.",
+    "claimedShort": "Đã giành phần thưởng lớn!"
+  },
+  "cardOpen": "Xem nhiệm vụ",
+  "cardReady_one": "Có {{count}} phần thưởng để nhận!",
+  "cardReady_other": "Có {{count}} phần thưởng để nhận!",
+  "fineprint": "Chỉ tính những gì em làm trong thời gian sự kiện. Có thể nhận thưởng đến hết ngày {{date}}.",
+  "toast": {
+    "mission": "+{{xp}} XP và +{{coins}} Paw Coins!",
+    "prize": "Em đã giành Khung Khai trương!"
+  },
+  "claimError": "Chưa nhận được phần thưởng. Hãy thử lại."
+}

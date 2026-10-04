@@ -131,7 +131,8 @@ public class EarthGeoDataService {
                 .stream()
                 .map(gpt -> new ProvinceDetailsDto.TitleDto(
                         gpt.getTitle().getName(),
-                        gpt.getTitle().getIcon()))
+                        gpt.getTitle().getIcon(),
+                        gpt.getTitle().getNameVi()))
                 .toList();
 
         return ProvinceDetailsDto.builder()
@@ -139,6 +140,8 @@ public class EarthGeoDataService {
                 .funFacts(province.getFunFacts() != null ? province.getFunFacts() : new String[0])
                 .formerProvinces(province.getFormerProvinces() != null ? province.getFormerProvinces() : new String[0])
                 .titles(titles)
+                .descriptionVi(province.getDescriptionVi())
+                .funFactsVi(province.getFunFactsVi() != null ? province.getFunFactsVi() : new String[0])
                 .build();
     }
 }

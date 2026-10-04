@@ -1,0 +1,40 @@
+{
+  "title": "Có gì mới",
+  "open": "Có gì mới",
+  "openAria_one": "Có gì mới: {{count}} tin mới",
+  "openAria_other": "Có gì mới: {{count}} tin mới",
+  "new": "Mới",
+  "actions": {
+    "event": "Xem sự kiện",
+    "quiz": "Chơi Đố vui ghi nhớ",
+    "review": "Chơi Hành trình ghi nhớ",
+    "album": "Mở album sticker",
+    "play": "Khám phá quả địa cầu"
+  },
+  "posts": {
+    "grand-opening": {
+      "title": "Paws & Path chính thức khai trương!",
+      "body": "Chào mừng các nhà thám hiểm! Để ăn mừng, sự kiện Khai trương diễn ra đến hết ngày 17 tháng 10. Hoàn thành sáu nhiệm vụ địa lý để nhận khung ảnh không bán trong cửa hàng."
+    },
+    "why-questions": {
+      "title": "Đố vui ghi nhớ hỏi \"Vì sao?\"",
+      "body": "Khi em đã thuộc một loại cây trồng hay vật nuôi, Đố vui ghi nhớ sẽ hỏi vì sao nó hợp với nơi em tìm thấy. Vì sao cà phê lại trồng tốt ở Đắk Lắk?"
+    },
+    "sticker-album": {
+      "title": "Album sticker, mũ và cún Paws",
+      "body": "Thuộc bài trong Đố vui ghi nhớ để nhận sticker. Cún Paws lớn dần khi album đầy lên, và em có thể mua mũ, phụ kiện trong cửa hàng."
+    },
+    "vietnamese": {
+      "title": "Thêm nhiều nội dung tiếng Việt",
+      "body": "Cây trồng, vật nuôi, các tỉnh và địa danh thế giới giờ đã có tên và mô tả tiếng Việt."
+    },
+    "healthy-play": {
+      "title": "Chơi lành mạnh",
+      "body": "Paws & Path nhắc em nghỉ giải lao, và bố mẹ có thể đặt thời gian chơi mỗi ngày."
+    },
+    "memory-games": {
+      "title": "Hành trình ghi nhớ và Đố vui ghi nhớ",
+      "body": "Hai trò ôn tập về những nơi và những điều em đã tìm thấy. Trò chơi nhắc lại những gì em sắp quên để em nhớ lâu hơn."
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "sparkle": "Có gì đó đang lấp lánh ở đây… bấm để xem kỹ hơn!",
+  "openFound": "{{name}}: mở kỳ quan",
+  "discoveredToast": "Bạn đã tìm thấy một kỳ quan ẩn giấu: {{name}}!",
+  "discoverError": "Không thể ghi nhận khám phá này. Vui lòng thử lại.",
+  "kind": {
+    "NATURAL": "Kỳ quan thiên nhiên",
+    "ANCIENT": "Kỳ quan cổ đại"
+  },
+  "card": {
+    "aria": "Kỳ quan ẩn giấu: {{name}}",
+    "close": "Đóng kỳ quan",
+    "found": "Đã khám phá kỳ quan!",
+    "foundOn": "Khám phá ngày {{date}}",
+    "view3d": "Xem 3D",
+    "exit3d": "Thoát chế độ 3D",
+    "orbit": "Bay quanh kỳ quan",
+    "photoCredit": "Ảnh: {{artist}} · {{license}} · Wikimedia Commons",
+    "photoCreditNoArtist": "Ảnh: {{license}} · Wikimedia Commons"
+  },
+  "radar": {
+    "aria": "Radar kỳ quan",
+    "title": "Radar kỳ quan",
+    "stop": "Ngừng dò tìm",
+    "freezing": "Lạnh cóng!",
+    "cold": "Lạnh",
+    "warm": "Ấm",
+    "hot": "Nóng!",
+    "onFire": "Nóng bỏng!",
+    "keepLooking": "di chuyển bản đồ để ấm hơn",
+    "zoomIn": "phóng to ở đây!",
+    "lookForSparkle": "hãy tìm ánh lấp lánh!"
+  },
+  "book": {
+    "riddle": "Câu đố",
+    "howTo": "Giải câu đố, bay tới đó và phóng to thật gần: ánh lấp lánh sẽ cho biết kỳ quan ẩn ở đâu.",
+    "track": "Dò bằng radar",
+    "untrack": "Ngừng dò tìm",
+    "visit": "Xem 3D"
+  }
+}

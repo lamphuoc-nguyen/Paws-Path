@@ -1,0 +1,187 @@
+{
+  "open": {
+    "advancements": "Advancements",
+    "advancementsClaimable_one": "Advancements: {{count}} reward ready to claim",
+    "advancementsClaimable_other": "Advancements: {{count}} rewards ready to claim",
+    "discovery": "Discovery book"
+  },
+  "toast": {
+    "made": "Advancement made!",
+    "challenge": "Challenge complete!",
+    "claimed": "{{name}}: +{{xp}} XP",
+    "claimError": "Couldn't claim this advancement. Please try again."
+  },
+  "advancements": {
+    "title": "Advancements",
+    "loading": "Opening your advancements…",
+    "error": "Couldn't load your advancements.",
+    "back": "Back to the tree",
+    "hidden": "???",
+    "hiddenDesc": "Complete \"{{parent}}\" to reveal this advancement.",
+    "locked": "Locked",
+    "inProgress": "In progress",
+    "ready": "ready to claim",
+    "claimed": "Claimed",
+    "claiming": "Claiming…",
+    "claim": "Claim +{{xp}} XP",
+    "claimAria": "Claim {{name}}: +{{xp}} XP",
+    "reward": "Reward: {{xp}} XP",
+    "frame": {
+      "TASK": "Task",
+      "GOAL": "Goal",
+      "CHALLENGE": "Challenge"
+    },
+    "tabs": {
+      "EXPLORER": "Explorer",
+      "NATURALIST": "Naturalist",
+      "GEOLOGIST": "Geologist",
+      "DEDICATION": "Dedication"
+    },
+    "items": {
+      "EXP_FIRST_STAMP": {
+        "name": "Hello, World!",
+        "desc": "Open a world landmark to get your first passport stamp."
+      },
+      "EXP_STAMPS_10": {
+        "name": "Frequent Flyer",
+        "desc": "Collect {{target}} passport stamps."
+      },
+      "EXP_STAMPS_50": {
+        "name": "Seasoned Traveller",
+        "desc": "Collect {{target}} passport stamps."
+      },
+      "EXP_STAMPS_ALL": {
+        "name": "Around the World",
+        "desc": "Stamp the landmark of every country: {{target}} stamps."
+      },
+      "EXP_PROVINCE_1": {
+        "name": "Local Explorer",
+        "desc": "Make a discovery in a province of Vietnam."
+      },
+      "EXP_PROVINCES_10": {
+        "name": "Road Tripper",
+        "desc": "Make discoveries in {{target}} different provinces."
+      },
+      "EXP_PROVINCES_ALL": {
+        "name": "Every Corner of Vietnam",
+        "desc": "Make discoveries in all {{target}} provinces."
+      },
+      "NAT_FIRST": {
+        "name": "Into the Wild",
+        "desc": "Discover your first plant or animal."
+      },
+      "NAT_FLORA_5": {
+        "name": "Green Thumb",
+        "desc": "Discover {{target}} different plants."
+      },
+      "NAT_FLORA_ALL": {
+        "name": "Master Botanist",
+        "desc": "Discover all {{target}} plants."
+      },
+      "NAT_FAUNA_3": {
+        "name": "Animal Friend",
+        "desc": "Discover {{target}} different animals."
+      },
+      "NAT_FAUNA_ALL": {
+        "name": "Master Zoologist",
+        "desc": "Discover all {{target}} animals."
+      },
+      "GEO_FIRST_LAYER": {
+        "name": "Dig Deep",
+        "desc": "Inspect a soil layer in the geology view."
+      },
+      "GEO_ALL_LAYERS": {
+        "name": "Down to Bedrock",
+        "desc": "Inspect all {{target}} soil layers."
+      },
+      "GEO_FIRST_MINERAL": {
+        "name": "Shiny!",
+        "desc": "Discover your first mineral."
+      },
+      "GEO_MINERALS_ALL": {
+        "name": "Master Prospector",
+        "desc": "Discover all {{target}} minerals."
+      },
+      "GEO_DISCOVERIES_25": {
+        "name": "Field Researcher",
+        "desc": "Make {{target}} discoveries."
+      },
+      "GEO_DISCOVERIES_100": {
+        "name": "Lifelong Scientist",
+        "desc": "Make {{target}} discoveries."
+      },
+      "DED_FIRST_LOGIN": {
+        "name": "Day One",
+        "desc": "Claim your daily login reward."
+      },
+      "DED_STREAK_3": {
+        "name": "Warming Up",
+        "desc": "Reach a {{target}}-day login streak."
+      },
+      "DED_STREAK_7": {
+        "name": "One Full Week",
+        "desc": "Reach a {{target}}-day login streak."
+      },
+      "DED_STREAK_30": {
+        "name": "Unstoppable",
+        "desc": "Reach a {{target}}-day login streak."
+      },
+      "DED_SHIELD": {
+        "name": "Saved by the Shield",
+        "desc": "Let a streak shield protect your streak."
+      },
+      "DED_LEVEL_5": {
+        "name": "Rising Star",
+        "desc": "Reach level {{target}}."
+      },
+      "DED_LEVEL_10": {
+        "name": "Shining Star",
+        "desc": "Reach level {{target}}."
+      },
+      "DED_FIRST_MEDAL": {
+        "name": "First Medal",
+        "desc": "Claim a mastery medal."
+      },
+      "EXP_WONDER_1": {
+        "name": "Wonder Seeker",
+        "desc": "Discover a hidden wonder of the world."
+      },
+      "EXP_WONDERS_10": {
+        "name": "Wonder Hunter",
+        "desc": "Discover {{target}} hidden wonders."
+      },
+      "EXP_WONDERS_ALL": {
+        "name": "Keeper of Wonders",
+        "desc": "Discover all {{target}} hidden wonders."
+      }
+    }
+  },
+  "discovery": {
+    "title": "Discovery Book",
+    "loading": "Opening your discovery book…",
+    "error": "Couldn't load your discovery book.",
+    "back": "All entries",
+    "unknown": "Not discovered yet",
+    "unknownSlot": "Undiscovered entry",
+    "notFound": "Not found",
+    "hint": "Explore one of the provinces below to discover this one.",
+    "noDescription": "No description yet.",
+    "foundIn": "Found in",
+    "youFoundHere": "(you found it here)",
+    "yourFinds": "Your finds",
+    "tabs": {
+      "WONDER": "Wonders",
+      "FLORA": "Plants",
+      "FAUNA": "Animals",
+      "MINERAL": "Minerals",
+      "LAYER": "Soil"
+    },
+    "kind": {
+      "WONDER": "Hidden wonder",
+      "FLORA": "Plant",
+      "FAUNA": "Animal",
+      "MINERAL": "Mineral",
+      "LAYER": "Soil layer"
+    }
+  }
+}

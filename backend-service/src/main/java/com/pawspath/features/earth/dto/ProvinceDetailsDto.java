@@ -17,6 +17,9 @@ public class ProvinceDetailsDto {
     private String[] funFacts;
     private String[] formerProvinces;
     private List<TitleDto> titles;
+    /** Vietnamese versions (null / empty when not translated: show the English). */
+    private String descriptionVi;
+    private String[] funFactsVi;
 
     @Data
     @AllArgsConstructor
@@ -24,5 +27,6 @@ public class ProvinceDetailsDto {
     public static class TitleDto {
         private String name;
         private String icon;
+        private String nameVi;
     }
 }

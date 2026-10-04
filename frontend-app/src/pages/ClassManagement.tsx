@@ -1,57 +1,58 @@
-import {
-  Search, Plus, ChevronDown, Zap, MessageSquare, Users,
-  MoreVertical, TrendingUp, AlertTriangle, CheckCircle, ClipboardList,
-  X, Wifi, WifiOff, Calendar, Send, Loader2, RefreshCcw
-} from 'lucide-react';
-import { useEffect, useState, useRef } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
-import Sidebar from '../components/Sidebar';
-import {
-  teacherService,
-  type SchoolClass,
-  type SchoolStudent,
-  type ClassSession,
-  type AttendanceSubmitRequest,
-  type FeedbackSendRequest,
-} from '../services/teacherService';
+import { AlertTriangle, Calendar, ClipboardList, RefreshCcw, TrendingUp, Users, Wifi, WifiOff } from 'lucide-react';
+import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
-// ─── Attendance Modal ─────────────────────────────────────────────────────────
-interface AttendanceModalProps {
-  students: SchoolStudent[];
-  classId: string;
-  onClose: () => void;
-  onSuccess: () => void;
+import FeedbackModal from '../components/teacher/FeedbackModal';
+import { Avatar, SearchBox } from '../components/teacher/parts';
+import StudentRoster, { type RosterStudent } from '../components/teacher/StudentRoster';
+import { reviewProgressApi, type ReviewSummary } from '../services/reviewProgressApi';
+import { apiMessage, normalizeStatus } from '../components/teacher/utils';
+import { useFormatters } from '../components/teacher/useFormatters';
+import { useLoad } from '../components/teacher/useLoad';
+import Button from '../components/ui/Button';
+import Modal from '../components/ui/Modal';
+import { Card, PageHeader, StatCard } from '../components/ui/PageHeader';
+import { EmptyState, ErrorState, LoadingState, Skeleton } from '../components/ui/States';
+import { useToast } from '../components/ui/Toast';
+import TeacherShell from '../layouts/TeacherShell';
+import { teacherService, type AttendanceSubmitRequest } from '../services/teacherService';
+
+type AttendanceStatus = 'PRESENT' | 'ABSENT_EXCUSED' | 'ABSENT_UNEXCUSED';
+
+const STATUS_TONE: Record<AttendanceStatus, string> = {
+  PRESENT: 'border-emerald-300 bg-emerald-50 text-emerald-900',
+  ABSENT_EXCUSED: 'border-amber-300 bg-amber-50 text-amber-900',
+  ABSENT_UNEXCUSED: 'border-red-300 bg-red-50 text-red-800',
+};
+
+function localDateString(d = new Date()) {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-const AttendanceModal = ({ students, classId, onClose, onSuccess }: AttendanceModalProps) => {
-  const today = new Date().toISOString().split('T')[0];
-  const [statuses, setStatuses] = useState<Record<string, 'PRESENT' | 'ABSENT_EXCUSED' | 'ABSENT_UNEXCUSED'>>(() =>
-    Object.fromEntries(students.map(s => [s.id, 'PRESENT']))
+// ─── Attendance modal ────────────────────────────────────────────────────────
+function AttendanceModal({
+  students,
+  classId,
+  onClose,
+}: {
+  students: RosterStudent[];
+  classId: string;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation('teacher');
+  const toast = useToast();
+  const [statuses, setStatuses] = useState<Record<string, AttendanceStatus>>(() =>
+    Object.fromEntries(students.map((s) => [s.id, 'PRESENT' as AttendanceStatus])),
   );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const today = localDateString();
+  const f = useFormatters();
 
-  const cycleStatus = (id: string) => {
-    setStatuses(prev => {
-      const cur = prev[id];
-      const next = cur === 'PRESENT' ? 'ABSENT_EXCUSED' : cur === 'ABSENT_EXCUSED' ? 'ABSENT_UNEXCUSED' : 'PRESENT';
-      return { ...prev, [id]: next };
-    });
-  };
-
-  const statusLabel: Record<string, string> = {
-    PRESENT: 'Present',
-    ABSENT_EXCUSED: 'Excused Absence',
-    ABSENT_UNEXCUSED: 'Unexcused Absence',
-  };
-
-  const statusStyle: Record<string, string> = {
-    PRESENT: 'bg-green-100 text-green-700 border-green-300',
-    ABSENT_EXCUSED: 'bg-amber-100 text-amber-700 border-amber-300',
-    ABSENT_UNEXCUSED: 'bg-red-100 text-red-700 border-red-300',
-  };
-
-  const handleSubmit = async () => {
+  async function submit() {
+    if (submitting) return;
     setSubmitting(true);
     setError(null);
     try {
@@ -60,647 +61,305 @@ const AttendanceModal = ({ students, classId, onClose, onSuccess }: AttendanceMo
         students: Object.entries(statuses).map(([studentId, status]) => ({ studentId, status })),
       };
       await teacherService.submitAttendance(classId, req);
-      onSuccess();
+      toast.success(t('attendance.success'));
       onClose();
-    } catch (e: any) {
-      setError(e?.response?.data?.message || 'Failed to submit attendance.');
+    } catch (e) {
+      setError(apiMessage(e, t('attendance.error')));
     } finally {
       setSubmitting(false);
     }
-  };
+  }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg mx-4 flex flex-col max-h-[85vh]">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-slate-100">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
-              <Calendar className="w-5 h-5 text-blue-600" />
+    <Modal
+      open
+      title={t('attendance.title')}
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={submitting}>
+            {t('actions.cancel')}
+          </Button>
+          <Button onClick={submit} loading={submitting}>
+            {t('attendance.submit')}
+          </Button>
+        </>
+      }
+    >
+      <p className="mb-4 text-sm text-muted">
+        {f.date(new Date())} · {t('common.students', { count: students.length })}
+      </p>
+      <ul className="space-y-2">
+        {students.map((s) => (
+          <li key={s.id} className="flex flex-col gap-2 rounded-2xl p-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <Avatar name={s.fullName} size="sm" />
+              <span className="truncate text-sm font-semibold text-ink">{s.fullName}</span>
             </div>
-            <div>
-              <h3 className="font-bold text-slate-800">Today's Attendance</h3>
-              <p className="text-xs text-slate-500">{today} · {students.length} students</p>
-            </div>
-          </div>
-          <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-lg transition-colors">
-            <X className="w-5 h-5 text-slate-500" />
-          </button>
-        </div>
-
-        {/* Student List */}
-        <div className="overflow-y-auto flex-1 p-4 space-y-2">
-          {students.map(s => (
-            <div key={s.id} className="flex items-center justify-between p-3 rounded-xl hover:bg-slate-50 transition-colors">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-purple-500 to-pink-400 text-white flex items-center justify-center font-bold text-sm">
-                  {s.fullName.split(' ').slice(-2).map(w => w[0]).join('').toUpperCase()}
-                </div>
-                <span className="font-medium text-slate-800 text-sm">{s.fullName}</span>
-              </div>
-              <button
-                onClick={() => cycleStatus(s.id)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${statusStyle[statuses[s.id]]}`}
-              >
-                {statusLabel[statuses[s.id]]}
-              </button>
-            </div>
-          ))}
-        </div>
-
-        {/* Footer */}
-        {error && <p className="px-6 text-sm text-red-500">{error}</p>}
-        <div className="p-6 border-t border-slate-100 flex gap-3">
-          <button onClick={onClose} className="flex-1 py-3 rounded-xl border border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition-colors">
-            Cancel
-          </button>
-          <button
-            onClick={handleSubmit}
-            disabled={submitting}
-            className="flex-1 py-3 rounded-xl bg-[#1A1A4E] text-white font-semibold hover:bg-[#0F1235] transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
-          >
-            {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
-            Submit Attendance
-          </button>
-        </div>
-      </div>
-    </div>
+            <select
+              aria-label={t('attendance.statusFor', { name: s.fullName })}
+              value={statuses[s.id]}
+              onChange={(e) => setStatuses((prev) => ({ ...prev, [s.id]: e.target.value as AttendanceStatus }))}
+              className={`min-h-[44px] rounded-xl border px-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${STATUS_TONE[statuses[s.id]]}`}
+            >
+              <option value="PRESENT">{t('attendance.present')}</option>
+              <option value="ABSENT_EXCUSED">{t('attendance.excused')}</option>
+              <option value="ABSENT_UNEXCUSED">{t('attendance.unexcused')}</option>
+            </select>
+          </li>
+        ))}
+      </ul>
+      {error && (
+        <p role="alert" className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+          {error}
+        </p>
+      )}
+    </Modal>
   );
-};
-
-// ─── Feedback Modal ───────────────────────────────────────────────────────────
-interface FeedbackModalProps {
-  student: SchoolStudent;
-  onClose: () => void;
-  onSuccess: () => void;
 }
 
-const FeedbackModal = ({ student, onClose, onSuccess }: FeedbackModalProps) => {
-  const [type, setType] = useState<'KUDOS' | 'REMINDER'>('KUDOS');
-  const [message, setMessage] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const handleSubmit = async () => {
-    if (!message.trim()) { setError('Please enter feedback content.'); return; }
-    setSubmitting(true);
-    setError(null);
-    try {
-      const req: FeedbackSendRequest = { type, message: message.trim() };
-      await teacherService.sendFeedback(student.id, req);
-      onSuccess();
-      onClose();
-    } catch (e: any) {
-      setError(e?.response?.data?.message || 'Failed to send feedback.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-slate-100">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center">
-              <MessageSquare className="w-5 h-5 text-purple-600" />
-            </div>
-            <div>
-              <h3 className="font-bold text-slate-800">Send Feedback</h3>
-              <p className="text-xs text-slate-500">{student.fullName}</p>
-            </div>
-          </div>
-          <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-lg transition-colors">
-            <X className="w-5 h-5 text-slate-500" />
-          </button>
-        </div>
-
-        <div className="p-6 space-y-4">
-          {/* Type Toggle */}
-          <div className="flex gap-3">
-            {(['KUDOS', 'REMINDER'] as const).map(t => (
-              <button
-                key={t}
-                onClick={() => setType(t)}
-                className={`flex-1 py-2.5 rounded-xl text-sm font-semibold border transition-all ${
-                  type === t
-                    ? t === 'KUDOS'
-                      ? 'bg-green-500 text-white border-green-500'
-                      : 'bg-amber-500 text-white border-amber-500'
-                    : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                }`}
-              >
-                {t === 'KUDOS' ? '🌟 Kudos' : '⚠️ Reminder'}
-              </button>
-            ))}
-          </div>
-
-          {/* Message */}
-          <textarea
-            rows={4}
-            placeholder={type === 'KUDOS' ? 'Write kudos for the student...' : 'Write a reminder...'}
-            value={message}
-            onChange={e => { setMessage(e.target.value); setError(null); }}
-            className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-200 resize-none"
-          />
-
-          {error && <p className="text-sm text-red-500">{error}</p>}
-
-          <div className="flex gap-3 pt-1">
-            <button onClick={onClose} className="flex-1 py-3 rounded-xl border border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition-colors">
-              Cancel
-            </button>
-            <button
-              onClick={handleSubmit}
-              disabled={submitting}
-              className="flex-1 py-3 rounded-xl bg-[#1A1A4E] text-white font-semibold hover:bg-[#0F1235] transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
-            >
-              {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-              Send
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// ─── Main Component ───────────────────────────────────────────────────────────
+// ─── Page ────────────────────────────────────────────────────────────────────
 const ClassManagement = () => {
-  const [searchParams] = useSearchParams();
+  const { t } = useTranslation('teacher');
+  const f = useFormatters();
+  const toast = useToast();
   const navigate = useNavigate();
-  const [classes, setClasses] = useState<SchoolClass[]>([]);
-  const [selectedClassId, setSelectedClassId] = useState<string | null>(searchParams.get('class'));
-  const [students, setStudents] = useState<SchoolStudent[]>([]);
-  const [activeSession, setActiveSession] = useState<ClassSession | null>(null);
-  const [loadingClasses, setLoadingClasses] = useState(true);
-  const [loadingStudents, setLoadingStudents] = useState(false);
-  const [sessionLoading, setSessionLoading] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchParams] = useSearchParams();
+
+  const [picked, setPicked] = useState<string | null>(searchParams.get('class'));
+  const [search, setSearch] = useState('');
   const [showAttendance, setShowAttendance] = useState(false);
-  const [feedbackStudent, setFeedbackStudent] = useState<SchoolStudent | null>(null);
-  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
-  const [actionMenuId, setActionMenuId] = useState<string | null>(null);
-  const actionMenuRef = useRef<HTMLDivElement>(null);
+  const [feedbackFor, setFeedbackFor] = useState<RosterStudent | null>(null);
+  const [sessionBusy, setSessionBusy] = useState(false);
 
-  // ── Fetch Classes
-  useEffect(() => {
-    const fetchClasses = async () => {
-      try {
-        const data = await teacherService.getClasses();
-        setClasses(data);
-        if (!selectedClassId && data.length > 0) {
-          setSelectedClassId(data[0].id);
-        }
-      } catch (e) {
-        console.error('Failed to load classes', e);
-      } finally {
-        setLoadingClasses(false);
-      }
-    };
-    fetchClasses();
-  }, []);
+  const classesQuery = useLoad(teacherService.getClasses);
+  const classes = useMemo(() => classesQuery.data ?? [], [classesQuery.data]);
+  const classId = classes.find((c) => c.id === picked)?.id ?? classes[0]?.id ?? null;
+  const selectedClass = classes.find((c) => c.id === classId);
 
-  // ── Fetch Students + Active Session when class changes
-  useEffect(() => {
-    if (!selectedClassId) return;
-    const fetchClassData = async () => {
-      setLoadingStudents(true);
-      try {
-        const [studentsData, sessionData] = await Promise.all([
-          teacherService.getStudentsInClass(selectedClassId),
-          teacherService.getActiveSession(selectedClassId),
-        ]);
-        setStudents(studentsData);
-        setActiveSession(sessionData);
-      } catch (e) {
-        console.error('Failed to load class data', e);
-      } finally {
-        setLoadingStudents(false);
-      }
-    };
-    fetchClassData();
-  }, [selectedClassId]);
+  const loadClassData = useCallback(async () => {
+    if (!classId) return null;
+    const [students, session, review] = await Promise.all([
+      teacherService.getStudentsInClass(classId),
+      teacherService.getActiveSession(classId),
+      // Review-game progress is extra: the roster still loads if it fails.
+      reviewProgressApi.forClass(classId).catch(() => [] as ReviewSummary[]),
+    ]);
+    return { students, session, memory: Object.fromEntries(review.map((r) => [r.studentId, r])) };
+  }, [classId]);
+  const classQuery = useLoad(loadClassData);
+  const students = classQuery.data?.students ?? [];
+  const activeSession = classQuery.data?.session ?? null;
 
-  // ── Close action menu on outside click
-  useEffect(() => {
-    const handleClick = (e: MouseEvent) => {
-      if (actionMenuRef.current && !actionMenuRef.current.contains(e.target as Node)) {
-        setActionMenuId(null);
-      }
-    };
-    document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
-  }, []);
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = classQuery.data?.students ?? [];
+    if (!q) return list;
+    return list.filter((s) => s.fullName.toLowerCase().includes(q) || (s.username ?? '').toLowerCase().includes(q));
+  }, [classQuery.data, search]);
 
-  const showToast = (message: string, type: 'success' | 'error' = 'success') => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
-  };
-
-  const handleStartSession = async () => {
-    if (!selectedClassId) return;
-    setSessionLoading(true);
+  async function startSession() {
+    if (!classId || sessionBusy) return;
+    setSessionBusy(true);
     try {
-      const session = await teacherService.startSession(selectedClassId);
-      setActiveSession(session);
-      showToast('Session started!');
-      // Start also opens the 3D map + live monitoring in one step.
-      navigate(`/map?classId=${selectedClassId}`);
-    } catch (e: any) {
-      showToast(e?.response?.data?.message || 'Failed to start session.', 'error');
-    } finally {
-      setSessionLoading(false);
+      await teacherService.startSession(classId);
+      toast.success(t('session.started'));
+      // Starting also opens the 3D map + live monitoring in one step.
+      navigate(`/map?classId=${classId}`);
+    } catch (e) {
+      toast.error(apiMessage(e, t('session.startError')));
+      setSessionBusy(false);
     }
-  };
+  }
 
-  const handleOpenLiveMonitoring = () => {
-    if (!selectedClassId) return;
-    navigate(`/map?classId=${selectedClassId}`);
-  };
-
-  const handleEndSession = async () => {
-    if (!selectedClassId) return;
-    setSessionLoading(true);
+  async function endSession() {
+    if (!classId || sessionBusy) return;
+    setSessionBusy(true);
     try {
-      await teacherService.endSession(selectedClassId);
-      setActiveSession(null);
-      showToast('Session ended.');
-    } catch (e: any) {
-      showToast(e?.response?.data?.message || 'Failed to end session.', 'error');
+      await teacherService.endSession(classId);
+      toast.success(t('session.ended'));
+      classQuery.reload();
+    } catch (e) {
+      toast.error(apiMessage(e, t('session.endError')));
     } finally {
-      setSessionLoading(false);
+      setSessionBusy(false);
     }
-  };
+  }
 
-  const selectedClass = classes.find(c => c.id === selectedClassId);
-  const filteredStudents = students.filter(s =>
-    s.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    s.username?.toLowerCase().includes(searchTerm.toLowerCase())
+  const title = t('classes.title');
+
+  if (classesQuery.loading) {
+    return (
+      <TeacherShell title={title}>
+        <PageHeader title={title} subtitle={t('classes.subtitle')} />
+        <LoadingState label={t('classes.loading')} />
+      </TeacherShell>
+    );
+  }
+  if (classesQuery.error) {
+    return (
+      <TeacherShell title={title}>
+        <PageHeader title={title} subtitle={t('classes.subtitle')} />
+        <ErrorState message={t('classes.error')} onRetry={classesQuery.reload} />
+      </TeacherShell>
+    );
+  }
+
+  const rosterReady = !classQuery.loading && !classQuery.error;
+  const activeCount = students.filter((s) => normalizeStatus(s.status) === 'active').length;
+  const attentionCount = students.filter((s) => normalizeStatus(s.status) === 'needsReview').length;
+  const dash = t('common.none');
+
+  const headerActions = activeSession ? (
+    <>
+      <Button variant="secondary" onClick={endSession} loading={sessionBusy}>
+        {!sessionBusy && <WifiOff className="h-4 w-4" aria-hidden="true" />}
+        {t('session.end')}
+      </Button>
+      <Button onClick={() => navigate(`/map?classId=${classId}`)} disabled={!classId}>
+        <Wifi className="h-4 w-4" aria-hidden="true" />
+        {t('session.liveMonitoring')}
+      </Button>
+    </>
+  ) : (
+    <Button onClick={startSession} loading={sessionBusy} disabled={!classId || !rosterReady}>
+      {!sessionBusy && <Wifi className="h-4 w-4" aria-hidden="true" />}
+      {t('session.startAndView')}
+    </Button>
   );
 
-  const activeCount = students.filter(s => s.status === 'Active').length;
-  const needsReviewCount = students.filter(s => s.status === 'Needs Review').length;
-
   return (
-    <div className="flex min-h-screen bg-[#F1F2FA] font-sans text-slate-800">
-      <Sidebar />
+    <TeacherShell title={title}>
+      <PageHeader title={title} subtitle={t('classes.subtitle')} actions={classes.length > 0 ? headerActions : undefined} />
 
-      {/* Toast */}
-      {toast && (
-        <div className={`fixed top-6 right-6 z-[100] px-5 py-3 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2 transition-all animate-fade-in
-          ${toast.type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}`}>
-          {toast.type === 'success' ? <CheckCircle className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
-          {toast.message}
-        </div>
-      )}
-
-      {/* Modals */}
-      {showAttendance && selectedClassId && (
-        <AttendanceModal
-          students={students}
-          classId={selectedClassId}
-          onClose={() => setShowAttendance(false)}
-          onSuccess={() => showToast('Attendance submitted successfully!')}
-        />
-      )}
-      {feedbackStudent && (
-        <FeedbackModal
-          student={feedbackStudent}
-          onClose={() => setFeedbackStudent(null)}
-          onSuccess={() => showToast(`Feedback sent to ${feedbackStudent.fullName}`)}
-        />
-      )}
-
-      <main className="flex-1 ml-[395px] flex flex-col min-h-screen">
-        <div className="flex-1 p-10 max-w-7xl w-full mx-auto">
-
-          {/* Header */}
-          <header className="flex items-center justify-between mb-8">
-            <div>
-              <h1 className="text-4xl font-bold text-indigo-800 mb-1">Class Management</h1>
-              <p className="text-slate-500">Select a class to view the student list and manage activities.</p>
-            </div>
-            <div className="flex items-center gap-3">
-              {/* Combined Start Session + Open 3D Map monitoring button */}
-              {activeSession ? (
-                <button
-                  onClick={handleOpenLiveMonitoring}
-                  disabled={!selectedClassId}
-                  className="flex items-center gap-2 px-4 py-2.5 bg-green-500 hover:bg-green-600 text-white rounded-full font-medium shadow-md transition-all disabled:opacity-60"
-                >
-                  <Wifi className="w-4 h-4" />
-                  Live Monitoring
-                </button>
-              ) : (
-                <button
-                  onClick={handleStartSession}
-                  disabled={sessionLoading || !selectedClassId}
-                  className="flex items-center gap-2 px-4 py-2.5 bg-green-500 hover:bg-green-600 text-white rounded-full font-medium shadow-md transition-all disabled:opacity-60"
-                >
-                  {sessionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wifi className="w-4 h-4" />}
-                  Start + View Resource
-                </button>
-              )}
-              {activeSession && (
-                <button
-                  onClick={handleEndSession}
-                  disabled={sessionLoading}
-                  className="flex items-center gap-2 px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-full font-medium shadow-md transition-all disabled:opacity-60"
-                >
-                  {sessionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <WifiOff className="w-4 h-4" />}
-                  End Session
-                </button>
-              )}
-            </div>
-          </header>
-
-          {/* Live Session Banner */}
+      {classes.length === 0 ? (
+        <EmptyState title={t('classes.emptyTitle')} description={t('classes.emptyDescription')} />
+      ) : (
+        <>
           {activeSession && (
-            <div className="mb-6 flex items-center gap-3 bg-green-50 border border-green-200 rounded-2xl px-5 py-3.5">
-              <span className="relative flex h-3 w-3">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+            <div role="status" className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3.5 text-emerald-900">
+              <span className="relative flex h-3 w-3" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-600" />
               </span>
-              <p className="text-sm font-semibold text-green-700">
-                Session in progress — Session ID: <span className="font-mono text-xs">{activeSession.id}</span>
+              <p className="text-sm font-bold">{t('session.inProgress')}</p>
+              <p className="text-sm sm:ml-auto">
+                {t('session.startedAt', { time: f.time(activeSession.startedAt) })}
               </p>
-              <span className="ml-auto text-xs text-green-600">Started: {new Date(activeSession.startedAt).toLocaleTimeString('vi-VN')}</span>
             </div>
           )}
 
-          {/* Class Tabs */}
-          <div className="flex space-x-3 mb-8 flex-wrap gap-y-3">
-            {loadingClasses ? (
-              <div className="flex gap-3">
-                {[1, 2, 3].map(i => (
-                  <div key={i} className="w-36 h-20 bg-slate-200 rounded-xl animate-pulse" />
-                ))}
-              </div>
-            ) : classes.length === 0 ? (
-              <p className="text-sm text-slate-500 italic">No classes assigned yet.</p>
-            ) : (
-              classes.map(cls => {
-                const isActive = selectedClassId === cls.id;
-                return (
-                  <button
-                    key={cls.id}
-                    onClick={() => { setSelectedClassId(cls.id); setSearchTerm(''); }}
-                    className={`flex flex-col items-center px-6 py-4 rounded-xl transition-all min-w-[140px] ${
-                      isActive
-                        ? 'bg-white border-2 border-purple-500 text-purple-600 shadow-sm'
-                        : 'bg-[#EDE9F9] text-slate-600 hover:bg-[#DDD6FE] hover:text-purple-700'
-                    }`}
-                  >
-                    <span className="font-semibold text-sm">{cls.name}</span>
-                    <span className="text-xs text-slate-500 mt-0.5">
-                      {cls.studentCount ?? '—'} students
-                    </span>
-                    <span className="text-xs text-slate-400">Grade {cls.grade}</span>
-                    {isActive && <ChevronDown className="w-4 h-4 mt-1 text-purple-500" />}
-                  </button>
-                );
-              })
-            )}
+          {/* Class selector */}
+          <div role="group" aria-label={t('classes.selectLabel')} className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {classes.map((cls) => {
+              const active = cls.id === classId;
+              return (
+                <button
+                  key={cls.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    setPicked(cls.id);
+                    setSearch('');
+                  }}
+                  className={`min-h-[44px] rounded-2xl border-2 p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2 ${
+                    active ? 'border-brand bg-white shadow-md' : 'border-transparent bg-white/70 hover:bg-white'
+                  }`}
+                >
+                  <span className={`block truncate text-base font-extrabold ${active ? 'text-brand' : 'text-ink'}`}>{cls.name}</span>
+                  <span className="mt-0.5 block text-sm text-muted">
+                    {cls.studentCount != null ? t('common.students', { count: cls.studentCount }) : dash} ·{' '}
+                    {t('common.grade', { grade: cls.grade })}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Stat Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-              <h3 className="text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-green-500" /> Total Students
-              </h3>
-              <div className="text-3xl font-bold text-indigo-600">{loadingStudents ? '—' : students.length}</div>
-              <p className="text-xs text-slate-400 mt-1">{selectedClass?.name ?? 'No class selected'}</p>
-            </div>
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-              <h3 className="text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
-                <ClipboardList className="w-4 h-4 text-purple-500" /> Active
-              </h3>
-              <div className="text-3xl font-bold text-indigo-600">{loadingStudents ? '—' : activeCount}</div>
-              <p className="text-xs text-slate-400 mt-1">Active students</p>
-            </div>
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-              <h3 className="text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-red-500" /> Needs Attention
-              </h3>
-              <div className="text-3xl font-bold text-red-500">{loadingStudents ? '—' : needsReviewCount}</div>
-              <p className="text-xs text-slate-400 mt-1">Students needing attention</p>
-            </div>
+          <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <StatCard tone="brand" icon={<TrendingUp />} label={t('classes.stats.total')} value={rosterReady ? f.number(students.length) : dash} />
+            <StatCard tone="lime" icon={<ClipboardList />} label={t('classes.stats.active')} value={rosterReady ? f.number(activeCount) : dash} />
+            <StatCard tone="pink" icon={<AlertTriangle />} label={t('classes.stats.attention')} value={rosterReady ? f.number(attentionCount) : dash} />
           </div>
 
-          {/* Student Table */}
-          <div className="bg-white rounded-2xl shadow-sm border border-slate-100 mb-8">
-            {/* Table Header */}
-            <div className="flex items-center justify-between p-6 border-b border-slate-100">
-              <h3 className="text-lg font-semibold text-indigo-800 flex items-center gap-2">
-                <Users className="w-5 h-5 text-purple-500" />
-                Student List
-                {!loadingStudents && (
-                  <span className="ml-2 px-2 py-0.5 bg-purple-100 text-purple-700 rounded-full text-xs font-bold">
-                    {filteredStudents.length}/{students.length}
+          <Card className="overflow-hidden !p-0 sm:!p-0">
+            <div className="flex flex-col gap-4 border-b border-slate-100 p-4 sm:p-6 xl:flex-row xl:items-center xl:justify-between">
+              <h2 className="flex flex-wrap items-center gap-2 text-lg font-extrabold text-ink">
+                <Users className="h-5 w-5 text-brand" aria-hidden="true" />
+                {t('classes.roster', { name: selectedClass?.name ?? '' })}
+                {rosterReady && (
+                  <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-bold text-brand">
+                    {f.number(filtered.length)}/{f.number(students.length)}
                   </span>
                 )}
-              </h3>
-              <div className="flex items-center gap-3">
-                {/* Refresh */}
-                <button
-                  onClick={() => { if (selectedClassId) setSelectedClassId(s => s); }}
-                  className="p-2 hover:bg-slate-100 rounded-lg transition-colors text-slate-400 hover:text-slate-600"
-                  title="Refresh"
-                >
-                  <RefreshCcw className="w-4 h-4" />
-                </button>
-                {/* Search */}
-                <div className="relative">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    placeholder="Search by name..."
-                    value={searchTerm}
-                    onChange={e => setSearchTerm(e.target.value)}
-                    className="pl-9 pr-4 py-2 border border-slate-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-purple-200 w-52"
-                  />
+              </h2>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <SearchBox
+                  className="w-full sm:w-64"
+                  label={t('classes.searchLabel')}
+                  placeholder={t('classes.searchPlaceholder')}
+                  value={search}
+                  onChange={setSearch}
+                />
+                <div className="flex gap-3">
+                  <Button variant="secondary" onClick={classQuery.reload} loading={classQuery.loading} className="flex-1 sm:flex-none">
+                    {!classQuery.loading && <RefreshCcw className="h-4 w-4" aria-hidden="true" />}
+                    {t('actions.refresh')}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    onClick={() => setShowAttendance(true)}
+                    disabled={!rosterReady || students.length === 0}
+                    className="flex-1 sm:flex-none"
+                  >
+                    <Calendar className="h-4 w-4" aria-hidden="true" />
+                    {t('attendance.open')}
+                  </Button>
                 </div>
-                {/* Attendance */}
-                <button
-                  onClick={() => setShowAttendance(true)}
-                  disabled={students.length === 0}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-full text-sm font-medium hover:bg-blue-700 transition-colors disabled:opacity-50"
-                >
-                  <Calendar className="w-4 h-4" /> Attendance
-                </button>
-                {/* Add Student placeholder */}
-                <button className="flex items-center gap-2 px-4 py-2 border border-purple-300 text-purple-600 rounded-full text-sm hover:bg-purple-50 transition-colors">
-                  <Plus className="w-4 h-4" /> Add Student
-                </button>
               </div>
             </div>
 
-            {/* Table Body */}
-            <div className="overflow-x-auto">
-              <table className="w-full table-auto">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Full Name</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Username</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Birth Year</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Progress</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Activity</th>
-                    <th className="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-50">
-                  {loadingStudents ? (
-                    [...Array(5)].map((_, i) => (
-                      <tr key={i}>
-                        {[...Array(7)].map((__, j) => (
-                          <td key={j} className="px-6 py-4">
-                            <div className="h-4 bg-slate-200 rounded animate-pulse" style={{ width: `${60 + Math.random() * 40}%` }} />
-                          </td>
-                        ))}
-                      </tr>
-                    ))
-                  ) : filteredStudents.length > 0 ? (
-                    filteredStudents.map(s => {
-                      const initials = s.fullName.split(' ').slice(-2).map(w => w[0]).join('').toUpperCase();
-                      const progress = s.progress ?? 0;
-                      const status = s.status ?? 'Active';
-                      const statusStyle =
-                        status === 'Active' ? 'bg-green-100 text-green-800' :
-                        status === 'Needs Review' ? 'bg-yellow-100 text-yellow-800' :
-                        'bg-gray-100 text-gray-600';
-                      const StatusIcon =
-                        status === 'Active' ? CheckCircle :
-                        status === 'Needs Review' ? AlertTriangle :
-                        Users;
+            {classQuery.loading ? (
+              <div className="space-y-3 p-6" aria-busy="true">
+                <p className="sr-only" role="status">{t('classes.loadingStudents')}</p>
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <Skeleton key={i} className="h-12" />
+                ))}
+              </div>
+            ) : classQuery.error ? (
+              <div className="p-6">
+                <ErrorState message={t('classes.studentsError')} onRetry={classQuery.reload} />
+              </div>
+            ) : students.length === 0 ? (
+              <div className="p-6">
+                <EmptyState title={t('classes.noStudentsTitle')} description={t('classes.noStudentsDescription')} />
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="p-6">
+                <EmptyState
+                  title={t('classes.noMatchTitle')}
+                  description={t('classes.noMatchDescription', { query: search })}
+                  action={
+                    <Button variant="secondary" onClick={() => setSearch('')}>
+                      {t('actions.clearSearch')}
+                    </Button>
+                  }
+                />
+              </div>
+            ) : (
+              <StudentRoster students={filtered} onFeedback={setFeedbackFor} memory={classQuery.data?.memory} />
+            )}
+          </Card>
+        </>
+      )}
 
-                      return (
-                        <tr key={s.id} className="hover:bg-slate-50 transition-colors">
-                          {/* Name */}
-                          <td className="px-6 py-4">
-                            <div className="flex items-center gap-3">
-                              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-purple-500 to-pink-400 text-white flex items-center justify-center font-bold text-sm flex-shrink-0">
-                                {initials}
-                              </div>
-                              <span className="font-semibold text-slate-800 text-sm">{s.fullName}</span>
-                            </div>
-                          </td>
-                          {/* Username */}
-                          <td className="px-6 py-4 text-sm text-slate-500 font-mono">{s.username || '—'}</td>
-                          {/* Birth year */}
-                          <td className="px-6 py-4 text-sm text-slate-600">{s.birthYear || '—'}</td>
-                          {/* Progress */}
-                          <td className="px-6 py-4">
-                            <div className="flex items-center gap-2">
-                              <div className="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
-                                <div
-                                  className="h-full bg-gradient-to-r from-purple-500 to-pink-400 rounded-full"
-                                  style={{ width: `${progress}%` }}
-                                />
-                              </div>
-                              <span className="text-xs text-slate-500 font-medium">{progress}%</span>
-                            </div>
-                          </td>
-                          {/* Status */}
-                          <td className="px-6 py-4">
-                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${statusStyle}`}>
-                              <StatusIcon className="w-3.5 h-3.5" />
-                              {status}
-                            </span>
-                          </td>
-                          {/* Recent activity */}
-                          <td className="px-6 py-4 text-sm text-slate-400">{s.recentActivity || 'None'}</td>
-                          {/* Actions */}
-                          <td className="px-6 py-4">
-                            <div className="relative" ref={actionMenuRef}>
-                              <button
-                                onClick={() => setActionMenuId(actionMenuId === s.id ? null : s.id)}
-                                className="p-2 text-slate-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
-                              >
-                                <MoreVertical className="w-4 h-4" />
-                              </button>
-                              {actionMenuId === s.id && (
-                                <div className="absolute right-0 top-9 z-20 bg-white rounded-xl shadow-xl border border-slate-100 w-44 py-1 animate-fade-in">
-                                  <button
-                                    onClick={() => { setFeedbackStudent(s); setActionMenuId(null); }}
-                                    className="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-purple-50 hover:text-purple-600 flex items-center gap-2 transition-colors"
-                                  >
-                                    <MessageSquare className="w-4 h-4" /> Send Feedback
-                                  </button>
-                                  <button className="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-600 flex items-center gap-2 transition-colors">
-                                    <Zap className="w-4 h-4" /> View Activity
-                                  </button>
-                                </div>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })
-                  ) : (
-                    <tr>
-                      <td colSpan={7} className="px-6 py-12 text-center">
-                        <div className="flex flex-col items-center gap-3 text-slate-400">
-                          <Users className="w-10 h-10" />
-                          <p className="text-sm font-medium">
-                            {searchTerm ? `No students found matching "${searchTerm}"` : 'No students in this class.'}
-                          </p>
-                          {searchTerm && (
-                            <button onClick={() => setSearchTerm('')} className="text-xs text-purple-600 underline">Clear search</button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* Quick Actions */}
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <span className="font-semibold text-indigo-800">Quick Actions</span>
-            <div className="flex gap-3 flex-wrap">
-              <button
-                onClick={() => setShowAttendance(true)}
-                disabled={students.length === 0}
-                className="px-4 py-2 bg-blue-500 text-white rounded-full font-medium hover:bg-blue-600 transition-colors flex items-center gap-2 disabled:opacity-50"
-              >
-                <Calendar className="w-4 h-4" /> Attendance
-              </button>
-              <button
-                onClick={activeSession ? handleEndSession : handleStartSession}
-                disabled={sessionLoading || !selectedClassId}
-                className={`px-4 py-2 rounded-full font-medium flex items-center gap-2 transition-colors disabled:opacity-50 ${
-                  activeSession ? 'bg-red-500 hover:bg-red-600 text-white' : 'bg-green-500 hover:bg-green-600 text-white'
-                }`}
-              >
-                {sessionLoading
-                  ? <Loader2 className="w-4 h-4 animate-spin" />
-                  : activeSession ? <WifiOff className="w-4 h-4" /> : <Wifi className="w-4 h-4" />
-                }
-                {activeSession ? 'End Session' : 'Start Session'}
-              </button>
-              <button className="px-4 py-2 bg-purple-600 text-white rounded-full font-medium hover:bg-purple-700 transition-colors flex items-center gap-2">
-                <Plus className="w-4 h-4" /> Create Assignment
-              </button>
-              <button className="px-4 py-2 border border-purple-400 text-purple-600 rounded-full font-medium hover:bg-purple-50 transition-colors flex items-center gap-2">
-                <MessageSquare className="w-4 h-4" /> Class Message
-              </button>
-            </div>
-          </div>
-
-        </div>
-
-        {/* Footer */}
-        <footer className="bg-[#0F1235] text-center py-4 mt-auto">
-          <p className="text-xs text-slate-400">© 2026 Paws-Path. All rights reserved.</p>
-        </footer>
-      </main>
-    </div>
+      {showAttendance && classId && (
+        <AttendanceModal students={students} classId={classId} onClose={() => setShowAttendance(false)} />
+      )}
+      {feedbackFor && (
+        <FeedbackModal studentId={feedbackFor.id} studentName={feedbackFor.fullName} onClose={() => setFeedbackFor(null)} />
+      )}
+    </TeacherShell>
   );
 };
 

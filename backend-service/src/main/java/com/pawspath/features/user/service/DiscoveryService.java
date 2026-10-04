@@ -20,6 +20,7 @@ public class DiscoveryService {
 
     private final UserDiscoveryRepository userDiscoveryRepository;
     private final UserProgressService userProgressService;
+    private final CoinService coinService;
     private final UserRepository userRepository;
     private final com.pawspath.features.earth.repository.ProvinceRepository provinceRepository;
 
@@ -31,6 +32,9 @@ public class DiscoveryService {
      */
     @Transactional
     public ProgressResponseDTO recordDiscovery(UUID userId, String provinceId, String interactableId) {
+        if (provinceRepository.findBySlug(provinceId).isEmpty()) {
+            throw com.pawspath.common.exception.AppException.badRequest("Unknown province: " + provinceId);
+        }
         if (userDiscoveryRepository.existsByUserIdAndProvinceIdAndInteractableId(userId, provinceId, interactableId)) {
             throw new AlreadyDiscoveredException("User has already discovered interactable " + interactableId + " in province " + provinceId);
         }
@@ -48,7 +52,9 @@ public class DiscoveryService {
         log.info("Recorded new discovery for user {} in province {} for interactable {}", userId, provinceId, interactableId);
 
         // Assume 50 XP per discovery as requested
-        return userProgressService.addXp(userId, 50);
+        ProgressResponseDTO progress = userProgressService.addXp(userId, 50);
+        coinService.earnForXp(userId, CoinService.REASON_DISCOVERY, provinceId + ":" + interactableId, 50);
+        return progress;
     }
 
     /**

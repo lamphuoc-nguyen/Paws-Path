@@ -30,6 +30,16 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
+    // Expired/invalid session: clear it and send the user to log in again.
+    const requestUrl: string = error.config?.url ?? '';
+    if (error.response?.status === 401 && !requestUrl.includes('/auth/')) {
+      localStorage.removeItem('pawpaths_auth');
+      localStorage.removeItem('jwt_token');
+      if (window.location.pathname !== '/login') {
+        window.location.assign('/login');
+      }
+    }
+
     let errorMessage = "Đã có lỗi xảy ra.";
     if (error.response?.data) {
       errorMessage = error.response.data.error || error.response.data.message || error.message;

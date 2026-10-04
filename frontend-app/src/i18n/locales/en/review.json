@@ -1,0 +1,88 @@
+{
+  "title": "Memory Trip",
+  "close": "Close Memory Trip",
+  "loading": "Packing your bag…",
+  "loadError": "We couldn't load your trip.",
+  "retry": "Try again",
+  "memory": "Remembered {{remembered}} of {{learned}} places",
+  "stars_one": "{{count}} star",
+  "stars_other": "{{count}} stars",
+  "kind": {
+    "LANDMARK": "Landmark",
+    "WONDER": "Wonder",
+    "PROVINCE": "Province"
+  },
+  "photoCredit": "Photo: {{artist}} · {{license}}",
+  "photoCreditNoArtist": "Photo · {{license}}",
+  "locked": {
+    "title": "Explore a little more first!",
+    "body": "Memory Trip asks about places you have found. Find at least {{min}} landmarks, wonders or provinces on the globe to unlock it. You have found {{count}} so far.",
+    "progress": "{{count}} of {{min}} places found",
+    "explore": "Go exploring"
+  },
+  "intro": {
+    "title": "Where was it?",
+    "lead": "Do you remember where you found these places? Drop a pin on the map. The closer you get, the more stars you earn!",
+    "found_one": "You have found {{count}} place",
+    "found_other": "You have found {{count}} places",
+    "landmarks_one": "{{count}} landmark",
+    "landmarks_other": "{{count}} landmarks",
+    "wonders_one": "{{count}} wonder",
+    "wonders_other": "{{count}} wonders",
+    "provinces_one": "{{count}} province",
+    "provinces_other": "{{count}} provinces",
+    "rewardsLeft_one": "{{count}} more trip today gives XP and Paw Coins.",
+    "rewardsLeft_other": "{{count}} more trips today give XP and Paw Coins.",
+    "practice": "You've used today's reward trips. You can still play for practice!",
+    "start_one": "Start trip ({{count}} place)",
+    "start_other": "Start trip ({{count}} places)"
+  },
+  "round": {
+    "label": "{{n}} / {{total}}",
+    "find": "Where is it?",
+    "new": "New",
+    "last_one": "Last time: {{count}} star",
+    "last_other": "Last time: {{count}} stars",
+    "finds_one": "You found {{count}} thing here.",
+    "finds_other": "You found {{count}} things here.",
+    "tapMap": "Tap the map to drop your pin",
+    "pinDropped": "Pin dropped! Tap again to move it.",
+    "hint": "Hint",
+    "hintLabel": "Hint:",
+    "hintLookHere": "It's somewhere around here!",
+    "hintCost": "With a hint, you can get up to 2 stars.",
+    "guess": "Guess!",
+    "pickPin": "Which pin is the right place?",
+    "pinChosen": "You picked pin {{n}}.",
+    "pinN": "Pin {{n}}"
+  },
+  "reveal": {
+    "msg3": "Amazing! You remembered!",
+    "msg2": "So close!",
+    "msg1": "Good try!",
+    "msg0": "It was over here. Now you know!",
+    "inside": "Your pin is right inside!",
+    "km": "{{km}} km away",
+    "remember": "Remember:",
+    "next": "Next place",
+    "results": "See results"
+  },
+  "summary": {
+    "title": "Trip complete!",
+    "stars": "{{stars}} / {{max}} stars",
+    "capped": "Practice trip: rewards come back tomorrow.",
+    "noStars": "No stars this time, but every trip helps you remember!",
+    "again": "Play again",
+    "back": "Back to lobby"
+  },
+  "errors": {
+    "guess": "We couldn't check that guess. Please try again!",
+    "finish": "We couldn't save your trip. Please try again!"
+  },
+  "easy": {
+    "toggle": "Easy mode",
+    "on": "On",
+    "off": "Off",
+    "help": "Easy mode shows 3 pins: pick the right one instead of tapping the map."
+  }
+}

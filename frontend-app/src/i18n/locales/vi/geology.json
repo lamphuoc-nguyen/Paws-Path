@@ -1,0 +1,95 @@
+{
+  "back": "Chi tiết tỉnh",
+  "backLabel": "Quay lại chi tiết tỉnh",
+  "crossSection": "Mặt cắt địa chất",
+  "depthLegend": "Mặt đất → Lòng đất",
+  "loading": "Đang đọc dữ liệu địa chất…",
+  "xpGain": "+{{xp}} XP",
+  "close": "Đóng",
+  "discovered": "Đã khám phá",
+  "notDiscovered": "Chưa khám phá",
+  "itemLabel": "{{name}} ({{status}})",
+  "localFact": "Điều thú vị địa phương",
+  "fallbackDescription": "Một {{kind}} tự nhiên ở vùng này.",
+  "layersLabel": "Các tầng đất",
+  "kind": {
+    "FLORA": "Thực vật trên mặt đất",
+    "FAUNA": "Động vật trên mặt đất",
+    "MINERAL": "Mỏ khoáng sản",
+    "LAYER": "Tầng đất",
+    "unknown": "Sinh vật"
+  },
+  "fallbackKind": {
+    "FLORA": "loài thực vật",
+    "FAUNA": "loài động vật",
+    "MINERAL": "loại khoáng sản",
+    "LAYER": "tầng đất",
+    "unknown": "dạng sống"
+  },
+  "layers": {
+    "topsoil": {
+      "name": "Tầng đất mặt (A)",
+      "description": "Lớp đất sẫm màu, giàu dinh dưỡng, trộn lẫn khoáng chất và chất hữu cơ. Đây là nơi rễ cây phát triển tốt nhất."
+    },
+    "subsoil": {
+      "name": "Tầng tích tụ (B)",
+      "description": "Lớp đất chặt hơn, nơi tích tụ các khoáng chất bị rửa trôi như sắt và sét."
+    },
+    "parent": {
+      "name": "Tầng mẫu chất (C)",
+      "description": "Những khối đá đã phong hóa một phần, nằm ngay trên lớp đá gốc rắn chắc."
+    },
+    "bedrock": {
+      "name": "Tầng đá gốc (R)",
+      "description": "Lớp đá rắn chưa bị phong hóa, nằm ở đáy phẫu diện địa chất."
+    }
+  },
+  "marker": {
+    "label": "{{name}}: đã khám phá {{found}}/{{total}}",
+    "labelComplete": "{{name}}: đã khám phá hết {{total}}",
+    "unknownProvince": "Không rõ"
+  },
+  "regions": {
+    "delta": {
+      "name": "Đồng bằng châu thổ",
+      "soil": "Đất phù sa màu mỡ do lũ bồi đắp"
+    },
+    "highlands": {
+      "name": "Cao nguyên",
+      "soil": "Đất đỏ badan hình thành từ núi lửa cổ"
+    },
+    "karst": {
+      "name": "Núi đá vôi",
+      "soil": "Lớp đất mỏng và sét đỏ trên nền đá vôi"
+    },
+    "coast": {
+      "name": "Vùng ven biển",
+      "soil": "Đất cát gần biển"
+    },
+    "mountains": {
+      "name": "Miền núi phía Bắc",
+      "soil": "Đất feralit vàng đỏ trên sườn đồi nhiều đá"
+    }
+  },
+  "regionNote": "Ở đây: {{soil}}",
+  "depth": "{{m}} m",
+  "depthRange": "Sâu {{from}}–{{to}} m",
+  "depthBelow": "Sâu hơn {{m}} m",
+  "depthLine": "{{range}}",
+  "rulerLabel": "Độ sâu",
+  "deeper": {
+    "title": "Sâu hơn nữa…",
+    "body": "Dưới đá gốc là vỏ Trái Đất, rồi đến lớp manti nóng, và lõi Trái Đất ở độ sâu hơn 6.000 km!"
+  },
+  "foundCount": "{{found}}/{{total}}",
+  "foundLabel": "Đã tìm thấy {{found}}/{{total}} ở tỉnh này",
+  "complete": {
+    "title": "Khám phá trọn vẹn!",
+    "body": "Bạn đã tìm ra tất cả {{total}} điều thú vị ở {{name}}.",
+    "close": "Tuyệt quá!"
+  },
+  "whyHere": "Vì sao ở đây?",
+  "waterTable": "Mực nước ngầm",
+  "liveBadge": "Trực tiếp",
+  "liveWeather": "{{sky}}, {{t}}°C lúc này"
+}

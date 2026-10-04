@@ -1,18 +1,27 @@
 import { Source, Layer } from 'react-map-gl/maplibre';
+import type { FeatureCollection } from 'geojson';
+import type { ExpressionSpecification } from 'maplibre-gl';
 import { CROSS_SECTION_ZOOM_THRESHOLD } from '../../config/mapConfig';
+import { regionFillColor } from '../../config/crossSectionThemes';
+
+/** Each province in its region's colour (the Regions view). */
+const REGION_FILL = regionFillColor('#34d399') as ExpressionSpecification;
 
 interface ProvincesLayerProps {
   selectedCountry: string | null;
   currentZoom: number;
-  provincesGeoJson: any;
+  provincesGeoJson: FeatureCollection | null;
   selectedProvince: string | null;
+  /** Colour provinces by natural region (delta, highlands...). */
+  showRegions?: boolean;
 }
 
 export default function ProvincesLayer({
   selectedCountry,
   currentZoom,
   provincesGeoJson,
-  selectedProvince
+  selectedProvince,
+  showRegions = false,
 }: ProvincesLayerProps) {
   if (!selectedCountry || currentZoom < CROSS_SECTION_ZOOM_THRESHOLD - 2 || !provincesGeoJson) {
     return null;
@@ -30,12 +39,12 @@ export default function ProvincesLayer({
         type="fill"
         source="provinces"
         paint={{
-          'fill-color': '#34d399',
+          'fill-color': showRegions ? REGION_FILL : '#34d399',
           'fill-opacity': [
             'case',
             ['boolean', ['feature-state', 'hover'], false],
-            0.4,
-            0.01
+            showRegions ? 0.7 : 0.4,
+            showRegions ? 0.5 : 0.01
           ],
         }}
       />

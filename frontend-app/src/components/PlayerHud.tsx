@@ -1,319 +1,228 @@
-import { useEffect, useState, memo } from 'react';
+import { memo } from 'react';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+
 import PlayerHudProgressBar from './HUD/PlayerHudProgressBar';
+import SkinFrame from './HUD/skin/SkinFrame';
+import { UI_SPRITES } from './HUD/skin/uiSkin';
+import GameIcon from './HUD/skin/GameIcon';
+import AvatarFrame from './shop/AvatarFrame';
+import BadgePlate from './shop/BadgePlate';
+import type { BadgeCode, FrameCode, HatCode } from '../services/shopApi';
+import { playUiSound } from '../utils/uiSound';
+import TitleBadge from './titles/TitleBadge';
+import type { TitleDef } from './titles/titleCatalog';
 
 export interface PlayerHudProps {
   name: string;
-  avatarSeed?: string;
-  avatarUrl?: string;
+  /** Avatar image (DiceBear data URI, see utils/avatar.ts). */
+  avatarSrc: string;
+  /** Opens the avatar picker when the portrait is clicked. */
+  onAvatarClick?: () => void;
   level: number;
   xp: number;
   maxXp: number;
-  title?: string;
-  titleEffect?: "lightning" | "fire" | "water" | "glow" | "blossom";
+  /** Equipped title (see components/titles/titleCatalog.ts). */
+  title: TitleDef;
+  /** Opens the title gallery when the badge is clicked. */
+  onTitleClick?: () => void;
+  /** Passport stamp progress; shows the passport button when set. */
+  passport?: { count: number; total: number };
+  onPassportClick?: () => void;
+  /** Icon buttons next to the passport (mastery, advancements, discovery book). */
+  books?: HudBookButton[];
+  /** Paw Coins balance; shows the coin counter (opens the shop) when set. */
+  coins?: number;
+  /** Last coin gain, for the floating "+N" (a new id replays it). */
+  coinGain?: { id: number; amount: number } | null;
+  onCoinsClick?: () => void;
+  /** Avatar frame bought in the shop. */
+  avatarFrame?: FrameCode | null;
+  /** Worn hat. */
+  avatarHat?: HatCode | null;
+  /** Worn badge (title plate): shown instead of the title pill. */
+  wornBadge?: BadgeCode | null;
 }
 
-const EFFECT_CONFIG: Record<string, { gradient: string; vfxIntro: string; vfxIdle: string; introDuration: number }> = {
-  lightning: {
-    gradient: "from-cyan-400 via-purple-400 to-cyan-400",
-    vfxIntro: "/vfx/lightning_intro.gif",
-    vfxIdle: "/vfx/lightning_idling.gif",
-    introDuration: 1500,
-  },
-  fire: {
-    gradient: "from-yellow-400 via-orange-500 to-red-500",
-    vfxIntro: "/vfx/fire_intro.gif",
-    vfxIdle: "/vfx/fire_idling.gif",
-    introDuration: 1500,
-  },
-  water: {
-    gradient: "from-sky-300 via-teal-300 to-blue-400",
-    vfxIntro: "/vfx/water_intro.gif",
-    vfxIdle: "/vfx/water_idling.gif",
-    introDuration: 1500,
-  },
-  glow: {
-    gradient: "from-amber-200 via-yellow-400 to-amber-200",
-    vfxIntro: "/vfx/glow_intro.gif",
-    vfxIdle: "/vfx/glow_idling.gif",
-    introDuration: 1500,
-  },
-  blossom: {
-    gradient: "from-pink-300 via-white to-pink-400",
-    vfxIntro: "",
-    vfxIdle: "blossom",
-    introDuration: 0,
-  }
-};
-
-let stylesInjected = false;
-const injectHudStyles = () => {
-  if (typeof document === 'undefined' || stylesInjected) return;
-  stylesInjected = true;
-  const style = document.createElement('style');
-  style.innerHTML = `
-    /* Fire Effect */
-    @keyframes phud-fire {
-      0% { 
-        filter: drop-shadow(0 -1px 2px rgba(253, 224, 71, 0.8)) 
-                drop-shadow(0 -2px 4px rgba(249, 115, 22, 0.8)) 
-                drop-shadow(0 -4px 6px rgba(239, 68, 68, 0.8)); 
-        transform: translateY(0); 
-      }
-      100% { 
-        filter: drop-shadow(0 -2px 4px rgba(253, 224, 71, 1)) 
-                drop-shadow(0 -4px 8px rgba(249, 115, 22, 1)) 
-                drop-shadow(0 -6px 12px rgba(239, 68, 68, 1)); 
-        transform: translateY(-1px); 
-      }
-    }
-    .phud-effect-fire {
-      background: linear-gradient(to right, #fde047, #f97316, #ef4444);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: phud-fire 0.6s ease-in-out infinite alternate;
-      display: inline-block;
-    }
-
-    /* Lightning Effect */
-    @keyframes phud-lightning {
-      0%, 94% { filter: none; -webkit-text-fill-color: #67e8f9; }
-      95% { 
-        filter: drop-shadow(0 0 10px #22d3ee) drop-shadow(0 0 20px #ffffff); 
-        -webkit-text-fill-color: #ffffff; 
-      }
-      96% { filter: none; -webkit-text-fill-color: #67e8f9; }
-      97% { 
-        filter: drop-shadow(0 0 8px #22d3ee); 
-        -webkit-text-fill-color: #ffffff; 
-      }
-      100% { filter: none; -webkit-text-fill-color: #67e8f9; }
-    }
-    .phud-effect-lightning {
-      -webkit-text-fill-color: #67e8f9;
-      color: #67e8f9;
-      animation: phud-lightning 3s linear infinite;
-      display: inline-block;
-    }
-
-    /* Water Effect (Fallback) */
-    @keyframes phud-water {
-      0%, 100% { filter: drop-shadow(0 0 2px rgba(125,211,252,0.8)); transform: translateY(0); }
-      50% { filter: drop-shadow(0 0 5px rgba(125,211,252,1)); transform: translateY(-2px); }
-    }
-    .phud-effect-water {
-      background: linear-gradient(to right, #7dd3fc, #2dd4bf, #38bdf8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: phud-water 2s ease-in-out infinite;
-      display: inline-block;
-    }
-
-    /* Glow Effect (Fallback) */
-    @keyframes phud-glow {
-      0%, 100% { filter: drop-shadow(0 0 4px rgba(252,211,77,0.6)); }
-      50% { filter: drop-shadow(0 0 10px rgba(252,211,77,1)); }
-    }
-    .phud-effect-glow {
-      background: linear-gradient(to right, #fde68a, #facc15, #fde68a);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: phud-glow 2.5s ease-in-out infinite;
-      display: inline-block;
-    }
-
-    /* Blossom Effect */
-    @keyframes phud-petal-fall {
-      0% { transform: translateY(-4px); opacity: 0; }
-      15% { opacity: 1; }
-      80% { opacity: 1; }
-      100% { transform: translateY(28px); opacity: 0; }
-    }
-    @keyframes phud-petal-sway {
-      0% { margin-left: -4px; rotate: -10deg; }
-      100% { margin-left: 4px; rotate: 10deg; }
-    }
-    .phud-animate-petal {
-      animation-name: phud-petal-fall, phud-petal-sway;
-      animation-timing-function: linear, ease-in-out;
-      animation-iteration-count: infinite, infinite;
-      animation-direction: normal, alternate;
-      position: absolute;
-      top: 0;
-    }
-    .phud-effect-blossom {
-      background: linear-gradient(to right, #f9a8d4, #ffffff, #f472b6);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      display: inline-block;
-    }
-  `;
-  document.head.appendChild(style);
-};
-
-const BLOSSOM_PETALS = [
-  { left: '5%', delay: '0s', durFall: '3.5s', durSway: '2.5s', imgNum: 1 },
-  { left: '15%', delay: '2.1s', durFall: '4.2s', durSway: '3.1s', imgNum: 2 },
-  { left: '25%', delay: '0.4s', durFall: '3.8s', durSway: '2.8s', imgNum: 3 },
-  { left: '40%', delay: '1.2s', durFall: '4.5s', durSway: '2.2s', imgNum: 4 },
-  { left: '55%', delay: '2.5s', durFall: '3.9s', durSway: '2.9s', imgNum: 5 },
-  { left: '70%', delay: '0.8s', durFall: '4.1s', durSway: '3.4s', imgNum: 6 },
-  { left: '80%', delay: '1.7s', durFall: '3.6s', durSway: '2.1s', imgNum: 7 },
-  { left: '90%', delay: '0.2s', durFall: '4.4s', durSway: '3.0s', imgNum: 8 },
-  { left: '95%', delay: '1.9s', durFall: '3.7s', durSway: '2.6s', imgNum: 9 },
-];
+export interface HudBookButton {
+  key: string;
+  /** Accessible name and tooltip. */
+  label: string;
+  icon: ReactNode;
+  /** Rewards ready to claim: shown as a red badge. */
+  badge?: number;
+  onClick: () => void;
+}
 
 const PlayerHud = memo(function PlayerHud({
   name,
-  avatarSeed,
-  avatarUrl,
+  avatarSrc,
+  onAvatarClick,
   level,
   xp,
   maxXp,
-  title = "Falling Blossom",
-  titleEffect = "blossom",
+  title,
+  onTitleClick,
+  passport,
+  onPassportClick,
+  books = [],
+  coins,
+  coinGain,
+  onCoinsClick,
+  avatarFrame,
+  avatarHat,
+  wornBadge,
 }: PlayerHudProps) {
+  const { t } = useTranslation('game');
+  const { t: tTitles } = useTranslation('titles');
+  const { t: tPassport } = useTranslation('passport');
+  const { t: tAvatar } = useTranslation('avatar');
+  const { t: tShop } = useTranslation('shop');
 
-  const [vfxPhase, setVfxPhase] = useState<'intro' | 'idle'>('intro');
-
-  useEffect(() => {
-    injectHudStyles();
-  }, []);
-
-  const config = EFFECT_CONFIG[titleEffect] || EFFECT_CONFIG.lightning;
-
-  useEffect(() => {
-    if (config.introDuration > 0) {
-      setVfxPhase('intro');
-      const timer = setTimeout(() => {
-        setVfxPhase('idle');
-      }, config.introDuration);
-      return () => clearTimeout(timer);
-    } else {
-      setVfxPhase('idle');
-    }
-  }, [titleEffect, config.introDuration]);
-
-  const effectClass = `phud-effect-${titleEffect}`;
-  const currentVfx = vfxPhase === 'intro' ? config.vfxIntro : config.vfxIdle;
-
-  // Calculate progress
   const safeXp = Math.max(0, xp);
   const safeMaxXp = Math.max(1, maxXp);
   const progressPercent = Math.min(100, (safeXp / safeMaxXp) * 100);
 
-  // 100.5 is approx circumference of r=16 (2 * Math.PI * 16 = 100.53)
-  const ringDasharray = `${(progressPercent / 100) * 100.5} 100.5`;
-
-  const finalAvatarUrl = avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${avatarSeed || name}&backgroundColor=1e293b`;
+  const badge = wornBadge ? <BadgePlate code={wornBadge} height={46} /> : <TitleBadge title={title} size="sm" />;
+  const badgeName = wornBadge ? tShop(`items.${wornBadge}.name`) : tTitles(`names.${title.id}`);
 
   return (
-    <div
+    <SkinFrame
+      skin="panel"
       role="group"
-      aria-label={`Player HUD for ${name}, Level ${level}`}
-      className="fixed top-6 left-6 z-50 bg-slate-900/80 backdrop-blur-md border border-white/10 rounded-2xl p-3 flex items-center gap-4 shadow-2xl"
+      aria-label={t('hud.aria', { name, level })}
+      className="fixed left-3 top-3 z-50 flex w-[min(360px,calc(100vw-24px))] flex-col gap-2.5 p-3 drop-shadow-[0_6px_16px_rgba(0,0,0,0.35)] sm:left-6 sm:top-6"
     >
-      {/* Avatar & Level Ring */}
-      <div className="relative flex-shrink-0">
-        <div className="relative w-16 h-16">
-          {/* SVG Circular Progress Ring */}
-          <svg aria-hidden="true" className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 36 36">
-            <circle
-              cx="18"
-              cy="18"
-              r="16"
-              fill="none"
-              className="stroke-slate-700/50"
-              strokeWidth="2.5"
-            />
-            <circle
-              cx="18"
-              cy="18"
-              r="16"
-              fill="none"
-              className="stroke-cyan-400 drop-shadow-[0_0_3px_rgba(34,211,238,0.8)] transition-all duration-1000 ease-out"
-              strokeWidth="2.5"
-              strokeDasharray={ringDasharray}
-              strokeLinecap="round"
-            />
-          </svg>
+      <div className="flex items-center gap-6">
+        {/* Portrait: avatar in its frame, level badge on the corner */}
+        <div className="relative ml-1 mt-1 shrink-0">
+          <AvatarFrame frame={avatarFrame} hat={avatarHat} size={84} inset={9} thickness={5} radius={12}>
+            <SkinFrame skin="portrait" className="h-[84px] w-[84px] overflow-hidden bg-[#2b2f45]">
+              {onAvatarClick ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playUiSound('click');
+                    onAvatarClick();
+                  }}
+                  aria-label={tAvatar('change')}
+                  title={tAvatar('change')}
+                  className="block h-full w-full transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-amber-300"
+                >
+                  <img src={avatarSrc} alt="" className="h-full w-full object-cover" />
+                </button>
+              ) : (
+                <img src={avatarSrc} alt="" className="h-full w-full object-cover" />
+              )}
+            </SkinFrame>
+          </AvatarFrame>
 
-          {/* Avatar Image */}
-          <div className="absolute inset-1.5 rounded-full overflow-hidden border-[1.5px] border-slate-800 bg-slate-800 shadow-inner">
-            <img
-              src={finalAvatarUrl}
-              alt=""
-              className="w-full h-full object-cover"
-            />
+          <div className="absolute -bottom-2 -right-3 flex h-10 w-10 items-center justify-center drop-shadow-[0_2px_2px_rgba(0,0,0,0.3)]">
+            <img src={UI_SPRITES.levelBadge} alt="" aria-hidden="true" width={40} height={40} className="absolute inset-0 h-full w-full" />
+            {progressPercent > 90 && (
+              <img src={UI_SPRITES.star} alt="" aria-hidden="true" className="absolute -right-2 -top-2 h-4 w-4 animate-twinkle" />
+            )}
+            <span className="relative -mt-1 font-game text-xl leading-none text-[#5a3200] [text-shadow:0_1px_0_rgba(255,255,255,0.6)]">{level}</span>
           </div>
         </div>
-        {/* Gamified Level Badge */}
-        <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-8 h-8 flex items-center justify-center bg-gradient-to-br from-amber-400 to-orange-600 rounded-lg shadow-[0_0_10px_rgba(251,146,60,0.6)] border border-orange-300/50 transform rotate-3 transition-transform hover:scale-110 hover:rotate-6 cursor-default z-20">
-          {progressPercent > 90 && (
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-yellow-300 rounded-full animate-ping opacity-75"></span>
-          )}
-          <span className="text-white font-black text-sm drop-shadow-md z-10">{level}</span>
-          <div className="absolute inset-0 bg-white/20 rounded-lg" style={{ clipPath: 'polygon(0 0, 100% 0, 0 100%)' }}></div>
-        </div>
-      </div>
 
-      {/* User Details & Title */}
-      <div className="flex flex-col min-w-[160px]">
-        {/* Animated Title */}
-        {/* CHANGED: Using w-fit and inline-flex so the container is exactly the size of the text */}
-        <div className="relative w-fit inline-flex items-center justify-center min-h-[32px] overflow-visible mb-0.5">
-
-          {currentVfx === 'blossom' ? (
-            <div className="absolute -inset-x-4 -top-1 -bottom-2 overflow-hidden pointer-events-none z-0 mix-blend-screen">
-              {BLOSSOM_PETALS.map((petal, i) => (
-                <img
-                  key={i}
-                  // Dynamically inject the file number based on the array
-                  src={`/vfx/blossom-${petal.imgNum}.png`}
-                  alt=""
-                  className="phud-animate-petal w-3 h-3 object-contain opacity-80 drop-shadow-sm"
-                  style={{
-                    left: petal.left,
-                    // Uses two distinct durations for falling vs swaying to look organic
-                    animationDuration: `${petal.durFall}, ${petal.durSway}`,
-                    animationDelay: `${petal.delay}, ${petal.delay}`
-                  }}
-                  aria-hidden="true"
-                />
-              ))}
-            </div>
+        {/* Title, name and coins */}
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+          {onTitleClick ? (
+            <button
+              type="button"
+              onClick={() => {
+                playUiSound('click');
+                onTitleClick();
+              }}
+              aria-label={`${badgeName} · ${tTitles('change')}`}
+              className="-ml-1 max-w-full rounded-full transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+            >
+              {badge}
+            </button>
           ) : (
-            <img
-              src={currentVfx}
-              alt="vfx aura"
-              className={`w-[250%] h-[250%] max-w-none object-contain absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 mix-blend-screen pointer-events-none z-0 transition-opacity duration-500 ${vfxPhase === 'intro' ? 'opacity-100' : 'opacity-80'}`}
-              aria-hidden="true"
-            />
+            <span className="-ml-1 max-w-full">{badge}</span>
           )}
 
-          {/* Added px-1 here instead of the parent so the text box remains tight */}
-          <span className={`${effectClass} px-1 font-extrabold text-[11px] uppercase tracking-widest relative z-10 transition-opacity duration-700 ease-in ${vfxPhase === 'intro' ? 'opacity-0' : 'opacity-100'}`}>
-            {title}
-          </span>
+          <h2 className="max-w-full truncate text-base font-extrabold tracking-wide text-[#2b2f45]">{name}</h2>
 
+          {coins !== undefined && (
+            <button
+              type="button"
+              onClick={() => {
+                playUiSound('click');
+                onCoinsClick?.();
+              }}
+              aria-label={tShop('hud', { count: coins })}
+              title={tShop('hud', { count: coins })}
+              className="relative inline-flex min-h-[32px] items-center gap-1.5 rounded-full bg-[#fff7d6] py-0.5 pl-1 pr-3 text-sm font-black tabular-nums text-[#7c4a03] ring-2 ring-[#f5b301] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
+            >
+              <GameIcon name="pawCoin" size={24} />
+              {coins.toLocaleString()}
+              {coinGain && (
+                <span
+                  key={coinGain.id}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-4 right-0 opacity-0 animate-coin-gain whitespace-nowrap text-sm font-black text-[#b45309] [text-shadow:0_1px_0_#fff]"
+                >
+                  +{coinGain.amount}
+                </span>
+              )}
+            </button>
+          )}
         </div>
-
-        {/* Name */}
-        <h2 className="text-white font-medium text-sm tracking-wide shadow-sm">{name}</h2>
-
-        {/* XP Bar */}
-        <div className="mt-3 w-full">
-          <PlayerHudProgressBar 
-            progressData={{
-              currentLevel: level,
-              totalXp: safeXp,
-              xpRequiredForCurrentLevel: 0,
-              xpRequiredForNextLevel: safeMaxXp
-            }} 
-          />
-        </div>
-
       </div>
-    </div>
+
+      <PlayerHudProgressBar
+        progressData={{
+          currentLevel: level,
+          totalXp: safeXp,
+          xpRequiredForCurrentLevel: 0,
+          xpRequiredForNextLevel: safeMaxXp,
+        }}
+      />
+
+      {((passport && onPassportClick && passport.total > 0) || books.length > 0) && (
+        <div className="flex flex-wrap items-center gap-1 border-t-2 border-dashed border-[#c7cbd6] pt-2">
+          {passport && onPassportClick && passport.total > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                playUiSound('click');
+                onPassportClick();
+              }}
+              aria-label={tPassport('hudAria', { count: passport.count, total: passport.total })}
+              className="mr-auto inline-flex min-h-[40px] items-center gap-1 rounded-xl bg-[#e3effb] pl-1 pr-2.5 text-sm font-extrabold text-[#0b4f8a] ring-1 ring-[#9cc3ea] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+            >
+              <GameIcon name="pin" size={28} />
+              <span className="tabular-nums">
+                {passport.count}/{passport.total}
+              </span>
+            </button>
+          )}
+          {books.map((book) => (
+            <button
+              key={book.key}
+              type="button"
+              onClick={() => {
+                playUiSound('click');
+                book.onClick();
+              }}
+              aria-label={book.label}
+              title={book.label}
+              className="relative inline-flex h-10 w-[38px] items-center justify-center rounded-xl bg-white/70 ring-1 ring-[#c7cbd6] transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+            >
+              {book.icon}
+              {!!book.badge && book.badge > 0 && (
+                <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#b91c1c] px-1 text-[11px] font-black leading-none text-white ring-2 ring-white motion-safe:animate-pulse">
+                  {book.badge}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+    </SkinFrame>
   );
 });
 

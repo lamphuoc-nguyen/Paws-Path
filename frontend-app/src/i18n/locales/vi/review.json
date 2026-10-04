@@ -1,0 +1,88 @@
+{
+  "title": "Hành trình ghi nhớ",
+  "close": "Đóng Hành trình ghi nhớ",
+  "loading": "Đang chuẩn bị hành lý…",
+  "loadError": "Không tải được chuyến đi.",
+  "retry": "Thử lại",
+  "memory": "Đã nhớ {{remembered}} / {{learned}} địa điểm",
+  "stars_one": "{{count}} sao",
+  "stars_other": "{{count}} sao",
+  "kind": {
+    "LANDMARK": "Địa danh",
+    "WONDER": "Kỳ quan",
+    "PROVINCE": "Tỉnh thành"
+  },
+  "photoCredit": "Ảnh: {{artist}} · {{license}}",
+  "photoCreditNoArtist": "Ảnh · {{license}}",
+  "locked": {
+    "title": "Hãy khám phá thêm một chút nhé!",
+    "body": "Hành trình ghi nhớ hỏi về những nơi em đã tìm thấy. Hãy tìm ít nhất {{min}} địa danh, kỳ quan hoặc tỉnh thành trên quả địa cầu để mở khóa. Em đã tìm thấy {{count}} nơi.",
+    "progress": "Đã tìm {{count}} / {{min}} địa điểm",
+    "explore": "Đi khám phá"
+  },
+  "intro": {
+    "title": "Nó ở đâu nhỉ?",
+    "lead": "Em có nhớ đã tìm thấy những nơi này ở đâu không? Hãy cắm ghim trên bản đồ. Càng gần thì càng được nhiều sao!",
+    "found_one": "Em đã tìm thấy {{count}} địa điểm",
+    "found_other": "Em đã tìm thấy {{count}} địa điểm",
+    "landmarks_one": "{{count}} địa danh",
+    "landmarks_other": "{{count}} địa danh",
+    "wonders_one": "{{count}} kỳ quan",
+    "wonders_other": "{{count}} kỳ quan",
+    "provinces_one": "{{count}} tỉnh thành",
+    "provinces_other": "{{count}} tỉnh thành",
+    "rewardsLeft_one": "Hôm nay còn {{count}} chuyến được nhận XP và Paw Coins.",
+    "rewardsLeft_other": "Hôm nay còn {{count}} chuyến được nhận XP và Paw Coins.",
+    "practice": "Em đã dùng hết lượt nhận thưởng hôm nay. Em vẫn có thể chơi để luyện tập!",
+    "start_one": "Bắt đầu ({{count}} địa điểm)",
+    "start_other": "Bắt đầu ({{count}} địa điểm)"
+  },
+  "round": {
+    "label": "{{n}} / {{total}}",
+    "find": "Nó ở đâu?",
+    "new": "Mới",
+    "last_one": "Lần trước: {{count}} sao",
+    "last_other": "Lần trước: {{count}} sao",
+    "finds_one": "Em đã tìm thấy {{count}} điều ở đây.",
+    "finds_other": "Em đã tìm thấy {{count}} điều ở đây.",
+    "tapMap": "Chạm vào bản đồ để cắm ghim",
+    "pinDropped": "Đã cắm ghim! Chạm lần nữa để đổi chỗ.",
+    "hint": "Gợi ý",
+    "hintLabel": "Gợi ý:",
+    "hintLookHere": "Nó ở đâu đó quanh đây!",
+    "hintCost": "Khi dùng gợi ý, em nhận được tối đa 2 sao.",
+    "guess": "Đoán!",
+    "pickPin": "Ghim nào là đúng chỗ?",
+    "pinChosen": "Em đã chọn ghim {{n}}.",
+    "pinN": "Ghim {{n}}"
+  },
+  "reveal": {
+    "msg3": "Tuyệt vời! Em nhớ rất giỏi!",
+    "msg2": "Gần lắm rồi!",
+    "msg1": "Cố gắng tốt lắm!",
+    "msg0": "Nó ở đây cơ. Giờ thì em biết rồi!",
+    "inside": "Ghim của em nằm ngay bên trong!",
+    "km": "Cách {{km}} km",
+    "remember": "Ghi nhớ:",
+    "next": "Địa điểm tiếp theo",
+    "results": "Xem kết quả"
+  },
+  "summary": {
+    "title": "Hoàn thành chuyến đi!",
+    "stars": "{{stars}} / {{max}} sao",
+    "capped": "Chuyến luyện tập: phần thưởng sẽ quay lại vào ngày mai.",
+    "noStars": "Lần này chưa có sao, nhưng mỗi chuyến đi đều giúp em nhớ lâu hơn!",
+    "again": "Chơi lại",
+    "back": "Về sảnh"
+  },
+  "errors": {
+    "guess": "Không kiểm tra được lượt đoán. Em thử lại nhé!",
+    "finish": "Không lưu được chuyến đi. Em thử lại nhé!"
+  },
+  "easy": {
+    "toggle": "Chế độ dễ",
+    "on": "Bật",
+    "off": "Tắt",
+    "help": "Chế độ dễ hiện 3 ghim: em chọn ghim đúng thay vì chạm lên bản đồ."
+  }
+}

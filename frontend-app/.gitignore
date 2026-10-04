@@ -22,3 +22,19 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Windows folder metadata
+desktop.ini
+
+# Raw sound library (85 MB); scripts/sfx/build-sfx.mjs builds public/sfx from it
+sound-library/
+# Full gvesster icon pack (12 MB); scripts/icons/copy-icons.mjs copies the used icons to public/icons/game
+icon-library/
+# Raw art packs and source sheets that don't ship (ribbon sheets, avatar-frame source, unused UI packs);
+# scripts/ribbons and scripts/avatar-frames cut the used pieces into public/
+asset-library/
+# Badge sheets as delivered (4 MB); scripts/badges/slice-badges.py cuts them into public/badges
+badge-library/
+
+# Raw 3D source packs (too big for git); optimized models go to public/models
+assets-src/

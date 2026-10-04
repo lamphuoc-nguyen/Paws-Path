@@ -1,0 +1,45 @@
+{
+  "panel": {
+    "aria": "Details for {{name}}",
+    "close": "Close province details",
+    "city": "City",
+    "province": "Province",
+    "imageAlt": "{{name}}, photo {{index}}",
+    "prevImage": "Previous photo",
+    "nextImage": "Next photo",
+    "imageStatus": "Photo {{index}} of {{total}}",
+    "population": "Population",
+    "noData": "No data",
+    "heatMap": {
+      "show": "Heat map",
+      "hide": "Turn off",
+      "loading": "Loading…",
+      "showTitle": "Show population density heat map",
+      "hideTitle": "Turn off population density heat map",
+      "loadingTitle": "Loading heat map…"
+    },
+    "about": "About",
+    "funFacts": "Fun facts",
+    "showLess": "Show less",
+    "showMore_one": "Show {{count}} more",
+    "showMore_other": "Show {{count}} more",
+    "formedFrom": "Formed from:",
+    "minerals": "Minerals",
+    "species": "Species",
+    "speciesType": {
+      "FLORA": "Plant",
+      "FAUNA": "Animal",
+      "MINERAL": "Mineral"
+    },
+    "explore": "Explore",
+    "lookForward": "Look inside the province",
+    "lookForwardHint": "See the layers of soil and rock underground",
+    "layers": "Organic · Topsoil · Subsoil · Bedrock"
+  },
+  "map": {
+    "clickToZoom": "Click to zoom in",
+    "idleHint": "Hover a country · Click to zoom in",
+    "flyingTo": "Flying to {{name}}…",
+    "countryFallback": "country"
+  }
+}

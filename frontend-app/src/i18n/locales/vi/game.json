@@ -1,0 +1,112 @@
+{
+  "daily": {
+    "title": "Nhiệm vụ hằng ngày",
+    "streak_one": "Chuỗi {{count}} ngày",
+    "streak_other": "Chuỗi {{count}} ngày",
+    "noStreak": "Bắt đầu chuỗi ngày",
+    "loginTitle": "Điểm danh hằng ngày",
+    "loginSubtitle": "Đăng nhập mỗi ngày để nhận Paw Coins và vật phẩm hỗ trợ. Ngày 7 mở rương có khung ảnh đại diện mới!",
+    "day": "Ngày {{n}}",
+    "xp": "{{xp}} XP",
+    "claim": "Nhận +{{xp}} XP",
+    "claimLogin": "Nhận quà hôm nay",
+    "claimGift": "Nhận",
+    "gift": {
+      "coins_one": "{{count}} Paw Coins",
+      "coins_other": "{{count}} Paw Coins",
+      "newFrame": "Khung mới!"
+    },
+    "claimed": "Đã nhận",
+    "collect": "Nhận",
+    "dayStatus": {
+      "CLAIMED": "đã nhận",
+      "TODAY": "nhận được hôm nay",
+      "UPCOMING": "chưa mở"
+    },
+    "chest": "Rương báu",
+    "resetsIn": "Làm mới sau",
+    "questsTitle": "Nhiệm vụ hôm nay",
+    "bonusTitle": "Thưởng thợ săn nhiệm vụ",
+    "bonusDesc": "Nhận cả ba nhiệm vụ để mở rương.",
+    "bonusShield": "Rương còn tặng thêm một khiên bảo vệ chuỗi.",
+    "shields": {
+      "label": "Khiên bảo vệ chuỗi",
+      "aria": "Khiên bảo vệ chuỗi: {{count}} trên {{max}}",
+      "hint": "Mỗi khiên giữ chuỗi của bạn khi lỡ một ngày. Nhận khiên từ rương thưởng hằng ngày.",
+      "willCover_one": "Bạn đã lỡ một ngày, nhưng khiên sẽ giữ chuỗi {{streak}} ngày khi bạn nhận quà!",
+      "willCover_other": "Bạn đã lỡ {{count}} ngày, nhưng các khiên sẽ giữ chuỗi {{streak}} ngày khi bạn nhận quà!",
+      "saved_one": "Khiên đã cứu chuỗi của bạn!",
+      "saved_other": "{{count}} khiên đã cứu chuỗi của bạn!"
+    },
+    "quests": {
+      "LOGIN": {
+        "title": "Điểm danh",
+        "desc": "Nhận quà đăng nhập hằng ngày."
+      },
+      "DISCOVER": {
+        "title": "Thực hiện {{count}} lần khám phá",
+        "desc": "Tìm loài vật, cây trồng hoặc khoáng sản trên bản đồ."
+      },
+      "PROVINCES": {
+        "title": "Khám phá {{count}} tỉnh thành",
+        "desc": "Tìm điều mới ở các tỉnh thành khác nhau."
+      }
+    },
+    "progress": "{{current}} / {{target}}",
+    "playNow": "CHƠI NGAY",
+    "loading": "Đang tải nhiệm vụ…",
+    "error": "Không thể tải nhiệm vụ hằng ngày.",
+    "claimError": "Không thể nhận thưởng. Vui lòng thử lại.",
+    "modal": {
+      "title": "Quà đăng nhập hằng ngày",
+      "greeting": "Chào mừng trở lại, nhà thám hiểm!",
+      "claimedTitle": "Đã nhận quà!",
+      "gained": "Em nhận được {{gift}}!",
+      "streakNow": "Bạn đang có chuỗi {{count}} ngày. Mai quay lại để nhận quà Ngày {{next}}!",
+      "later": "Để sau",
+      "continue": "Cùng khám phá",
+      "gainedFrame": "Em nhận được {{name}}! Em đang đeo khung này rồi.",
+      "gainedInstead": "Túi của em đã đầy {{item}}, nên em nhận {{coins}} Paw Coins thay thế!"
+    },
+    "levelUp": "Cấp {{level}}"
+  },
+  "hud": {
+    "aria": "Người chơi {{name}}, cấp {{level}}",
+    "lv": "LV",
+    "xp": "{{current}} / {{target}} XP",
+    "max": "MAX",
+    "xpLabel": "Kinh nghiệm"
+  },
+  "lobby": {
+    "nav": {
+      "single": "Chơi đơn",
+      "multi": "Nhiều người",
+      "party": "Tổ đội",
+      "review": "Ôn tập",
+      "quiz": "Đố vui",
+      "community": "Cộng đồng",
+      "shop": "Cửa hàng",
+      "comingSoon": "Sắp ra mắt",
+      "label": "Chế độ chơi"
+    },
+    "promoTitle": "Chơi không giới hạn!",
+    "promo": [
+      "Không quảng cáo, chơi thoả thích",
+      "Hàng nghìn loài đặc trưng vùng miền",
+      "Khám phá khoáng sản công nghiệp"
+    ],
+    "viewPlans": "Xem gói",
+    "hint": "Nhấn Chơi ngay để xoay địa cầu và bắt đầu khám phá",
+    "profile": "Hồ sơ người chơi",
+    "guest": "Khách",
+    "reviewNudge": {
+      "places_one": "{{count}} địa điểm đang chờ em ôn lại. Em còn tìm được không?",
+      "places_other": "{{count}} địa điểm đang chờ em ôn lại. Em còn tìm được không?",
+      "things_one": "{{count}} kiến thức đang chờ em ôn lại. Em còn nhớ không?",
+      "things_other": "{{count}} kiến thức đang chờ em ôn lại. Em còn nhớ không?",
+      "badge_one": "{{count}} cần ôn",
+      "badge_other": "{{count}} cần ôn"
+    },
+    "album": "Album sticker {{earned}}/{{total}}"
+  }
+}

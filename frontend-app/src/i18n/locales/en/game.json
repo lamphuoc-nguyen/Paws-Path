@@ -1,0 +1,112 @@
+{
+  "daily": {
+    "title": "Daily Quests",
+    "streak_one": "{{count}} day streak",
+    "streak_other": "{{count}} day streak",
+    "noStreak": "Start your streak",
+    "loginTitle": "Daily login",
+    "loginSubtitle": "Log in each day to collect Paw Coins and helpers. Day 7 opens a chest with a new avatar frame!",
+    "day": "Day {{n}}",
+    "xp": "{{xp}} XP",
+    "claim": "Claim +{{xp}} XP",
+    "claimLogin": "Claim today's reward",
+    "claimGift": "Claim",
+    "gift": {
+      "coins_one": "{{count}} Paw Coin",
+      "coins_other": "{{count}} Paw Coins",
+      "newFrame": "New frame!"
+    },
+    "claimed": "Claimed",
+    "collect": "Claim",
+    "dayStatus": {
+      "CLAIMED": "claimed",
+      "TODAY": "available today",
+      "UPCOMING": "locked"
+    },
+    "chest": "Treasure chest",
+    "resetsIn": "Resets in",
+    "questsTitle": "Today's quests",
+    "bonusTitle": "Quest master bonus",
+    "bonusDesc": "Claim all three quests to open the chest.",
+    "bonusShield": "The chest also gives a streak shield.",
+    "shields": {
+      "label": "Streak shields",
+      "aria": "Streak shields: {{count}} of {{max}}",
+      "hint": "A shield protects your streak for one missed day. Earn one from the daily bonus chest.",
+      "willCover_one": "You missed a day, but a shield will protect your {{streak}}-day streak when you claim!",
+      "willCover_other": "You missed {{count}} days, but your shields will protect your {{streak}}-day streak when you claim!",
+      "saved_one": "Your shield saved your streak!",
+      "saved_other": "{{count}} shields saved your streak!"
+    },
+    "quests": {
+      "LOGIN": {
+        "title": "Check in",
+        "desc": "Claim your daily login reward."
+      },
+      "DISCOVER": {
+        "title": "Make {{count}} discoveries",
+        "desc": "Find species, crops or minerals on the map."
+      },
+      "PROVINCES": {
+        "title": "Explore {{count}} provinces",
+        "desc": "Discover something in different provinces."
+      }
+    },
+    "progress": "{{current}} / {{target}}",
+    "playNow": "PLAY NOW",
+    "loading": "Loading your quests…",
+    "error": "Couldn't load your daily quests.",
+    "claimError": "Couldn't claim that reward. Please try again.",
+    "modal": {
+      "title": "Daily login reward",
+      "greeting": "Welcome back, explorer!",
+      "claimedTitle": "Reward claimed!",
+      "gained": "You got {{gift}}!",
+      "streakNow": "You're on a {{count}} day streak. Come back tomorrow for Day {{next}}!",
+      "later": "Maybe later",
+      "continue": "Let's explore",
+      "gainedFrame": "You got the {{name}}! You're wearing it now.",
+      "gainedInstead": "Your bag is full of {{item}}, so you got {{coins}} Paw Coins instead!"
+    },
+    "levelUp": "Level {{level}}"
+  },
+  "hud": {
+    "aria": "Player {{name}}, level {{level}}",
+    "lv": "LV",
+    "xp": "{{current}} / {{target}} XP",
+    "max": "MAX",
+    "xpLabel": "Experience"
+  },
+  "lobby": {
+    "nav": {
+      "single": "Singleplayer",
+      "multi": "Multiplayer",
+      "party": "Party",
+      "review": "Memory Trip",
+      "quiz": "Quiz",
+      "community": "Community",
+      "shop": "Shop",
+      "comingSoon": "Coming soon",
+      "label": "Game modes"
+    },
+    "promoTitle": "Play without limits!",
+    "promo": [
+      "Ad-free, unlimited play",
+      "Thousands of regional species",
+      "Discover industrial minerals"
+    ],
+    "viewPlans": "View plans",
+    "hint": "Press Play to spin the globe and start exploring",
+    "profile": "Player profile",
+    "guest": "Guest",
+    "reviewNudge": {
+      "places_one": "{{count}} place is waiting for a review. Can you still find it?",
+      "places_other": "{{count}} places are waiting for a review. Can you still find them?",
+      "things_one": "{{count}} fact is waiting for a review. Do you still remember it?",
+      "things_other": "{{count}} facts are waiting for a review. Do you still remember them?",
+      "badge_one": "{{count}} to review",
+      "badge_other": "{{count}} to review"
+    },
+    "album": "Sticker album {{earned}}/{{total}}"
+  }
+}

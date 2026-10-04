@@ -1,5 +1,9 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import type { ViewMode } from '../../types';
+import SkinFrame from './skin/SkinFrame';
+import { GameWell } from './skin/GamePanel';
+import { buttonPiece, ON_COLOR } from './skin/uiSkin';
 
 interface HoveredCountry {
   featureId: number | string | undefined;
@@ -15,16 +19,22 @@ interface MapOverlaysProps {
   isInteractiveHover: boolean;
   /** Map of country ISO codes to their display names */
   interactiveCountries: Record<string, { name: string; coordinates: [number, number] }>;
+  /** A weather layer is on: map taps show the weather there instead of zooming into countries. */
+  weatherMode?: boolean;
+  /** Hide the bottom idle hint (e.g. while a card that would overlap it is open). */
+  hideIdleHint?: boolean;
 }
+
+/** Full-width, click-through row that centres a pill and keeps it inside a 360px screen. */
+const ROW = 'pointer-events-none absolute inset-x-3 z-10 flex justify-center';
+const DROP = 'drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]';
 
 /**
  * MapOverlays
  *
- * Renders all contextual bottom-of-screen HUD overlays:
+ * Renders all contextual bottom-of-screen HUD overlays (all click-through):
  *  - Hover tooltip (country name + "click to zoom in" hint for interactive countries)
- *  - "Zoom in further" hint while flying to a country
- *  - "Drill into Earth" button (shown once zoomed in enough on a selected country)
- *  - Bottom idle hint ("Hover a country · Click to zoom in")
+ *  - Bottom idle hint ("Hover a country · Click to zoom in", or the tap-for-weather hint)
  *  - In-flight "Flying to …" status pill
  */
 const MapOverlays = React.memo(function MapOverlays({
@@ -34,68 +44,71 @@ const MapOverlays = React.memo(function MapOverlays({
   isTransitioning,
   isInteractiveHover,
   interactiveCountries,
+  weatherMode = false,
+  hideIdleHint = false,
 }: MapOverlaysProps) {
+  const { t } = useTranslation('province');
+  const { t: tWeather } = useTranslation('weather');
+
   if (viewMode !== 'GLOBE') return null;
 
   return (
     <>
       {/* ── Hover tooltip ── */}
       {hoveredCountry && !isTransitioning && (
-        <div className="absolute bottom-16 left-1/2 -translate-x-1/2 pointer-events-none z-10">
-          <div
-            className={[
-              'flex items-center gap-2.5 backdrop-blur-md rounded-xl px-4 py-2.5 shadow-xl border transition-all duration-150',
-              isInteractiveHover
-                ? 'bg-gray-900/90 border-emerald-500/40 shadow-emerald-500/10'
-                : 'bg-gray-900/80 border-white/10',
-            ].join(' ')}
-          >
+        <div className={`${ROW} bottom-16`}>
+          <GameWell className={`flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 px-2 py-1 ${DROP}`}>
             <span
               className={[
-                'w-2 h-2 rounded-full flex-shrink-0',
-                isInteractiveHover ? 'bg-emerald-400 animate-pulse' : 'bg-blue-400/60',
+                'h-2.5 w-2.5 shrink-0 rounded-full border border-[#2b2f45]/40',
+                isInteractiveHover ? 'bg-[#1f9d55] motion-safe:animate-pulse' : 'bg-[#1c9fd7]',
               ].join(' ')}
+              aria-hidden="true"
             />
-            <span
-              className={[
-                'text-sm font-semibold',
-                isInteractiveHover ? 'text-emerald-300' : 'text-gray-300',
-              ].join(' ')}
-            >
-              {hoveredCountry.name}
-            </span>
-            {isInteractiveHover && (
-              <span className="text-xs text-emerald-500 font-medium border-l border-emerald-700/40 pl-2.5">
-                Click to zoom in ↓
-              </span>
+            <span className="min-w-0 text-sm font-extrabold text-[#2b2f45]">{hoveredCountry.name}</span>
+            {isInteractiveHover && !weatherMode && (
+              <SkinFrame
+                skin={buttonPiece('green', 'rectangle', 'flat', 0.25)}
+                className="px-2 py-0.5 text-xs font-bold"
+                style={{ color: ON_COLOR.green }}
+              >
+                {t('map.clickToZoom')} ↓
+              </SkinFrame>
             )}
-          </div>
+          </GameWell>
         </div>
       )}
 
-
-
       {/* ── Bottom idle hint ── */}
-      {!isTransitioning && !hoveredCountry && !selectedCountry && (
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 pointer-events-none z-10">
-          <div className="flex items-center gap-2 bg-gray-900/60 backdrop-blur-md border border-white/10 rounded-full px-5 py-2.5 shadow-lg">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-gray-300 text-xs font-medium">
-              Hover a country · Click to zoom in
-            </span>
-          </div>
+      {!isTransitioning && !hoveredCountry && !selectedCountry && !hideIdleHint && (
+        // Hover hint is meaningless on touch and collides with the bottom controls on phones.
+        <div className={`${ROW} bottom-6 max-sm:hidden`}>
+          <SkinFrame
+            skin={buttonPiece('grey', 'rectangle', 'depth_flat')}
+            className={`flex max-w-full items-center gap-2 px-3 py-1 ${DROP}`}
+            style={{ color: ON_COLOR.grey }}
+          >
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-[#2b2f45]/40 bg-[#1f9d55] motion-safe:animate-pulse" aria-hidden="true" />
+            <span className="text-center text-xs font-bold">{weatherMode ? tWeather('hint') : t('map.idleHint')}</span>
+          </SkinFrame>
         </div>
       )}
 
       {/* ── In-flight status ── */}
       {isTransitioning && selectedCountry && (
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 pointer-events-none z-10">
-          <div className="flex items-center gap-2 bg-amber-900/80 backdrop-blur-md border border-amber-500/30 rounded-full px-5 py-2.5 shadow-lg animate-pulse">
-            <span className="w-2 h-2 rounded-full bg-amber-400" />
-            <span className="text-amber-200 text-xs font-medium">
-              Flying to {interactiveCountries[selectedCountry]?.name ?? 'country'}…
+        <div className={`${ROW} bottom-6`} role="status" aria-live="polite">
+          <SkinFrame
+            skin={buttonPiece('yellow', 'rectangle', 'depth_flat')}
+            className={`flex max-w-full items-center gap-2 px-3 py-1 motion-safe:animate-pulse ${DROP}`}
+            style={{ color: ON_COLOR.yellow }}
+          >
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-[#4a2c00]/50 bg-white" aria-hidden="true" />
+            <span className="text-center text-xs font-bold">
+              {t('map.flyingTo', {
+                name: interactiveCountries[selectedCountry]?.name ?? t('map.countryFallback'),
+              })}
             </span>
-          </div>
+          </SkinFrame>
         </div>
       )}
     </>

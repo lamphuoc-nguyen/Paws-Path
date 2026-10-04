@@ -1,5 +1,7 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import { ToastProvider } from "./components/ui/Toast";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 
 // Public pages
@@ -9,23 +11,25 @@ import SelectRole from "./pages/SelectRole";
 import RegisterParent from "./pages/RegisterParent";
 import RegisterSchool from "./pages/RegisterSchool";
 
-import ParentDashboard from "./pages/ParentDashboard";
-import SchoolDashboard from "./pages/SchoolDashboard";
-import MapContainer from "./components/MapContainer";
+const ParentDashboard = lazy(() => import("./pages/ParentDashboard"));
+const SchoolDashboard = lazy(() => import("./pages/SchoolDashboard"));
+const MapContainer = lazy(() => import("./components/MapContainer"));
 
 // Teacher and school pages
-import TeacherDashboard from "./pages/TeacherDashboard";
-import ClassManagement from "./pages/ClassManagement";
-import TeacherProfile from "./pages/TeacherProfile";
-import StudentDirectory from "./pages/StudentDirectory";
-import SchoolProfile from "./pages/SchoolProfile";
-import MapSlideshow from "./pages/MapSlideshow";
-import Assignments from "./pages/Assignments";
+const TeacherDashboard = lazy(() => import("./pages/TeacherDashboard"));
+const ClassManagement = lazy(() => import("./pages/ClassManagement"));
+const TeacherProfile = lazy(() => import("./pages/TeacherProfile"));
+const StudentDirectory = lazy(() => import("./pages/StudentDirectory"));
+const SchoolProfile = lazy(() => import("./pages/SchoolProfile"));
+const MapSlideshow = lazy(() => import("./pages/MapSlideshow"));
+const Assignments = lazy(() => import("./pages/Assignments"));
 
 function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <ToastProvider>
+        <Suspense fallback={<div role="status" className="flex min-h-screen items-center justify-center text-lg font-semibold text-[#002DAC]">Loading…</div>}>
         <Routes>
           <Route path="/" element={<Landing />} />
 
@@ -68,6 +72,8 @@ function App() {
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
+      </ToastProvider>
       </AuthProvider>
     </BrowserRouter>
   );

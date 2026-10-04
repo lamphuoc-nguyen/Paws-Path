@@ -1,97 +1,84 @@
-import {
-    ClipboardList,
-    LayoutDashboard,
-    Plus,
-} from "lucide-react";
+import type { ReactNode } from "react";
+import { ClipboardList, LayoutDashboard, Plus } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
-import { topClasses } from "../schoolData";
-
-import type { SchoolStats } from "../schoolTypes";
-
-import {
-    MetricCard,
-    PageTitle,
-    QuickAction,
-    WhitePanel,
-} from "../components/SchoolUI";
+import { Card, PageHeader } from "../../../components/ui/PageHeader";
+import { topClasses, weeklyInteractionHours } from "../schoolData";
+import { useFormat } from "../schoolUtils";
+import type { SchoolBilling, SchoolStats } from "../schoolTypes";
+import { MetricCard } from "../components/SchoolUI";
 
 type OverviewPageProps = {
     stats: SchoolStats;
+    billing: SchoolBilling;
+    onAddStudents: () => void;
+    onCreateClass: () => void;
 };
 
-export default function OverviewPage({ stats }: OverviewPageProps) {
+const DAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+
+export default function OverviewPage({ stats, billing, onAddStudents, onCreateClass }: OverviewPageProps) {
+    const { t } = useTranslation("school");
+    const fmt = useFormat();
+
     return (
         <section>
-            <PageTitle
-                title="Overview"
-                desc="School Plan is Active – Unlimited Students"
+            <PageHeader
+                title={t("overview.title")}
+                subtitle={billing.status === "Active" ? t("overview.subtitleActive") : t("overview.subtitlePending")}
             />
 
-            <div className="mt-6 grid grid-cols-3 gap-5">
-                <MetricCard
-                    title="Total Students"
-                    value={String(stats.totalStudents)}
-                />
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <MetricCard title={t("overview.totalStudents")} value={fmt.number(stats.totalStudents)} />
+                <MetricCard title={t("overview.totalClasses")} value={fmt.number(stats.totalClasses)} />
+                <MetricCard title={t("overview.activeReports")} value={fmt.number(stats.activeReports)} />
+            </div>
 
-                <MetricCard
-                    title="Total Classes"
-                    value={String(stats.totalClasses)}
+            <h2 className="mb-3 mt-10 text-lg font-extrabold text-ink">{t("overview.quickActions")}</h2>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <QuickAction
+                    icon={<Plus />}
+                    title={t("overview.addStudents.title")}
+                    desc={t("overview.addStudents.desc")}
+                    onClick={onAddStudents}
                 />
-
-                <MetricCard
-                    title="Active Reports"
-                    value={String(stats.activeReports)}
+                <QuickAction
+                    icon={<LayoutDashboard />}
+                    title={t("overview.createClasses.title")}
+                    desc={t("overview.createClasses.desc")}
+                    onClick={onCreateClass}
+                />
+                <QuickAction
+                    icon={<ClipboardList />}
+                    title={t("overview.viewReports.title")}
+                    desc={t("overview.viewReports.desc")}
+                    disabledHint={t("comingSoon")}
                 />
             </div>
 
-            <div className="mt-9 grid grid-cols-3 gap-5">
-                <QuickAction
-                    icon={<Plus size={22} />}
-                    title="Add Students"
-                    desc="Enter manually or import a student list"
-                />
-
-                <QuickAction
-                    icon={<LayoutDashboard size={22} />}
-                    title="Create Classes"
-                    desc="Organize students into classes"
-                />
-
-                <QuickAction
-                    icon={<ClipboardList size={22} />}
-                    title="View Reports"
-                    desc="Track learning progress across the school"
-                />
+            <div className="mb-3 mt-10">
+                <h2 className="text-lg font-extrabold text-ink">{t("overview.schoolStats.title")}</h2>
+                <p className="mt-1 text-sm text-muted">{t("overview.schoolStats.desc")}</p>
             </div>
-
-            <div className="mt-9">
-                <PageTitle
-                    title="School-wide Statistics"
-                    desc="Overview of student engagement and exploration performance"
-                />
-            </div>
-
-            <div className="mt-8 grid grid-cols-3 items-stretch gap-5">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 <MetricCard
-                    title="Average Interaction Hours / Week"
+                    title={t("overview.avgHours")}
                     value={stats.averageInteractionHours}
-                    note="↑ +12% vs. last week"
+                    note={t("overview.trend", { value: fmt.signedPercent(12) })}
                 />
-
                 <MetricCard
-                    title="Task Completion Rate"
-                    value={`${stats.taskCompletionRate}%`}
-                    progress
+                    title={t("overview.completion")}
+                    value={fmt.percent(stats.taskCompletionRate)}
+                    progress={stats.taskCompletionRate}
                 />
-
                 <MetricCard
-                    title="Most Active Class"
+                    title={t("overview.mostActive")}
                     value={stats.mostActiveClass}
-                    note="92% active students this week"
+                    note={t("overview.mostActiveNote", { value: fmt.percent(92) })}
                 />
             </div>
 
-            <div className="mt-8 grid grid-cols-[1fr_420px] items-start gap-[80px]">
+            <div className="mt-6 grid gap-6 lg:grid-cols-[3fr_2fr]">
                 <ChartCard />
                 <TopClassCard />
             </div>
@@ -99,76 +86,107 @@ export default function OverviewPage({ stats }: OverviewPageProps) {
     );
 }
 
+function QuickAction({
+    icon,
+    title,
+    desc,
+    onClick,
+    disabledHint,
+}: {
+    icon: ReactNode;
+    title: string;
+    desc: string;
+    onClick?: () => void;
+    disabledHint?: string;
+}) {
+    const disabled = !onClick;
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            disabled={disabled}
+            title={disabledHint}
+            className="flex min-h-[72px] items-center gap-4 rounded-3xl border border-slate-200/70 bg-white p-4 text-left shadow-sm transition hover:border-brand/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-slate-200/70 disabled:hover:shadow-sm"
+        >
+            <span
+                aria-hidden="true"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent/40 text-ink [&>svg]:h-6 [&>svg]:w-6"
+            >
+                {icon}
+            </span>
+            <span className="min-w-0">
+                <span className="block font-extrabold text-ink">{title}</span>
+                <span className="block text-sm text-muted">{disabledHint ? `${desc} · ${disabledHint}` : desc}</span>
+            </span>
+        </button>
+    );
+}
+
 function ChartCard() {
-    const heights = [98, 124, 86, 146, 124, 162, 104];
-    const days = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+    const { t } = useTranslation("school");
+    const fmt = useFormat();
+    const max = Math.max(...weeklyInteractionHours);
 
     return (
-        <WhitePanel className="min-h-[300px] px-4 py-7">
-            <h3 className="text-[16px] font-extrabold">
-                Daily 3D Map Interaction Hours
-            </h3>
+        <Card>
+            <h2 className="text-lg font-extrabold text-ink">{t("overview.chart.title")}</h2>
+            <p className="mt-1 text-sm text-muted">{t("overview.chart.subtitle")}</p>
 
-            <p className="mt-1 text-[16px] leading-none text-[#A6A6A6]">
-                Last 7 Days
-            </p>
-
-            <div className="mt-8 flex h-[190px] items-end gap-7">
-                {heights.map((height, index) => (
-                    <div
-                        key={days[index]}
-                        className="flex flex-col items-center gap-2"
-                    >
-                        <div
-                            className="w-[40px] rounded-t-[5px] bg-gradient-to-b from-[#FF3BFF] to-[#A95AF7]"
-                            style={{ height }}
-                        />
-
-                        <span className="text-[16px] leading-none">
-                            {days[index]}
+            <ul className="mt-6 flex h-52 items-end justify-between gap-2 sm:gap-4">
+                {weeklyInteractionHours.map((hours, index) => (
+                    <li key={DAY_KEYS[index]} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2">
+                        <span className="sr-only">
+                            {t("overview.chart.bar", {
+                                day: t(`overview.chart.days.${DAY_KEYS[index]}`),
+                                value: fmt.hours(hours),
+                            })}
                         </span>
-                    </div>
+                        <div
+                            aria-hidden="true"
+                            className="w-full max-w-[44px] rounded-t-lg bg-gradient-to-t from-brand to-brand-400"
+                            style={{ height: `${(hours / max) * 100}%` }}
+                        />
+                        <span aria-hidden="true" className="text-xs font-semibold text-muted sm:text-sm">
+                            {t(`overview.chart.days.${DAY_KEYS[index]}`)}
+                        </span>
+                    </li>
                 ))}
-            </div>
-        </WhitePanel>
+            </ul>
+        </Card>
     );
 }
 
 function TopClassCard() {
-    return (
-        <WhitePanel className="min-h-[300px] px-4 py-7">
-            <h3 className="text-[16px] font-extrabold">
-                Top Active Classes / Teachers
-            </h3>
+    const { t } = useTranslation("school");
+    const fmt = useFormat();
 
-            <div className="mt-6 divide-y">
-                {topClasses.map(([className, teacher, rate], index) => (
-                    <div
-                        key={className}
-                        className="flex min-h-[58px] items-center justify-between py-3"
-                    >
-                        <div className="flex items-center gap-4">
-                            <div
-                                className={`flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full text-[14px] font-extrabold text-white ${index < 2
-                                        ? "bg-gradient-to-b from-[#FF3BFF] to-[#A95AF7]"
-                                        : "bg-gray-400"
-                                    }`}
+    return (
+        <Card>
+            <h2 className="text-lg font-extrabold text-ink">{t("overview.top.title")}</h2>
+
+            <ol className="mt-4 divide-y divide-slate-100">
+                {topClasses.map((item, index) => (
+                    <li key={item.className} className="flex min-h-[60px] items-center justify-between gap-3 py-3">
+                        <div className="flex min-w-0 items-center gap-3">
+                            <span
+                                aria-hidden="true"
+                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold ${
+                                    index < 2 ? "bg-accent text-ink" : "bg-slate-200 text-ink"
+                                }`}
                             >
                                 {index + 1}
-                            </div>
-
-                            <div className="leading-tight">
-                                <p className="text-[16px]">{className}</p>
-                                <p className="text-[16px]">{teacher}</p>
+                            </span>
+                            <div className="min-w-0">
+                                <p className="truncate font-bold text-ink">{item.className}</p>
+                                <p className="truncate text-sm text-muted">
+                                    {t("overview.top.teacher", { name: item.teacher })}
+                                </p>
                             </div>
                         </div>
-
-                        <span className="pl-4 text-[16px] font-extrabold">
-                            {rate}
-                        </span>
-                    </div>
+                        <span className="font-extrabold text-ink">{fmt.percent(item.rate)}</span>
+                    </li>
                 ))}
-            </div>
-        </WhitePanel>
+            </ol>
+        </Card>
     );
 }

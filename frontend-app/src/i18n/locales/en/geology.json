@@ -1,0 +1,95 @@
+{
+  "back": "Province details",
+  "backLabel": "Back to province details",
+  "crossSection": "Geological cross-section",
+  "depthLegend": "Surface → Deep",
+  "loading": "Reading geological data…",
+  "xpGain": "+{{xp}} XP",
+  "close": "Close",
+  "discovered": "Discovered",
+  "notDiscovered": "Not discovered yet",
+  "itemLabel": "{{name}} ({{status}})",
+  "localFact": "Local fact",
+  "fallbackDescription": "A naturally occurring {{kind}} in this region.",
+  "layersLabel": "Soil layers",
+  "kind": {
+    "FLORA": "Surface flora",
+    "FAUNA": "Surface fauna",
+    "MINERAL": "Ore deposit",
+    "LAYER": "Soil layer",
+    "unknown": "Lifeform"
+  },
+  "fallbackKind": {
+    "FLORA": "surface plant",
+    "FAUNA": "surface animal",
+    "MINERAL": "mineral",
+    "LAYER": "soil layer",
+    "unknown": "lifeform"
+  },
+  "layers": {
+    "topsoil": {
+      "name": "Topsoil Horizon (A)",
+      "description": "Dark, nutrient-rich earth mixed with minerals and organic matter. Prime zone for roots."
+    },
+    "subsoil": {
+      "name": "Subsoil Horizon (B)",
+      "description": "Denser layer where leached minerals like iron and clay accumulate."
+    },
+    "parent": {
+      "name": "Parent Material (C)",
+      "description": "Partially weathered rock chunks lying right above the solid bedrock."
+    },
+    "bedrock": {
+      "name": "Bedrock (R)",
+      "description": "Solid, unweathered rock at the base of the geological profile."
+    }
+  },
+  "marker": {
+    "label": "{{name}}: {{found}} of {{total}} discovered",
+    "labelComplete": "{{name}}: all {{total}} discovered",
+    "unknownProvince": "Unknown"
+  },
+  "regions": {
+    "delta": {
+      "name": "River delta",
+      "soil": "Rich river mud (alluvium) left behind by floods"
+    },
+    "highlands": {
+      "name": "Highlands",
+      "soil": "Red basalt soil made from ancient volcanoes"
+    },
+    "karst": {
+      "name": "Limestone mountains",
+      "soil": "Thin soil and red clay over limestone rock"
+    },
+    "coast": {
+      "name": "Coast",
+      "soil": "Sandy soil close to the sea"
+    },
+    "mountains": {
+      "name": "Northern mountains",
+      "soil": "Yellow-red hill soil over stony slopes"
+    }
+  },
+  "regionNote": "Here: {{soil}}",
+  "depth": "{{m}} m",
+  "depthRange": "{{from}}–{{to}} m deep",
+  "depthBelow": "Deeper than {{m}} m",
+  "depthLine": "{{range}}",
+  "rulerLabel": "Depth",
+  "deeper": {
+    "title": "Deeper still…",
+    "body": "Under the bedrock is the Earth's crust, then the hot mantle, and the core more than 6,000 km down!"
+  },
+  "foundCount": "{{found}}/{{total}}",
+  "foundLabel": "{{found}} of {{total}} found in this province",
+  "complete": {
+    "title": "Province complete!",
+    "body": "You found everything in {{name}}: {{total}} discoveries.",
+    "close": "Hooray!"
+  },
+  "whyHere": "Why here?",
+  "waterTable": "Water table",
+  "liveBadge": "Live",
+  "liveWeather": "{{sky}}, {{t}}°C right now"
+}

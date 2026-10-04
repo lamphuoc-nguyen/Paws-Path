@@ -1,41 +1,51 @@
-import Sidebar from '../components/Sidebar';
+import { Building2, Hash, MapPin } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+
+import { Card, PageHeader } from '../components/ui/PageHeader';
+import { useAuth } from '../context/AuthContext';
+import TeacherShell from '../layouts/TeacherShell';
 
 const SchoolProfile = () => {
+  const { t } = useTranslation('teacher');
+  const { user } = useAuth();
+  const schoolName = user?.schoolName || t('school.defaultName');
+
+  const details = [
+    { key: 'id', icon: <Hash className="h-5 w-5" />, label: t('school.id'), value: t('school.idValue') },
+    { key: 'location', icon: <MapPin className="h-5 w-5" />, label: t('school.location'), value: t('school.locationValue') },
+  ];
+
   return (
-    <div className="flex min-h-screen bg-[#F1F2FA] font-sans text-slate-800">
-      <Sidebar />
-      <main className="flex-1 ml-[395px] flex flex-col min-h-screen">
-        <div className="flex-1 p-10 max-w-7xl w-full mx-auto">
-          <h1 className="text-4xl font-bold text-[#2A2973] mb-2">School Profile</h1>
-          <p className="text-slate-500 mb-8">Information about your registered educational institution.</p>
-          
-          <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 max-w-2xl">
-             <div className="flex items-center gap-4 mb-6 pb-6 border-b border-gray-100">
-                <div className="w-16 h-16 rounded-xl bg-[#2A2973] flex items-center justify-center text-white font-bold text-2xl shadow-md">
-                   S
-                </div>
-                <div>
-                   <h2 className="text-2xl font-bold text-slate-800">Paws & Paths International School</h2>
-                   <p className="text-slate-500">Registered Partner</p>
-                </div>
-             </div>
-             <div className="space-y-4">
-                <div>
-                  <label className="text-sm font-semibold text-slate-500 uppercase">School ID</label>
-                  <p className="text-lg font-medium mt-1">SCH-9824</p>
-                </div>
-                <div>
-                  <label className="text-sm font-semibold text-slate-500 uppercase">Location</label>
-                  <p className="text-lg font-medium mt-1">Ho Chi Minh City, Vietnam</p>
-                </div>
-             </div>
+    <TeacherShell title={t('school.title')}>
+      <PageHeader title={t('school.title')} subtitle={t('school.subtitle')} />
+      <Card className="max-w-2xl">
+        <div className="mb-6 flex items-center gap-4 border-b border-slate-100 pb-6">
+          <span
+            aria-hidden="true"
+            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-ink text-accent"
+          >
+            <Building2 className="h-8 w-8" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-xl font-extrabold text-ink sm:text-2xl">{schoolName}</h2>
+            <p className="text-muted">{t('school.partner')}</p>
           </div>
         </div>
-        <footer className="bg-[#0F1235] text-center py-4 mt-auto">
-          <p className="text-xs text-slate-400">© 2026 Paws-Path. All rights reserved.</p>
-        </footer>
-      </main>
-    </div>
+        <dl className="grid gap-5 sm:grid-cols-2">
+          {details.map((d) => (
+            <div key={d.key} className="flex items-start gap-3">
+              <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
+                {d.icon}
+              </span>
+              <div className="min-w-0">
+                <dt className="text-sm font-semibold text-muted">{d.label}</dt>
+                <dd className="mt-0.5 text-lg font-bold text-ink">{d.value}</dd>
+              </div>
+            </div>
+          ))}
+        </dl>
+      </Card>
+    </TeacherShell>
   );
 };
 

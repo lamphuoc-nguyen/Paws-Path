@@ -10,8 +10,10 @@ import com.pawspath.features.user.dto.StudentResponse;
 import com.pawspath.features.user.dto.UserProfileResponse;
 import com.pawspath.features.user.entity.ParentStudentLink;
 import com.pawspath.features.user.entity.StudentProfile;
+import com.pawspath.features.user.entity.UserProfile;
 import com.pawspath.features.user.repository.ParentStudentLinkRepository;
 import com.pawspath.features.user.repository.StudentProfileRepository;
+import com.pawspath.features.user.repository.UserProfileRepository;
 import com.pawspath.features.subscription.service.SubscriptionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -30,6 +32,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final StudentProfileRepository studentProfileRepository;
+    private final UserProfileRepository userProfileRepository;
     private final ParentStudentLinkRepository parentStudentLinkRepository;
     private final PasswordEncoder passwordEncoder;
     private final SubscriptionService subscriptionService;
@@ -263,9 +266,36 @@ public class UserService {
                 dto.setFullName(user.getProfile().getFullName());
                 dto.setPhoneNumber(user.getProfile().getPhoneNumber());
                 dto.setRelationshipType(user.getProfile().getRelationshipType());
+                dto.setAvatarCode(user.getProfile().getAvatarCode());
             }
         }
         return dto;
+    }
+
+    // ── PUT /me/avatar — chọn avatar DiceBear (không upload ảnh) ──────────────
+
+    /** Saves a DiceBear "style:seed" avatar for any role; null/blank resets to the default. */
+    @Transactional
+    public UserProfileResponse updateMyAvatar(UUID userId, String avatarCode) {
+        String code = (avatarCode == null || avatarCode.isBlank()) ? null : avatarCode.trim();
+        if (code != null && !AvatarCodes.isValid(code)) {
+            throw AppException.badRequest("Mã avatar không hợp lệ");
+        }
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> AppException.notFound("Người dùng không tồn tại"));
+
+        if (user.getRole() == User.Role.STUDENT) {
+            StudentProfile profile = studentProfileRepository.findById(userId)
+                    .orElseThrow(() -> AppException.notFound("Không tìm thấy hồ sơ học sinh"));
+            profile.setAvatarCode(code);
+            studentProfileRepository.save(profile);
+        } else {
+            UserProfile profile = userProfileRepository.findById(userId)
+                    .orElseThrow(() -> AppException.notFound("Không tìm thấy hồ sơ người dùng"));
+            profile.setAvatarCode(code);
+            userProfileRepository.save(profile);
+        }
+        return getMyProfile(userId);
     }
 
 // ── GET /students — Danh sách con của Parent đang đăng nhập ──────────────

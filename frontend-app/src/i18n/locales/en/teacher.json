@@ -1,0 +1,351 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "classes": "Classes",
+    "map": "3D map",
+    "assignments": "Assignments",
+    "students": "Students",
+    "profile": "Teacher profile",
+    "schoolProfile": "School profile",
+    "schoolDashboard": "School dashboard"
+  },
+  "roles": {
+    "teacher": "Teacher",
+    "school": "School administrator"
+  },
+  "common": {
+    "none": "—",
+    "noActivity": "No recent activity",
+    "grade": "Grade {{grade}}",
+    "students_one": "{{count}} student",
+    "students_other": "{{count}} students"
+  },
+  "actions": {
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "refresh": "Refresh",
+    "clearSearch": "Clear search",
+    "clearFilters": "Clear filters",
+    "comingSoon": "Coming soon"
+  },
+  "status": {
+    "active": "Active",
+    "pending": "Pending",
+    "needsReview": "Needs attention",
+    "inactive": "Inactive"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "prev": "Previous page",
+    "next": "Next page",
+    "showing": "Showing {{from}}–{{to}} of {{total}}",
+    "page": "Page {{page}} of {{pages}}"
+  },
+  "feedback": {
+    "title": "Send feedback to {{name}}",
+    "send": "Send feedback",
+    "typeLabel": "Feedback type",
+    "message": "Message",
+    "kudos": "Kudos",
+    "reminder": "Reminder",
+    "placeholderKudos": "Write a few kind words for this student…",
+    "placeholderReminder": "Write a gentle reminder…",
+    "sent": "Feedback sent to {{name}}.",
+    "errors": {
+      "required": "Please write a message before sending.",
+      "send": "We couldn't send the feedback. Please try again."
+    }
+  },
+  "roster": {
+    "grade": "Grade",
+    "birthYear": "Birth year",
+    "name": "Student",
+    "progress": "Progress",
+    "status": "Status",
+    "activity": "Recent activity",
+    "actions": "Actions",
+    "progressOf": "Progress of {{name}}",
+    "feedback": "Feedback",
+    "feedbackFor": "Send feedback to {{name}}",
+    "memory": "Memory",
+    "memoryNone": "Not reviewed yet",
+    "memoryPlaces": "{{remembered}}/{{learned}} places",
+    "memoryFacts": "{{mastered}}/{{learned}} facts",
+    "memoryLabel": "{{name}} remembers {{remembered}} of {{places}} places and has mastered {{mastered}} of {{things}} facts"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "loading": "Loading your dashboard…",
+    "error": "We couldn't load your dashboard.",
+    "welcome": "Welcome back, {{name}}",
+    "subtitle": "An overview of your classes today.",
+    "openMap": "Open 3D map for teaching",
+    "stats": {
+      "attention": "Students needing attention",
+      "activeAssignments": "Active assignments",
+      "hours": "Avg. interaction per class this week",
+      "hoursValue": "{{value}} h"
+    },
+    "classes": {
+      "title_one": "Your class ({{count}})",
+      "title_other": "Your classes ({{count}})",
+      "emptyTitle": "No classes assigned yet",
+      "emptyDescription": "Please contact your school administrator to get classes assigned.",
+      "view": "View",
+      "viewAria": "View class {{name}}"
+    },
+    "deadlines": {
+      "title": "Upcoming deadlines",
+      "viewAll": "View all assignments",
+      "emptyTitle": "No upcoming deadlines",
+      "emptyDescription": "New assignments will appear here once they are created.",
+      "today": "Due today",
+      "daysLeft_one": "{{count}} day left",
+      "daysLeft_other": "{{count}} days left"
+    },
+    "chart": {
+      "title": "Students per class",
+      "meterAria": "{{name}}: {{count}} students"
+    }
+  },
+  "school": {
+    "title": "School profile",
+    "subtitle": "Information about your registered educational institution.",
+    "defaultName": "Paws & Paths International School",
+    "partner": "Registered partner",
+    "id": "School ID",
+    "idValue": "SCH-9824",
+    "location": "Location",
+    "locationValue": "Ho Chi Minh City, Vietnam"
+  },
+  "directory": {
+    "title": "Student directory",
+    "subtitle": "All students currently enrolled in your classes.",
+    "loading": "Loading students…",
+    "error": "We couldn't load the students.",
+    "partialError_one": "{{count}} class could not be loaded, so some students may be missing.",
+    "partialError_other": "{{count}} classes could not be loaded, so some students may be missing.",
+    "stats": {
+      "total": "Total students",
+      "active": "Active",
+      "pending": "Pending",
+      "grades": "Grades"
+    },
+    "roster": "Student roster",
+    "searchLabel": "Search students",
+    "searchPlaceholder": "Search by name or username…",
+    "emptyTitle": "No students yet",
+    "emptyDescription": "Students will appear here once they are enrolled in one of your classes.",
+    "noMatchTitle": "No matching students",
+    "noMatchDescription": "Try a different name or username."
+  },
+  "classes": {
+    "title": "Class management",
+    "subtitle": "Select a class to view its students and manage activities.",
+    "loading": "Loading classes…",
+    "error": "We couldn't load your classes.",
+    "emptyTitle": "No classes assigned yet",
+    "emptyDescription": "Please contact your school administrator to get classes assigned.",
+    "selectLabel": "Choose a class",
+    "stats": {
+      "total": "Total students",
+      "active": "Active students",
+      "attention": "Needing attention"
+    },
+    "roster": "Students in {{name}}",
+    "searchLabel": "Search students in this class",
+    "searchPlaceholder": "Search by name…",
+    "loadingStudents": "Loading students…",
+    "studentsError": "We couldn't load the students of this class.",
+    "noStudentsTitle": "No students in this class",
+    "noStudentsDescription": "Students will appear here once they are enrolled.",
+    "noMatchTitle": "No matching students",
+    "noMatchDescription": "No student matches “{{query}}”."
+  },
+  "session": {
+    "started": "Session started.",
+    "startError": "We couldn't start the session.",
+    "ended": "Session ended.",
+    "endError": "We couldn't end the session.",
+    "end": "End session",
+    "liveMonitoring": "Live monitoring",
+    "startAndView": "Start session and open map",
+    "inProgress": "A session is in progress for this class.",
+    "startedAt": "Started at {{time}}"
+  },
+  "attendance": {
+    "open": "Attendance",
+    "title": "Today's attendance",
+    "submit": "Submit attendance",
+    "statusFor": "Attendance status for {{name}}",
+    "present": "Present",
+    "excused": "Excused absence",
+    "unexcused": "Unexcused absence",
+    "success": "Attendance submitted.",
+    "error": "We couldn't submit attendance. Please try again."
+  },
+  "assignments": {
+    "title": "Assignments",
+    "subtitle": "Create, manage and track all class assignments.",
+    "loading": "Loading assignments…",
+    "error": "We couldn't load your assignments.",
+    "create": "Create assignment",
+    "partialError_one": "{{count}} class could not be loaded, so some assignments may be missing.",
+    "partialError_other": "{{count}} classes could not be loaded, so some assignments may be missing.",
+    "stats": {
+      "total": "Total assignments",
+      "active": "Active",
+      "closed": "Closed",
+      "types": "Types"
+    },
+    "filterLabel": "Filter by status",
+    "filters": {
+      "all": "All",
+      "active": "Active",
+      "closed": "Closed"
+    },
+    "searchLabel": "Search assignments",
+    "searchPlaceholder": "Search by title, class or type…",
+    "export": "Export CSV",
+    "emptyTitle": "No assignments yet",
+    "emptyDescription": "Create your first assignment to give students something to explore.",
+    "noMatchTitle": "No matching assignments",
+    "noMatchDescription": "Try adjusting your search or filters.",
+    "types": {
+      "QUIZ": "Quiz",
+      "EXPLORE": "Explore"
+    },
+    "class": "Class",
+    "due": "Due",
+    "dueToday": "Due today",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "status": {
+      "active": "Active",
+      "closed": "Closed"
+    },
+    "csv": {
+      "title": "Title",
+      "class": "Class",
+      "type": "Type",
+      "dueDate": "Due date",
+      "status": "Status"
+    },
+    "form": {
+      "title": "Create assignment",
+      "submit": "Create",
+      "class": "Class",
+      "name": "Title",
+      "namePlaceholder": "e.g. Geography quiz",
+      "type": "Type",
+      "dueDate": "Due date and time",
+      "description": "Description",
+      "optional": "Optional",
+      "success": "Assignment created.",
+      "errors": {
+        "class": "Please choose a class.",
+        "title": "Please enter a title.",
+        "dueDate": "Please choose a due date and time.",
+        "submit": "We couldn't create the assignment. Your input is kept, please try again."
+      }
+    }
+  },
+  "profile": {
+    "title": "Teacher profile",
+    "subtitle": "Your personal information, security and notification preferences.",
+    "loading": "Loading your profile…",
+    "error": "We couldn't load your profile.",
+    "personal": {
+      "title": "Personal information",
+      "fullName": "Full name",
+      "email": "Email address",
+      "classes": "Assigned classes",
+      "subject": "Subject",
+      "phone": "Phone number",
+      "readOnlyNote": "Editing your profile isn't available yet. Contact your school administrator to change these details.",
+      "save": "Save changes"
+    },
+    "password": {
+      "title": "Change password",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "hint": "At least 8 characters",
+      "note": "Changing your password here isn't available yet.",
+      "save": "Update password"
+    },
+    "notifications": {
+      "title": "Notification settings",
+      "completion": {
+        "label": "Assignment completion alerts",
+        "description": "Get notified when students complete assignments."
+      },
+      "deadline": {
+        "label": "Deadline reminders",
+        "description": "Receive reminders before assignment deadlines."
+      },
+      "admin": {
+        "label": "Admin notifications",
+        "description": "Important announcements from school administration."
+      },
+      "note": "These preferences are saved on this device."
+    }
+  },
+  "map": {
+    "title": "3D map resources",
+    "subtitle": "Guided geography lessons with a presentation-style globe.",
+    "startSession": "Start a class session",
+    "carouselLabel": "Presentation slides",
+    "globeAlt": "Illustration of a globe for the slide: {{title}}",
+    "slideOf": "Slide {{current}} of {{total}}",
+    "prev": "Previous slide",
+    "next": "Next slide",
+    "play": "Play slideshow",
+    "pause": "Pause slideshow",
+    "enterFullscreen": "Enter fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "showInfo": "Show details",
+    "hideInfo": "Hide details",
+    "coords": "{{lat}}° {{ns}}, {{lng}}° {{ew}}",
+    "zoom": "Zoom {{zoom}}×",
+    "slidesHeading": "Presentation slides",
+    "dir": {
+      "N": "N",
+      "S": "S",
+      "E": "E",
+      "W": "W"
+    },
+    "slides": {
+      "world": {
+        "title": "World continents overview",
+        "region": "Global view",
+        "description": "An interactive globe showing all seven continents with country boundaries and major geographic features."
+      },
+      "africa": {
+        "title": "Africa: countries and capitals",
+        "region": "Africa",
+        "description": "A detailed look at the African continent with 54 countries, capital cities and major geographic landmarks."
+      },
+      "oceans": {
+        "title": "The five oceans",
+        "region": "Global oceans",
+        "description": "Explore the Pacific, Atlantic, Indian, Southern and Arctic Oceans with depth visualisation and current patterns."
+      },
+      "asia": {
+        "title": "Asia: the largest continent",
+        "region": "Asia",
+        "description": "A broad view of Asia: 48 countries, climates from tundra to tropical, and its major mountain ranges."
+      },
+      "europe": {
+        "title": "Europe political map",
+        "region": "Europe",
+        "description": "European countries with EU membership, the Schengen area and major transport corridors."
+      },
+      "americas": {
+        "title": "The Americas: north and south",
+        "region": "Americas",
+        "description": "From Alaska to Tierra del Fuego: 35 countries, diverse ecosystems and the Panama Canal connection."
+      }
+    }
+  }
+}

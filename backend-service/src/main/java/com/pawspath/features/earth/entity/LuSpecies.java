@@ -32,4 +32,11 @@ public class LuSpecies {
 
     @Column(columnDefinition = "TEXT")
     private String description;
+
+    /** Vietnamese name/description (null when not translated: show the English). */
+    @Column(name = "name_vi")
+    private String nameVi;
+
+    @Column(name = "description_vi", columnDefinition = "TEXT")
+    private String descriptionVi;
 }

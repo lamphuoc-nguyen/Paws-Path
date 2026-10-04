@@ -1,18 +1,20 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 
+import Button from "../../../components/ui/Button";
+import Field from "../../../components/ui/Field";
+import Modal from "../../../components/ui/Modal";
+import { PageHeader } from "../../../components/ui/PageHeader";
+import { useToast } from "../../../components/ui/Toast";
+import { Avatar, SectionCard, ToggleRow } from "../components/ParentUI";
 import type {
     ChangePasswordPayload,
     NotificationSettings,
     ParentProfile,
     ParentStudent,
 } from "../parentTypes";
-
-import {
-    Avatar,
-    SettingsCard,
-    SmallInput,
-    ToggleRow,
-} from "../components/ParentUI";
+import { formatDate } from "../parentUtils";
 
 type ProfilePageProps = {
     profile: ParentProfile;
@@ -20,11 +22,11 @@ type ProfilePageProps = {
     notifications: NotificationSettings;
     onSaveProfile: (profile: ParentProfile) => Promise<void>;
     onChangePassword: (payload: ChangePasswordPayload) => Promise<void>;
-    onUpdateNotifications: (
-        notifications: NotificationSettings
-    ) => Promise<void>;
+    onUpdateNotifications: (notifications: NotificationSettings) => Promise<void>;
     onUnlinkStudent: (studentId: string) => Promise<void>;
 };
+
+const EMPTY_PASSWORD: ChangePasswordPayload = { currentPassword: "", newPassword: "", confirmPassword: "" };
 
 export default function ProfilePage({
     profile,
@@ -35,280 +37,255 @@ export default function ProfilePage({
     onUpdateNotifications,
     onUnlinkStudent,
 }: ProfilePageProps) {
-    const [profileForm, setProfileForm] =
-        useState<ParentProfile>(profile);
+    const { t, i18n } = useTranslation("parent");
+    const { t: tc } = useTranslation();
+    const toast = useToast();
 
-    const [passwordForm, setPasswordForm] =
-        useState<ChangePasswordPayload>({
-            currentPassword: "",
-            newPassword: "",
-            confirmPassword: "",
-        });
+    const [profileForm, setProfileForm] = useState<ParentProfile>(profile);
+    const [profileErrors, setProfileErrors] = useState<{ fullName?: string; email?: string }>({});
+    const [savingProfile, setSavingProfile] = useState(false);
 
-    const [notificationForm, setNotificationForm] =
-        useState<NotificationSettings>(notifications);
+    const [passwordForm, setPasswordForm] = useState<ChangePasswordPayload>(EMPTY_PASSWORD);
+    const [passwordErrors, setPasswordErrors] = useState<Partial<Record<keyof ChangePasswordPayload, string>>>({});
+    const [savingPassword, setSavingPassword] = useState(false);
 
-    const [message, setMessage] = useState("");
-    const [error, setError] = useState("");
+    const [notificationForm, setNotificationForm] = useState<NotificationSettings>(notifications);
+    const [savingNotification, setSavingNotification] = useState(false);
 
-    useEffect(() => {
+    const [unlinkTarget, setUnlinkTarget] = useState<ParentStudent | null>(null);
+    const [unlinking, setUnlinking] = useState(false);
+
+    // Re-sync local form state when fresh server data arrives (derive-state-from-props pattern).
+    const [seenProfile, setSeenProfile] = useState(profile);
+    if (seenProfile !== profile) {
+        setSeenProfile(profile);
         setProfileForm(profile);
-    }, [profile]);
-
-    useEffect(() => {
+    }
+    const [seenNotifications, setSeenNotifications] = useState(notifications);
+    if (seenNotifications !== notifications) {
+        setSeenNotifications(notifications);
         setNotificationForm(notifications);
-    }, [notifications]);
+    }
 
-    async function handleSaveProfile() {
-        setMessage("");
-        setError("");
+    async function handleSaveProfile(event: FormEvent) {
+        event.preventDefault();
+        if (savingProfile) return;
+        const errors: typeof profileErrors = {};
+        if (!profileForm.fullName.trim()) errors.fullName = t("profile.errorFullName");
+        if (!/^\S+@\S+\.\S+$/.test(profileForm.email.trim())) errors.email = t("profile.errorEmail");
+        setProfileErrors(errors);
+        if (Object.keys(errors).length > 0) return;
 
+        setSavingProfile(true);
         try {
             await onSaveProfile(profileForm);
-            setMessage("Profile updated successfully.");
-        } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Update failed."
-            );
+            toast.success(t("profile.saved"));
+        } catch {
+            toast.error(t("profile.saveFailed"));
+        } finally {
+            setSavingProfile(false);
         }
     }
 
-    async function handleChangePassword() {
-        setMessage("");
-        setError("");
+    async function handleChangePassword(event: FormEvent) {
+        event.preventDefault();
+        if (savingPassword) return;
+        const errors: typeof passwordErrors = {};
+        if (!passwordForm.currentPassword) errors.currentPassword = t("profile.errorCurrent");
+        if (passwordForm.newPassword.length < 6) errors.newPassword = t("profile.errorNew");
+        if (passwordForm.confirmPassword !== passwordForm.newPassword) errors.confirmPassword = t("profile.errorConfirm");
+        setPasswordErrors(errors);
+        if (Object.keys(errors).length > 0) return;
 
+        setSavingPassword(true);
         try {
             await onChangePassword(passwordForm);
-
-            setPasswordForm({
-                currentPassword: "",
-                newPassword: "",
-                confirmPassword: "",
-            });
-
-            setMessage("Password changed successfully.");
-        } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Failed to change password."
-            );
+            setPasswordForm(EMPTY_PASSWORD);
+            toast.success(t("profile.passwordChanged"));
+        } catch {
+            toast.error(t("profile.passwordFailed"));
+        } finally {
+            setSavingPassword(false);
         }
     }
 
-    async function updateNotification(
-        key: keyof NotificationSettings,
-        value: boolean
-    ) {
-        const next = {
-            ...notificationForm,
-            [key]: value,
-        };
-
+    async function updateNotification(key: keyof NotificationSettings, value: boolean) {
+        if (savingNotification) return;
+        const previous = notificationForm;
+        const next = { ...notificationForm, [key]: value };
         setNotificationForm(next);
-        await onUpdateNotifications(next);
+        setSavingNotification(true);
+        try {
+            await onUpdateNotifications(next);
+        } catch {
+            setNotificationForm(previous);
+            toast.error(t("profile.notificationFailed"));
+        } finally {
+            setSavingNotification(false);
+        }
     }
 
-    async function handleUnlinkStudent(studentId: string) {
-        const confirmed = window.confirm(
-            "Are you sure you want to unlink this student?"
-        );
-
-        if (!confirmed) return;
-
-        setMessage("");
-        setError("");
-
+    async function confirmUnlink() {
+        if (!unlinkTarget || unlinking) return;
+        setUnlinking(true);
         try {
-            await onUnlinkStudent(studentId);
-            setMessage("Student unlinked successfully.");
-        } catch (err) {
-            setError(
-                err instanceof Error ? err.message : "Failed to unlink student."
-            );
+            await onUnlinkStudent(unlinkTarget.id);
+            toast.success(t("profile.unlinked"));
+            setUnlinkTarget(null);
+        } catch {
+            toast.error(t("profile.unlinkFailed"));
+        } finally {
+            setUnlinking(false);
         }
     }
 
     return (
-        <section className="mt-14">
-            <h2 className="mb-5 text-[24px] font-extrabold text-black">
-                PROFILE & SETTINGS
-            </h2>
+        <>
+            <PageHeader title={t("profile.title")} subtitle={t("profile.subtitle")} />
 
-            {message && (
-                <p className="mb-4 rounded-xl bg-green-100 px-5 py-3 text-green-700">
-                    {message}
-                </p>
-            )}
-
-            {error && (
-                <p className="mb-4 rounded-xl bg-red-100 px-5 py-3 text-red-700">
-                    {error}
-                </p>
-            )}
-
-            <div className="rounded-[24px] bg-[#F4F6FF] px-20 py-7">
-                <div className="grid grid-cols-2 gap-5">
-                    <SettingsCard title="Personal Information">
-                        <SmallInput
-                            label="Full name"
+            <div className="grid gap-6 lg:grid-cols-2">
+                <SectionCard title={t("profile.personal")}>
+                    <form onSubmit={handleSaveProfile} noValidate className="space-y-4">
+                        <Field
+                            label={t("profile.fullName")}
+                            autoComplete="name"
                             value={profileForm.fullName}
-                            onChange={(value) =>
-                                setProfileForm({
-                                    ...profileForm,
-                                    fullName: value,
-                                })
-                            }
+                            onChange={(e) => setProfileForm({ ...profileForm, fullName: e.target.value })}
+                            error={profileErrors.fullName}
+                            required
                         />
-
-                        <SmallInput
-                            label="Email"
+                        <Field
+                            label={t("profile.email")}
+                            type="email"
+                            autoComplete="email"
                             value={profileForm.email}
-                            onChange={(value) =>
-                                setProfileForm({
-                                    ...profileForm,
-                                    email: value,
-                                })
-                            }
+                            onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
+                            error={profileErrors.email}
+                            required
                         />
-
-                        <SmallInput
-                            label="Phone number"
+                        <Field
+                            label={t("profile.phone")}
+                            type="tel"
+                            autoComplete="tel"
                             value={profileForm.phone}
-                            onChange={(value) =>
-                                setProfileForm({
-                                    ...profileForm,
-                                    phone: value,
-                                })
-                            }
+                            onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
                         />
-
-                        <div className="mt-5 flex justify-end">
-                            <button
-                                type="button"
-                                onClick={handleSaveProfile}
-                                className="rounded-full bg-black px-8 py-3 text-white"
-                            >
-                                Save Changes
-                            </button>
+                        <div className="flex justify-end pt-1">
+                            <Button type="submit" loading={savingProfile} className="w-full sm:w-auto">
+                                {t("profile.saveChanges")}
+                            </Button>
                         </div>
-                    </SettingsCard>
+                    </form>
+                </SectionCard>
 
-                    <SettingsCard title="Change Password" blue>
-                        <SmallInput
-                            label="Current password"
+                <SectionCard title={t("profile.password")}>
+                    <form onSubmit={handleChangePassword} noValidate className="space-y-4">
+                        <Field
+                            label={t("profile.currentPassword")}
                             type="password"
+                            autoComplete="current-password"
                             value={passwordForm.currentPassword}
-                            onChange={(value) =>
-                                setPasswordForm({
-                                    ...passwordForm,
-                                    currentPassword: value,
-                                })
-                            }
+                            onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
+                            error={passwordErrors.currentPassword}
+                            required
                         />
-
-                        <SmallInput
-                            label="New password"
+                        <Field
+                            label={t("profile.newPassword")}
+                            hint={t("profile.newPasswordHint")}
                             type="password"
+                            autoComplete="new-password"
                             value={passwordForm.newPassword}
-                            onChange={(value) =>
-                                setPasswordForm({
-                                    ...passwordForm,
-                                    newPassword: value,
-                                })
-                            }
+                            onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+                            error={passwordErrors.newPassword}
+                            required
                         />
-
-                        <SmallInput
-                            label="Confirm new password"
+                        <Field
+                            label={t("profile.confirmPassword")}
                             type="password"
+                            autoComplete="new-password"
                             value={passwordForm.confirmPassword}
-                            onChange={(value) =>
-                                setPasswordForm({
-                                    ...passwordForm,
-                                    confirmPassword: value,
-                                })
-                            }
+                            onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
+                            error={passwordErrors.confirmPassword}
+                            required
                         />
-
-                        <div className="mt-5 flex justify-end">
-                            <button
-                                type="button"
-                                onClick={handleChangePassword}
-                                className="rounded-full bg-[#2E88F5] px-8 py-3 text-white"
-                            >
-                                Save Changes
-                            </button>
+                        <div className="flex justify-end pt-1">
+                            <Button type="submit" loading={savingPassword} className="w-full sm:w-auto">
+                                {t("profile.saveChanges")}
+                            </Button>
                         </div>
-                    </SettingsCard>
-                </div>
+                    </form>
+                </SectionCard>
 
-                <SettingsCard title="Linked Students" className="mt-5">
-                    <div className="mt-5 space-y-4">
-                        {students.map((student) => (
-                            <div
-                                key={student.id}
-                                className="grid grid-cols-[70px_1fr_180px] items-center border-b border-black/10 pb-4"
-                            >
-                                <Avatar
-                                    label={student.avatarText}
-                                    color={
-                                        student.subscription === "premium"
-                                            ? "pink"
-                                            : "blue"
-                                    }
-                                />
+                <SectionCard title={t("profile.linked")}>
+                    {students.length === 0 ? (
+                        <p className="text-sm text-muted">{t("profile.linkedEmpty")}</p>
+                    ) : (
+                        <ul className="divide-y divide-slate-100">
+                            {students.map((student) => {
+                                const linked = formatDate(student.linkedDate, i18n.language);
+                                return (
+                                    <li key={student.id} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
+                                        <Avatar label={student.avatarText} premium={student.subscription === "premium"} />
+                                        <div className="min-w-0 flex-1">
+                                            <p className="break-words font-bold text-ink">{student.name}</p>
+                                            {linked && (
+                                                <p className="text-sm text-muted">{t("profile.linkedFrom", { date: linked })}</p>
+                                            )}
+                                        </div>
+                                        <Button
+                                            variant="secondary"
+                                            aria-label={t("profile.unlinkAria", { name: student.name })}
+                                            onClick={() => setUnlinkTarget(student)}
+                                        >
+                                            {t("profile.unlink")}
+                                        </Button>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    )}
+                </SectionCard>
 
-                                <div>
-                                    <h4 className="text-[24px] font-extrabold text-[#002DAC]">
-                                        {student.name}
-                                    </h4>
-
-                                    <p className="text-[16px] text-[#5A5A5A]">
-                                        Linked from {student.linkedDate}
-                                    </p>
-                                </div>
-
-                                <button
-                                    type="button"
-                                    onClick={() => handleUnlinkStudent(student.id)}
-                                    className="rounded-full border border-black px-8 py-2 text-[16px] hover:bg-black hover:text-white"
-                                >
-                                    Unlink
-                                </button>
-                            </div>
-                        ))}
-                    </div>
-                </SettingsCard>
-
-                <SettingsCard title="Notification Settings" className="mt-5">
-                    <p className="text-[16px] text-[#5A5A5A]">
-                        Choose how you want to receive updates about your child.
-                    </p>
-
+                <SectionCard title={t("profile.notifications")} description={t("profile.notificationsHint")}>
                     <ToggleRow
-                        label="Daily activity notifications for your child"
+                        label={t("profile.daily")}
                         checked={notificationForm.dailyActivity}
-                        onChange={(value) =>
-                            updateNotification("dailyActivity", value)
-                        }
+                        disabled={savingNotification}
+                        onChange={(value) => updateNotification("dailyActivity", value)}
                     />
-
                     <ToggleRow
-                        label="Teacher praises and reminders"
+                        label={t("profile.teacher")}
                         checked={notificationForm.teacherPraise}
-                        onChange={(value) =>
-                            updateNotification("teacherPraise", value)
-                        }
+                        disabled={savingNotification}
+                        onChange={(value) => updateNotification("teacherPraise", value)}
                     />
-
                     <ToggleRow
-                        label="Screen time limit reminders"
+                        label={t("profile.screenTime")}
                         checked={notificationForm.screenTime}
-                        onChange={(value) =>
-                            updateNotification("screenTime", value)
-                        }
+                        disabled={savingNotification}
+                        onChange={(value) => updateNotification("screenTime", value)}
                     />
-                </SettingsCard>
+                </SectionCard>
             </div>
-        </section>
+
+            <Modal
+                open={unlinkTarget !== null}
+                title={t("profile.unlinkTitle")}
+                onClose={() => !unlinking && setUnlinkTarget(null)}
+                size="sm"
+                footer={
+                    <>
+                        <Button variant="secondary" onClick={() => setUnlinkTarget(null)} disabled={unlinking}>
+                            {tc("cancel")}
+                        </Button>
+                        <Button variant="danger" onClick={confirmUnlink} loading={unlinking}>
+                            {t("profile.unlink")}
+                        </Button>
+                    </>
+                }
+            >
+                <p className="text-base text-ink">{t("profile.unlinkBody", { name: unlinkTarget?.name ?? "" })}</p>
+            </Modal>
+        </>
     );
 }

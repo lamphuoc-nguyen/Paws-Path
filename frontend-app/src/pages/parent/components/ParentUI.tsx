@@ -1,466 +1,297 @@
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import {
-    Bell,
-    Check,
-    CreditCard,
-    HandHeart,
-    LockKeyhole,
-    Trophy,
-} from "lucide-react";
+import { BarChart3, Brain, Clock, Crown } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
+import Button from "../../../components/ui/Button";
+import type { ParentStudent } from "../parentTypes";
+import { reviewProgressApi } from "../../../services/reviewProgressApi";
+import { PLAY_LIMIT_CHOICES, playLimitApi } from "../../../services/playLimitApi";
+import type { ReviewSummary } from "../../../services/reviewProgressApi";
+import { formatDate } from "../parentUtils";
+
+/** Round initial avatar. Decorative: the name is always rendered next to it. */
 export function Avatar({
     label,
-    color = "blue",
+    premium = false,
+    size = "md",
 }: {
     label: string;
-    color?: "blue" | "pink";
+    premium?: boolean;
+    size?: "md" | "lg";
 }) {
     return (
         <div
-            className={`flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-full text-[42px] font-extrabold text-white ${color === "pink"
-                    ? "bg-gradient-to-b from-[#FB50DA] to-[#A658FB]"
-                    : "bg-gradient-to-b from-[#8DD7FF] to-[#1455E2]"
-                }`}
+            aria-hidden="true"
+            className={`flex shrink-0 items-center justify-center rounded-full font-extrabold text-white ${
+                size === "lg" ? "h-16 w-16 text-2xl" : "h-12 w-12 text-lg"
+            } ${
+                premium
+                    ? "bg-gradient-to-b from-accent-pink to-[#8A2BE2]"
+                    : "bg-gradient-to-b from-brand-400 to-brand"
+            }`}
         >
-            {label}
+            {label || "?"}
         </div>
     );
 }
 
-export function Pill({
-    children,
-    tone,
-}: {
-    children: ReactNode;
-    tone: "free" | "premium";
-}) {
-    return (
-        <span
-            className={`rounded-full px-9 py-2 text-[16px] ${tone === "premium"
-                    ? "border border-[#F5B8FF] bg-[#FFE8FF] text-[#FB50DA]"
-                    : "bg-[#D9D9D9] text-black"
-                }`}
-        >
-            {children}
+/** Small status chip. */
+export function PlanBadge({ premium }: { premium: boolean }) {
+    const { t } = useTranslation("parent");
+    return premium ? (
+        <span className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-bold text-ink">
+            <Crown className="h-3.5 w-3.5" aria-hidden="true" />
+            {t("common.premium")}
+        </span>
+    ) : (
+        <span className="inline-flex items-center rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">
+            {t("common.free")}
         </span>
     );
 }
 
-export function StudentFollowCard({
-    statusTitle,
-    avatar,
-    name,
-    subscription,
-    onUpgrade,
-    onViewReport,
-    username,
-}: {
-    statusTitle: string;
-    avatar: string;
-    name: string;
-    username?: string;
-    subscription: "free" | "premium";
-    onUpgrade?: () => void;
-    onViewReport?: () => void;
-}) {
-    const premium = subscription === "premium";
+/** Friendly, scannable card for one linked child. */
+/** One labelled bar for the Memory block. */
+function MemoryBar({ label, value, max }: { label: string; value: number; max: number }) {
+    const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
+    return (
+        <div>
+            <p className="mb-1 text-sm text-muted">{label}</p>
+            <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} className="h-2 overflow-hidden rounded-full bg-slate-100">
+                <div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
+            </div>
+        </div>
+    );
+}
+
+/**
+ * What the child remembers from the review games (Memory Trip / Memory Quiz). Loaded per child;
+ * hidden when it can't be loaded (e.g. offline demo data).
+ */
+function ChildMemory({ studentId }: { studentId: string }) {
+    const { t, i18n } = useTranslation("parent");
+    const [memory, setMemory] = useState<ReviewSummary | null>(null);
+
+    useEffect(() => {
+        let cancelled = false;
+        reviewProgressApi.forChild(studentId)
+            .then((m) => !cancelled && setMemory(m))
+            .catch(() => undefined);
+        return () => {
+            cancelled = true;
+        };
+    }, [studentId]);
+
+    if (!memory) return null;
+    const last = memory.lastPlayedAt ? formatDate(memory.lastPlayedAt, i18n.language) : null;
+    return (
+        <section aria-label={t("children.memory.title")} className="mt-5 space-y-3 rounded-2xl bg-emerald-50/60 p-4">
+            <h4 className="flex items-center gap-2 text-sm font-extrabold text-ink">
+                <Brain className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                {t("children.memory.title")}
+            </h4>
+            {memory.placesLearned + memory.thingsLearned === 0 ? (
+                <p className="text-sm text-muted">{t("children.memory.nothingYet")}</p>
+            ) : (
+                <>
+                    <MemoryBar label={t("children.memory.places", { remembered: memory.placesRemembered, learned: memory.placesLearned })} value={memory.placesRemembered} max={memory.placesLearned} />
+                    <MemoryBar label={t("children.memory.things", { mastered: memory.thingsMastered, learned: memory.thingsLearned })} value={memory.thingsMastered} max={memory.thingsLearned} />
+                    <p className="text-xs text-muted">
+                        {t("children.memory.week", { count: memory.sessionsThisWeek })}
+                        {last ? ` · ${t("children.memory.last", { date: last })}` : ` · ${t("children.memory.never")}`}
+                    </p>
+                </>
+            )}
+        </section>
+    );
+}
+
+/** Daily play-time limit for the child (the game reminds gently once it is reached). */
+function ChildPlayTime({ studentId, name }: { studentId: string; name: string }) {
+    const { t } = useTranslation("parent");
+    const [minutes, setMinutes] = useState<number | null | undefined>(undefined);
+    const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+
+    useEffect(() => {
+        let cancelled = false;
+        playLimitApi.forChild(studentId)
+            .then((l) => !cancelled && setMinutes(l.dailyMinutes))
+            .catch(() => undefined);
+        return () => {
+            cancelled = true;
+        };
+    }, [studentId]);
+
+    if (minutes === undefined) return null;
+    const id = `play-limit-${studentId}`;
+
+    const change = async (value: string) => {
+        const next = value === "" ? null : Number(value);
+        setStatus("saving");
+        try {
+            const saved = await playLimitApi.set(studentId, next);
+            setMinutes(saved.dailyMinutes);
+            setStatus("saved");
+        } catch {
+            setStatus("error");
+        }
+    };
 
     return (
-        <article className="rounded-[28px] bg-white px-8 py-8 text-black">
-            <h3
-                className={`text-[26px] font-extrabold ${premium ? "text-[#E64AF2]" : "text-black"
-                    }`}
-            >
-                {statusTitle}
-            </h3>
+        <div className="mt-4">
+            <label htmlFor={id} className="mb-1 flex items-center gap-2 text-sm font-semibold text-ink">
+                <Clock className="h-4 w-4 text-brand" aria-hidden="true" />
+                {t("children.playTime.label")}
+            </label>
+            <div className="flex flex-wrap items-center gap-3">
+                <select
+                    id={id}
+                    value={minutes ?? ""}
+                    onChange={(e) => void change(e.target.value)}
+                    disabled={status === "saving"}
+                    aria-describedby={`${id}-help`}
+                    className="min-h-[44px] rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                >
+                    <option value="">{t("children.playTime.off")}</option>
+                    {PLAY_LIMIT_CHOICES.map((m) => (
+                        <option key={m} value={m}>{t("children.playTime.minutes", { count: m })}</option>
+                    ))}
+                </select>
+                <span role="status" className="text-xs text-muted">
+                    {status === "saved" ? t("children.playTime.saved") : status === "error" ? t("children.playTime.error") : ""}
+                </span>
+            </div>
+            <p id={`${id}-help`} className="mt-1 text-xs text-muted">{t("children.playTime.help", { name })}</p>
+        </div>
+    );
+}
 
-            <div className="mt-5 flex items-center gap-5">
-                <Avatar label={avatar} color={premium ? "pink" : "blue"} />
+export function ChildCard({
+    student,
+    onUpgrade,
+    onViewReport,
+}: {
+    student: ParentStudent;
+    onUpgrade: () => void;
+    onViewReport: () => void;
+}) {
+    const { t, i18n } = useTranslation("parent");
+    const premium = student.subscription === "premium";
+    const linked = formatDate(student.linkedDate, i18n.language);
+    const score = Math.max(0, Math.min(100, student.reportScore || 0));
 
-                <div>
-                    <h4 className="text-[26px] font-extrabold text-[#002DAC]">
-                        {name}
-                    </h4>
-                    {username && (
-                        <p className="text-[16px] text-gray-500">@{username}</p>
+    return (
+        <article className="rounded-3xl border border-slate-200/70 bg-white p-5 shadow-sm sm:p-6">
+            <div className="flex items-start gap-4">
+                <Avatar label={student.avatarText} premium={premium} size="lg" />
+                <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="break-words text-lg font-extrabold text-ink">{student.name}</h3>
+                        <PlanBadge premium={premium} />
+                    </div>
+                    {student.username && (
+                        <p className="mt-0.5 break-all text-sm text-muted">
+                            {t("common.username", { username: student.username })}
+                        </p>
                     )}
+                    <p className="mt-1 text-sm font-semibold text-ink">
+                        {premium ? t("children.statusPremium") : t("children.statusFree")}
+                    </p>
+                    {linked && <p className="text-sm text-muted">{t("children.linkedSince", { date: linked })}</p>}
                 </div>
+            </div>
 
-                <div className="ml-auto flex items-center gap-4">
-                    <Pill tone={premium ? "premium" : "free"}>
-                        {premium ? "Premium" : "Free"}
-                    </Pill>
-
-                    {!premium && (
-                        <>
-                            <button
-                                type="button"
-                                onClick={onViewReport}
-                                className="rounded-full border border-[#1D5DE8] px-9 py-2 text-[16px] font-medium text-[#002DAC]"
-                            >
-                                View report
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={onUpgrade}
-                                className="rounded-full bg-[#C2FE47] px-9 py-2 text-[16px] font-semibold text-black"
-                            >
-                                Buy Premium
-                            </button>
-                        </>
-                    )}
-
-                    {premium && (
-                        <button
-                            type="button"
-                            onClick={onViewReport}
-                            className="rounded-full border border-[#1D5DE8] px-9 py-2 text-[16px] font-medium text-[#002DAC]"
-                        >
-                            View report AI
-                        </button>
-                    )}
+            <div className="mt-5">
+                <div className="mb-1.5 flex items-center justify-between text-sm">
+                    <span className="font-medium text-muted">{t("children.progress")}</span>
+                    <span className="font-bold text-ink">{score}/100</span>
                 </div>
+                <div
+                    role="progressbar"
+                    aria-label={t("children.progressLabel", { name: student.name, score })}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={score}
+                    className="h-2.5 overflow-hidden rounded-full bg-slate-100"
+                >
+                    <div className="h-full rounded-full bg-brand" style={{ width: `${score}%` }} />
+                </div>
+            </div>
+
+            <ChildMemory studentId={student.id} />
+            <ChildPlayTime studentId={student.id} name={student.name} />
+
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                <Button variant="secondary" onClick={onViewReport} className="flex-1">
+                    <BarChart3 className="h-4 w-4" aria-hidden="true" />
+                    {t("children.viewReport")}
+                </Button>
+                {!premium && (
+                    <Button onClick={onUpgrade} className="flex-1">
+                        <Crown className="h-4 w-4" aria-hidden="true" />
+                        {t("children.upgrade")}
+                    </Button>
+                )}
             </div>
         </article>
     );
 }
 
-export function PremiumStudentCard({
-    title,
-    avatar,
-    name,
-    premium,
-    onBuy,
-    username,
-}: {
-    title: string;
-    avatar: string;
-    name: string;
-    username?: string;
-    premium: boolean;
-    onBuy?: () => void;
-}) {
-    return (
-        <div className="rounded-[44px] bg-gradient-to-b from-[#1D5DE8] to-[#3DA8FF] p-14">
-            <div className="rounded-[28px] border border-white/25 bg-white/15 px-8 py-8 text-white">
-                <h3 className="text-[26px] font-extrabold">{title}</h3>
-
-                <div className="mt-5 flex items-center gap-6">
-                    <Avatar label={avatar} color={premium ? "pink" : "blue"} />
-
-                    <div>
-                        <h4 className="text-[28px] font-extrabold">{name}</h4>
-                        {username && (
-                            <p className="text-[16px] text-white/80">@{username}</p>
-                        )}
-                        <p className="text-[16px]">Role: Student</p>
-                    </div>
-
-                    <div className="ml-auto flex items-center gap-8">
-                        <Pill tone={premium ? "premium" : "free"}>
-                            {premium ? "Premium" : "Free"}
-                        </Pill>
-
-                        {premium ? (
-                            <Check
-                                size={62}
-                                strokeWidth={4}
-                                className="text-[#C2FE47]"
-                            />
-                        ) : (
-                            <button
-                                type="button"
-                                onClick={onBuy}
-                                className="rounded-full bg-[#C2FE47] px-8 py-2 text-[18px] text-black"
-                            >
-                                Buy Premium
-                            </button>
-                        )}
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-}
-
-export function PlanCard({
-    title,
-    price,
-    period,
-    desc,
-    button,
-    popular,
-    gradient,
-    current,
-    onClick,
-}: {
-    title: string;
-    price: string;
-    period?: string;
-    desc: string;
-    button: string;
-    popular?: boolean;
-    gradient?: boolean;
-    current?: boolean;
-    onClick?: () => void;
-}) {
-    return (
-        <div className="relative">
-            {popular && (
-                <span className="absolute -top-4 left-8 z-10 rounded-full bg-[#C2FE47] px-5 py-2 text-[16px] text-black">
-                    Most Popular
-                </span>
-            )}
-
-            <div
-                className={`flex min-h-[278px] flex-col rounded-[18px] p-7 shadow ${gradient
-                        ? "bg-[linear-gradient(180deg,#010119_4%,#002DAC_42%,#00A0FE_72%,rgba(255,255,255,0.27)_100%)]"
-                        : "bg-[#000843]"
-                    }`}
-            >
-                <h3 className="text-[24px] text-[#C2FE47]">{title}</h3>
-
-                <div className="mt-3 flex flex-wrap items-end gap-1">
-                    <span className="whitespace-nowrap text-[32px] font-extrabold text-[#FB50DA]">
-                        {price}
-                    </span>
-
-                    {period && (
-                        <span className="pb-1 text-[14px] text-white">
-                            {period}
-                        </span>
-                    )}
-                </div>
-
-                <p className="mt-5 whitespace-pre-line text-[14px] leading-6 text-white">
-                    {desc}
-                </p>
-
-                <button
-                    type="button"
-                    onClick={onClick}
-                    className={`mt-auto w-fit rounded-full px-10 py-3 text-[20px] shadow ${current
-                            ? "bg-white text-black"
-                            : "bg-[#C2FE47] text-black hover:scale-[1.03]"
-                        }`}
-                >
-                    {button}
-                </button>
-            </div>
-        </div>
-    );
-}
-
-export function PaymentButton({ children }: { children: ReactNode }) {
-    return (
-        <button className="h-[60px] rounded-[10px] border border-white/25 bg-white/10 text-[16px]">
-            {children}
-        </button>
-    );
-}
-
-export function LabelInput({
-    label,
-    placeholder,
-    value,
-    onChange,
-}: {
-    label: string;
-    placeholder: string;
-    value: string;
-    onChange: (value: string) => void;
-}) {
-    return (
-        <label className="mt-3 block">
-            <span className="text-[16px]">{label}</span>
-
-            <input
-                value={value}
-                onChange={(event) => onChange(event.target.value)}
-                placeholder={placeholder}
-                className="mt-2 h-[60px] w-full rounded-[10px] border border-white/20 bg-white/10 px-5 text-[24px] outline-none placeholder:text-white/35"
-            />
-        </label>
-    );
-}
-
-export function SummaryRow({
-    label,
-    value,
-    bold,
-}: {
-    label: string;
-    value: string;
-    bold?: boolean;
-}) {
-    return (
-        <div
-            className={`mt-4 flex justify-between border-b border-black/10 pb-2 text-[16px] ${bold ? "font-extrabold" : ""
-                }`}
-        >
-            <span>{label}</span>
-            <span>{value}</span>
-        </div>
-    );
-}
-
-export function DiaryItem({
-    time,
-    children,
-}: {
-    time: string;
-    children: ReactNode;
-}) {
-    return (
-        <div className="flex gap-3">
-            <span className="mt-1 h-4 w-4 rounded-full bg-[#E64AF2]" />
-
-            <div>
-                <p className="text-[#5A5A5A]">{time}</p>
-                <p className="ml-6">{children}</p>
-            </div>
-        </div>
-    );
-}
-
-export function ActivityIcon({ type }: { type: "praise" | "reminder" | "badge" }) {
-    if (type === "praise") return <HandHeart />;
-    if (type === "reminder") return <Bell />;
-    return <Trophy />;
-}
-
-export function ActivityItem({
-    icon,
-    text,
-    time,
-}: {
-    icon: ReactNode;
-    text: string;
-    time: string;
-}) {
-    return (
-        <div className="mt-6 flex gap-5 border-b border-[#A7B8ED] pb-5">
-            <div className="text-[#E64AF2]">{icon}</div>
-
-            <div>
-                <p className="text-[17px] text-black">{text}</p>
-                <p className="mt-1 text-[16px] text-[#5A5A5A]">{time}</p>
-            </div>
-        </div>
-    );
-}
-
-export function BadgeIcon({
-    label,
-    tone,
-    unlocked,
-}: {
-    label: string;
-    tone: "gold" | "pink" | "locked";
-    unlocked: boolean;
-}) {
-    return (
-        <div className="text-center">
-            <div
-                className={`flex h-[86px] w-[86px] items-center justify-center rounded-full ${unlocked ? "bg-white" : "bg-white/40 blur-[1px]"
-                    }`}
-            >
-                {unlocked ? (
-                    <Trophy
-                        size={46}
-                        className={tone === "gold" ? "text-[#FFC400]" : "text-[#E64AF2]"}
-                    />
-                ) : (
-                    <LockKeyhole size={42} className="text-[#E64AF2]" />
-                )}
-            </div>
-
-            <p className="mt-3 text-[12px] text-[#626262]">{label}</p>
-        </div>
-    );
-}
-
-export function SettingsCard({
-    title,
-    children,
-    className = "",
-    blue,
-}: {
-    title: string;
-    children: ReactNode;
-    className?: string;
-    blue?: boolean;
-}) {
-    return (
-        <div className={`rounded-[24px] bg-white p-6 text-black ${className}`}>
-            <h3 className={`text-[26px] ${blue ? "text-[#002DAC]" : "text-black"}`}>
-                {title}
-            </h3>
-
-            {children}
-        </div>
-    );
-}
-
-export function SmallInput({
-    label,
-    placeholder,
-    value,
-    onChange,
-    type = "text",
-}: {
-    label: string;
-    placeholder?: string;
-    value: string;
-    onChange: (value: string) => void;
-    type?: string;
-}) {
-    return (
-        <label className="mt-4 block">
-            <span className="text-[16px] text-black">{label}</span>
-
-            <input
-                type={type}
-                value={value}
-                onChange={(event) => onChange(event.target.value)}
-                placeholder={placeholder}
-                className="mt-2 h-[36px] w-full rounded-[6px] bg-[#E9E9E9] px-5 text-[12px] outline-none placeholder:text-[#777]"
-            />
-        </label>
-    );
-}
-
+/** Switch toggle with a visible label. */
 export function ToggleRow({
     label,
     checked,
+    disabled,
     onChange,
 }: {
     label: string;
     checked: boolean;
-    onChange: (checked: boolean) => void;
+    disabled?: boolean;
+    onChange: (value: boolean) => void;
 }) {
     return (
-        <div className="mt-5 flex items-center justify-between border-b border-black/10 pb-5">
-            <span className="text-[24px]">{label}</span>
-
+        <div className="flex min-h-[56px] items-center justify-between gap-4 border-b border-slate-100 py-2 last:border-b-0">
+            <span className="text-base font-medium text-ink">{label}</span>
             <button
                 type="button"
+                role="switch"
+                aria-checked={checked}
+                aria-label={label}
+                disabled={disabled}
                 onClick={() => onChange(!checked)}
-                className={`relative h-[24px] w-[58px] rounded-full transition ${checked
-                        ? "bg-gradient-to-r from-[#FB50DA] to-[#AA65F8]"
-                        : "bg-gray-300"
-                    }`}
+                className={`relative h-8 w-14 shrink-0 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 disabled:opacity-60 ${
+                    checked ? "bg-brand" : "bg-slate-400"
+                }`}
             >
                 <span
-                    className={`absolute top-1 h-4 w-4 rounded-full bg-white transition ${checked ? "right-1" : "left-1"
-                        }`}
+                    aria-hidden="true"
+                    className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${
+                        checked ? "left-7" : "left-1"
+                    }`}
                 />
             </button>
         </div>
     );
 }
 
-export function PaymentTitleIcon() {
-    return <CreditCard size={26} className="text-[#C2FE47]" />;
+/** Titled settings block. */
+export function SectionCard({
+    title,
+    description,
+    children,
+    className = "",
+}: {
+    title: string;
+    description?: string;
+    children: ReactNode;
+    className?: string;
+}) {
+    return (
+        <section className={`rounded-3xl border border-slate-200/70 bg-white p-5 shadow-sm sm:p-6 ${className}`}>
+            <h2 className="text-lg font-extrabold text-ink">{title}</h2>
+            {description && <p className="mt-1 text-sm text-muted">{description}</p>}
+            <div className="mt-5">{children}</div>
+        </section>
+    );
 }

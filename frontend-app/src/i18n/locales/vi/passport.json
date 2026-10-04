@@ -1,0 +1,31 @@
+{
+  "title": "Hộ chiếu Nhà thám hiểm",
+  "hudAria": "Hộ chiếu: {{count}} trên {{total}} con dấu. Mở hộ chiếu",
+  "summary": "Đã đóng dấu {{count}} trên {{total}} danh thắng",
+  "subtitle": "Mở một danh thắng trên quả địa cầu để đóng dấu. Mỗi con dấu mới được {{xp}} XP và xua tan sương mù trên quốc gia đó.",
+  "regionsLabel": "Lọc theo khu vực",
+  "regions": {
+    "all": "Tất cả",
+    "asia": "Châu Á",
+    "europe": "Châu Âu",
+    "africa": "Châu Phi",
+    "americas": "Châu Mỹ",
+    "oceania": "Châu Đại Dương"
+  },
+  "regionCount": "{{count}}/{{total}}",
+  "stampedOn": "Đóng dấu {{date}}",
+  "notVisited": "Chưa ghé thăm",
+  "openLandmark": "{{name}}, {{country}}. Đóng dấu {{date}}. Mở danh thắng",
+  "flyTo": "{{country}}: chưa ghé thăm. Bay đến đó để tìm danh thắng",
+  "fog": "Sương mù khám phá",
+  "fogHint": "Làm tối các quốc gia bạn chưa khám phá",
+  "loading": "Đang mở hộ chiếu…",
+  "error": "Không thể tải hộ chiếu của bạn.",
+  "card": {
+    "newStamp": "Con dấu mới!",
+    "xp": "+{{xp}} XP",
+    "stampedOn": "Có trong hộ chiếu từ {{date}}",
+    "stamping": "Đang đóng dấu hộ chiếu…",
+    "announce": "Con dấu hộ chiếu mới: {{name}}. +{{xp}} XP"
+  }
+}

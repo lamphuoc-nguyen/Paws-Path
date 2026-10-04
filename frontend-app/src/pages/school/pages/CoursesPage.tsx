@@ -1,25 +1,25 @@
-import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
-import {
-    ChevronLeft,
-    FileSpreadsheet,
-    Search,
-} from "lucide-react";
+import type { FormEvent } from "react";
+import { ChevronLeft, FileSpreadsheet, Plus } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
+import Button from "../../../components/ui/Button";
+import Field from "../../../components/ui/Field";
+import Modal from "../../../components/ui/Modal";
+import { Card, PageHeader } from "../../../components/ui/PageHeader";
+import { EmptyState } from "../../../components/ui/States";
+import { useToast } from "../../../components/ui/Toast";
+import { apiErrorMessage, gradeNumber, useFormat } from "../schoolUtils";
 import type {
     ClassAccountRow,
     ClassCreatePayload,
     CourseView,
     GradeGroup,
-    SchoolTeacher,
     SchoolClass,
+    SchoolTeacher,
 } from "../schoolTypes";
-
-import {
-    QrPlaceholder,
-    TextField,
-    WhitePanel,
-} from "../components/SchoolUI";
+import { DataTable, InfoRow, QrPlaceholder } from "../components/SchoolUI";
+import type { Column } from "../components/SchoolUI";
 
 type CoursesPageProps = {
     courseView: CourseView;
@@ -30,6 +30,17 @@ type CoursesPageProps = {
     onCreateClass: (payload: ClassCreatePayload) => Promise<void>;
 };
 
+const GRADES = ["GRADE 6", "GRADE 7", "GRADE 8", "GRADE 9"];
+
+/** Translates backend grade strings such as "GRADE 6". */
+function useGradeLabel() {
+    const { t } = useTranslation("school");
+    return (grade: string) => {
+        const n = gradeNumber(grade);
+        return n === null ? grade : t("grade", { n });
+    };
+}
+
 export default function CoursesPage({
     courseView,
     setCourseView,
@@ -38,605 +49,411 @@ export default function CoursesPage({
     recentClassAccounts,
     onCreateClass,
 }: CoursesPageProps) {
-    const [form, setForm] = useState<ClassCreatePayload>({
-        grade: "GRADE 6",
-        className: "Class 6D",
-        teacherId: teachers[0]?.id ?? "",
-    });
+    const { t } = useTranslation("school");
+    const toast = useToast();
 
-    const [error, setError] = useState("");
+    const [form, setForm] = useState<ClassCreatePayload>({ grade: GRADES[0], className: "", teacherId: "" });
+    const [nameError, setNameError] = useState("");
     const [creating, setCreating] = useState(false);
 
-    const selectedTeacherName = useMemo(() => {
-        return (
-            teachers.find((teacher) => teacher.id === form.teacherId)?.name ||
-            teachers[0]?.name ||
-            "Nguyen Thi Lan"
-        );
-    }, [teachers, form.teacherId]);
+    function goToReview() {
+        if (!form.className.trim()) {
+            setNameError(t("courses.errors.nameRequired"));
+            return;
+        }
+        setNameError("");
+        setCourseView("create-step-2");
+    }
 
-    async function handleCreateClass() {
-        setError("");
+    async function handleCreate() {
         setCreating(true);
-
         try {
-            await onCreateClass(form);
+            await onCreateClass({ ...form, className: form.className.trim() });
+            toast.success(t("courses.toast.created"));
+            setForm({ grade: form.grade, className: "", teacherId: form.teacherId });
             setCourseView("create-step-3");
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Failed to create class.");
+            toast.error(apiErrorMessage(err, t("courses.toast.createFailed")));
         } finally {
             setCreating(false);
         }
     }
 
-    if (courseView === "create-step-1") {
-        return (
-            <CreateClassStepOne
-                form={form}
-                setForm={setForm}
-                teachers={teachers}
-                error={error}
-                setCourseView={setCourseView}
-            />
-        );
+    if (courseView === "list") {
+        return <ClassroomList gradeGroups={gradeGroups} teachers={teachers} onNew={() => setCourseView("create-step-1")} />;
     }
 
-    if (courseView === "create-step-2") {
-        return (
-            <CreateClassStepTwo
-                form={form}
-                setForm={setForm}
-                teachers={teachers}
-                selectedTeacherName={selectedTeacherName}
-                error={error}
-                creating={creating}
-                onCreateClass={handleCreateClass}
-                setCourseView={setCourseView}
-            />
-        );
-    }
-
-    if (courseView === "create-step-3") {
-        return (
-            <CreateClassStepThree
-                accounts={recentClassAccounts}
-                setCourseView={setCourseView}
-            />
-        );
-    }
+    const step = courseView === "create-step-1" ? 1 : courseView === "create-step-2" ? 2 : 3;
 
     return (
-        <ClassroomManagementPage
-            gradeGroups={gradeGroups}
-            teachers={teachers}
-            setCourseView={setCourseView}
-        />
+        <section>
+            <Button variant="ghost" className="-ml-3 mb-2" onClick={() => setCourseView("list")}>
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                {t("courses.back")}
+            </Button>
+            <PageHeader title={t("courses.create.title")} subtitle={t("courses.create.subtitle")} />
+            <Stepper current={step} />
+
+            {step === 1 && (
+                <StepOne
+                    form={form}
+                    setForm={setForm}
+                    teachers={teachers}
+                    nameError={nameError}
+                    onContinue={goToReview}
+                />
+            )}
+            {step === 2 && (
+                <StepTwo
+                    form={form}
+                    teachers={teachers}
+                    creating={creating}
+                    onBack={() => setCourseView("create-step-1")}
+                    onCreate={handleCreate}
+                />
+            )}
+            {step === 3 && <StepThree accounts={recentClassAccounts} onDone={() => setCourseView("list")} />}
+        </section>
     );
 }
 
-/* =========================
-   CLASSROOM MANAGEMENT
-========================= */
+/* ---------- Class list ---------- */
 
-function ClassroomManagementPage({
+function ClassroomList({
     gradeGroups,
     teachers,
-    setCourseView,
+    onNew,
 }: {
     gradeGroups: GradeGroup[];
     teachers: SchoolTeacher[];
-    setCourseView: (view: CourseView) => void;
+    onNew: () => void;
 }) {
+    const { t } = useTranslation("school");
+    const gradeLabel = useGradeLabel();
+    const fmt = useFormat();
     const [keyword, setKeyword] = useState("");
-    const [selectedClass, setSelectedClass] = useState<SchoolClass | null>(null);
+    const [selected, setSelected] = useState<SchoolClass | null>(null);
 
-    const filteredGroups = gradeGroups.map((group) => ({
-        ...group,
-        classes: group.classes.filter((classItem) =>
-            classItem.name.toLowerCase().includes(keyword.toLowerCase())
-        ),
-    }));
+    const groups = useMemo(() => {
+        const q = keyword.trim().toLowerCase();
+        return gradeGroups
+            .map((group) => ({ ...group, classes: group.classes.filter((c) => c.name.toLowerCase().includes(q)) }))
+            .filter((group) => group.classes.length > 0);
+    }, [gradeGroups, keyword]);
+
+    const totalClasses = gradeGroups.reduce((sum, g) => sum + g.classes.length, 0);
 
     return (
         <section>
-            <div className="flex items-start justify-between">
-                <div>
-                    <h1 className="text-[40px] font-extrabold text-black">
-                        Classroom management
-                    </h1>
+            <PageHeader
+                title={t("courses.title")}
+                subtitle={t("courses.subtitle")}
+                actions={
+                    <Button onClick={onNew}>
+                        <Plus className="h-4 w-4" aria-hidden="true" />
+                        {t("courses.new")}
+                    </Button>
+                }
+            />
 
-                    <p className="mt-1 text-[16px] text-[#A6A6A6]">
-                        School Plan is Active – Unlimited Students
-                    </p>
+            <Card>
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                    <h2 className="text-lg font-extrabold text-ink">{t("courses.active")}</h2>
+                    <Field
+                        className="w-full sm:max-w-xs"
+                        label={t("courses.search")}
+                        type="search"
+                        value={keyword}
+                        onChange={(event) => setKeyword(event.target.value)}
+                        placeholder={t("courses.searchPlaceholder")}
+                    />
                 </div>
 
-                <button
-                    type="button"
-                    onClick={() => setCourseView("create-step-1")}
-                    className="h-[58px] rounded-[20px] bg-[#0037B8] px-11 text-[28px] font-normal text-white transition hover:bg-[#002DAC]"
-                >
-                    + New Class
-                </button>
-            </div>
-
-            <WhitePanel className="mx-auto mt-10 max-w-[860px] px-8 py-7">
-                <div className="flex items-center justify-between">
-                    <h2 className="text-[24px] font-normal">
-                        Active Classes
-                    </h2>
-
-                    <div className="flex h-[30px] w-[357px] items-center rounded-full border border-[#0056FF] px-5">
-                        <input
-                            value={keyword}
-                            onChange={(event) => setKeyword(event.target.value)}
-                            className="flex-1 bg-transparent text-[16px] outline-none"
-                            placeholder="Search Class"
+                <div className="mt-6 space-y-5">
+                    {totalClasses === 0 ? (
+                        <EmptyState
+                            title={t("courses.empty.title")}
+                            description={t("courses.empty.description")}
+                            action={<Button onClick={onNew}>{t("courses.new")}</Button>}
                         />
-
-                        <Search size={22} />
-                    </div>
-                </div>
-
-                <div className="mt-7 space-y-8">
-                    {filteredGroups.map((group) => (
-                        <div key={group.grade} className="bg-[#EAF0FF]">
-                            <div className="flex h-[30px] items-center justify-between bg-[#090F43] px-5 text-[16px] text-white">
-                                <span>{group.grade}</span>
-                                <span>{group.classes.length} Class</span>
+                    ) : groups.length === 0 ? (
+                        <EmptyState title={t("noResults.title")} description={t("noResults.description")} />
+                    ) : (
+                        groups.map((group) => (
+                            <div key={group.grade} className="overflow-hidden rounded-2xl bg-surface">
+                                <div className="flex items-center justify-between gap-3 bg-ink px-5 py-3 text-white">
+                                    <h3 className="font-bold">{gradeLabel(group.grade)}</h3>
+                                    <span className="text-sm text-white/80">
+                                        {t("courses.classCount", { count: group.classes.length })}
+                                    </span>
+                                </div>
+                                <ul className="flex flex-wrap gap-3 p-4">
+                                    {group.classes.map((classItem) => (
+                                        <li key={classItem.id}>
+                                            <button
+                                                type="button"
+                                                onClick={() => setSelected(classItem)}
+                                                aria-label={t("courses.viewClass", { name: classItem.name })}
+                                                className="min-h-[44px] rounded-xl bg-brand px-5 font-semibold text-white transition hover:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2"
+                                            >
+                                                {classItem.name}
+                                            </button>
+                                        </li>
+                                    ))}
+                                </ul>
                             </div>
-
-                            <div className="flex flex-wrap gap-4 px-3 py-[34px]">
-                                {group.classes.map((classItem) => (
-                                    <button
-                                        key={classItem.id}
-                                        type="button"
-                                        onClick={() => setSelectedClass(classItem)}
-                                        className="h-[36px] rounded-[14px] bg-[#0037B8] px-6 text-[16px] text-white transition hover:bg-[#002DAC]"
-                                    >
-                                        {classItem.name}
-                                    </button>
-                                ))}
-
-                                <button
-                                    type="button"
-                                    onClick={() => setCourseView("create-step-1")}
-                                    className="h-[36px] rounded-[14px] bg-[#7C96DC] px-5 text-[16px] text-white transition hover:bg-[#6582D5]"
-                                >
-                                    + NEW CLASS
-                                </button>
-                            </div>
-                        </div>
-                    ))}
+                        ))
+                    )}
                 </div>
-            </WhitePanel>
+            </Card>
 
-            {selectedClass && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-                    <div className="w-[400px] rounded-[24px] bg-white p-8 shadow-xl">
-                        <h3 className="text-[24px] font-extrabold text-[#0037B8]">Class Info</h3>
-                        <div className="mt-6 space-y-4 text-[16px]">
-                            <p><strong>Class Name:</strong> {selectedClass.name}</p>
-                            <p><strong>Grade:</strong> {selectedClass.grade}</p>
-                            <p><strong>Students Enrolled:</strong> {selectedClass.studentCount}</p>
-                            <p><strong>Teacher:</strong> {teachers.find(t => t.id === selectedClass.teacherId)?.name || 'Not Assigned'}</p>
-                        </div>
-                        <div className="mt-8 text-right">
-                            <button
-                                onClick={() => setSelectedClass(null)}
-                                className="rounded-[14px] bg-[#EAF0FF] px-6 py-2 font-semibold text-[#0037B8] hover:bg-[#D4E0FF]"
-                            >
-                                Close
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-        </section>
-    );
-}
-
-/* =========================
-   CREATE CLASS COMMON
-========================= */
-
-function CreateClassHeader({
-    setCourseView,
-}: {
-    setCourseView: (view: CourseView) => void;
-}) {
-    return (
-        <section>
-            <button
-                type="button"
-                onClick={() => setCourseView("list")}
-                className="mb-[-34px] ml-12 flex items-center gap-4 text-[16px]"
+            <Modal
+                open={selected !== null}
+                onClose={() => setSelected(null)}
+                title={t("courses.info.title")}
+                size="sm"
+                footer={<Button onClick={() => setSelected(null)}>{t("close", { ns: "common" })}</Button>}
             >
-                <ChevronLeft size={42} />
-                <span>Back</span>
-            </button>
-
-            <div className="text-center">
-                <h1 className="text-[40px] font-extrabold text-[#0037B8]">
-                    Create New Class
-                </h1>
-
-                <p className="mt-1 text-[16px] text-[#A6A6A6]">
-                    Class Info
-                </p>
-            </div>
+                {selected && (
+                    <dl>
+                        <InfoRow label={t("courses.info.name")} value={selected.name} />
+                        <InfoRow label={t("courses.info.grade")} value={gradeLabel(selected.grade)} />
+                        <InfoRow label={t("courses.info.students")} value={fmt.number(selected.studentCount)} />
+                        <InfoRow
+                            label={t("courses.info.teacher")}
+                            value={
+                                teachers.find((teacher) => teacher.id === selected.teacherId)?.name ??
+                                t("courses.unassigned")
+                            }
+                        />
+                    </dl>
+                )}
+            </Modal>
         </section>
     );
 }
 
-function CreateClassControls({
+/* ---------- Create flow ---------- */
+
+function Stepper({ current }: { current: number }) {
+    const { t } = useTranslation("school");
+    const steps = [t("courses.steps.info"), t("courses.steps.review"), t("courses.steps.done")];
+    return (
+        <ol className="mb-6 grid grid-cols-3 gap-2" aria-label={t("courses.steps.label")}>
+            {steps.map((label, index) => {
+                const n = index + 1;
+                const active = n === current;
+                return (
+                    <li
+                        key={label}
+                        aria-current={active ? "step" : undefined}
+                        className={`flex items-center gap-2 rounded-2xl px-3 py-2 text-sm font-semibold ${
+                            active ? "bg-ink text-white" : n < current ? "bg-brand/10 text-brand" : "bg-white text-muted"
+                        }`}
+                    >
+                        <span
+                            aria-hidden="true"
+                            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
+                                active ? "bg-accent text-ink" : "bg-slate-200 text-ink"
+                            }`}
+                        >
+                            {n}
+                        </span>
+                        <span className="truncate">{label}</span>
+                    </li>
+                );
+            })}
+        </ol>
+    );
+}
+
+function ClassFields({
     form,
     setForm,
     teachers,
-    right,
+    nameError,
+    readOnly,
 }: {
     form: ClassCreatePayload;
-    setForm: (form: ClassCreatePayload) => void;
+    setForm?: (form: ClassCreatePayload) => void;
     teachers: SchoolTeacher[];
-    right: ReactNode;
+    nameError?: string;
+    readOnly?: boolean;
 }) {
+    const { t } = useTranslation("school");
+    const gradeLabel = useGradeLabel();
+    const update = (patch: Partial<ClassCreatePayload>) => setForm?.({ ...form, ...patch });
     return (
-        <WhitePanel className="mt-10 px-[46px] py-9">
-            <div className="grid grid-cols-[155px_155px_240px_1fr] items-end gap-[30px]">
-                <label>
-                    <span className="block text-[10px] font-extrabold text-[#0037B8]">
-                        GRADE
-                    </span>
-
-                    <select
-                        value={form.grade}
-                        onChange={(event) =>
-                            setForm({ ...form, grade: event.target.value })
-                        }
-                        className="mt-1 h-[30px] w-full rounded-[12px] border border-[#0056FF] bg-transparent px-4 text-[16px] outline-none"
-                    >
-                        <option>GRADE 6</option>
-                        <option>GRADE 7</option>
-                        <option>GRADE 8</option>
-                        <option>GRADE 9</option>
-                    </select>
-                </label>
-
-                <TextField
-                    label="NAME CLASS"
-                    value={form.className}
-                    onChange={(value) =>
-                        setForm({ ...form, className: value })
-                    }
-                />
-
-                <label>
-                    <span className="block text-[10px] font-extrabold text-[#0037B8]">
-                        HOMEROOM TEACHER
-                    </span>
-
-                    <select
-                        value={form.teacherId}
-                        onChange={(event) =>
-                            setForm({ ...form, teacherId: event.target.value })
-                        }
-                        className="mt-1 h-[30px] w-full rounded-[12px] border border-[#0056FF] bg-transparent px-4 text-[16px] outline-none"
-                    >
-                        {teachers.map((teacher) => (
-                            <option key={teacher.id} value={teacher.id}>
-                                {teacher.name}
-                            </option>
-                        ))}
-                    </select>
-                </label>
-
-                <div className="flex justify-end">
-                    {right}
-                </div>
-            </div>
-        </WhitePanel>
-    );
-}
-
-function UploadStudentsPanel() {
-    return (
-        <WhitePanel className="mt-4 px-9 py-7">
-            <h3 className="text-[16px] font-extrabold">
-                Upload the list of students.
-            </h3>
-
-            <p className="text-[16px] text-[#A6A6A6]">
-                Use an Excel file to invite multiple students at once – accounts
-                will be created automatically.
-            </p>
-
-            <div className="mt-[66px] flex h-[192px] flex-col items-center justify-center rounded-[18px] bg-[#FFF0F0]">
-                <FileSpreadsheet size={40} className="text-green-600" />
-
-                <h3 className="mt-3 text-[24px] font-extrabold">
-                    Upload file Excel
-                </h3>
-
-                <p className="mt-3 text-[16px] text-[#A6A6A6]">
-                    Student List (.xlsx)
-                </p>
-
-                <button
-                    type="button"
-                    className="mt-7 h-[31px] rounded-full border bg-white px-5 text-[16px] font-extrabold transition hover:bg-gray-100"
-                >
-                    Choose File
-                </button>
-            </div>
-        </WhitePanel>
-    );
-}
-
-function UploadProgress({
-    status,
-    percent,
-}: {
-    status: string;
-    percent: number;
-}) {
-    return (
-        <div className="mt-4 rounded-[14px] border border-green-200 bg-[#E5FAED] px-8 py-3">
-            <div className="flex items-center gap-4">
-                <FileSpreadsheet size={28} className="text-green-700" />
-
-                <div>
-                    <div className="text-[16px] font-extrabold">
-                        Students_Class_Import.xlsx
-                    </div>
-
-                    <div className="text-[10px]">
-                        24 MB · 34 lines · {status}
-                    </div>
-                </div>
-            </div>
-
-            <div className="mt-2 h-[6px] rounded-full bg-black/30">
-                <div
-                    className="h-full rounded-full bg-[#2AB27B]"
-                    style={{ width: `${percent}%` }}
-                />
-            </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Field
+                as="select"
+                label={t("courses.form.grade")}
+                value={form.grade}
+                disabled={readOnly}
+                onChange={(event) => update({ grade: event.target.value })}
+            >
+                {GRADES.map((grade) => (
+                    <option key={grade} value={grade}>
+                        {gradeLabel(grade)}
+                    </option>
+                ))}
+            </Field>
+            <Field
+                label={t("courses.form.name")}
+                required
+                autoComplete="off"
+                value={form.className}
+                disabled={readOnly}
+                error={nameError}
+                onChange={(event) => update({ className: event.target.value })}
+                placeholder={t("courses.form.namePlaceholder")}
+            />
+            <Field
+                as="select"
+                label={t("courses.form.teacher")}
+                value={form.teacherId}
+                disabled={readOnly}
+                onChange={(event) => update({ teacherId: event.target.value })}
+            >
+                <option value="">{t("courses.unassigned")}</option>
+                {teachers.map((teacher) => (
+                    <option key={teacher.id} value={teacher.id}>
+                        {teacher.name}
+                    </option>
+                ))}
+            </Field>
         </div>
     );
 }
 
-/* =========================
-   STEP 1
-========================= */
-
-function CreateClassStepOne({
-    form,
-    setForm,
-    teachers,
-    error,
-    setCourseView,
-}: {
-    form: ClassCreatePayload;
-    setForm: (form: ClassCreatePayload) => void;
-    teachers: SchoolTeacher[];
-    error: string;
-    setCourseView: (view: CourseView) => void;
-}) {
+function UploadStudentsPanel() {
+    const { t } = useTranslation("school");
     return (
-        <section>
-            <CreateClassHeader setCourseView={setCourseView} />
-
-            <CreateClassControls
-                form={form}
-                setForm={setForm}
-                teachers={teachers}
-                right={
-                    <div className="flex items-center gap-6">
-                        <span className="text-[10px] text-[#8C8C8C]">
-                            Create the class
-                        </span>
-
-                        <button
-                            type="button"
-                            onClick={() => setCourseView("create-step-2")}
-                            className="h-[30px] w-[164px] rounded-[12px] bg-[#0037B8] text-[16px] text-white transition hover:bg-[#002DAC]"
-                        >
-                            Continue.
-                        </button>
-                    </div>
-                }
-            />
-
-            {error && (
-                <p className="mt-4 rounded-xl bg-red-100 px-5 py-3 text-red-700">
-                    {error}
-                </p>
-            )}
-
-            <UploadStudentsPanel />
-            <UploadProgress status="Processing" percent={22} />
-        </section>
-    );
-}
-
-/* =========================
-   STEP 2
-========================= */
-
-function CreateClassStepTwo({
-    form,
-    setForm,
-    teachers,
-    selectedTeacherName,
-    error,
-    creating,
-    onCreateClass,
-    setCourseView,
-}: {
-    form: ClassCreatePayload;
-    setForm: (form: ClassCreatePayload) => void;
-    teachers: SchoolTeacher[];
-    selectedTeacherName: string;
-    error: string;
-    creating: boolean;
-    onCreateClass: () => Promise<void>;
-    setCourseView: (view: CourseView) => void;
-}) {
-    const previewStudents = [
-        ["Nguyen Van B", "Student", form.className.replace("Class ", ""), "Active"],
-        ["Tran Minh Anh", "Student", form.className.replace("Class ", ""), "Active"],
-        ["Le Gia Bao", "Student", form.className.replace("Class ", ""), "Active"],
-        ["Pham Khanh Linh", "Student", form.className.replace("Class ", ""), "Active"],
-    ];
-
-    return (
-        <section>
-            <CreateClassHeader setCourseView={setCourseView} />
-
-            <CreateClassControls
-                form={form}
-                setForm={setForm}
-                teachers={teachers}
-                right={
-                    <div className="flex items-center gap-6">
-                        <span className="text-[10px] text-[#8C8C8C]">
-                            Teacher: {selectedTeacherName}
-                        </span>
-
-                        <button
-                            type="button"
-                            disabled={creating}
-                            onClick={onCreateClass}
-                            className="h-[30px] w-[164px] rounded-[12px] bg-[#0037B8] text-[16px] text-white transition hover:bg-[#002DAC] disabled:opacity-60"
-                        >
-                            {creating ? "Creating..." : "Create Class."}
-                        </button>
-                    </div>
-                }
-            />
-
-            {error && (
-                <p className="mt-4 rounded-xl bg-red-100 px-5 py-3 text-red-700">
-                    {error}
-                </p>
-            )}
-
-            <UploadStudentsPanel />
-            <UploadProgress status="Complete" percent={100} />
-
-            <WhitePanel className="mt-4 px-[46px] py-6">
-                <p className="mb-6 text-[16px] text-[#A6A6A6]">
-                    Preview data
-                </p>
-
-                <table className="w-full text-left text-[16px]">
-                    <thead>
-                        <tr className="font-extrabold">
-                            <th>FULL NAME</th>
-                            <th>ROLE</th>
-                            <th>Class</th>
-                            <th>STATUS</th>
-                            <th />
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {previewStudents.map(
-                            ([name, role, className, status], index) => (
-                                <tr key={`${name}-${index}`} className="h-[44px]">
-                                    <td>{name}</td>
-                                    <td>{role}</td>
-                                    <td>{className}</td>
-
-                                    <td>
-                                        <span className="inline-flex h-[30px] w-[160px] items-center justify-center rounded-full bg-[#DFF7E8] text-[#009245]">
-                                            {status}
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        <button
-                                            type="button"
-                                            className="h-[30px] rounded-full border px-5"
-                                        >
-                                            Edit
-                                        </button>
-                                    </td>
-                                </tr>
-                            )
-                        )}
-                    </tbody>
-                </table>
-            </WhitePanel>
-        </section>
-    );
-}
-
-/* =========================
-   STEP 3
-========================= */
-
-function CreateClassStepThree({
-    accounts,
-    setCourseView,
-}: {
-    accounts: ClassAccountRow[];
-    setCourseView: (view: CourseView) => void;
-}) {
-    return (
-        <section>
-            <CreateClassHeader setCourseView={setCourseView} />
-
-            <WhitePanel className="mt-10 px-[56px] py-6">
-                <p className="mb-3 text-[16px] text-[#009245]">
-                    Class created successfully.
-                </p>
-
-                <p className="mb-6 text-[16px] text-[#A6A6A6]">
-                    Data Class & Account.
-                </p>
-
-                <table className="w-full text-left text-[16px]">
-                    <thead>
-                        <tr className="font-extrabold">
-                            <th>FULL NAME</th>
-                            <th>ROLE</th>
-                            <th>Parent Link Code</th>
-                            <th>QR Code</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {accounts.map((row) => (
-                            <tr key={row.id} className="h-[44px]">
-                                <td>{row.fullName}</td>
-                                <td>{row.role}</td>
-                                <td>{row.parentLinkCode}</td>
-
-                                <td>
-                                    <QrPlaceholder />
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </WhitePanel>
-
-            <div className="mt-7 flex justify-end gap-3">
-                <button
-                    type="button"
-                    onClick={() => setCourseView("list")}
-                    className="h-[30px] w-[130px] rounded-full bg-[#0037B8] text-white transition hover:bg-[#002DAC]"
-                >
-                    Seen Class
-                </button>
-
-                <button
-                    type="button"
-                    className="h-[30px] w-[164px] rounded-full border border-green-300 bg-green-100 text-green-700"
-                >
-                    Export pdf
-                </button>
+        <Card className="mt-6">
+            <h2 className="text-lg font-extrabold text-ink">{t("courses.upload.title")}</h2>
+            <p className="mt-1 text-sm text-muted">{t("courses.upload.desc")}</p>
+            <div className="mt-5 flex flex-col items-center rounded-2xl bg-surface px-4 py-8 text-center">
+                <FileSpreadsheet className="h-10 w-10 text-emerald-700" aria-hidden="true" />
+                <h3 className="mt-3 text-lg font-extrabold text-ink">{t("courses.upload.heading")}</h3>
+                <p className="mt-1 text-sm text-muted">{t("courses.upload.format")}</p>
+                <Button variant="secondary" className="mt-4" disabled title={t("comingSoon")}>
+                    {t("chooseFile")}
+                </Button>
+                <p className="mt-2 text-sm text-muted">{t("comingSoon")}</p>
             </div>
-        </section>
+        </Card>
+    );
+}
+
+function StepOne({
+    form,
+    setForm,
+    teachers,
+    nameError,
+    onContinue,
+}: {
+    form: ClassCreatePayload;
+    setForm: (form: ClassCreatePayload) => void;
+    teachers: SchoolTeacher[];
+    nameError: string;
+    onContinue: () => void;
+}) {
+    const { t } = useTranslation("school");
+    function submit(event: FormEvent) {
+        event.preventDefault();
+        onContinue();
+    }
+    return (
+        <>
+            <Card>
+                <h2 className="mb-4 text-lg font-extrabold text-ink">{t("courses.form.title")}</h2>
+                <form onSubmit={submit} noValidate>
+                    <ClassFields form={form} setForm={setForm} teachers={teachers} nameError={nameError} />
+                    <div className="mt-6 flex justify-end">
+                        <Button type="submit">{t("courses.continue")}</Button>
+                    </div>
+                </form>
+            </Card>
+            <UploadStudentsPanel />
+        </>
+    );
+}
+
+function StepTwo({
+    form,
+    teachers,
+    creating,
+    onBack,
+    onCreate,
+}: {
+    form: ClassCreatePayload;
+    teachers: SchoolTeacher[];
+    creating: boolean;
+    onBack: () => void;
+    onCreate: () => void;
+}) {
+    const { t } = useTranslation("school");
+    const gradeLabel = useGradeLabel();
+    const teacherName = teachers.find((teacher) => teacher.id === form.teacherId)?.name ?? t("courses.unassigned");
+    return (
+        <Card>
+            <h2 className="text-lg font-extrabold text-ink">{t("courses.review.title")}</h2>
+            <p className="mt-1 text-sm text-muted">{t("courses.review.desc")}</p>
+            <dl className="mt-4 max-w-xl">
+                <InfoRow label={t("courses.form.grade")} value={gradeLabel(form.grade)} />
+                <InfoRow label={t("courses.form.name")} value={form.className} />
+                <InfoRow label={t("courses.form.teacher")} value={teacherName} />
+            </dl>
+            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <Button variant="secondary" onClick={onBack} disabled={creating}>
+                    {t("courses.back")}
+                </Button>
+                <Button loading={creating} onClick={onCreate}>
+                    {creating ? t("courses.creating") : t("courses.create.submit")}
+                </Button>
+            </div>
+        </Card>
+    );
+}
+
+function StepThree({ accounts, onDone }: { accounts: ClassAccountRow[]; onDone: () => void }) {
+    const { t } = useTranslation("school");
+    const columns: Column<ClassAccountRow>[] = [
+        { key: "name", header: t("courses.accounts.name"), cell: (row) => row.fullName },
+        {
+            key: "role",
+            header: t("courses.accounts.role"),
+            cell: (row) => t(`roles.${row.role.toLowerCase()}`, { defaultValue: row.role }),
+        },
+        { key: "code", header: t("courses.accounts.code"), cell: (row) => row.parentLinkCode },
+        { key: "qr", header: t("courses.accounts.qr"), cell: () => <QrPlaceholder /> },
+    ];
+    return (
+        <>
+            <Card>
+                <p role="status" className="font-bold text-emerald-800">
+                    {t("courses.done.success")}
+                </p>
+                <h2 className="mt-1 text-lg font-extrabold text-ink">{t("courses.done.title")}</h2>
+                <div className="mt-4">
+                    {accounts.length === 0 ? (
+                        <EmptyState title={t("courses.done.emptyTitle")} description={t("courses.done.emptyDesc")} />
+                    ) : (
+                        <DataTable
+                            caption={t("courses.done.title")}
+                            columns={columns}
+                            rows={accounts}
+                            getKey={(row) => row.id}
+                        />
+                    )}
+                </div>
+            </Card>
+            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <Button variant="secondary" disabled title={t("comingSoon")}>
+                    {t("courses.done.exportPdf")}
+                </Button>
+                <Button onClick={onDone}>{t("courses.done.viewClasses")}</Button>
+            </div>
+        </>
     );
 }

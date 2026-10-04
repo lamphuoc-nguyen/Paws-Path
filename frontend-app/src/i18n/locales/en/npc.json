@@ -1,0 +1,23 @@
+{
+  "speakerName": "Mai",
+  "portraitAlt": "Mai, your tour guide",
+  "openChat": "Talk to Mai",
+  "minimise": "Hide Mai's chat",
+  "logLabel": "Mai's messages",
+  "inputLabel": "Your message to Mai",
+  "replyPlaceholder": "Reply to Mai...",
+  "answerPlaceholder": "Type your answer...",
+  "send": "Send",
+  "quiz": "Quiz",
+  "startQuiz": "Start a 3-question quiz",
+  "answersLabel": "Answer options",
+  "thinking": "Hmm...",
+  "correct": "Correct!",
+  "incorrect": "Oops!",
+  "greeting": "Xin chào! I'm Mai! Click on anything on the map, and let's explore together!",
+  "connectionError": "Oh no, my map got blown away! (Connection error)",
+  "skip": "Show the whole message",
+  "history": "Show earlier messages",
+  "historyLabel": "Conversation with Mai",
+  "you": "You"
+}

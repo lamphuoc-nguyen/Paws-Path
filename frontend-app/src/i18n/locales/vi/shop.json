@@ -1,0 +1,289 @@
+{
+  "title": "Cửa hàng Paw Coins",
+  "balance": "Paw Coins của em",
+  "loading": "Đang mở cửa hàng…",
+  "howToEarn": "Kiếm Paw Coins khi chơi: quà hằng ngày và nhiệm vụ, tem hộ chiếu, kỳ quan ẩn, khám phá, huy chương và thành tựu.",
+  "helpers": "Trợ giúp",
+  "frames": "Khung ảnh đại diện",
+  "owned": "Em có {{count}} / {{max}}",
+  "buyAria": "Mua {{name}} với giá {{price}} Paw Coins",
+  "useHint": "Dùng gợi ý",
+  "wear": "Đeo",
+  "takeOff": "Tháo ra",
+  "wearing": "Đang đeo",
+  "history": "Paw Coins gần đây",
+  "hud": "{{count}} Paw Coins · mở cửa hàng",
+  "hintButton": "Gợi ý lấp lánh (còn {{count}})",
+  "gain": "+{{count}} Paw Coins",
+  "hint": {
+    "flying": "Đi theo ánh lấp lánh! Có một địa danh ẩn ở gần đây.",
+    "none": "Em đã tìm thấy tất cả địa danh rồi!",
+    "error": "Chưa dùng được gợi ý. Em thử lại nhé."
+  },
+  "errors": {
+    "cant": "Em chưa mua được món này (chưa đủ Paw Coins, hoặc đã có số lượng tối đa).",
+    "generic": "Có lỗi xảy ra. Em thử lại nhé."
+  },
+  "items": {
+    "SPARKLE_HINT": {
+      "name": "Gợi ý lấp lánh",
+      "desc": "Đưa em đến gần một địa danh chưa tìm thấy. Em vẫn phải tự tìm ánh lấp lánh!"
+    },
+    "STREAK_SHIELD": {
+      "name": "Khiên chuỗi ngày",
+      "desc": "Bảo vệ chuỗi đăng nhập nếu em lỡ một ngày (tối đa 2)."
+    },
+    "FRAME_GOLD": {
+      "name": "Khung vàng"
+    },
+    "FRAME_LEAF": {
+      "name": "Khung rừng xanh"
+    },
+    "FRAME_OCEAN": {
+      "name": "Khung đại dương"
+    },
+    "FRAME_FLAME": {
+      "name": "Khung lửa"
+    },
+    "FRAME_RAINBOW": {
+      "name": "Khung cầu vồng"
+    },
+    "WONDER_WHISPER": {
+      "name": "Lời thì thầm kỳ quan",
+      "desc": "Đưa em đến gần một kỳ quan ẩn chưa tìm thấy. Phóng to và tìm ánh lấp lánh nhé!"
+    },
+    "FRAME_CRYSTAL": {
+      "name": "Khung pha lê"
+    },
+    "FRAME_LAVA": {
+      "name": "Khung dung nham"
+    },
+    "FRAME_GALAXY": {
+      "name": "Khung thiên hà"
+    },
+    "FRAME_BUTTERFLY": {
+      "name": "Khung bươm bướm"
+    },
+    "FRAME_FLOWER": {
+      "name": "Khung hoa"
+    },
+    "FRAME_FOX": {
+      "name": "Khung cáo nhỏ"
+    },
+    "FRAME_BUNNY": {
+      "name": "Khung thỏ con"
+    },
+    "FRAME_SKY": {
+      "name": "Khung mây cầu vồng"
+    },
+    "FRAME_UNICORN": {
+      "name": "Khung kỳ lân"
+    },
+    "FRAME_PRINCESS": {
+      "name": "Khung công chúa"
+    },
+    "FRAME_WIZARD": {
+      "name": "Khung phù thủy"
+    },
+    "FRAME_MOON": {
+      "name": "Khung trăng khuyết"
+    },
+    "FRAME_HORNS": {
+      "name": "Khung sừng bóng đêm"
+    },
+    "FRAME_GRAND_OPENING": {
+      "name": "Khung Khai trương",
+      "desc": "Phần thưởng sự kiện Khai trương. Không bán trong cửa hàng."
+    },
+    "BG_CANDY": {
+      "name": "Trời kẹo ngọt"
+    },
+    "BG_AURORA": {
+      "name": "Cực quang"
+    },
+    "BG_SUNSET": {
+      "name": "Hoàng hôn"
+    },
+    "BG_GALAXY": {
+      "name": "Thiên hà"
+    },
+    "BADGE_FUN_CANDY": {
+      "name": "Tín Đồ Kẹo Ngọt"
+    },
+    "BADGE_FUN_CHEF": {
+      "name": "Vua Đầu Bếp"
+    },
+    "BADGE_FUN_BAKER": {
+      "name": "Bậc Thầy Bánh Ngọt"
+    },
+    "BADGE_FUN_SWEET_CAT": {
+      "name": "Đại Sứ Ngọt Ngào"
+    },
+    "BADGE_FUN_PRIDE_STAR": {
+      "name": "Pride Star"
+    },
+    "BADGE_FUN_PRIDE_MONTH": {
+      "name": "Tháng Tự Hào"
+    },
+    "BADGE_FUN_THUNDER": {
+      "name": "Kỵ Sĩ Sấm Sét"
+    },
+    "BADGE_FUN_RACER": {
+      "name": "Tay Đua Tình Như"
+    },
+    "BADGE_GEO_EXPLORER": {
+      "name": "Thám Hiểm Địa Chất"
+    },
+    "BADGE_GEO_EARTH": {
+      "name": "Hiểu Về Trái Đất"
+    },
+    "BADGE_GEO_VOLCANO": {
+      "name": "Sức Mạnh Núi Lửa"
+    },
+    "BADGE_GEO_MINERAL_TREASURE": {
+      "name": "Kho Báu Khoáng Sản"
+    },
+    "BADGE_GEO_TIME": {
+      "name": "Dấu Vết Thời Gian"
+    },
+    "BADGE_GEO_SEDIMENT": {
+      "name": "Các Lớp Đá Trầm Tích"
+    },
+    "BADGE_GEO_EROSION": {
+      "name": "Phong Hóa & Xói Mòn"
+    },
+    "BADGE_GEO_MAPS": {
+      "name": "Địa Chất Và Bản Đồ"
+    },
+    "BADGE_GEO_MINERAL_COLLECTOR": {
+      "name": "Nhà Sưu Tầm Khoáng Vật"
+    },
+    "BADGE_GEO_TECTONICS": {
+      "name": "Kiến Tạo Mảng"
+    },
+    "BADGE_GEO_MOUNTAINS": {
+      "name": "Dãy Núi Hùng Vĩ"
+    },
+    "BADGE_GEO_COAST": {
+      "name": "Địa Chất Vùng Biển"
+    },
+    "BADGE_GEO_CRYSTAL": {
+      "name": "Tinh Thể Rực Rỡ"
+    },
+    "BADGE_GEO_TERRAIN": {
+      "name": "Khám Phá Địa Hình"
+    },
+    "BADGE_GEO_FOSSIL": {
+      "name": "Cổ Sinh Vật Hóa Thạch"
+    },
+    "BADGE_GEO_PLANET": {
+      "name": "Địa Chất Hành Tinh"
+    },
+    "HAT_PARTY": {
+      "name": "Mũ tiệc",
+      "desc": "Mũ sọc để ăn mừng."
+    },
+    "HAT_EXPLORER": {
+      "name": "Mũ nhà thám hiểm",
+      "desc": "Sẵn sàng cho mọi chuyến phiêu lưu."
+    },
+    "HAT_NON_LA": {
+      "name": "Nón lá",
+      "desc": "Chiếc nón lá Việt Nam."
+    },
+    "HAT_FLOWER": {
+      "name": "Vòng hoa",
+      "desc": "Một vòng hoa rực rỡ."
+    },
+    "HAT_GRAD": {
+      "name": "Mũ tốt nghiệp",
+      "desc": "Dành cho nhà thám hiểm thông thái."
+    },
+    "HAT_WIZARD": {
+      "name": "Mũ phù thủy",
+      "desc": "Lấp lánh những ngôi sao nhỏ."
+    },
+    "HAT_CROWN": {
+      "name": "Vương miện",
+      "desc": "Dành cho vua hoặc nữ hoàng địa lý."
+    },
+    "PET_BANDANA": {
+      "name": "Khăn đỏ",
+      "desc": "Chiếc khăn chấm bi cho Paws."
+    },
+    "PET_BOW": {
+      "name": "Nơ hồng",
+      "desc": "Chiếc nơ xinh trên tai."
+    },
+    "PET_SCARF": {
+      "name": "Khăn ấm",
+      "desc": "Ấm áp và có sọc."
+    },
+    "PET_GLASSES": {
+      "name": "Kính thông thái",
+      "desc": "Trông Paws thật thông minh!"
+    },
+    "PET_EXPLORER": {
+      "name": "Mũ thám hiểm nhỏ",
+      "desc": "Paws cùng tham gia thám hiểm."
+    },
+    "PET_CAPE": {
+      "name": "Áo choàng anh hùng",
+      "desc": "Áo choàng tím cho siêu cún."
+    }
+  },
+  "reasons": {
+    "WELCOME": "Quà chào mừng",
+    "DAILY_LOGIN": "Quà hằng ngày",
+    "DAILY_QUEST": "Nhiệm vụ hằng ngày",
+    "STAMP": "Tem hộ chiếu",
+    "WONDER": "Kỳ quan ẩn",
+    "DISCOVERY": "Khám phá",
+    "MASTERY": "Huy chương",
+    "ADVANCEMENT": "Thành tựu",
+    "REVIEW_TRIP": "Hành trình ghi nhớ",
+    "QUIZ": "Đố vui ghi nhớ",
+    "MAI_QUIZ": "Đố vui cùng Mai",
+    "SHOP": "Cửa hàng",
+    "STICKER": "Nhận sticker",
+    "EVENT": "Nhiệm vụ sự kiện"
+  },
+  "use": "Dùng",
+  "tabs": {
+    "helpers": "Trợ giúp",
+    "badges": "Huy hiệu",
+    "frames": "Khung",
+    "backgrounds": "Bầu trời",
+    "hats": "Mũ",
+    "pets": "Paws"
+  },
+  "badgesIntro": "Huy hiệu đang đeo sẽ hiện thay cho danh hiệu của em. Huy hiệu cửa hàng mua bằng Paw Coins; huy hiệu địa chất chỉ có được khi học.",
+  "funBadges": "Huy hiệu cửa hàng",
+  "geologyBadges": "Huy hiệu địa chất (phải tự đạt)",
+  "backgroundsIntro": "Đổi bầu trời phía sau quả địa cầu.",
+  "whisperButton": "Lời thì thầm kỳ quan (còn {{count}})",
+  "whisper": {
+    "flying": "Lắng nghe nào… có một kỳ quan ẩn ở gần đây. Phóng to để tìm ánh lấp lánh!",
+    "none": "Em đã tìm thấy tất cả kỳ quan ẩn rồi!",
+    "error": "Chưa dùng được lời thì thầm. Em thử lại nhé."
+  },
+  "badgeHow": {
+    "BADGE_GEO_EXPLORER": "Có khám phá đầu tiên trên bản đồ.",
+    "BADGE_GEO_EARTH": "Đạt cấp độ 5.",
+    "BADGE_GEO_VOLCANO": "Tìm một kỳ quan núi lửa: Parícutin, núi Phú Sĩ hoặc Kilimanjaro.",
+    "BADGE_GEO_MINERAL_TREASURE": "Khám phá khoáng sản đầu tiên.",
+    "BADGE_GEO_TIME": "Tìm Grand Canyon, nơi các lớp đá ghi lại hàng triệu năm.",
+    "BADGE_GEO_SEDIMENT": "Khám phá tất cả các tầng đất.",
+    "BADGE_GEO_EROSION": "Tìm 2 kỳ quan do nước và gió tạo nên: Grand Canyon, Sơn Đoòng, Uluru hoặc vịnh Hạ Long.",
+    "BADGE_GEO_MAPS": "Sưu tầm 10 tem hộ chiếu.",
+    "BADGE_GEO_MINERAL_COLLECTOR": "Khám phá tất cả khoáng sản.",
+    "BADGE_GEO_TECTONICS": "Tìm 2 kỳ quan do các mảng kiến tạo tạo nên: Everest, Biển Chết, núi Phú Sĩ hoặc Kilimanjaro.",
+    "BADGE_GEO_MOUNTAINS": "Tìm 2 ngọn núi hùng vĩ: Everest, Matterhorn hoặc Kilimanjaro.",
+    "BADGE_GEO_COAST": "Tìm 2 kỳ quan ven biển: vịnh Hạ Long, rạn san hô Great Barrier hoặc Galápagos.",
+    "BADGE_GEO_CRYSTAL": "Có 25 khám phá.",
+    "BADGE_GEO_TERRAIN": "Có khám phá ở 10 tỉnh thành.",
+    "BADGE_GEO_FOSSIL": "Có 100 khám phá.",
+    "BADGE_GEO_PLANET": "Tìm 10 kỳ quan ẩn."
+  },
+  "petsIntro": "Trang điểm cho Paws, chú cún bạn đồng hành ở sảnh. Paws lớn lên và học thêm trò mới khi con dán đầy album sticker."
+}

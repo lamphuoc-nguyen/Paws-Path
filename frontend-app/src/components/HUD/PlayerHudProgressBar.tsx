@@ -1,10 +1,16 @@
+import { useTranslation } from 'react-i18next';
+
 import type { ProgressResponse } from '../../services/progressApi';
+import GameIcon from './skin/GameIcon';
+import SkinFrame, { skinStyle } from './skin/SkinFrame';
 
 interface PlayerHudProgressBarProps {
   progressData: ProgressResponse;
 }
 
+/** XP bar from the UI pack: white input field as the track, glossy yellow bar as the fill. */
 export default function PlayerHudProgressBar({ progressData }: PlayerHudProgressBarProps) {
+  const { t } = useTranslation('game');
   const {
     currentLevel,
     totalXp,
@@ -22,43 +28,45 @@ export default function PlayerHudProgressBar({ progressData }: PlayerHudProgress
   if (!isMaxLevel) {
     currentTierXp = totalXp - xpRequiredForCurrentLevel;
     nextTierXp = xpRequiredForNextLevel - xpRequiredForCurrentLevel;
-    
+
     // Bounds check to ensure rendering stays between 0 and 100 percent
-    const rawPercentage = (currentTierXp / nextTierXp) * 100;
+    const rawPercentage = nextTierXp > 0 ? (currentTierXp / nextTierXp) * 100 : 0;
     progressPercentage = Math.min(Math.max(rawPercentage, 0), 100);
   }
 
+  const label = isMaxLevel ? t('hud.max') : t('hud.xp', { current: currentTierXp, target: nextTierXp });
+
   return (
-    <div className="flex items-center gap-4 w-full">
-
-      {/* ── Progress Track ── */}
-      <div className="flex-1 flex flex-col justify-center gap-1.5">
-        
-        {/* Text Headers */}
-        <div className="flex justify-between items-end px-0.5">
-          <span className="text-xs font-bold text-slate-200 tracking-wide uppercase">
-            Level {currentLevel}
-          </span>
-          <span className="text-[10px] font-mono font-bold text-amber-400 tracking-widest drop-shadow-sm">
-            {isMaxLevel ? 'MAX LEVEL' : `${currentTierXp} / ${nextTierXp} XP`}
-          </span>
-        </div>
-        
-        {/* Progress Bar Container */}
-        <div className="relative h-2.5 w-full bg-slate-950 rounded-full overflow-hidden shadow-inner border border-white/5">
-          
-          {/* Animated Fill Bar */}
-          <div 
-            className="absolute top-0 left-0 h-full bg-gradient-to-r from-amber-500 via-orange-400 to-yellow-400 rounded-full transition-all duration-500 ease-out"
-            style={{ width: `${progressPercentage}%` }}
-          >
-            {/* Glossy top highlight inside the bar */}
-            <div className="absolute top-0 left-0 right-0 h-1/2 bg-white/30 rounded-t-full"></div>
-          </div>
-
-        </div>
+    <div className="flex w-full flex-col gap-1">
+      <div className="flex items-end justify-between px-0.5 leading-none">
+        <span className="font-game text-xs text-[#9a4a06]">
+          {t('hud.lv')} {currentLevel}
+        </span>
+        {/* Not Kenney Future: in that font "XP" reads as "HP" and 5 looks like S */}
+        <span className="inline-flex items-center gap-0.5 text-xs font-bold tabular-nums text-[#3b3f58]">
+          {!isMaxLevel && <GameIcon name="xp" size={14} />}
+          {label}
+        </span>
       </div>
 
+      <SkinFrame
+        skin="barTrack"
+        role="progressbar"
+        aria-label={t('hud.xpLabel')}
+        aria-valuemin={0}
+        aria-valuemax={isMaxLevel ? 100 : nextTierXp}
+        aria-valuenow={isMaxLevel ? 100 : currentTierXp}
+        aria-valuetext={label}
+        className="relative h-[26px] w-full"
+      >
+        {progressPercentage > 0 && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-y-0 left-0 transition-[width] duration-500 ease-out"
+            style={{ ...skinStyle('barFill'), width: `${progressPercentage}%`, minWidth: 8 }}
+          />
+        )}
+      </SkinFrame>
     </div>
   );
 }

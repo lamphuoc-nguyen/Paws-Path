@@ -1,0 +1,40 @@
+{
+  "title": "What's New",
+  "open": "What's New",
+  "openAria_one": "What's New: {{count}} new post",
+  "openAria_other": "What's New: {{count}} new posts",
+  "new": "New",
+  "actions": {
+    "event": "See the event",
+    "quiz": "Play Memory Quiz",
+    "review": "Play Memory Trip",
+    "album": "Open the sticker album",
+    "play": "Explore the globe"
+  },
+  "posts": {
+    "grand-opening": {
+      "title": "Paws & Path is open!",
+      "body": "Welcome, explorers! To celebrate, the Grand Opening event runs until 17 October. Finish six geography missions to win a frame you can't buy in the shop."
+    },
+    "why-questions": {
+      "title": "Memory Quiz asks \"why?\"",
+      "body": "Once you've mastered a crop or farm animal, Memory Quiz asks why it does well where you found it. Why does coffee grow so well in Đắk Lắk?"
+    },
+    "sticker-album": {
+      "title": "Sticker album, hats and Paws the puppy",
+      "body": "Master things in Memory Quiz to earn stickers. Paws, your puppy friend, grows as your album fills up, and you can buy hats and outfits in the shop."
+    },
+    "vietnamese": {
+      "title": "More of the game in Vietnamese",
+      "body": "Plants, animals, provinces and world landmarks now have Vietnamese names and descriptions."
+    },
+    "healthy-play": {
+      "title": "Healthy play",
+      "body": "Paws & Path reminds you to take a break, and parents can set a daily play time."
+    },
+    "memory-games": {
+      "title": "Memory Trip and Memory Quiz",
+      "body": "Two review games about the places and things you've found. They come back to what you're starting to forget, so you remember it for longer."
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "hint": "Tap anywhere on the map to see the weather there.",
+  "card": {
+    "title": "Weather here",
+    "aria": "Weather at {{place}}",
+    "close": "Close weather",
+    "loading": "Checking the sky…",
+    "error": "Couldn't get the weather for this spot.",
+    "retry": "Try again",
+    "localTime": "Local time {{time}}",
+    "source": "Live data from Open-Meteo. The map colours are a forecast, so they can differ a little."
+  },
+  "sky": {
+    "clear": "Clear sky",
+    "clearNight": "Clear night",
+    "partly": "Some clouds",
+    "cloudy": "Cloudy",
+    "fog": "Foggy",
+    "drizzle": "Drizzle",
+    "rain": "Rain",
+    "snow": "Snow",
+    "showers": "Rain showers",
+    "thunder": "Thunderstorm"
+  },
+  "temp": {
+    "heading": "Temperature",
+    "feelsLike": "Feels like {{t}}°C",
+    "humidity": "Humidity {{h}}%",
+    "level": {
+      "freezing": "Freezing! Water turns to ice. Wear a thick coat, hat and gloves.",
+      "cold": "Cold. A warm jacket is a good idea.",
+      "cool": "Cool. A light jacket or sweater is enough.",
+      "mild": "Pleasant. Just right for playing outside.",
+      "warm": "Warm. T-shirt weather, so drink some water.",
+      "hot": "Very hot! Stay in the shade and drink lots of water."
+    },
+    "muggy": "The air is full of water vapour, so sweat can't dry and it feels hotter than it really is.",
+    "windChill": "The wind carries your body heat away, so it feels colder than it really is."
+  },
+  "rain": {
+    "heading": "Rain",
+    "now": "{{mm}} mm/h",
+    "nowLabel": "falling now",
+    "today": "Today: {{mm}} mm",
+    "level": {
+      "none": "No rain is falling right now.",
+      "drizzle": "Drizzle: tiny drops, you barely get wet.",
+      "light": "Light rain: grab an umbrella.",
+      "moderate": "Steady rain: puddles are forming.",
+      "heavy": "Heavy rain! Streets can flood.",
+      "violent": "Extreme rain! Stay indoors."
+    },
+    "mmExplain": "1 mm of rain means 1 litre of water landed on every square metre of ground.",
+    "todayLitres": "Today about {{litres}} litres fall on each square metre. That's {{bottles}} small 500 ml water bottles!",
+    "todayDry": "Little or no rain is expected here today."
+  },
+  "wind": {
+    "heading": "Wind",
+    "speed": "{{kmh}} km/h",
+    "gusts": "Gusts up to {{kmh}} km/h",
+    "from": "from the {{dir}}",
+    "arrow": "Blowing toward the {{dir}}",
+    "level": {
+      "calm": "Calm: smoke rises straight up.",
+      "light": "Light air: you feel it on your face and leaves rustle.",
+      "breeze": "Breeze: small branches sway and kites fly well.",
+      "strong": "Strong wind: big branches move and umbrellas are hard to hold.",
+      "gale": "Gale: trees bend and walking is hard.",
+      "storm": "Storm winds: they can break trees and damage roofs."
+    },
+    "whyHeading": "Why is the wind blowing this way?",
+    "why": {
+      "calm": "Right now the air is almost still, so there is hardly any wind.",
+      "pressure": "Air always moves from high pressure to low pressure, like air rushing out of a balloon. To the {{high}} the pressure is higher ({{highHpa}} hPa) and to the {{low}} it is lower ({{lowHpa}} hPa), so the air gets pushed toward the {{low}}.",
+      "flatPressure": "The air pressure is almost the same all around, so nothing pushes hard and the wind stays gentle or keeps changing direction.",
+      "storm": "The pressure here is very low ({{hpa}} hPa). Air rushes in from all sides to fill the gap, which can whip up a storm.",
+      "spin_right": "The Earth spins, so moving air curves to the right in the northern half of the world. That's why the wind doesn't go straight from high to low pressure.",
+      "spin_left": "The Earth spins, so moving air curves to the left in the southern half of the world. That's why the wind doesn't go straight from high to low pressure.",
+      "equator": "Near the equator the Earth's spin barely bends the wind, so the air flows more directly.",
+      "belt": {
+        "trade": "This place is in the trade-wind belt near the equator, where the wind usually blows from the {{dir}}. Old sailing ships used these winds to cross the oceans!",
+        "westerlies": "This place is in the westerlies belt, where the wind usually blows from the {{dir}}. That's why weather here often arrives from the west.",
+        "polar": "This place is in the polar easterlies belt near the pole, where icy wind usually blows from the {{dir}}."
+      },
+      "beltMatches": "Today the wind is following that usual pattern.",
+      "beltDiffers": "Today a passing weather system is pushing it a different way.",
+      "monsoon_summer": "It's the summer monsoon: the land heats up faster than the ocean, so warm, wet sea air blows in from the southwest and brings lots of rain.",
+      "monsoon_winter": "It's the winter monsoon: cold, dry air flows out from the frozen middle of Asia, so the wind usually comes from the northeast.",
+      "monsoon_switching": "This month the monsoon is changing direction (it flips twice a year), so the wind here is often light and keeps changing.",
+      "mountain": "This spot is {{m}} m high. Up on mountains nothing slows the wind down, so it is often stronger."
+    }
+  },
+  "dir": {
+    "N": "north",
+    "NE": "northeast",
+    "E": "east",
+    "SE": "southeast",
+    "S": "south",
+    "SW": "southwest",
+    "W": "west",
+    "NW": "northwest"
+  }
+}

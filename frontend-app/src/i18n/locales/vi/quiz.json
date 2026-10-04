@@ -1,0 +1,72 @@
+{
+  "title": "Đố vui ghi nhớ",
+  "close": "Đóng Đố vui ghi nhớ",
+  "loading": "Đang xáo thẻ…",
+  "loadError": "Không tải được bài đố.",
+  "retry": "Thử lại",
+  "progress": "Câu {{n}} / {{total}}",
+  "levelLabel": "Mức ghi nhớ {{level}} / {{max}}",
+  "mastered": "Đã thuộc {{mastered}} / {{learned}}",
+  "optionsLabel": "Các đáp án",
+  "photoCredit": "Ảnh: {{artist}} · {{license}}",
+  "photoCreditNoArtist": "Ảnh · {{license}}",
+  "next": "Câu tiếp theo",
+  "results": "Xem kết quả",
+  "speciesType": {
+    "FLORA": "Thực vật",
+    "FAUNA": "Động vật",
+    "MINERAL": "Khoáng sản"
+  },
+  "ask": {
+    "LANDMARK_NAME": "Địa điểm này tên là gì?",
+    "LANDMARK_COUNTRY": "{{name}} ở quốc gia nào?",
+    "WONDER_NAME": "Đây là kỳ quan nào?",
+    "WONDER_RIDDLE": "Câu đố này nói về kỳ quan nào?",
+    "SPECIES_TYPE": "{{name}} là thực vật, động vật hay khoáng sản?",
+    "SPECIES_REGION": "Em đã tìm thấy {{name}} ở {{place}}. {{place}} thuộc vùng nào của Việt Nam?",
+    "SPECIES_PLACE": "Em đã tìm thấy {{name}} ở đâu?",
+    "SPECIES_WHY": "Vì sao {{name}} hợp với {{place}}?"
+  },
+  "feedback": {
+    "right": "Chính xác! Trí nhớ tuyệt vời!",
+    "wrong": "Chưa đúng rồi! Đáp án là {{answer}}.",
+    "remember": "Ghi nhớ:"
+  },
+  "locked": {
+    "title": "Hãy học thêm một chút nhé!",
+    "body": "Đố vui ghi nhớ hỏi về những điều em đã tìm thấy: địa danh, kỳ quan, thực vật, động vật và khoáng sản. Hãy tìm ít nhất {{min}} điều trên quả địa cầu để mở khóa. Em đã tìm thấy {{count}} điều.",
+    "progress": "Đã tìm {{count}} / {{min}}",
+    "explore": "Đi khám phá"
+  },
+  "intro": {
+    "lead": "Em nhớ được bao nhiêu từ những chuyến phiêu lưu? Mỗi câu hỏi đều về điều chính em đã tìm thấy!",
+    "learned_one": "Em đã học được {{count}} điều",
+    "learned_other": "Em đã học được {{count}} điều",
+    "landmarks_one": "{{count}} địa danh",
+    "landmarks_other": "{{count}} địa danh",
+    "wonders_one": "{{count}} kỳ quan",
+    "wonders_other": "{{count}} kỳ quan",
+    "species_one": "{{count}} thực vật, động vật hoặc khoáng sản",
+    "species_other": "{{count}} thực vật, động vật và khoáng sản",
+    "levels": "Mỗi câu trả lời đúng thêm một dấu chân cho điều đó. Càng nhiều dấu chân, câu hỏi càng khó hơn!",
+    "rewardsLeft_one": "Hôm nay còn {{count}} lượt đố được nhận XP và Paw Coins.",
+    "rewardsLeft_other": "Hôm nay còn {{count}} lượt đố được nhận XP và Paw Coins.",
+    "practice": "Em đã dùng hết lượt nhận thưởng hôm nay. Em vẫn có thể chơi để luyện tập!",
+    "start_one": "Bắt đầu ({{count}} câu)",
+    "start_other": "Bắt đầu ({{count}} câu)"
+  },
+  "summary": {
+    "title": "Hoàn thành bài đố!",
+    "score": "Đúng {{correct}} / {{total}}",
+    "levelUp": "Lên mức!",
+    "capped": "Lượt luyện tập: phần thưởng sẽ quay lại vào ngày mai.",
+    "noneRight": "Lần này chưa đúng câu nào, nhưng giờ em đã biết thêm rồi!",
+    "again": "Chơi lại",
+    "back": "Về sảnh",
+    "newStickers_other": "{{count}} sticker mới cho album của con!"
+  },
+  "errors": {
+    "answer": "Không kiểm tra được câu trả lời. Em thử lại nhé!",
+    "finish": "Không lưu được bài đố. Em thử lại nhé!"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "settings": {
+    "close": "Close settings",
+    "title": "Settings",
+    "sound": "Sound effects",
+    "game": {
+      "heading": "Game",
+      "fog": "Fog of war",
+      "achievementPopups": "Achievement pop-ups",
+      "xpPopups": "XP pop-ups on the map",
+      "titleEffects": "Title effects",
+      "note": "These only change what you see. Your XP, rewards and progress stay the same."
+    }
+  },
+  "graphics": {
+    "heading": "Graphics",
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "hint": {
+      "low": "Flat map with no sky or animation. Best for older devices.",
+      "medium": "3D globe with sky and still weather layers.",
+      "high": "3D globe with sky and animated weather."
+    }
+  },
+  "weather": {
+    "heading": "Weather",
+    "none": "Off",
+    "clouds": "Clouds",
+    "precipitation": "Rain",
+    "temp": "Temperature",
+    "wind": "Wind",
+    "staticNote": "Below High graphics, rain, temperature and wind show as still images.",
+    "cloudsNeedsGraphics": "Clouds need Medium or High graphics.",
+    "particles": "Moving wind particles",
+    "legendLabel": "Colour scale",
+    "status": {
+      "loading": "Loading layer…",
+      "animating": "Layer is animating",
+      "loaded": "Layer loaded",
+      "error": "Couldn't load this layer"
+    }
+  },
+  "lobby": {
+    "return": "Back to lobby"
+  },
+  "mapStyle": {
+    "group": "Map style",
+    "satellite": "Satellite",
+    "streets": "Map",
+    "locked": "Locked while a weather layer is on",
+    "cartoon": "Cartoon",
+    "pixel": "Pixel"
+  },
+  "monitor": {
+    "title": "Live monitoring",
+    "status": {
+      "connected": "Live · Connected",
+      "connecting": "Connecting…",
+      "error": "Disconnected",
+      "idle": "Waiting"
+    },
+    "stop": "End session",
+    "stopError": "Couldn't end the session. Please try again.",
+    "feed": "Live sync feed",
+    "eventCount_one": "{{count}} event",
+    "eventCount_other": "{{count}} events",
+    "empty": "No events yet. Waiting for presentation data…",
+    "event": "Event",
+    "target": "target: {{slug}}",
+    "camera": "camera: {{lng}}, {{lat}}"
+  },
+  "xp": {
+    "gained": "+{{xp}} XP for a new discovery!"
+  },
+  "regions": {
+    "toggle": "Regions",
+    "legend": "Vietnam's regions"
+  }
+}

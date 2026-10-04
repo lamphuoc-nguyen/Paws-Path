@@ -1,0 +1,44 @@
+{
+  "title": "Album sticker",
+  "loading": "Đang mở album…",
+  "error": "Không mở được album.",
+  "retry": "Thử lại",
+  "progress": "{{earned}} / {{total}} sticker",
+  "howTo": "Đưa một điều đã học lên cấp nhớ {{level}} trong Đố vui trí nhớ để nhận sticker (và 10 Paw Coins). Sticker là của con mãi mãi.",
+  "empty": "Hãy tìm địa danh, kỳ quan, cây cối và động vật trên quả địa cầu, rồi ôn lại trong Đố vui trí nhớ để dán đầy album.",
+  "pagesLabel": "Các trang album",
+  "new": "Mới!",
+  "memory": "Trí nhớ {{level}} / {{max}}",
+  "playQuiz": "Chơi Đố vui trí nhớ",
+  "pages": {
+    "ASIA": "Châu Á",
+    "EUROPE": "Châu Âu",
+    "AFRICA": "Châu Phi",
+    "NORTH_AMERICA": "Bắc Mỹ",
+    "SOUTH_AMERICA": "Nam Mỹ",
+    "OCEANIA": "Châu Đại Dương",
+    "ANTARCTICA": "Châu Nam Cực",
+    "WONDERS": "Kỳ quan",
+    "NATURE": "Thiên nhiên"
+  },
+  "companion": {
+    "aria": "Paws, chú cún bạn đồng hành ({{stage}}). Chạm để xem làm trò.",
+    "stages": [
+      "Cún con",
+      "Cún tò mò",
+      "Cún thám hiểm",
+      "Nhà thám hiểm dũng cảm",
+      "Nhà thám hiểm huyền thoại"
+    ],
+    "tricks": {
+      "hop": "nhảy tưng tưng",
+      "spin": "xoay vòng",
+      "roll": "lăn tròn",
+      "dance": "nhảy múa",
+      "flip": "lộn ngược"
+    },
+    "didTrick": "Paws {{trick}}!",
+    "nextTrick_other": "Nhận thêm {{count}} sticker nữa là tớ học được trò {{trick}}!",
+    "allTricks": "Tớ biết hết các trò rồi. Con là nhà thám hiểm giỏi nhất!"
+  }
+}

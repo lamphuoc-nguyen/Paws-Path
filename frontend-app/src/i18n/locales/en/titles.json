@@ -1,0 +1,64 @@
+{
+  "gallery": "Titles",
+  "gallerySubtitle": "Earn titles by exploring, leveling up and keeping your login streak. Equip one to show it on your HUD.",
+  "change": "Change title",
+  "equip": "Equip",
+  "equipped": "Equipped",
+  "unlocked": "Unlocked",
+  "locked": "Locked",
+  "equippedToast": "Title equipped: {{name}}",
+  "progress": "{{current}} / {{target}}",
+  "loadingStats": "Checking your progress…",
+  "statsError": "Couldn't load your progress, so some titles may show as locked.",
+  "rarity": {
+    "common": "Common",
+    "rare": "Rare",
+    "epic": "Epic",
+    "legendary": "Legendary"
+  },
+  "req": {
+    "default": "Unlocked from the start",
+    "level": "Reach level {{value}}",
+    "streak": "Log in {{value}} days in a row",
+    "provinces": "Make discoveries in {{value}} provinces",
+    "stamps": "Collect {{value}} passport stamps",
+    "discoveries": "Make {{value}} discoveries",
+    "medals": "Claim {{value}} mastery medals"
+  },
+  "book": {
+    "title": "Title Book",
+    "collected": "{{count}}/{{total}}",
+    "collection": "Collection",
+    "back": "All titles",
+    "vfx": "Special effect: {{name}}",
+    "preview": "Preview"
+  },
+  "auras": {
+    "blossom": "Falling blossoms",
+    "lightning": "Lightning",
+    "flame": "Blazing flames",
+    "frost": "Frost and snow",
+    "stars": "Orbiting stars",
+    "bubbles": "Rising bubbles",
+    "rainbow": "Rainbow halo"
+  },
+  "names": {
+    "rookie": "Rookie Explorer",
+    "geologist": "Young Geologist",
+    "harvest": "Harvest Master",
+    "blossom": "Falling Blossom",
+    "mineralKing": "Mineral King",
+    "skyWanderer": "Sky Wanderer",
+    "globetrotter": "Globetrotter",
+    "worldWonder": "Wonder Hunter",
+    "fieldScout": "Field Scout",
+    "deepDiver": "Deep Diver",
+    "medalist": "Medalist",
+    "fireHeart": "Heart of Fire",
+    "frostWalker": "Frost Walker",
+    "grandMaster": "Grand Master",
+    "worldConqueror": "World Conqueror",
+    "unbreakable": "Unbreakable",
+    "legend": "Paws & Path Legend"
+  }
+}

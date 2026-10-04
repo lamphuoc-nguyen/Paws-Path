@@ -1,0 +1,17 @@
+{
+  "break": {
+    "title": "Time for a little break!",
+    "lead": "You've been exploring for {{minutes}} minutes. Great work!",
+    "tipEyes": "Look at something far away to rest your eyes.",
+    "tipStretch": "Stand up and stretch like a cat.",
+    "tipWater": "Drink some water.",
+    "rest": "Take a break",
+    "fiveMore": "5 more minutes"
+  },
+  "limit": {
+    "title": "That's today's play time",
+    "lead": "Your grown-up chose {{minutes}} minutes of play a day, and you've explored them all!",
+    "body": "Your discoveries are saved. Come back tomorrow for more adventures with Mai!",
+    "ok": "Okay, see you tomorrow"
+  }
+}

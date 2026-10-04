@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Marker } from 'react-map-gl/maplibre';
 import type { MapRef } from 'react-map-gl/maplibre';
 import ProvinceProgressMarker from '../ProvinceProgressMarker';
@@ -8,8 +9,30 @@ import { fetchAllProvincesProgress, type ProvinceProgress } from '../../services
 
 const MARKER_MIN_ZOOM = CROSS_SECTION_ZOOM_THRESHOLD - 1;
 
+/** The bits of a province GeoJSON feature the markers read (backend may use either casing). */
+interface ProvinceFeatureProperties {
+  slug?: string;
+  id?: string | number;
+  name?: string;
+  centerLng?: number;
+  centerLat?: number;
+  center_lng?: number;
+  center_lat?: number;
+  discoveredCount?: number;
+  totalCount?: number;
+  [key: string]: unknown;
+}
+
+interface ProvinceFeature {
+  properties?: ProvinceFeatureProperties | null;
+}
+
+interface ProvincesGeoJson {
+  features?: ProvinceFeature[];
+}
+
 function useDeclusteredMarkers(
-  features: any[],
+  features: ProvinceFeature[],
   mapRef: React.RefObject<MapRef | null>,
   minDistance = 70
 ) {
@@ -25,7 +48,7 @@ function useDeclusteredMarkers(
 
     const recompute = () => {
       const placed: { x: number; y: number }[] = [];
-      const kept: any[] = [];
+      const kept: ProvinceFeature[] = [];
 
       for (const feature of features) {
         const props = feature.properties;
@@ -76,7 +99,7 @@ function useDeclusteredMarkers(
 interface ProvinceMarkersProps {
   selectedCountry: string | null;
   currentZoom: number;
-  provincesGeoJson: any;
+  provincesGeoJson: ProvincesGeoJson | null | undefined;
   setSelectedProvince: (slug: string) => void;
   mapRef: React.RefObject<MapRef | null>;
 }
@@ -88,6 +111,7 @@ export default function ProvinceMarkers({
   setSelectedProvince,
   mapRef
 }: ProvinceMarkersProps) {
+  const { t } = useTranslation('geology');
   const { user } = useAuth();
   const [provincesProgress, setProvincesProgress] = useState<ProvinceProgress[]>([]);
 
@@ -107,8 +131,8 @@ export default function ProvinceMarkers({
     }
   }, [user?.id, selectedCountry]);
   const adjustedFeatures = useMemo(() => {
-    const features = provincesGeoJson?.features ?? [];
-    return features.map((feature: any) => {
+    const features: ProvinceFeature[] = provincesGeoJson?.features ?? [];
+    return features.map((feature) => {
       if (feature.properties?.slug === 'khanh-hoa') {
         return {
           ...feature,
@@ -138,12 +162,12 @@ export default function ProvinceMarkers({
 
   return (
     <>
-      {declusteredFeatures.map((feature: any) => {
+      {declusteredFeatures.map((feature, index) => {
         const province = feature.properties;
         const lng = province?.centerLng ?? province?.center_lng;
         const lat = province?.centerLat ?? province?.center_lat;
 
-        if (lng == null || lat == null) return null;
+        if (!province || lng == null || lat == null) return null;
 
         const progress = provincesProgress.find(p => p.provinceId === province.slug);
         const discoveredCount = progress?.currentDiscoveries || province.discoveredCount || 0;
@@ -151,17 +175,17 @@ export default function ProvinceMarkers({
 
         return (
           <Marker
-            key={province.slug || province.id || Math.random()}
+            key={province.slug || province.id || `province-${index}`}
             longitude={lng}
             latitude={lat}
             anchor="center"
           >
             <ProvinceProgressMarker
-              provinceName={province.name || 'Unknown'}
+              provinceName={province.name || t('marker.unknownProvince')}
               discoveredCount={discoveredCount}
               totalCount={totalCount}
               onClick={() => {
-                setSelectedProvince(province.slug);
+                setSelectedProvince(province.slug as string);
               }}
             />
           </Marker>
