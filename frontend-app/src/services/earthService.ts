@@ -1,5 +1,13 @@
 import apiClient from './apiClient';
 
+export interface SpeciesReason {
+    speciesId: string;
+    reasonEn: string;
+    reasonVi: string;
+    factEn: string;
+    factVi: string;
+}
+
 export const earthService = {
     // 1. Navigation Fetches
     getContinents: async () => {
@@ -17,6 +25,12 @@ export const earthService = {
     getProvincesGeoJson: async (countrySlug: string) => {
         const response = await apiClient.get(`/earth/countries/${countrySlug}/provinces/geojson`);
         return response.data;
+    },
+
+    /** Why each crop / farm animal does well in the province (the Memory Quiz "why" data). */
+    getSpeciesReasons: async (provinceSlug: string): Promise<SpeciesReason[]> => {
+        const response = await apiClient.get(`/earth/provinces/${provinceSlug}/species-reasons`);
+        return response.data.data ?? [];
     },
 
     // Added ': string' type to slug

@@ -48,5 +48,48 @@
     "label": "{{name}}: đã khám phá {{found}}/{{total}}",
     "labelComplete": "{{name}}: đã khám phá hết {{total}}",
     "unknownProvince": "Không rõ"
-  }
+  },
+  "regions": {
+    "delta": {
+      "name": "Đồng bằng châu thổ",
+      "soil": "Đất phù sa màu mỡ do lũ bồi đắp"
+    },
+    "highlands": {
+      "name": "Cao nguyên",
+      "soil": "Đất đỏ badan hình thành từ núi lửa cổ"
+    },
+    "karst": {
+      "name": "Núi đá vôi",
+      "soil": "Lớp đất mỏng và sét đỏ trên nền đá vôi"
+    },
+    "coast": {
+      "name": "Vùng ven biển",
+      "soil": "Đất cát gần biển"
+    },
+    "mountains": {
+      "name": "Miền núi phía Bắc",
+      "soil": "Đất feralit vàng đỏ trên sườn đồi nhiều đá"
+    }
+  },
+  "regionNote": "Ở đây: {{soil}}",
+  "depth": "{{m}} m",
+  "depthRange": "Sâu {{from}}–{{to}} m",
+  "depthBelow": "Sâu hơn {{m}} m",
+  "depthLine": "{{range}}",
+  "rulerLabel": "Độ sâu",
+  "deeper": {
+    "title": "Sâu hơn nữa…",
+    "body": "Dưới đá gốc là vỏ Trái Đất, rồi đến lớp manti nóng, và lõi Trái Đất ở độ sâu hơn 6.000 km!"
+  },
+  "foundCount": "{{found}}/{{total}}",
+  "foundLabel": "Đã tìm thấy {{found}}/{{total}} ở tỉnh này",
+  "complete": {
+    "title": "Khám phá trọn vẹn!",
+    "body": "Bạn đã tìm ra tất cả {{total}} điều thú vị ở {{name}}.",
+    "close": "Tuyệt quá!"
+  },
+  "whyHere": "Vì sao ở đây?",
+  "waterTable": "Mực nước ngầm",
+  "liveBadge": "Trực tiếp",
+  "liveWeather": "{{sky}}, {{t}}°C lúc này"
 }

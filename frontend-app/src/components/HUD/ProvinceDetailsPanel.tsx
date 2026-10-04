@@ -6,6 +6,7 @@ import { GitMerge, Map as MapIcon, Telescope, Users, X } from 'lucide-react';
 import { useProvinceGeoData } from '../../hooks/useProvinceGeoData';
 import type { ProvinceMineral, ProvinceSpecies } from '../../hooks/useProvinceGeoData';
 import { getProvinceImages } from '../../utils/provinceImages';
+import { slugToTitle } from '../../utils/provinceName';
 import GameButton from './skin/GameButton';
 import GameIconButton from './skin/GameIconButton';
 import GamePanel, { GameWell } from './skin/GamePanel';
@@ -16,6 +17,8 @@ import { buttonPiece, ON_COLOR, roundButtonSrc, UI_SPRITES } from './skin/uiSkin
 
 interface ProvinceDetailsPanelProps {
   provinceSlug: string | null;
+  /** The real (accented) name; the title-cased slug is used until it loads. */
+  provinceName?: string;
   onClose: () => void;
   onLookForward: () => void;
   onPopulationClick?: () => void;
@@ -31,6 +34,7 @@ const MUTED = '#4a4f68';
 
 export default function ProvinceDetailsPanel({
   provinceSlug,
+  provinceName: provinceNameProp,
   onClose,
   onLookForward,
   onPopulationClick,
@@ -45,10 +49,7 @@ export default function ProvinceDetailsPanel({
 
   if (!provinceSlug) return null;
 
-  const provinceName = provinceSlug
-    .split('-')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
+  const provinceName = provinceNameProp ?? slugToTitle(provinceSlug);
   const isCity = CITY_SLUGS.includes(provinceSlug);
 
   const population = geoData?.statistics?.[0]?.population;

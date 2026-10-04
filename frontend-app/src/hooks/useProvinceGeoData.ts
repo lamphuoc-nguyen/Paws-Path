@@ -20,6 +20,7 @@ export interface ProvinceMineral {
 export interface ProvinceSpecies {
   id: string;
   species: {
+    id?: string;
     name: string;
     description: string;
     nameVi?: string | null;
