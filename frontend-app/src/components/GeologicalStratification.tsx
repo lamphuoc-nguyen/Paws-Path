@@ -96,9 +96,9 @@ type PlantSize = 'small' | 'medium' | 'large';
 const PLANT_SIZE: Record<string, PlantSize> = {
   'Paddy Rice / Grains': 'small', 'Green Onion': 'small', 'Onion / Garlic': 'small', 'Pineapple': 'small', 'Mountain Ginseng': 'small',
   'Cassava': 'medium', 'Maize / Corn': 'medium', 'Coffee Plant': 'medium', 'Tea Leaves': 'medium', 'Black Pepper': 'medium',
-  'Dragonfruit': 'medium', 'Sugarcane': 'medium',
+  'Dragonfruit': 'medium', 'Sugarcane': 'medium', 'Black Cardamom': 'medium', 'Golden Camellia': 'medium',
   'Cashew Nut': 'large', 'Fruit Orchards': 'large', 'Durian': 'large', 'Longan': 'large', 'Mango': 'large',
-  'Citrus / Oranges': 'large', 'Palm / Coconut': 'large', 'Rambutan': 'large', 'Rubber Tree': 'large',
+  'Citrus / Oranges': 'large', 'Palm / Coconut': 'large', 'Rambutan': 'large', 'Rubber Tree': 'large', 'Star Anise': 'large',
 };
 /** Pixel grid each size is redrawn on, so one art pixel is about the same size as the sky's. */
 const PLANT_GRID: Record<PlantSize, number> = { small: 36, medium: 50, large: 64 };
@@ -395,6 +395,8 @@ interface GeologicalStratificationProps {
   countryFlag: string;
   onBack: () => void;
   onInteract?: (itemId: string) => Promise<void>;
+  /** Opens the Earth's layers lesson from "Deeper still". */
+  onLearnLayers?: () => void;
 }
 
 export default function GeologicalStratification({
@@ -404,6 +406,7 @@ export default function GeologicalStratification({
   countryFlag,
   onBack,
   onInteract,
+  onLearnLayers,
 }: GeologicalStratificationProps) {
   const { t, i18n } = useTranslation(['geology', 'weather']);
   const { data, loading } = useProvinceGeoData(provinceSlug);
@@ -850,6 +853,11 @@ export default function GeologicalStratification({
             <GameIcon name="planet" size={40} />
             <p className="text-sm font-black">{t('deeper.title')}</p>
             <p className="text-xs leading-snug">{t('deeper.body')}</p>
+            {onLearnLayers && (
+              <GameButton size="sm" color="yellow" icon={<GameIcon name="book" size={18} />} onClick={onLearnLayers} className="mt-1 !normal-case !tracking-normal">
+                {t('learnLayers')}
+              </GameButton>
+            )}
           </div>
         </div>
       </div>

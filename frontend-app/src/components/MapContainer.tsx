@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect, useMemo, type CSSProperties } from 'react';
+import { lazy, Suspense, useState, useRef, useCallback, useEffect, useMemo, type CSSProperties } from 'react';
 import Map, {
   AttributionControl,
   type MapRef,
@@ -20,6 +20,9 @@ import GeologicalStratification from './GeologicalStratification';
 import { provinceCenter, provinceDisplayName } from '../utils/provinceName';
 import ProvinceDetailsPanel from './HUD/ProvinceDetailsPanel';
 import { useWeather, type GraphicsTier, type WeatherLayer } from '../hooks/useWeather';
+import { useWeatherTimeline } from '../hooks/useWeatherTimeline';
+import { useWeatherMarks } from '../hooks/useWeatherMarks';
+import WeatherPanel from './HUD/WeatherPanel';
 import { useMapInteractions } from '../hooks/useMapInteractions';
 import { GLOBE_VIEW, CROSS_SECTION_ZOOM_THRESHOLD, INTERACTIVE_COUNTRIES } from '../config/mapConfig';
 import SettingsDropdown from './HUD/SettingsDropdown';
@@ -74,6 +77,11 @@ import { avatarUri, useAvatarStylesVersion } from '../utils/avatar';
 import { useGamePrefs } from '../utils/gamePrefs';
 import ShopPanel from './shop/ShopPanel';
 import ReviewGames, { useReviewGames } from './review/ReviewGames';
+import { useLearn } from '../hooks/useLearn';
+// The Learn panel is opened on demand: keep it (and its lessons) out of the main bundle.
+const LearnPanel = lazy(() => import('./learn/LearnPanel'));
+import { LESSON_FOR_WEATHER, LESSON_FOR_WONDER } from '../config/lessons';
+import type { MapTarget } from '../config/lessons';
 import PlayTimeReminder from './HUD/PlayTimeReminder';
 import { useShop } from '../hooks/useShop';
 import type { ShopItemCode } from '../services/shopApi';
@@ -111,9 +119,11 @@ export default function MapContainer() {
   // The player's last picked style is remembered per device.
   const [chosenVariant, setChosenVariant] = useState<MapVariant>(getSavedMapVariant);
   const [weatherLayer, setWeatherLayer] = useState<WeatherLayer>('none');
+  // The raw map, as state so the weather marks hook re-runs once the map exists.
+  const [sdkMapForMarks, setSdkMapForMarks] = useState<Parameters<typeof useWeatherMarks>[0]>(null);
   // Temperature and rain read best on the dark basemap: it's shown while they're on, and the
   // player's own choice comes back when they're turned off.
-  const weatherNeedsDark = weatherLayer === 'temp' || weatherLayer === 'precipitation';
+  const weatherNeedsDark = weatherLayer === 'temp' || weatherLayer === 'precipitation' || weatherLayer === 'pressure';
   const mapVariant: MapVariant = weatherNeedsDark ? 'dark' : chosenVariant;
   const [showWindOverlay, setShowWindOverlay] = useState<boolean>(true);
   /** The globe's Regions view: Vietnam's provinces coloured by natural region. */
@@ -224,6 +234,8 @@ export default function MapContainer() {
   }, [refreshShop]);
   // Memory Trip and Memory Quiz: the lobby's review games.
   const reviewGames = useReviewGames();
+  const learn = useLearn();
+  const { close: closeLearn } = learn;
   const handleBuy = useCallback(async (code: ShopItemCode) => {
     await buyShopItem(code);
     if (code === 'STREAK_SHIELD') setShieldBuys((n) => n + 1); // the lobby's daily panel shows shields
@@ -323,9 +335,6 @@ export default function MapContainer() {
     if (!map) return;
     map.setPixelRatio(mapVariant === 'pixel' ? PIXEL_RATIO : window.devicePixelRatio || 1);
   }, [mapVariant, customMapStyle]);
-
-  // Ref for the generated ColorRamp legend canvas (passed to useWeather)
-  const legendCanvasRef = useRef<HTMLDivElement>(null);
 
   // Ref to the @maptiler/sdk Map instance — required by weather layer onAdd()
   // because TileLayer.onAdd(map: MapSDK, ...) calls SDK-specific methods that
@@ -444,6 +453,7 @@ export default function MapContainer() {
   const [openWonder, setOpenWonder] = useState<Wonder | null>(null);
   const [wonderJustFoundXp, setWonderJustFoundXp] = useState<number | null>(null);
   const { t: tWonders } = useTranslation('wonders');
+  const { t: tLearn } = useTranslation('learn');
 
   /** Leave any open landmark (without its zoom-out) before showing a wonder, and vice versa. */
   const leaveLandmark = useCallback(() => {
@@ -568,7 +578,17 @@ export default function MapContainer() {
 
   // ── Weather hook ────────────────────────────────────────────────────────────
   // Owns the entire MapTiler weather layer lifecycle + legend canvas rendering.
-  const { weatherStatus, cityWeatherLabels } = useWeather(sdkMapRef, weatherLayer, showWindOverlay, graphicsTier, legendCanvasRef);
+  const { weatherStatus, cityWeatherLabels, activeLayers } = useWeather(sdkMapRef, weatherLayer, showWindOverlay, graphicsTier);
+  // The weather layers' clock (now / forecast) and the arrows and H/L marks drawn from their data.
+  const weatherTimeline = useWeatherTimeline(activeLayers, graphicsTier);
+  const { t: tWeatherUi } = useTranslation('weather');
+  const weatherMarks = useWeatherMarks(
+    sdkMapForMarks,
+    activeLayers,
+    weatherLayer,
+    weatherTimeline.time,
+    { high: tWeatherUi('legend.pressure.letterHigh'), low: tWeatherUi('legend.pressure.letterLow') },
+  );
 
   // ── Geography Hook ──────────────────────────────────────────────────────────
   // IT MUST LOOK EXACTLY LIKE THIS:
@@ -640,6 +660,8 @@ export default function MapContainer() {
       setSelectedCountry(null);
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setSelectedProvince(null);
+      // A fly-in cut short by leaving must not keep blocking country clicks next time.
+      setIsTransitioning(false);
       if (mapRef.current) {
         mapRef.current.getMap().flyTo({
           center: [GLOBE_VIEW.longitude, GLOBE_VIEW.latitude],
@@ -651,7 +673,7 @@ export default function MapContainer() {
         });
       }
     }
-  }, [viewMode, setSelectedCountry]);
+  }, [viewMode, setSelectedCountry, setIsTransitioning]);
 
   // ── Map init ────────────────────────────────────────────────────────────────
   const handleMapLoad = (evt: MapEvent) => {
@@ -678,6 +700,7 @@ export default function MapContainer() {
     }
 
     sdkMapRef.current = mlMap as unknown as MaptilerMap;
+    setSdkMapForMarks(mlMap as unknown as Parameters<typeof useWeatherMarks>[0]);
 
     const applyGlobe = () => {
       const tier = graphicsTierRef.current;
@@ -844,7 +867,7 @@ export default function MapContainer() {
     let lastTime = performance.now();
 
     // Paused while Memory Trip / Memory Quiz cover the screen (no point redrawing a hidden globe).
-    const spinning = viewMode === 'LOBBY' && !reviewGames.anyOpen;
+    const spinning = viewMode === 'LOBBY' && !reviewGames.anyOpen && !learn.open;
     const rotateGlobe = (time: number) => {
       const map = mapRef.current;
       if (map && spinning) {
@@ -868,7 +891,7 @@ export default function MapContainer() {
         cancelAnimationFrame(animationFrameId);
       }
     };
-  }, [viewMode, reviewGames.anyOpen]);
+  }, [viewMode, reviewGames.anyOpen, learn.open]);
 
   // ── Play Now from Lobby ──────────────────────────────────────────────────────
   const handlePlayNow = useCallback(() => {
@@ -884,6 +907,24 @@ export default function MapContainer() {
   }, []);
 
 
+
+  const weatherLessonId = LESSON_FOR_WEATHER[weatherLayer];
+  const weatherLesson = weatherLessonId ? { title: tLearn(`lessons.${weatherLessonId}.title`), open: () => learn.openLesson(weatherLessonId) } : undefined;
+
+  // ── "Explore on the map" from a lesson: leave whatever is open and fly to the place ──
+  const exploreFromLesson = useCallback((target: MapTarget) => {
+    closeLearn();
+    leaveLandmark();
+    closeWonder(false);
+    setSelectedCountry(null);
+    setSelectedProvince(null);
+    setIsTransitioning(false);
+    setViewMode('GLOBE');
+    // Weather lessons switch on the matching globe layer (wind, rain or temperature).
+    changeWeatherLayer(target.weather ?? 'none');
+    playSfx('whoosh', 0.4);
+    mapRef.current?.getMap().flyTo({ center: [target.lng, target.lat], zoom: target.zoom, pitch: 0, bearing: 0, duration: 3000, essential: true });
+  }, [closeLearn, leaveLandmark, closeWonder, setSelectedCountry, setSelectedProvince, setIsTransitioning, changeWeatherLayer]);
 
   // ── Look Forward into Province (province-level stratification) ───────────────
   const handleLookForward = useCallback(() => {
@@ -1044,7 +1085,7 @@ export default function MapContainer() {
           >
             {/* Free fallback basemaps need their credit (OpenFreeMap / OSM, EOX). */}
             {mapTilerDown && <AttributionControl compact position="bottom-right" />}
-            <BaseMapLayers weatherLayer={weatherLayer} cityWeatherLabels={cityWeatherLabels} hideCountryHover={!!selectedCountry} />
+            <BaseMapLayers weatherLayer={weatherLayer} cityWeatherLabels={cityWeatherLabels} weatherMarks={weatherMarks} hideCountryHover={!!selectedCountry} />
 
             {passport.loaded && landmarkIsos.length > 0 && (
               <FogOfWarLayer
@@ -1158,6 +1199,7 @@ export default function MapContainer() {
           onOpenTitles={openTitles}
           onOpenReview={user?.id ? reviewGames.openTrip : undefined}
           onOpenQuiz={user?.id ? reviewGames.openQuiz : undefined}
+          onOpenLearn={learn.openHome}
           reviewRefreshKey={reviewGames.refreshKey}
           promptsPaused={tutorial.active || tutorial.pending}
           eventsEnabled={!!user?.id}
@@ -1174,9 +1216,10 @@ export default function MapContainer() {
       {!classId && (
         <PlayTimeReminder
           userId={user?.id}
-          active={viewMode === 'GLOBE' || reviewGames.anyOpen}
+          active={viewMode === 'GLOBE' || reviewGames.anyOpen || learn.open}
           onBreak={() => {
             reviewGames.close();
+            learn.close();
             setViewMode('LOBBY');
           }}
         />
@@ -1196,6 +1239,23 @@ export default function MapContainer() {
 
 
 
+      {/* ── Learn panel: geology lessons ── */}
+      {learn.open && (
+        <Suspense fallback={null}>
+          <LearnPanel
+            learn={learn}
+            loggedIn={!!user?.id}
+            onExploreMap={exploreFromLesson}
+            onProgress={(progress: ProgressResponse) => {
+              const newMax = progress.xpRequiredForNextLevel === -1 ? progress.totalXp : progress.xpRequiredForNextLevel;
+              setProgress(progress.currentLevel, progress.totalXp, newMax);
+              void refreshAdvancements();
+              void refreshShop();
+            }}
+          />
+        </Suspense>
+      )}
+
       {/* ── GeologicalStratification (province-level) ── */}
       {viewMode === 'PROVINCE_STRATIGRAPHY' && selectedProvince && (
         <GeologicalStratification
@@ -1204,6 +1264,7 @@ export default function MapContainer() {
           center={provinceCenter(selectedProvince, provincesGeoJson)}
           countryFlag={activeFlag}
           onBack={handleBackFromStratigraphy}
+          onLearnLayers={() => learn.openLesson('earth-layers')}
           onInteract={async (itemId) => {
             if (user?.id) {
               try {
@@ -1254,7 +1315,8 @@ export default function MapContainer() {
           isInteractiveHover={isInteractiveHover}
           interactiveCountries={INTERACTIVE_COUNTRIES}
           weatherMode={weatherLayer !== 'none'}
-          hideIdleHint={!!weatherProbe.point}
+          // With a weather layer on, the weather panel shows the "tap the map" hint.
+          hideIdleHint={!!weatherProbe.point || weatherLayer !== 'none'}
         />
       )}
 
@@ -1268,7 +1330,6 @@ export default function MapContainer() {
             weatherLayer={weatherLayer}
             setWeatherLayer={changeWeatherLayer}
             weatherStatus={weatherStatus}
-            legendCanvasRef={legendCanvasRef}
             showWindOverlay={showWindOverlay}
             setShowWindOverlay={setShowWindOverlay}
             onReturnToLobby={() => setViewMode('LOBBY')}
@@ -1338,6 +1399,12 @@ export default function MapContainer() {
                 if (passport.error) void passport.reload();
               }}
               books={[
+                {
+                  key: 'learn',
+                  label: tLearn('open'),
+                  icon: <GameIcon name="book" size={26} />,
+                  onClick: learn.openHome,
+                },
                 {
                   key: 'mastery',
                   label: claimableCount(mastery.state) > 0 ? tMastery('openAriaClaimable', { count: claimableCount(mastery.state) }) : tMastery('openAria'),
@@ -1426,6 +1493,7 @@ export default function MapContainer() {
           }}
           onExit3D={() => exitWonder3D(true)}
           onResumeOrbit={wonder3D.startOrbit}
+          onLearn={LESSON_FOR_WONDER[openWonder.code] ? () => learn.openLesson(LESSON_FOR_WONDER[openWonder.code]) : undefined}
         />
       )}
       {viewMode === 'GLOBE' && weatherLayer !== 'none' && !landmarkState.selectedId && !openWonder && (
@@ -1434,7 +1502,12 @@ export default function MapContainer() {
           focus={weatherLayer}
           onClose={closeWeatherProbe}
           onRetry={() => weatherProbe.point && probeWeather(weatherProbe.point.lng, weatherProbe.point.lat)}
+          lesson={weatherLesson}
+          mapTime={Math.abs(weatherTimeline.offsetHours) >= 2 ? weatherTimeline.time : null}
         />
+      )}
+      {viewMode === 'GLOBE' && weatherLayer !== 'none' && (
+        <WeatherPanel layer={weatherLayer} timeline={weatherTimeline} lesson={weatherLesson} />
       )}
       <ShopPanel
         open={shopOpen}

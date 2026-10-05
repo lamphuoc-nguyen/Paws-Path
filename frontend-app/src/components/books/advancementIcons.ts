@@ -28,6 +28,8 @@ const ICONS: Record<string, string> = {
     GEO_MINERALS_ALL: "/images/ores/gold.png",
     GEO_DISCOVERIES_25: "/images/ores/iron.png",
     GEO_DISCOVERIES_100: "/images/ores/titanium.png",
+    GEO_FIRST_LESSON: "/images/rocks/granite.png",
+    GEO_LESSONS_ALL: "/images/rocks/gneiss.png",
     DED_FIRST_LOGIN: icon("calendar"),
     DED_STREAK_3: icon("fire"),
     DED_STREAK_7: `${BOOK}/UI_TravelBook_IconEnergy01d.png`,

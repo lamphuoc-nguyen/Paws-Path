@@ -11,6 +11,7 @@ import com.pawspath.features.user.repository.UserDailyLoginRepository;
 import com.pawspath.features.user.repository.UserDiscoveryRepository;
 import com.pawspath.features.user.repository.UserLandmarkStampRepository;
 import com.pawspath.features.user.repository.UserMasteryClaimRepository;
+import com.pawspath.features.user.repository.LessonRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -44,6 +45,7 @@ class AdvancementServiceTest {
     @Mock private UserDiscoveryRepository discoveryRepository;
     @Mock private UserDailyLoginRepository loginRepository;
     @Mock private UserMasteryClaimRepository medalRepository;
+    @Mock private LessonRepository lessonRepository;
     @Mock private UserAdvancementClaimRepository claimRepository;
     @Mock private LandmarkRepository landmarkRepository;
     @Mock private WonderRepository wonderRepository;

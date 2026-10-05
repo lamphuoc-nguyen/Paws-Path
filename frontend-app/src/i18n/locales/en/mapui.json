@@ -30,10 +30,10 @@
     "precipitation": "Rain",
     "temp": "Temperature",
     "wind": "Wind",
-    "staticNote": "Below High graphics, rain, temperature and wind show as still images.",
+    "pressure": "Air pressure",
+    "staticNote": "Below High graphics the map doesn't play by itself: drag the time slider to look ahead.",
     "cloudsNeedsGraphics": "Clouds need Medium or High graphics.",
     "particles": "Moving wind particles",
-    "legendLabel": "Colour scale",
     "status": {
       "loading": "Loading layer…",
       "animating": "Layer is animating",

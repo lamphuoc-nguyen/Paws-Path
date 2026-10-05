@@ -30,7 +30,7 @@ type Phase = 'loading' | 'error' | 'locked' | 'intro' | 'question' | 'saving' | 
 const QUESTIONS = 5;
 
 /** Names that stay capitalised inside a sentence (places and people). */
-const PROPER_WORDS = new Set(['Mekong', 'Ban', 'Don', 'Yến', 'Sào', 'Mê', 'Kông', 'Bản', 'Đôn']);
+const PROPER_WORDS = new Set(['Mekong', 'Ban', 'Don', 'Yến', 'Sào', 'Mê', 'Kông', 'Bản', 'Đôn', 'Cát', 'Bà', 'Hatinh']);
 const SPECIES_QUESTIONS = new Set(['SPECIES_TYPE', 'SPECIES_REGION', 'SPECIES_PLACE', 'SPECIES_WHY']);
 
 /**

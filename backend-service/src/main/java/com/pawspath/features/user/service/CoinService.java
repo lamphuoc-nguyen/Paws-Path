@@ -37,6 +37,7 @@ public class CoinService {
     public static final String REASON_STICKER = "STICKER";
     public static final String REASON_SHOP = "SHOP";
     public static final String REASON_EVENT = "EVENT";
+    public static final String REASON_LESSON = "LESSON";
 
     private final UserWalletRepository walletRepository;
     private final UserCoinLedgerRepository ledgerRepository;

@@ -17,9 +17,9 @@ export function useCityTemperatures() {
   ) => {
     if (weatherLayer !== 'temp' || !mlMap || !layerInstance) return;
 
-    if (sampleTimeoutRef.current) {
-      clearTimeout(sampleTimeoutRef.current);
-    }
+    // Throttled, not debounced: while the timeline plays, labels refresh every 300 ms instead of
+    // waiting for it to stop. The sample reads the map when it runs, so nothing is missed.
+    if (sampleTimeoutRef.current) return;
 
     sampleTimeoutRef.current = setTimeout(() => {
       sampleTimeoutRef.current = null;

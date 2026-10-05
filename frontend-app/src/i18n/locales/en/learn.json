@@ -1,0 +1,1296 @@
+{
+  "title": "Earth Lab",
+  "open": "Learn",
+  "close": "Close",
+  "back": "Back",
+  "next": "Next",
+  "home": {
+    "lead": "Short lessons about the planet under your feet and the air around you. Read, explore, then answer a few questions to earn XP.",
+    "progress": "{{done}} of {{total}} lessons finished",
+    "lessonsTab": "Lessons",
+    "wordsTab": "Word bank",
+    "guest": "Log in to save your progress and earn XP.",
+    "done": "Finished",
+    "best": "Best: {{score}}/{{total}}",
+    "loadError": "Couldn't load your progress. You can still do the lessons."
+  },
+  "modules": {
+    "earth-basics": "Earth basics",
+    "rocks-minerals": "Rocks and minerals",
+    "weather-climate": "Weather and climate"
+  },
+  "upcoming": {
+    "title": "Coming soon",
+    "plates": "Plate tectonics",
+    "volcanoes": "Volcanoes",
+    "earthquakes": "Earthquakes",
+    "minerals": "Minerals",
+    "fossils": "Fossils",
+    "weathering": "Weathering and erosion",
+    "vietnam": "Geology of Vietnam"
+  },
+  "difficulty": {
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced"
+  },
+  "grade": "Grade {{grade}}",
+  "minutes": "{{count}} min",
+  "xp": "+{{count}} XP",
+  "steps": {
+    "label": "Step {{n}} of {{total}}",
+    "start": "Start",
+    "explore": "Explore",
+    "see": "See it",
+    "world": "Real world",
+    "check": "Quick check",
+    "reward": "Reward"
+  },
+  "start": {
+    "learn": "What you'll learn",
+    "go": "Start lesson"
+  },
+  "explore": {
+    "deeper": "Go deeper (optional)"
+  },
+  "world": {
+    "didYouKnow": "Did you know?",
+    "map": "Explore on the map",
+    "mapHint": "We'll fly you there. Look for the sparkle!",
+    "mapHintWeather": "We'll fly you there and switch on the weather layer. Tap the map to see the weather anywhere!"
+  },
+  "check": {
+    "lead": "Answer every question. If you get one wrong, read the hint and try again.",
+    "challenge": "Challenge",
+    "true": "True",
+    "false": "False",
+    "right": "That's right!",
+    "wrong": "Not quite. Try again!",
+    "check": "Check",
+    "choose": "Choose…",
+    "matchLabel": "{{item}} matches",
+    "orderHint": "Use the arrows to move each step.",
+    "moveUp": "Move \"{{step}}\" up",
+    "moveDown": "Move \"{{step}}\" down",
+    "remaining": "{{count}} left to answer",
+    "finish": "Finish lesson"
+  },
+  "reward": {
+    "title": "Lesson complete!",
+    "score": "First try: {{score}} of {{total}} right",
+    "xp": "+{{xp}} XP",
+    "already": "You already earned the XP for this lesson. Great practice!",
+    "guest": "Log in next time to earn XP for your lessons.",
+    "saveError": "Couldn't save your progress. Check your connection and try again.",
+    "retry": "Try saving again",
+    "next": "Next lesson",
+    "home": "All lessons"
+  },
+  "glossary": {
+    "say": "Say it: {{say}}",
+    "example": "Example",
+    "related": "See also",
+    "close": "Close",
+    "search": "Find a word"
+  },
+  "terms": {
+    "geology": {
+      "word": "geology",
+      "say": "jee-OL-uh-jee",
+      "def": "The study of the Earth: what it is made of, how it changes, and its history.",
+      "example": "Geology explains why Hạ Long Bay has thousands of limestone islands."
+    },
+    "geologist": {
+      "word": "geologist",
+      "say": "jee-OL-uh-jist",
+      "def": "A scientist who studies rocks, minerals, landforms and the forces that shape the Earth.",
+      "example": "A geologist checks whether the ground can hold a new bridge."
+    },
+    "rock": {
+      "word": "rock",
+      "def": "A natural solid made of one or more minerals (or of bits of older rock).",
+      "example": "Granite is a rock made of several minerals you can see as coloured specks."
+    },
+    "mineral": {
+      "word": "mineral",
+      "def": "A natural, solid, non-living substance with its own chemical make-up and an orderly inner structure.",
+      "example": "Quartz, salt (halite) and graphite are minerals."
+    },
+    "crystal": {
+      "word": "crystal",
+      "def": "A solid whose tiny building blocks are lined up in a repeating pattern, often giving it flat faces.",
+      "example": "Slow-cooling magma grows large crystals, like the specks in granite."
+    },
+    "crust": {
+      "word": "crust",
+      "def": "Earth's thin, rocky outer layer: about 5-10 km thick under the oceans and up to about 70 km under big mountains.",
+      "example": "We live on the crust."
+    },
+    "mantle": {
+      "word": "mantle",
+      "def": "The thick layer of hot rock under the crust, about 2,900 km deep. It is solid but flows very slowly.",
+      "example": "The mantle makes up most of Earth's volume."
+    },
+    "outer-core": {
+      "word": "outer core",
+      "def": "A layer of liquid metal (mostly iron and nickel) around the inner core.",
+      "example": "The swirling outer core creates Earth's magnetic field, which makes a compass work."
+    },
+    "inner-core": {
+      "word": "inner core",
+      "def": "Earth's centre: a solid ball of iron and nickel, about 1,220 km in radius and about 5,200 °C.",
+      "example": "The inner core stays solid because of enormous pressure."
+    },
+    "lithosphere": {
+      "word": "lithosphere",
+      "say": "LITH-oh-sfeer",
+      "def": "The stiff outer shell of the Earth: the crust plus the top of the mantle. It is broken into tectonic plates.",
+      "example": "The lithosphere is about 100 km thick in many places."
+    },
+    "asthenosphere": {
+      "word": "asthenosphere",
+      "say": "as-THEN-oh-sfeer",
+      "def": "A hot, soft part of the upper mantle under the lithosphere. Its rock flows very slowly, and the plates move over it.",
+      "example": "Plates slide over the asthenosphere a few centimetres a year."
+    },
+    "tectonic-plate": {
+      "word": "tectonic plate",
+      "say": "tek-TON-ik",
+      "def": "A huge piece of Earth's lithosphere that moves slowly over the softer layer beneath it.",
+      "example": "The Pacific Plate is the largest tectonic plate on Earth."
+    },
+    "seismic-wave": {
+      "word": "seismic wave",
+      "say": "SIZE-mik",
+      "def": "A wave of energy that travels through the Earth, for example during an earthquake.",
+      "example": "Scientists use seismic waves to 'see' inside the Earth."
+    },
+    "magma": {
+      "word": "magma",
+      "def": "Hot, melted rock underground.",
+      "example": "Magma rises inside a volcano before an eruption."
+    },
+    "lava": {
+      "word": "lava",
+      "def": "Melted rock that has come out onto Earth's surface (it was magma while underground).",
+      "example": "Basalt forms when lava cools."
+    },
+    "volcano": {
+      "word": "volcano",
+      "def": "An opening in the crust where magma, gases and ash escape from inside the Earth.",
+      "example": "Mount Fuji in Japan is a volcano."
+    },
+    "igneous": {
+      "word": "igneous rock",
+      "say": "IG-nee-us",
+      "def": "Rock that forms when magma or lava cools and hardens. From the Latin word for fire.",
+      "example": "Granite and basalt are igneous rocks."
+    },
+    "sedimentary": {
+      "word": "sedimentary rock",
+      "say": "sed-ih-MEN-tuh-ree",
+      "def": "Rock made from sediment that piled up in layers and was pressed and glued together.",
+      "example": "Limestone and sandstone are sedimentary rocks."
+    },
+    "metamorphic": {
+      "word": "metamorphic rock",
+      "say": "met-uh-MOR-fik",
+      "def": "Rock that was changed by heat and pressure deep underground, without melting. From Greek words meaning 'change of form'.",
+      "example": "Marble is limestone changed by heat and pressure."
+    },
+    "sediment": {
+      "word": "sediment",
+      "def": "Loose bits of rock, sand, mud and shells that are moved by water, wind or ice and then dropped.",
+      "example": "Rivers carry sediment to their deltas."
+    },
+    "fossil": {
+      "word": "fossil",
+      "def": "The remains or traces of a living thing from long ago, preserved in rock.",
+      "example": "Shells in limestone are fossils."
+    },
+    "rock-cycle": {
+      "word": "rock cycle",
+      "def": "The slow ways rocks change from one type into another, over and over, through many possible paths.",
+      "example": "Beach sand can become sandstone, then quartzite."
+    },
+    "weathering": {
+      "word": "weathering",
+      "def": "Breaking rock down into smaller pieces where it is, by water, ice, heat, plants or chemicals.",
+      "example": "Rainwater slowly dissolves limestone."
+    },
+    "erosion": {
+      "word": "erosion",
+      "def": "Moving broken bits of rock and soil away, by water, wind, ice or gravity.",
+      "example": "A river carved the Grand Canyon by erosion."
+    },
+    "deposition": {
+      "word": "deposition",
+      "def": "Dropping sediment in a new place when water, wind or ice slows down.",
+      "example": "The Mekong Delta was built by deposition."
+    },
+    "compaction": {
+      "word": "compaction",
+      "def": "Squeezing sediment together under the weight of layers on top of it.",
+      "example": "Compaction squeezes water out of mud."
+    },
+    "cementation": {
+      "word": "cementation",
+      "def": "Minerals in water gluing grains of sediment together into solid rock.",
+      "example": "Cementation turns loose sand into sandstone."
+    },
+    "weather": {
+      "word": "weather",
+      "def": "What the air is like at one place and time: temperature, rain, wind and clouds.",
+      "example": "Today's weather in Hà Nội is cool and drizzly."
+    },
+    "climate": {
+      "word": "climate",
+      "def": "The usual weather pattern of a place over many years, usually 30 or more.",
+      "example": "Vietnam has a tropical monsoon climate."
+    },
+    "temperature": {
+      "word": "temperature",
+      "def": "How hot or cold something is, measured in degrees Celsius (°C).",
+      "example": "Water freezes at 0 °C and boils at 100 °C (at sea level)."
+    },
+    "thermometer": {
+      "word": "thermometer",
+      "say": "ther-MOM-ih-ter",
+      "def": "A tool that measures temperature.",
+      "example": "Weather stations keep their thermometers in the shade."
+    },
+    "latitude": {
+      "word": "latitude",
+      "def": "How far north or south of the equator a place is, measured in degrees.",
+      "example": "Hà Nội is at about 21° north."
+    },
+    "altitude": {
+      "word": "altitude",
+      "say": "AL-tih-tyood",
+      "def": "How high a place is above sea level.",
+      "example": "Đà Lạt's altitude is about 1,500 m."
+    },
+    "season": {
+      "word": "season",
+      "def": "A part of the year with its own typical weather.",
+      "example": "Northern Vietnam has a cold winter; the south has a rainy season and a dry season."
+    },
+    "wind": {
+      "word": "wind",
+      "def": "Air moving from one place to another, from high pressure towards low pressure.",
+      "example": "A strong wind bends the trees."
+    },
+    "air-pressure": {
+      "word": "air pressure",
+      "def": "The weight of the air pressing on everything. Warm, rising air makes low pressure; cool, sinking air makes high pressure.",
+      "example": "Wind blows from high pressure to low pressure."
+    },
+    "sea-breeze": {
+      "word": "sea breeze",
+      "def": "A wind that blows from the sea onto the land on warm, sunny days.",
+      "example": "Beaches often get a cool sea breeze in the afternoon."
+    },
+    "land-breeze": {
+      "word": "land breeze",
+      "def": "A wind that blows from the land out to sea at night.",
+      "example": "At night, a gentle land breeze blows from the beach towards the sea."
+    },
+    "monsoon": {
+      "word": "monsoon",
+      "say": "mon-SOON",
+      "def": "A seasonal wind that changes direction between summer and winter, often bringing a rainy season.",
+      "example": "The southwest monsoon brings Vietnam's summer rains."
+    },
+    "trade-winds": {
+      "word": "trade winds",
+      "def": "Steady winds that blow towards the equator from both sides, all year round.",
+      "example": "Sailing ships used the trade winds to cross the oceans."
+    },
+    "foehn": {
+      "word": "foehn wind",
+      "say": "FURN",
+      "def": "A warm, dry wind blowing down a mountainside after the air has dropped its rain on the other side.",
+      "example": "Gió Lào in central Vietnam is a foehn wind."
+    },
+    "typhoon": {
+      "word": "typhoon",
+      "say": "tie-FOON",
+      "def": "A huge spinning storm with very strong winds and heavy rain that forms over warm ocean water. Over the Atlantic it is called a hurricane.",
+      "example": "Typhoons reach Vietnam mostly between June and November."
+    },
+    "anemometer": {
+      "word": "anemometer",
+      "say": "an-ih-MOM-ih-ter",
+      "def": "A tool that measures wind speed, usually with small cups that spin in the wind.",
+      "example": "The faster the cups spin, the stronger the wind."
+    },
+    "beaufort": {
+      "word": "Beaufort scale",
+      "say": "BOH-fert",
+      "def": "A scale that describes wind strength by what the wind does to smoke, trees and waves, from 0 (calm) to 12 (hurricane force).",
+      "example": "At level 8, the wind breaks twigs off trees."
+    },
+    "water-cycle": {
+      "word": "water cycle",
+      "def": "The endless journey of water: from the sea into the air, into clouds, down as rain and back to the sea.",
+      "example": "The water cycle is powered by the Sun."
+    },
+    "water-vapour": {
+      "word": "water vapour",
+      "def": "Water as an invisible gas in the air.",
+      "example": "Water vapour rises from hot tea, then cools into the white steam you can see."
+    },
+    "evaporation": {
+      "word": "evaporation",
+      "def": "Liquid water turning into water vapour, usually when it is warmed.",
+      "example": "Puddles dry up by evaporation."
+    },
+    "condensation": {
+      "word": "condensation",
+      "def": "Water vapour cooling and turning back into tiny drops of liquid water.",
+      "example": "The drops on a glass of iced water come from condensation."
+    },
+    "precipitation": {
+      "word": "precipitation",
+      "say": "prih-sip-ih-TAY-shun",
+      "def": "Water falling from clouds as rain, drizzle, snow or hail.",
+      "example": "Rain is the most common precipitation in Vietnam."
+    },
+    "humidity": {
+      "word": "humidity",
+      "def": "How much water vapour is in the air.",
+      "example": "Hà Nội feels sticky in summer because the humidity is high."
+    },
+    "convection": {
+      "word": "convection",
+      "def": "Warm air (or water) rising and cooler air sinking, carrying heat around.",
+      "example": "Convection builds tall thunderclouds on hot afternoons."
+    },
+    "rain-shadow": {
+      "word": "rain shadow",
+      "def": "The dry side of a mountain range, facing away from the wind, where little rain falls.",
+      "example": "The far side of a mountain range is often in a rain shadow."
+    },
+    "rain-gauge": {
+      "word": "rain gauge",
+      "say": "GAYJ",
+      "def": "A container that collects rain so it can be measured in millimetres.",
+      "example": "A school can make a rain gauge from a plastic bottle."
+    }
+  },
+  "families": {
+    "igneous": {
+      "name": "Igneous",
+      "tag": "Born from fire",
+      "how": "Magma or lava cools and hardens."
+    },
+    "sedimentary": {
+      "name": "Sedimentary",
+      "tag": "Built in layers",
+      "how": "Sediment piles up, then is pressed and glued."
+    },
+    "metamorphic": {
+      "name": "Metamorphic",
+      "tag": "Changed by heat and pressure",
+      "how": "Any rock is squeezed and heated without melting."
+    }
+  },
+  "rocks": {
+    "granite": {
+      "name": "Granite",
+      "forms": "Magma cooled slowly deep underground, so its crystals had time to grow big.",
+      "looks": "Speckled pink, white, grey and black.",
+      "where": "Núi Bà Đen in Tây Ninh is a mountain of granite. It is also used for steps and kitchen counters.",
+      "fact": "It is hard and lasts a long time, so it is used for monuments."
+    },
+    "basalt": {
+      "name": "Basalt",
+      "forms": "Lava cooled quickly at the surface, so its crystals are too small to see.",
+      "looks": "Dark grey to black, sometimes with little holes.",
+      "where": "The Central Highlands' red soil formed from weathered basalt. Gành Đá Đĩa (in the old Phú Yên) has basalt columns.",
+      "fact": "Most of the ocean floor is made of basalt."
+    },
+    "obsidian": {
+      "name": "Obsidian",
+      "forms": "Lava cooled so fast that no crystals could form at all: it is natural glass.",
+      "looks": "Black and shiny, with very sharp edges.",
+      "where": "Near some volcanoes, for example in Iceland and the USA.",
+      "fact": "Stone Age people chipped it into very sharp knives and arrowheads."
+    },
+    "pumice": {
+      "name": "Pumice",
+      "forms": "Frothy lava full of gas cooled quickly and trapped the bubbles.",
+      "looks": "Light grey and full of tiny holes, like a sponge.",
+      "where": "Near volcanoes that erupt explosively.",
+      "fact": "It is so full of air that it can float on water."
+    },
+    "sandstone": {
+      "name": "Sandstone",
+      "forms": "Layers of sand were pressed and glued together.",
+      "looks": "Gritty, often tan, yellow or red, sometimes with layers.",
+      "where": "Cliffs and canyons around the world, including layers of the Grand Canyon.",
+      "fact": "Rub it and you can feel the sand grains."
+    },
+    "limestone": {
+      "name": "Limestone",
+      "forms": "Mostly built from the shells and skeletons of sea creatures on old sea floors.",
+      "looks": "Pale grey or cream, often with fossils.",
+      "where": "Hạ Long Bay, Tràng An in Ninh Bình, and Phong Nha-Kẻ Bàng.",
+      "fact": "It fizzes when a drop of weak acid touches it, and cement is made from it."
+    },
+    "shale": {
+      "name": "Shale",
+      "forms": "Fine mud and clay settled in calm water and were pressed together.",
+      "looks": "Smooth and dark, splitting into thin layers.",
+      "where": "Old lake beds and sea floors.",
+      "fact": "It is the most common sedimentary rock on Earth."
+    },
+    "conglomerate": {
+      "name": "Conglomerate",
+      "forms": "Rounded pebbles were glued together by finer sediment.",
+      "looks": "Like natural concrete full of pebbles.",
+      "where": "Old riverbeds and beaches.",
+      "fact": "Rounded pebbles tell geologists that water once rolled them."
+    },
+    "marble": {
+      "name": "Marble",
+      "forms": "Limestone was changed by heat and pressure.",
+      "looks": "White or coloured, often with veins, and slightly sparkly.",
+      "where": "The Marble Mountains (Ngũ Hành Sơn) in Đà Nẵng are made of marble and limestone.",
+      "fact": "India's Taj Mahal is covered in white marble."
+    },
+    "slate": {
+      "name": "Slate",
+      "forms": "Shale was changed by heat and pressure.",
+      "looks": "Dark grey, flat, and splits into thin, smooth sheets.",
+      "where": "Used for roof tiles and old school writing boards.",
+      "fact": "Its sheets split so evenly that people have roofed houses with it for centuries."
+    },
+    "gneiss": {
+      "name": "Gneiss",
+      "forms": "Rocks like granite were changed by very strong heat and pressure.",
+      "looks": "Light and dark stripes, often wavy.",
+      "where": "Deep in the roots of old mountain ranges.",
+      "fact": "It is pronounced 'nice', and some of the oldest rocks on Earth are gneiss."
+    },
+    "quartzite": {
+      "name": "Quartzite",
+      "forms": "Sandstone was changed by heat and pressure until its grains fused together.",
+      "looks": "White, pink or grey, very hard and glassy.",
+      "where": "In old mountain ranges.",
+      "fact": "It is harder than a steel knife."
+    }
+  },
+  "visuals": {
+    "around": {
+      "title": "Geology all around you",
+      "lead": "Tap each card to see how it is connected to geology.",
+      "items": {
+        "phone": {
+          "name": "Phone",
+          "fact": "Copper wires, a glass screen, chips made from silicon (from quartz) and a lithium battery: all mined from rocks."
+        },
+        "house": {
+          "name": "House",
+          "fact": "Cement is made by heating limestone, and bricks are baked clay."
+        },
+        "bulb": {
+          "name": "Light bulb",
+          "fact": "Glass is made by melting quartz sand."
+        },
+        "pencil": {
+          "name": "Pencil",
+          "fact": "Pencil 'lead' is really graphite, a soft mineral made of carbon."
+        },
+        "salt": {
+          "name": "Salt",
+          "fact": "Table salt is the mineral halite."
+        },
+        "road": {
+          "name": "Road",
+          "fact": "Roads are built on layers of crushed rock and gravel."
+        },
+        "water": {
+          "name": "Water",
+          "fact": "Geologists find groundwater stored in rocks underground, so people can dig wells."
+        },
+        "volcano": {
+          "name": "Volcano",
+          "fact": "Geologists watch volcanoes and earthquakes to warn people in time."
+        }
+      }
+    },
+    "layers": {
+      "title": "Peel away Earth's layers",
+      "lead": "Dig from the surface to the centre. Tap a layer or use the slider.",
+      "dig": "Dig to",
+      "notToScale": "The crust is drawn thicker than it really is, or you couldn't see it.",
+      "depth": "Depth",
+      "temp": "Temperature",
+      "state": "State",
+      "madeOf": "Made of",
+      "showLitho": "Show lithosphere and asthenosphere",
+      "items": {
+        "crust": {
+          "name": "Crust",
+          "depth": "0 to 5-70 km",
+          "temp": "Up to about 1,000 °C at the bottom",
+          "state": "Solid rock",
+          "madeOf": "Rocks like granite and basalt",
+          "note": "Thinnest under oceans (5-10 km), thickest under big mountains (up to about 70 km)."
+        },
+        "mantle": {
+          "name": "Mantle",
+          "depth": "To about 2,900 km",
+          "temp": "About 1,000 °C to 3,700 °C",
+          "state": "Solid, but flows very slowly",
+          "madeOf": "Hot rock rich in iron and magnesium",
+          "note": "The biggest layer: most of Earth's volume."
+        },
+        "outer": {
+          "name": "Outer core",
+          "depth": "About 2,900 to 5,150 km",
+          "temp": "About 4,000 °C to 5,000 °C",
+          "state": "Liquid",
+          "madeOf": "Melted iron and nickel",
+          "note": "Its swirling metal makes Earth's magnetic field."
+        },
+        "inner": {
+          "name": "Inner core",
+          "depth": "About 5,150 to 6,371 km (the centre)",
+          "temp": "About 5,200 °C",
+          "state": "Solid",
+          "madeOf": "Iron and nickel",
+          "note": "About as hot as the surface of the Sun, but squeezed solid by huge pressure."
+        }
+      },
+      "litho": "Lithosphere: crust + top of the mantle, stiff, about 100 km thick, broken into plates.",
+      "astheno": "Asthenosphere: hot, soft rock below, flowing very slowly. The plates move over it."
+    },
+    "rocks": {
+      "title": "Rock explorer",
+      "lead": "Tap a rock to read its story.",
+      "forms": "How it forms",
+      "looks": "What it looks like",
+      "where": "Where to find it",
+      "fact": "Fun fact"
+    },
+    "cycle": {
+      "title": "Follow a rock's journey",
+      "lead": "Tap a stage to choose what happens next. There's more than one path!",
+      "now": "Your rock is now:",
+      "next": "What could happen next?",
+      "journey": "Journey so far",
+      "restart": "Start again",
+      "nodes": {
+        "magma": "Magma",
+        "igneous": "Igneous rock",
+        "sediment": "Sediment",
+        "sedimentary": "Sedimentary rock",
+        "metamorphic": "Metamorphic rock"
+      },
+      "processes": {
+        "cooling": "Cooling and hardening",
+        "weathering": "Weathering and erosion",
+        "compaction": "Compaction and cementation",
+        "heat": "Heat and pressure",
+        "melting": "Melting"
+      }
+    },
+    "wind": {
+      "breezeTitle": "Sea breeze and land breeze",
+      "breezeLead": "Switch between day and night and watch which way the air moves.",
+      "day": "Day",
+      "night": "Night",
+      "land": "Land",
+      "sea": "Sea",
+      "high": "H = high pressure: cool, sinking air",
+      "low": "L = low pressure: warm, rising air",
+      "dayText": "By day the land heats up faster than the sea. Warm air over the land rises, leaving low pressure. Cooler air from over the sea (high pressure) flows in to take its place: a sea breeze.",
+      "nightText": "At night the land cools down faster than the sea. Now the air over the warmer sea rises, and cool air from the land flows out to sea: a land breeze.",
+      "beaufortTitle": "How strong is the wind?",
+      "beaufortLead": "Move the slider through the Beaufort scale, from calm (0) to hurricane force (12).",
+      "level": "Level {{n}}",
+      "speed": "{{range}} km/h",
+      "note": "Vietnam extends the scale up to level 17 for the strongest typhoons.",
+      "levels": [
+        {
+          "name": "Calm",
+          "see": "Smoke rises straight up."
+        },
+        {
+          "name": "Light air",
+          "see": "Smoke drifts a little, but leaves don't move."
+        },
+        {
+          "name": "Light breeze",
+          "see": "You feel the wind on your face; leaves rustle."
+        },
+        {
+          "name": "Gentle breeze",
+          "see": "Leaves and twigs keep moving; light flags stretch out."
+        },
+        {
+          "name": "Moderate breeze",
+          "see": "Dust and loose paper blow around; small branches move."
+        },
+        {
+          "name": "Fresh breeze",
+          "see": "Small trees sway; little waves form on ponds."
+        },
+        {
+          "name": "Strong breeze",
+          "see": "Big branches move; umbrellas are hard to hold."
+        },
+        {
+          "name": "Near gale",
+          "see": "Whole trees sway; walking against the wind is hard."
+        },
+        {
+          "name": "Gale",
+          "see": "Twigs break off trees; walking is very hard."
+        },
+        {
+          "name": "Strong gale",
+          "see": "Roof tiles and signs can blow off."
+        },
+        {
+          "name": "Storm",
+          "see": "Trees are pulled up by the roots; buildings are damaged."
+        },
+        {
+          "name": "Violent storm",
+          "see": "Damage everywhere."
+        },
+        {
+          "name": "Hurricane force",
+          "see": "Severe destruction, as in a strong typhoon."
+        }
+      ]
+    },
+    "water": {
+      "title": "The water cycle",
+      "lead": "Step through the cycle, or tap a stage.",
+      "next": "Next stage",
+      "sun": "Sun",
+      "stages": {
+        "evaporation": {
+          "name": "Evaporation",
+          "text": "The Sun warms seas, rivers and lakes. Some water turns into water vapour, an invisible gas, and rises into the air. Plants give off water vapour from their leaves too."
+        },
+        "condensation": {
+          "name": "Condensation",
+          "text": "As the air rises it cools, and the water vapour turns back into tiny droplets around specks of dust. Billions of droplets together make a cloud."
+        },
+        "precipitation": {
+          "name": "Precipitation",
+          "text": "Droplets bump together and grow. When they are too heavy to float, they fall as rain (or as snow or hail when it's cold enough)."
+        },
+        "collection": {
+          "name": "Collection",
+          "text": "Rainwater runs into streams and rivers and flows back to the sea, or soaks into the ground to become groundwater. Then the Sun warms it again, and the cycle goes on."
+        }
+      }
+    },
+    "temp": {
+      "altTitle": "Climb a mountain",
+      "altLead": "Move the climber up the mountain. On average, the air gets about 0.6 °C cooler for every 100 m you climb.",
+      "seaLevel": "At sea level",
+      "height": "Height",
+      "temp": "Air temperature",
+      "places": {
+        "beach": "Beach (sea level)",
+        "dalat": "Đà Lạt (about 1,500 m)",
+        "fansipan": "Top of Fansipan (3,143 m)"
+      },
+      "altNote": "Real temperatures also depend on the weather and the season: 0.6 °C per 100 m is an average.",
+      "sunTitle": "Why the equator is hottest",
+      "sunLead": "The same beam of sunlight covers more ground the further you go from the equator, so each patch of ground gets less heat.",
+      "latitude": "Latitude",
+      "spread": "The same sunlight is spread over {{x}}× as much ground.",
+      "sunPlaces": {
+        "equator": "Equator (0°)",
+        "hanoi": "Hà Nội (21°N)",
+        "paris": "Paris (49°N)",
+        "arctic": "Arctic Circle (66.5°N)"
+      },
+      "sunNote": "Drawn for March and September, when the midday Sun is straight overhead at the equator."
+    }
+  },
+  "lessons": {
+    "what-is-geology": {
+      "title": "What is geology?",
+      "hook": "The floor under your feet, the glass in your window and the screen you're reading all started out as rock. How did they get here?",
+      "objectives": [
+        "What the word geology means",
+        "What geologists study and do",
+        "How geology is part of your everyday life"
+      ],
+      "concepts": {
+        "meaning": {
+          "title": "The study of the Earth",
+          "body": "[[geology|Geology]] comes from two Greek words: geo (Earth) and logia (study). It is the science of what the Earth is made of, how it changes, and what happened to it over its long history of about 4.6 billion years."
+        },
+        "jobs": {
+          "title": "What geologists do",
+          "body": "[[geologist|Geologists]] study [[rock|rocks]], [[mineral|minerals]], mountains, rivers and caves. They find water underground, look for useful minerals, check that the ground is safe to build on, and watch volcanoes and earthquakes so people can be warned in time. They also read rock layers like the pages of a history book."
+        },
+        "everyday": {
+          "title": "Geology every day",
+          "body": "Cement is made from limestone, glass from quartz sand, and pencil 'lead' is the mineral graphite. Your phone needs copper, silicon and lithium, all mined from rocks. Without geology, there would be no buildings, roads or screens."
+        }
+      },
+      "deeper": {
+        "title": "Many kinds of geologists",
+        "body": "Geology has many branches. Volcanologists study volcanoes, seismologists study earthquakes, palaeontologists study fossils, mineralogists study minerals, and hydrogeologists study water underground."
+      },
+      "world": {
+        "title": "The Grand Canyon, USA",
+        "body": "Over about 5 to 6 million years, the Colorado River cut a canyon almost 2 km deep. Its walls show layer after layer of rock, and the rocks at the bottom are nearly 2 billion years old: a giant history book you can read with your eyes."
+      },
+      "didYouKnow": "Pencil 'lead' has no lead in it. It is graphite, a mineral made of carbon, the same element that makes up diamond.",
+      "questions": {
+        "meaning": {
+          "prompt": "What does the word 'geology' mean?",
+          "options": {
+            "earth": "The study of the Earth",
+            "life": "The study of living things",
+            "stars": "The study of the stars",
+            "weather": "The study of the weather"
+          },
+          "explain": "Geo means Earth and logia means study."
+        },
+        "onlyRocks": {
+          "prompt": "True or false: geologists only study rocks.",
+          "explain": "They also study water underground, landforms, volcanoes, earthquakes and Earth's history."
+        },
+        "building": {
+          "prompt": "A city wants to build a tall building on soft, wet ground near a river. Why should it ask a geologist first?",
+          "options": {
+            "ground": "To check the ground can safely hold the building",
+            "paint": "To choose the paint colour",
+            "birds": "To count the birds nearby",
+            "forecast": "To forecast tomorrow's weather"
+          },
+          "explain": "Soft, wet ground can sink or slide, so geologists test it before building."
+        },
+        "madeFrom": {
+          "prompt": "Match each everyday thing to the rock or mineral it comes from.",
+          "items": {
+            "glass": "Glass",
+            "cement": "Cement",
+            "pencil": "Pencil 'lead'"
+          },
+          "choices": {
+            "sand": "Quartz sand",
+            "limestone": "Limestone",
+            "graphite": "Graphite"
+          },
+          "explain": "Glass is melted sand, cement is heated limestone, and pencils use graphite."
+        }
+      },
+      "challenge": {
+        "oldest": {
+          "prompt": "Rock layers in a canyon are like the pages of a book: new layers settle on top of older ones. If the layers were never flipped, where are the oldest ones?",
+          "options": {
+            "bottom": "At the bottom",
+            "top": "At the top",
+            "middle": "In the middle",
+            "same": "They are all the same age"
+          },
+          "explain": "Each layer settles on top of the one before, so the bottom layers are the oldest."
+        }
+      }
+    },
+    "earth-layers": {
+      "title": "Earth from the inside out",
+      "hook": "It is about 6,371 km from Earth's surface to its centre, but the deepest hole people have ever drilled is only about 12 km. So how do we know what's inside?",
+      "objectives": [
+        "Name Earth's four main layers",
+        "Compare how hot, thick and solid each one is",
+        "Explain the lithosphere and asthenosphere"
+      ],
+      "concepts": {
+        "four": {
+          "title": "Four layers",
+          "body": "Earth has a thin rocky [[crust]], a thick [[mantle]] of hot rock, a liquid metal [[outer-core|outer core]] and a solid metal [[inner-core|inner core]]. Think of a boiled egg: the shell is the crust, the white is the mantle and the yolk is the core. But the egg idea has limits: Earth's core has two parts (liquid outside, solid inside), and the mantle is not runny like egg white. It is solid rock that flows very slowly."
+        },
+        "deeper": {
+          "title": "Deeper means hotter",
+          "body": "The deeper you go, the hotter it gets and the harder everything is squeezed. The inner core is about 5,200 °C, about as hot as the surface of the Sun. It stays solid anyway, because the pressure squeezes the metal so hard that it can't melt."
+        },
+        "plates": {
+          "title": "A cracked, moving shell",
+          "body": "The crust and the top of the mantle make a stiff shell about 100 km thick, called the [[lithosphere]]. It is cracked into giant pieces, the [[tectonic-plate|tectonic plates]]. Below is the [[asthenosphere]], hot rock soft enough to flow slowly, a bit like very thick putty. The plates move over it a few centimetres a year, about as fast as your fingernails grow."
+        }
+      },
+      "deeper": {
+        "title": "How do we know?",
+        "body": "Earthquakes send [[seismic-wave|seismic waves]] through the whole planet. The waves speed up, slow down and bend as they pass through different materials. One kind, S waves, can't travel through liquid, and they never reach the far side of the Earth. That is how scientists worked out that the outer core is liquid."
+      },
+      "world": {
+        "title": "Mount Everest and the Himalayas",
+        "body": "The crust is not the same thickness everywhere. Under the Himalayas, the world's highest mountains, it is about 70 km thick. Under the oceans it is only about 5 to 10 km."
+      },
+      "didYouKnow": "The deepest hole ever drilled, the Kola Superdeep Borehole in Russia, took about 20 years to drill and reached about 12 km. That isn't even halfway through the crust there.",
+      "questions": {
+        "thinnest": {
+          "prompt": "Which layer is the thinnest?",
+          "options": {
+            "crust": "Crust",
+            "mantle": "Mantle",
+            "outer": "Outer core",
+            "inner": "Inner core"
+          },
+          "explain": "The crust is only 5-70 km thick. The mantle is about 2,900 km thick."
+        },
+        "liquid": {
+          "prompt": "Which layer is made of liquid metal?",
+          "options": {
+            "outer": "Outer core",
+            "inner": "Inner core",
+            "crust": "Crust",
+            "mantle": "Mantle"
+          },
+          "explain": "The outer core is melted iron and nickel. The inner core is solid."
+        },
+        "mantleLava": {
+          "prompt": "True or false: the mantle is a sea of liquid lava.",
+          "explain": "The mantle is mostly solid rock. It flows, but very slowly, over millions of years."
+        },
+        "order": {
+          "prompt": "Put the layers in order, from the surface to the centre.",
+          "steps": {
+            "crust": "Crust",
+            "mantle": "Mantle",
+            "outer": "Outer core",
+            "inner": "Inner core"
+          },
+          "explain": "Crust, mantle, outer core, then inner core at the centre."
+        }
+      },
+      "challenge": {
+        "solidCore": {
+          "prompt": "The inner core is even hotter than the outer core, yet it is solid. Why?",
+          "options": {
+            "pressure": "Huge pressure squeezes the metal so it can't melt",
+            "ice": "It is made of ice",
+            "cooler": "It is actually cooler than the outer core",
+            "rock": "It is made of rock, not metal"
+          },
+          "explain": "At the centre of the Earth the pressure is so great that the iron stays solid."
+        }
+      }
+    },
+    "rock-types": {
+      "title": "Three kinds of rock",
+      "hook": "Every rock has a birth story. Some were born in fire, some were built layer by layer, and some were changed by heat and squeezing.",
+      "objectives": [
+        "How the three kinds of rock form",
+        "Recognise common examples",
+        "Find each kind in Vietnam"
+      ],
+      "concepts": {
+        "igneous": {
+          "title": "Igneous: born from fire",
+          "body": "[[igneous|Igneous rock]] forms when melted rock cools and hardens. Underground it is called [[magma]]; when it reaches the surface it is called [[lava]]. Magma that cools slowly underground grows big [[crystal|crystals]], like granite. Lava that cools fast has tiny crystals (basalt) or none at all (obsidian, a natural glass)."
+        },
+        "sedimentary": {
+          "title": "Sedimentary: built in layers",
+          "body": "Bits of rock, sand, mud and shells, called [[sediment]], settle in layers, usually under water. Over time, the weight of new layers presses them together and minerals glue them into [[sedimentary|sedimentary rock]]. It's like stacking blankets: each new one goes on top, so the bottom ones are the oldest. These rocks often hold [[fossil|fossils]]."
+        },
+        "metamorphic": {
+          "title": "Metamorphic: changed",
+          "body": "Deep underground, heat and pressure can change any rock into a new one without melting it. That makes [[metamorphic|metamorphic rock]]. Limestone becomes marble, shale becomes slate, sandstone becomes quartzite and granite can become gneiss."
+        }
+      },
+      "deeper": {
+        "title": "Reading crystals",
+        "body": "Crystal size is a clue. Big crystals mean the magma cooled slowly, deep underground, over thousands of years. Tiny crystals mean the lava cooled quickly at the surface. No crystals at all (glass) means it cooled in moments."
+      },
+      "world": {
+        "title": "Rocks of Vietnam",
+        "body": "The islands of Hạ Long Bay are limestone, a sedimentary rock built mostly from the shells and skeletons of ancient sea creatures. The red soil of the Central Highlands comes from basalt, an igneous rock from old lava flows. The Marble Mountains in Đà Nẵng are made of marble, a metamorphic rock, and limestone."
+      },
+      "didYouKnow": "Pumice is so full of gas bubbles that it can float on water.",
+      "questions": {
+        "magmaCools": {
+          "prompt": "Which kind of rock forms when magma or lava cools?",
+          "options": {
+            "sedimentary": "Sedimentary",
+            "metamorphic": "Metamorphic",
+            "igneous": "Igneous",
+            "fossil": "Fossil"
+          },
+          "explain": "Igneous rock forms from cooled magma or lava."
+        },
+        "matchRocks": {
+          "prompt": "Match each rock to its kind.",
+          "items": {
+            "granite": "Granite",
+            "sandstone": "Sandstone",
+            "marble": "Marble"
+          },
+          "choices": {
+            "igneous": "Igneous",
+            "sedimentary": "Sedimentary",
+            "metamorphic": "Metamorphic"
+          },
+          "explain": "Granite cooled from magma, sandstone is pressed sand, and marble is changed limestone."
+        },
+        "layers": {
+          "prompt": "You find a rock with visible layers that formed from sand pressed together. What kind of rock is it?",
+          "options": {
+            "igneous": "Igneous",
+            "sedimentary": "Sedimentary",
+            "metamorphic": "Metamorphic",
+            "mineral": "It isn't a rock"
+          },
+          "explain": "Layers of pressed sediment are a sign of sedimentary rock."
+        },
+        "marble": {
+          "prompt": "True or false: marble can form when limestone is heated and squeezed deep underground.",
+          "explain": "Heat and pressure change limestone into marble, a metamorphic rock."
+        }
+      },
+      "challenge": {
+        "crystals": {
+          "prompt": "Granite has crystals big enough to see. Basalt's crystals are too small to see. What does that tell you?",
+          "options": {
+            "cooling": "Granite cooled slowly underground; basalt cooled quickly at the surface",
+            "younger": "Granite is younger than basalt",
+            "squeezed": "Basalt was squeezed harder",
+            "sea": "Granite formed in the sea"
+          },
+          "explain": "Slow cooling lets crystals grow big; fast cooling keeps them tiny."
+        }
+      }
+    },
+    "rock-cycle": {
+      "title": "The rock cycle",
+      "hook": "The sand on a beach might once have been part of a mountain, and one day it could be part of a mountain again.",
+      "objectives": [
+        "The processes that change rocks",
+        "Why rocks can take many different paths",
+        "How the rock cycle shapes real places"
+      ],
+      "concepts": {
+        "recycle": {
+          "title": "Earth recycles rock",
+          "body": "Rocks don't disappear. They slowly change from one kind into another, in what we call the [[rock-cycle|rock cycle]]. It's a bit like recycling old cans into new ones, but much slower: it often takes millions of years, and there's no fixed order."
+        },
+        "processes": {
+          "title": "What changes rocks",
+          "body": "[[weathering|Weathering]] breaks rock into pieces. [[erosion|Erosion]] carries them away, and [[deposition]] drops them somewhere new. [[compaction|Compaction]] and [[cementation]] press and glue them into rock. Heat and pressure change rock, melting turns it into [[magma]], and cooling hardens magma again. Heat from inside the Earth powers melting and moving plates; energy from the Sun powers the wind and rain that wear rock down."
+        },
+        "paths": {
+          "title": "No one-way road",
+          "body": "Any rock can be weathered into [[sediment]]. Any rock can be heated and squeezed into metamorphic rock. Any rock that melts becomes magma. So an igneous rock might become sediment, or skip straight to metamorphic rock, or melt again. Rocks take many different journeys."
+        }
+      },
+      "deeper": {
+        "title": "Pushed up, pulled down",
+        "body": "Moving plates keep the cycle going. Where plates collide, rock is pushed down into the hot depths (to be changed or melted) and pushed up into mountains (to be worn down by weather). Without moving plates, wind and rain would slowly flatten the land."
+      },
+      "world": {
+        "title": "Sơn Đoòng and Phong Nha",
+        "body": "Rainwater is slightly acidic. Over millions of years it slowly dissolved the limestone of Phong Nha-Kẻ Bàng, and an underground river carried the rock away. That weathering and erosion made Sơn Đoòng, one of the largest cave passages in the world."
+      },
+      "didYouKnow": "Much of the sand on beaches is made of quartz grains that weathered out of rocks like granite.",
+      "questions": {
+        "sameOrder": {
+          "prompt": "True or false: rocks always go through the rock cycle in the same order.",
+          "explain": "Rocks can take many paths, for example straight from igneous to metamorphic."
+        },
+        "sedimentToRock": {
+          "prompt": "What turns loose sediment into sedimentary rock?",
+          "options": {
+            "compaction": "Compaction and cementation",
+            "melting": "Melting",
+            "lava": "Cooling lava",
+            "erosion": "Erosion"
+          },
+          "explain": "Sediment is pressed (compaction) and glued (cementation) into rock."
+        },
+        "journey": {
+          "prompt": "A rock starts as magma. Put the next steps of this journey in order.",
+          "steps": {
+            "cool": "It cools and hardens into igneous rock",
+            "weather": "Wind and rain break it into sediment",
+            "compact": "The sediment is pressed and glued into sedimentary rock",
+            "heat": "Heat and pressure deep underground make it metamorphic"
+          },
+          "explain": "Cooling, then weathering, then compaction, then heat and pressure: one of many possible journeys."
+        },
+        "uplift": {
+          "prompt": "A metamorphic rock is pushed up to the surface, and rain wears it down. What does it become next?",
+          "options": {
+            "sediment": "Sediment",
+            "magma": "Magma",
+            "igneous": "Igneous rock",
+            "lava": "Lava"
+          },
+          "explain": "Weathering and erosion turn any rock into sediment."
+        }
+      },
+      "challenge": {
+        "energy": {
+          "prompt": "Which energy sources keep the rock cycle going?",
+          "options": {
+            "heatSun": "Heat from inside the Earth and energy from the Sun",
+            "moon": "Only light from the Moon",
+            "planes": "Wind from passing planes",
+            "lightning": "Only electricity from lightning"
+          },
+          "explain": "Earth's inner heat melts rock and moves plates; the Sun drives the weather that wears rock down."
+        }
+      }
+    },
+    "wind": {
+      "title": "Wind: why the air moves",
+      "hook": "You can't see the wind, but you can see what it does: kites fly, trees bend and waves roll in. What makes air move at all?",
+      "objectives": [
+        "What wind is and why it blows",
+        "The main kinds of wind, from sea breezes to monsoons and typhoons",
+        "When different winds blow in Vietnam, and how wind is measured"
+      ],
+      "concepts": {
+        "what": {
+          "title": "Air on the move",
+          "body": "[[wind|Wind]] is air moving from one place to another. It starts with the Sun, which heats the Earth unevenly. Warm air is lighter, so it rises, and the [[air-pressure|air pressure]] under it drops (low pressure). Cool air is heavier and sinks (high pressure). Air always flows from high pressure towards low pressure, like air rushing out of a balloon, and the bigger the difference, the stronger the wind. Winds are named after where they come from: a north wind blows from the north."
+        },
+        "types": {
+          "title": "Kinds of wind",
+          "body": "Some winds are local: a [[sea-breeze|sea breeze]] blows onto the land on sunny afternoons, and a [[land-breeze|land breeze]] blows out to sea at night. Some change with the seasons, like the [[monsoon]]. Some blow across the planet all year, like the [[trade-winds|trade winds]] near the equator. And some are dangerous: a [[typhoon]] is a giant spinning storm that forms over warm ocean water."
+        },
+        "measure": {
+          "title": "When and how",
+          "body": "Vietnam has two monsoons. From about November to April, the cold, dry northeast monsoon blows from the Asian mainland and brings winter to the north. From about May to October, the warm, wet southwest monsoon blows in from the ocean and brings the rainy season. Typhoons reach Vietnam mostly between June and November. Weather stations measure wind speed with an [[anemometer]] and direction with a wind vane, and describe its strength with the [[beaufort|Beaufort scale]]."
+        }
+      },
+      "deeper": {
+        "title": "Why winds curve",
+        "body": "Because the Earth spins, moving air is bent to the right in the northern half of the world and to the left in the southern half. This is called the Coriolis effect. It is why the trade winds north of the equator blow from the northeast, and why typhoons spin."
+      },
+      "world": {
+        "title": "Gió Lào: the hot wind of central Vietnam",
+        "body": "In summer, the southwest monsoon blows from Laos towards Nghệ An, Hà Tĩnh and Quảng Trị. To get there it has to climb the Trường Sơn mountains. As the air rises it cools and drops its rain on the Lao side. Then it sinks down the Vietnamese side, warming up as it goes, and arrives hot and dry. People call it gió Lào, the 'Laos wind'. Scientists call this kind of wind a [[foehn|foehn wind]]."
+      },
+      "didYouKnow": "Vietnamese weather news describes storms with the Beaufort scale: 'cấp 12' means winds of 118-133 km/h. For the strongest typhoons, Vietnam extends the scale up to level 17. The scale was invented in 1805 by Francis Beaufort, an officer in the British navy.",
+      "questions": {
+        "direction": {
+          "prompt": "Wind always blows from…",
+          "options": {
+            "highLow": "High pressure to low pressure",
+            "lowHigh": "Low pressure to high pressure",
+            "northSouth": "North to south",
+            "seaMountain": "The sea to the mountains"
+          },
+          "explain": "Air flows from where the pressure is high to where it is low."
+        },
+        "northWind": {
+          "prompt": "True or false: a 'north wind' blows towards the north.",
+          "explain": "Winds are named after where they come from, so a north wind blows from the north."
+        },
+        "beach": {
+          "prompt": "It's a sunny afternoon at the beach. The sand is hot and the sea is cooler. Which way does the breeze blow?",
+          "options": {
+            "seaToLand": "From the sea onto the land",
+            "landToSea": "From the land out to sea",
+            "up": "Straight up into the sky",
+            "none": "There is no wind at all"
+          },
+          "explain": "Warm air rises over the hot land, and cooler sea air flows in: a sea breeze."
+        },
+        "tools": {
+          "prompt": "Match each tool to what it tells you.",
+          "items": {
+            "anemometer": "Anemometer",
+            "vane": "Wind vane",
+            "beaufort": "Beaufort scale"
+          },
+          "choices": {
+            "speed": "Wind speed",
+            "direction": "Wind direction",
+            "strength": "Wind strength, from what you can see"
+          },
+          "explain": "An anemometer spins faster in faster wind, a wind vane points to where the wind comes from, and the Beaufort scale describes what the wind does to smoke, trees and waves."
+        }
+      },
+      "challenge": {
+        "gioLao": {
+          "prompt": "Why is gió Lào hot and dry when it reaches Hà Tĩnh?",
+          "options": {
+            "mountains": "It dropped its rain climbing the Trường Sơn mountains, then warmed up as it sank",
+            "desert": "It starts in a hot desert in Laos",
+            "volcano": "It blows over a volcano",
+            "sea": "The sea heats it up"
+          },
+          "explain": "Rising air cools and loses its rain; sinking air warms up. So the wind arrives hot and dry."
+        }
+      }
+    },
+    "rain": {
+      "title": "Rain and the water cycle",
+      "hook": "The water in your glass may once have fallen as rain on a mountain, flowed down the Mekong, or even been drunk by a dinosaur. How does water travel around the planet?",
+      "objectives": [
+        "How the water cycle works",
+        "Why rain falls, and the ways air is lifted",
+        "When Vietnam's rainy seasons come, and how rain is measured"
+      ],
+      "concepts": {
+        "cycle": {
+          "title": "The water cycle",
+          "body": "The Sun warms seas, rivers and lakes, and some water turns into invisible [[water-vapour|water vapour]] ([[evaporation]]). The vapour rises, cools and turns into tiny droplets that make clouds ([[condensation]]). When the droplets grow too heavy, they fall as rain, snow or hail ([[precipitation]]). The water flows back to the sea or soaks into the ground, and the [[water-cycle|water cycle]] starts again."
+        },
+        "why": {
+          "title": "Why rain falls",
+          "body": "For rain to form, moist air has to rise and cool. That happens in three main ways. The Sun heats the ground and warm air shoots upwards ([[convection]]), building tall thunderclouds. Wind pushes air up the side of a mountain. Or warm air meets colder air and slides up over it. Typhoons lift huge amounts of moist air too, which is why they bring very heavy rain."
+        },
+        "when": {
+          "title": "When, and how much",
+          "body": "In northern and southern Vietnam, most rain falls from about May to October, with the southwest monsoon. On the central coast, from Huế southwards, the heaviest rain comes later, from about September to December. In late winter and spring the north often has a light drizzle called mưa phùn. Rain is measured with a [[rain-gauge|rain gauge]], in millimetres: 1 mm of rain means 1 litre of water fell on every square metre."
+        }
+      },
+      "deeper": {
+        "title": "Rain shadows and raindrops",
+        "body": "When wet wind climbs a mountain range, most of its rain falls on the side facing the wind. The far side stays much drier: it is in the [[rain-shadow|rain shadow]]. That is part of why gió Lào is so dry. And one raindrop holds about a million cloud droplets, so droplets must bump together many times before rain can fall."
+      },
+      "world": {
+        "title": "Huế's rainy season and the Mekong floods",
+        "body": "Huế is one of the rainiest cities in Vietnam. From September to December, the northeast monsoon pushes wet air from the sea against the Trường Sơn mountains, and storms from the East Sea add even more rain, sometimes causing floods. In the Mekong Delta, the flood season (mùa nước nổi), from about August to November, spreads fresh mud over the fields and helps the rice grow."
+      },
+      "didYouKnow": "Raindrops aren't shaped like tears. Small ones are round, and bigger ones flatten underneath as they fall, like a hamburger bun.",
+      "questions": {
+        "cycleOrder": {
+          "prompt": "Put the stages of the water cycle in order, starting from the sea.",
+          "steps": {
+            "evaporation": "Evaporation: water turns into vapour and rises",
+            "condensation": "Condensation: the vapour cools into cloud droplets",
+            "precipitation": "Precipitation: heavy drops fall as rain",
+            "collection": "Collection: water flows back to rivers and the sea"
+          },
+          "explain": "Evaporation, condensation, precipitation, collection, and around again."
+        },
+        "clouds": {
+          "prompt": "What are clouds made of?",
+          "options": {
+            "droplets": "Tiny water droplets or ice crystals",
+            "vapour": "Invisible water vapour",
+            "smoke": "Smoke",
+            "cotton": "Floating cotton fibres"
+          },
+          "explain": "Water vapour is invisible. We can see clouds because the vapour has condensed into tiny droplets or ice crystals."
+        },
+        "millimetre": {
+          "prompt": "True or false: 1 mm of rain means 1 litre of water fell on each square metre.",
+          "explain": "A layer of water 1 mm deep over 1 square metre is exactly 1 litre."
+        },
+        "mountain": {
+          "prompt": "A wet wind from the sea blows against a tall mountain range. Where does most of the rain fall?",
+          "options": {
+            "windward": "On the side facing the wind",
+            "leeward": "On the far side",
+            "top": "Only on the very top",
+            "nowhere": "Nowhere: mountains stop rain"
+          },
+          "explain": "Air rising up the side facing the wind cools and drops its rain; the far side is in the rain shadow."
+        }
+      },
+      "challenge": {
+        "afternoon": {
+          "prompt": "In southern Vietnam's rainy season, thunderstorms often arrive in the afternoon. Why then?",
+          "options": {
+            "heating": "The Sun has heated the ground all day, so warm, wet air rises fast and builds tall clouds",
+            "moon": "The Moon pulls the clouds closer",
+            "coldest": "The afternoon is the coldest time of day",
+            "mountains": "Mountains block the wind every afternoon"
+          },
+          "explain": "By the afternoon the ground is at its hottest, so convection is at its strongest."
+        }
+      }
+    },
+    "temperature": {
+      "title": "Temperature: hot and cold places",
+      "hook": "On the same winter day, people can be swimming at Nha Trang beach while frost covers the grass near the top of Fansipan. How can one country be so hot and so cold at once?",
+      "objectives": [
+        "How temperature is measured, and the difference between weather and climate",
+        "Why some places are hotter or colder than others",
+        "When it is hottest: in a day, in a year and across Vietnam"
+      ],
+      "concepts": {
+        "measure": {
+          "title": "Measuring temperature",
+          "body": "[[temperature|Temperature]] tells us how hot or cold the air is. We measure it with a [[thermometer]], in degrees Celsius (°C). Weather stations keep their thermometers in the shade, inside a white box with slatted sides about 1.5 m above the ground, so sunshine doesn't fool them. Today's temperature is part of the [[weather]]. A place's usual pattern over many years (usually 30) is its [[climate]]."
+        },
+        "why": {
+          "title": "Why places are hot or cold",
+          "body": "There are three big reasons. [[latitude|Latitude]]: near the equator the Sun shines almost straight down, so its heat is concentrated; near the poles the same sunlight is spread out. [[altitude|Altitude]]: the air gets about 0.6 °C cooler for every 100 m you climb, so mountains are cold. And the sea: water heats up and cools down slowly, so coasts have milder temperatures than places far inland."
+        },
+        "when": {
+          "title": "When is it hottest?",
+          "body": "In a day, the warmest time is usually early afternoon, not noon, because the ground keeps heating up after the Sun is highest. The coldest time is just before sunrise. Over a year, the [[season|seasons]] change because the Earth is tilted. In Vietnam, the north has a real winter when the cold northeast monsoon arrives, while the south stays warm all year and has a rainy season and a dry season instead."
+        }
+      },
+      "deeper": {
+        "title": "Seasons aren't about distance",
+        "body": "Many people think summer happens when the Earth is closest to the Sun. In fact, the Earth is closest to the Sun in early January, during the northern winter! Seasons happen because the Earth's axis is tilted by about 23.5°. For half the year the northern half leans towards the Sun, getting more direct sunlight and longer days."
+      },
+      "world": {
+        "title": "Fansipan and Đà Lạt",
+        "body": "Fansipan in Lào Cai is 3,143 m high, the tallest mountain in Indochina. At 0.6 °C per 100 m, its top is often close to 20 °C colder than the lowlands at its foot, and in some winters it gets snow. Đà Lạt sits on a plateau about 1,500 m high, so it is cool all year round, which is why it is called the city of eternal spring."
+      },
+      "didYouKnow": "The highest temperature ever recorded in Vietnam was about 44 °C, in Tương Dương (Nghệ An) in May 2023.",
+      "questions": {
+        "mountainTop": {
+          "prompt": "Why is it usually colder at the top of a mountain?",
+          "options": {
+            "cooler": "Air gets cooler as you go higher, about 0.6 °C every 100 m",
+            "closerSun": "Mountain tops are closer to the Sun",
+            "ice": "Mountains are made of ice inside",
+            "northWind": "A north wind always blows on mountain tops"
+          },
+          "explain": "The higher you go, the cooler the air: about 0.6 °C less for every 100 m."
+        },
+        "thousand": {
+          "prompt": "At sea level the air is 30 °C. About how warm is it 1,000 m higher up?",
+          "options": {
+            "t24": "About 24 °C",
+            "t36": "About 36 °C",
+            "t30": "Still 30 °C",
+            "t0": "About 0 °C"
+          },
+          "explain": "1,000 m is 10 × 100 m, and 10 × 0.6 °C = 6 °C cooler: about 24 °C."
+        },
+        "weatherClimate": {
+          "prompt": "True or false: weather and climate mean the same thing.",
+          "explain": "Weather is what the air is like today; climate is a place's usual pattern over many years."
+        },
+        "equator": {
+          "prompt": "Why is it hotter near the equator than near the poles?",
+          "options": {
+            "direct": "Sunlight hits it more directly, so its heat is concentrated",
+            "closer": "The equator is much closer to the Sun",
+            "volcanoes": "It has more volcanoes",
+            "noSun": "The poles never get any sunlight"
+          },
+          "explain": "Near the poles the same sunlight is spread over more ground, so each patch gets less heat."
+        }
+      },
+      "challenge": {
+        "inland": {
+          "prompt": "A coastal town and an inland town get the same sunshine. Which one usually has a bigger difference between day and night temperatures?",
+          "options": {
+            "inland": "The inland town, because land heats up and cools down faster than water",
+            "coast": "The coastal town, because the sea makes it hotter",
+            "same": "They are always the same",
+            "neither": "Neither: temperature doesn't change between day and night"
+          },
+          "explain": "The sea warms and cools slowly, keeping coasts milder. Inland, the land heats fast by day and cools fast at night."
+        }
+      }
+    }
+  },
+  "wonderLink": "Learn about this place",
+  "weatherLink": "Open the lesson “{{title}}”"
+}

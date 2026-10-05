@@ -4,6 +4,8 @@ import {
   hoverFillLayer,
   hoverBorderLayer,
   cityWeatherLabelLayer,
+  weatherArrowLayer,
+  pressureCentreLayer,
   seaLabelLayer,
   islandLabelLayer,
   customLabelsGeoJSON
@@ -14,9 +16,11 @@ interface BaseMapLayersProps {
   /** While a country is selected the provinces layer owns hover, so the country highlight is hidden. */
   hideCountryHover?: boolean;
   cityWeatherLabels: GeoJSON.FeatureCollection;
+  /** Wind arrows and pressure centres sampled from the weather layer (useWeatherMarks). */
+  weatherMarks: GeoJSON.FeatureCollection;
 }
 
-export default function BaseMapLayers({ weatherLayer, cityWeatherLabels, hideCountryHover = false }: BaseMapLayersProps) {
+export default function BaseMapLayers({ weatherLayer, cityWeatherLabels, weatherMarks, hideCountryHover = false }: BaseMapLayersProps) {
   const hoverLayout = { visibility: hideCountryHover ? 'none' : 'visible' } as const;
   return (
     <>
@@ -38,6 +42,13 @@ export default function BaseMapLayers({ weatherLayer, cityWeatherLabels, hideCou
           data={cityWeatherLabels}
         >
           <Layer {...cityWeatherLabelLayer} />
+        </Source>
+      )}
+
+      {weatherMarks.features.length > 0 && (
+        <Source id="weather-marks" type="geojson" data={weatherMarks}>
+          <Layer {...weatherArrowLayer} />
+          <Layer {...pressureCentreLayer} />
         </Source>
       )}
 

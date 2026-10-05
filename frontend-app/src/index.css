@@ -204,6 +204,12 @@
    Pills and choices are sliced 1px short of half their height so a middle strip exists to stretch;
    slicing exactly in half left a pale line across any button taller than its two caps. */
 .dlg-box,
+/* Map markers on the far side of the globe (or behind 3D terrain): MapLibre only dims them to 20%,
+   so their glow showed through the planet. Hide them, and keep them from catching clicks. */
+.maplibregl-marker.maplibregl-marker-covered {
+  visibility: hidden;
+}
+
 .dlg-pill,
 .dlg-choice {
   border: 0 solid transparent;

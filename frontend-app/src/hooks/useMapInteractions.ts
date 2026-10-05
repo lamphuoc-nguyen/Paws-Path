@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
-import type { MapRef, MapLayerMouseEvent } from 'react-map-gl/maplibre';
+import type { MapRef, MapLayerMouseEvent, ViewStateChangeEvent } from 'react-map-gl/maplibre';
 import type { ViewMode } from '../types';
 import { CROSS_SECTION_ZOOM_THRESHOLD, ZOOMED_IN_ZOOM, FLY_DURATION, INTERACTIVE_COUNTRIES } from '../config/mapConfig';
 
@@ -39,7 +39,7 @@ export function useMapInteractions(
     setHoveredCountry(null);
   }, [mapRef]);
 
-  const handleZoom = useCallback(() => {
+  const handleZoom = useCallback((evt?: ViewStateChangeEvent) => {
     const map = mapRef.current;
     if (!map) return;
     const zoom = map.getZoom();
@@ -51,10 +51,16 @@ export function useMapInteractions(
       map.getCanvas().style.cursor = '';
     }
 
-    if (zoom < initialZoom + 1) {
+    // Zooming out far leaves the country, but only when the player zooms (wheel, pinch, drag).
+    // The app's own camera flights also pass through low zooms: the fly-in to a country starts
+    // there (and flyTo dips out mid-flight), and deselecting then left the fly-in waiting forever
+    // for provinces that never loaded, ignoring every later click.
+    if (zoom < initialZoom + 1 && evt?.originalEvent) {
       setSelectedCountry(null);
+      setIsTransitioning(false);
+      setHasCameraSettled(true);
     }
-  }, [mapRef, initialZoom, clearCountryHover]);
+  }, [mapRef, initialZoom, clearCountryHover, setIsTransitioning]);
 
   const handleMouseMove = useCallback((evt: MapLayerMouseEvent) => {
     if (isTransitioning || viewMode !== 'GLOBE') return;

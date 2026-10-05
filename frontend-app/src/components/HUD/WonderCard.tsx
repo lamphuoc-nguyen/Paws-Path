@@ -19,10 +19,13 @@ type Props = {
     onView3D: () => void;
     onExit3D: () => void;
     onResumeOrbit: () => void;
+    /** Opens the lesson about this kind of place, when there is one. */
+    onLearn?: () => void;
 };
 
 /** Fact card for a found hidden wonder (same placement as the landmark card). */
-export default function WonderCard({ wonder, justFoundXp, in3D, orbiting, onClose, onView3D, onExit3D, onResumeOrbit }: Props) {
+export default function WonderCard({ wonder, justFoundXp, in3D, orbiting, onClose, onView3D, onExit3D, onResumeOrbit, onLearn }: Props) {
+    const { t: tLearn } = useTranslation('learn');
     const { t, i18n } = useTranslation('wonders');
     const lang = i18n.language;
     const name = localized(lang, wonder.nameVi, wonder.nameEn);
@@ -86,6 +89,11 @@ export default function WonderCard({ wonder, justFoundXp, in3D, orbiting, onClos
             <GameWell className="px-2 py-1.5">
                 <p className="text-sm leading-relaxed">{fact}</p>
             </GameWell>
+            {onLearn && (
+                <GameButton size="sm" color="yellow" icon={<GameIcon name="book" size={20} />} onClick={onLearn} className="w-full !normal-case !tracking-normal">
+                    {tLearn('wonderLink')}
+                </GameButton>
+            )}
             {wonder.foundAt && (
                 <p className="px-1 text-xs text-[#4a4f68]">
                     {t('card.foundOn', { date: new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(wonder.foundAt)) })}

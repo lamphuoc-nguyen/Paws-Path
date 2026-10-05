@@ -79,7 +79,7 @@
   "rulerLabel": "Độ sâu",
   "deeper": {
     "title": "Sâu hơn nữa…",
-    "body": "Dưới đá gốc là vỏ Trái Đất, rồi đến lớp manti nóng, và lõi Trái Đất ở độ sâu hơn 6.000 km!"
+    "body": "Đá gốc là phần trên cùng của vỏ Trái Đất. Bên dưới là lớp man-ti nóng, rồi đến nhân Trái Đất, bắt đầu ở độ sâu khoảng 2.900 km. Tâm Trái Đất nằm sâu khoảng 6.371 km dưới chân em!"
   },
   "foundCount": "{{found}}/{{total}}",
   "foundLabel": "Đã tìm thấy {{found}}/{{total}} ở tỉnh này",
@@ -89,6 +89,7 @@
     "close": "Tuyệt quá!"
   },
   "whyHere": "Vì sao ở đây?",
+  "learnLayers": "Bài học: Trái Đất từ trong ra ngoài",
   "waterTable": "Mực nước ngầm",
   "liveBadge": "Trực tiếp",
   "liveWeather": "{{sky}}, {{t}}°C lúc này"

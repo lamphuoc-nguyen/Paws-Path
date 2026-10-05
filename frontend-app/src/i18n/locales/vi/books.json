@@ -110,6 +110,14 @@
         "name": "Nhà khoa học trọn đời",
         "desc": "Thực hiện {{target}} khám phá."
       },
+      "GEO_FIRST_LESSON": {
+        "name": "Nhà địa chất nhí",
+        "desc": "Học xong bài đầu tiên trong mục Học."
+      },
+      "GEO_LESSONS_ALL": {
+        "name": "Tốt nghiệp Phòng thí nghiệm",
+        "desc": "Học xong cả {{target}} bài trong mục Học."
+      },
       "DED_FIRST_LOGIN": {
         "name": "Ngày đầu tiên",
         "desc": "Nhận quà điểm danh hằng ngày."
