@@ -11,6 +11,11 @@ BE = `backend-service/src/main/java/com/pawspath`, FE = `frontend-app/src`.
 3. Run `detect_changes --scope all` before each commit.
 
 **Progress (2026-10-05):**
+- **Latest round (uncommitted): A11 refresh cookie, linked parents can pay, summary-card fix.**
+  - `mvnw verify`: **BUILD SUCCESS**. 233 surefire tests pass (2 skipped) and all 9 `AuthIT` tests pass.
+  - Found while testing: a cookie-only `POST /auth/refresh` sent as form data returned 500. Two fixes: the endpoint no longer binds `@RequestBody` (it reads the cookie, plus a legacy JSON body), and `GlobalExceptionHandler` maps `HttpMediaTypeNotSupportedException` to 415.
+  - `detect-changes` (scope all): critical, 14 files, 17 flows (refresh, change-password, parent checkout, payment view). All of them are intended; the other touched symbols are line shifts only. Not partial or truncated.
+  - Frontend: `tsc` and `vite build` pass. No new lint errors.
 - **Phase 1 (A1–A3):** committed as `598d743`.
 - **Phase 2 + 3 (A4–A6, A8–A13):** implemented, not committed (latest run below). A7 implemented with VNPay; A14 is an accepted risk.
   - Latest `mvnw verify` (with VNPay): **BUILD SUCCESS**. 230 surefire tests pass (2 skipped) and all 6 `AuthIT` tests pass.
@@ -90,7 +95,7 @@ BE = `backend-service/src/main/java/com/pawspath`, FE = `frontend-app/src`.
 - **Fix:**
   - [x] Added `ClassService.getClassForTeacher(teacherId, classId)` (403 when another teacher owns the class). `TeacherController.getClassById` now uses it.
   - [x] Do **not** change `ClassService.getClassById`: `handleSync` depends on it.
-  - [ ] Optional: return a DTO instead of the `SchoolClass` entity. The owner request now returns 200 with the class (the test was tightened to `200` + `id`), so this is cleanup only.
+  - [-] DTO not needed: `SchoolClass.school` and `SchoolClass.teacher` are `@JsonIgnore`, so the response only carries id, name, grade, academicYear and timestamps. The owner request returns 200 (checked by the test).
 - **Test:**
   - [x] `P2_MiscApiTest.testAuthorization_TeacherCannotReadAnotherTeachersClass`: a second teacher gets 403, and the owner gets 200 with the right `id`. Plus 2 `ClassServiceTest` cases.
 
@@ -113,7 +118,7 @@ BE = `backend-service/src/main/java/com/pawspath`, FE = `frontend-app/src`.
   - [x] FE: `useStompMonitoring` reads the token from `authService.getAccessToken()` in `beforeConnect` on every (re)connect. The duplicate `jwt_token` key is no longer written, and logout and the end-of-session path remove it.
 - **Test:**
   - [x] Request with no token returns a JSON 401 (`P2_MiscApiTest.testAuthentication_MissingTokenReturns401Json`). A refresh token used as a Bearer now gets exactly 401 (`AuthIT`).
-  - [ ] The frontend refreshes silently and the original request succeeds. **Not tested in a browser yet.** `tsc` and `vite build` pass. ESLint shows 2 errors in `useStompMonitoring.ts` that were already in the committed version.
+  - [x] The frontend refreshes silently and the original request succeeds. Browser check (2026-10-05), with a 60 s access token: after expiry, six dashboard calls got 401, then exactly **one** `POST /auth/refresh` (200), the six retries returned 200, and the page stayed on `/parent`. The new token has `typ: access`, and the legacy `jwt_token` key is gone. `tsc` and `vite build` pass. ESLint shows 2 errors in `useStompMonitoring.ts` that were already in the committed version.
 
 ### [x] A7. Simulated payments grant premium for free; card data sent to the backend (done 2026-10-05: VNPay)
 - **Where (before):** BE/features/subscription/service/SubscriptionService.java (`purchasePlan`), FE/services/parentService.ts (`purchasePlan`), and the school's no-op `POST /school-admin/billing/payment` (receipt upload).
@@ -154,7 +159,14 @@ BE = `backend-service/src/main/java/com/pawspath`, FE = `frontend-app/src`.
     - a cancelled payment is recorded as FAILED and grants nothing;
     - non-parent and FREE-plan checkout are rejected;
     - the school pays and its billing becomes Active.
-  - [ ] Not tested against the real VNPay sandbox (needs a TMN code + hash secret), and the redirect has not been clicked through in a browser.
+  - [x] Browser check (2026-10-05), on an isolated local stack with a fake merchant:
+    - "Continue to VNPay" redirects to the sandbox. VNPay answers error 72 (merchant not found), as expected for `TESTTMN1`.
+    - A correctly signed return shows "Payment successful". The return was called twice (StrictMode) and the plan was activated once: FREE expired, PREMIUM_MONTHLY active for one month.
+    - The dashboard shows the child as Premium.
+    - A tampered amount shows "We couldn't confirm this payment".
+  - [ ] Not tested against the real VNPay sandbox (needs a TMN code + hash secret).
+  - [x] *(Found in the browser)* The parent order-summary card was white text on white, because `Card` always adds `bg-white`. It was the same in the old card form. Fixed with `!bg-ink`.
+  - [x] *(Found in the browser; decided: allow linked parents to pay)* The child card showed "Upgrade" for **linked** school-created children, but checkout only allowed children the parent created. `PaymentService.createParentCheckout` now accepts the managing parent **or** a parent with an ACTIVE `parent_student_links` row, the same parents who see the child. Tests: `PaymentServiceCheckoutTest` (creator allowed, linked parent allowed, unrelated parent 403 with no transaction created).
 - **Before going live:**
   - [ ] Register the IPN URL `https://<domain>/api/payments/vnpay/ipn` in the VNPay merchant portal.
   - [ ] Set `VNPAY_RETURN_URL=https://<domain>/payment/result`.
@@ -197,11 +209,16 @@ BE = `backend-service/src/main/java/com/pawspath`, FE = `frontend-app/src`.
   - [x] `SCHOOL_ADMIN` may reset a student only if the student is enrolled (`SchoolStudent`) in the school the admin owns. A reset also revokes the student's refresh token.
   - [x] Failures now throw `AppException` (400, 403, 404, 401) instead of returning 200. The raw-string request body is unchanged. Tests: `UserServiceResetPasswordTest` (6).
 
-### [~] A11. Token storage (duplicate key removed in A6)
+### [x] A11. Token storage (done 2026-10-05)
 - **Where:** FE/services/authService.ts:71, 92, FE/hooks/useStompMonitoring.ts:70, FE/services/apiClient.ts:37
 - **Fix:**
   - [x] Drop the duplicate `jwt_token` key (its only reader is `useStompMonitoring`; see A6).
-  - [ ] Longer term: move the refresh token to an httpOnly, Secure, SameSite cookie.
+  - [x] The refresh token is now an httpOnly cookie: `pp_refresh`, `Secure`, `SameSite=Strict`, `Path=/api/auth`, lasting as long as the refresh token.
+    - Backend: `RefreshTokenCookie` sets the cookie on login, register, refresh and password change, and removes the token from the response body. `/auth/refresh` reads the cookie. `/auth/logout` clears it, and revokes through the cookie when the access token has already expired (`AuthService.logoutByRefreshToken`). `AuthMapper.toAuthResponse` (rated **HIGH**, 9 callers) is unchanged.
+    - Frontend: `apiClient` uses `withCredentials`; the refresh token is no longer stored; logout always calls the backend so the cookie gets cleared.
+    - Migration: for one release, `/auth/refresh` also accepts the old body field. A session that still has a stored refresh token sends it once, gets the cookie, and the stored copy is deleted. **Remove the body fallback after 7 days.**
+    - Config: `auth.refresh-cookie.secure` (`AUTH_COOKIE_SECURE`, default `true`; browsers accept Secure cookies from `http://localhost`).
+    - Tests (`AuthIT`): the cookie flags, no token in the body, refresh rotates the cookie, the legacy body still works, and logout with only the cookie revokes the session. `P2_MiscApiTest` refresh, logout, deactivation and password-change flows now use the cookie.
 
 ### [x] A12. Fake "change password" in the parent dashboard (done 2026-10-05)
 - **Where:** FE/services/parentService.ts:13, 209-223 (checks against the hardcoded `"123456"`). There is no backend endpoint.
@@ -243,9 +260,9 @@ BE = `backend-service/src/main/java/com/pawspath`, FE = `frontend-app/src`.
 - `.env` files are untracked; only `.env.example` is committed.
 
 ## Done criteria
-- [ ] All Phase 1 items merged, with tests.
-- [ ] `node .gitnexus/run.cjs detect-changes --scope all --repo .` is clean (not `partial`/`truncated`) before each commit.
-- [ ] `mvn test` and the frontend `tsc` + build pass.
-- [ ] Manual check:
+- [~] All Phase 1 items done, with tests, and pushed to `origin/review/v1-authen`. Not merged into `main` yet (no PR).
+- [x] `detect-changes --scope all` was run before each commit. None were partial or truncated, and every HIGH/CRITICAL result was traced to intended changes (see the progress notes).
+- [x] `mvnw verify` (unit + integration) and the frontend `tsc` + build pass.
+- [~] Manual check (parent role done in the browser on 2026-10-05; teacher, school-admin and student still to do):
   - Log in as each role (PARENT, TEACHER, SCHOOL, STUDENT); confirm the session expires and refreshes.
   - Join a live class as an enrolled student; confirm a non-enrolled student is rejected.

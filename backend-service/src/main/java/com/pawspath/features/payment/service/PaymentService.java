@@ -15,6 +15,7 @@ import com.pawspath.features.school.common.repository.SchoolRepository;
 import com.pawspath.features.subscription.entity.Plan;
 import com.pawspath.features.subscription.entity.Subscription;
 import com.pawspath.features.subscription.service.SubscriptionService;
+import com.pawspath.features.user.repository.ParentStudentLinkRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -43,6 +44,7 @@ public class PaymentService {
     private final SubscriptionService subscriptionService;
     private final UserRepository userRepository;
     private final SchoolRepository schoolRepository;
+    private final ParentStudentLinkRepository parentStudentLinkRepository;
     private final ObjectMapper objectMapper;
 
     public enum Outcome { CONFIRMED, ALREADY_CONFIRMED, INVALID_SIGNATURE, NOT_FOUND, INVALID_AMOUNT }
@@ -56,8 +58,12 @@ public class PaymentService {
         User student = userRepository.findById(request.studentId())
                 .filter(u -> u.getRole() == User.Role.STUDENT)
                 .orElseThrow(() -> AppException.notFound("Student not found"));
-        // Same rule as the old purchase endpoint: only the parent who manages the child
-        if (!parentId.equals(student.getManagedById()) || !"PARENT".equals(student.getManagedByType())) {
+        // The parent who created the child, or a parent with an active link to it (e.g. a
+        // school-created student) — the same parents who see the child on their dashboard
+        boolean managesChild = parentId.equals(student.getManagedById()) && "PARENT".equals(student.getManagedByType());
+        boolean linkedToChild = parentStudentLinkRepository
+                .existsByParentIdAndStudentIdAndStatus(parentId, student.getId(), "ACTIVE");
+        if (!managesChild && !linkedToChild) {
             throw AppException.forbidden("You do not have permission to upgrade this student.");
         }
         Plan plan = subscriptionService.resolvePurchasablePlan(request.planId(), "PERSONAL");

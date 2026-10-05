@@ -206,10 +206,10 @@ export const parentService = {
             newPassword: payload.newPassword,
         });
 
-        // The backend issues new tokens; the old refresh token no longer works
-        const tokens = response.data?.data;
-        if (tokens?.accessToken && tokens?.refreshToken) {
-            authService.storeTokens(tokens.accessToken, tokens.refreshToken);
+        // New access token in the body; the new refresh token arrives as the httpOnly cookie
+        const accessToken: string | undefined = response.data?.data?.accessToken;
+        if (accessToken) {
+            authService.storeAccessToken(accessToken);
         }
     },
 

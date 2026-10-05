@@ -2,6 +2,7 @@ import axios, { type InternalAxiosRequestConfig } from 'axios';
 
 const AUTH_STORAGE_KEY = 'pawpaths_auth';
 
+// refreshToken only exists in sessions started before it moved to the httpOnly cookie
 type StoredAuth = { accessToken?: string; refreshToken?: string };
 
 function readStoredAuth(): StoredAuth | null {
@@ -19,6 +20,8 @@ const apiClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+  // Sends the httpOnly refresh-token cookie to /auth/refresh and /auth/logout
+  withCredentials: true,
 });
 
 // Attach JWT token to every request
@@ -40,19 +43,22 @@ function refreshAccessToken(): Promise<string | null> {
   if (!refreshInFlight) {
     refreshInFlight = (async () => {
       const auth = readStoredAuth();
-      if (!auth?.refreshToken) return null;
+      if (!auth) return null;
       try {
-        // Plain axios, not apiClient, so a failing refresh can't loop through this interceptor
-        const response = await axios.post(`${apiClient.defaults.baseURL}/auth/refresh`, {
-          refreshToken: auth.refreshToken,
-        });
-        const tokens = response.data?.data as StoredAuth | undefined;
-        if (!tokens?.accessToken) return null;
-        localStorage.setItem(
-          AUTH_STORAGE_KEY,
-          JSON.stringify({ ...auth, accessToken: tokens.accessToken, refreshToken: tokens.refreshToken })
+        // Plain axios, not apiClient, so a failing refresh can't loop through this interceptor.
+        // The refresh token travels as the httpOnly cookie; a token still kept in storage by an
+        // older session is sent once in the body so that session can switch to the cookie.
+        const response = await axios.post(
+          `${apiClient.defaults.baseURL}/auth/refresh`,
+          auth.refreshToken ? { refreshToken: auth.refreshToken } : undefined,
+          { withCredentials: true }
         );
-        return tokens.accessToken;
+        const accessToken = (response.data?.data as StoredAuth | undefined)?.accessToken;
+        if (!accessToken) return null;
+        const next: StoredAuth = { ...auth, accessToken };
+        delete next.refreshToken; // from now on it lives only in the cookie
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(next));
+        return accessToken;
       } catch {
         return null;
       }

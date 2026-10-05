@@ -61,7 +61,7 @@ public class P2_MiscApiTest extends BaseApiTest {
                 .post("/api/auth/login");
         login.then().statusCode(200);
         String accessToken = login.jsonPath().getString("data.accessToken");
-        String refreshToken = login.jsonPath().getString("data.refreshToken");
+        String refreshToken = login.getCookie("pp_refresh");
         String teacherId = login.jsonPath().getString("data.user.id");
 
         given().header("Authorization", "Bearer " + accessToken)
@@ -81,8 +81,7 @@ public class P2_MiscApiTest extends BaseApiTest {
         given().header("Authorization", "Bearer " + accessToken)
                 .when().get("/api/users/me")
                 .then().statusCode(401);
-        given().contentType(ContentType.JSON)
-                .body(Map.of("refreshToken", refreshToken))
+        given().cookie("pp_refresh", refreshToken)
                 .when().post("/api/auth/refresh")
                 .then().statusCode(401);
         given().contentType(ContentType.JSON)
@@ -106,7 +105,7 @@ public class P2_MiscApiTest extends BaseApiTest {
                 .post("/api/auth/register");
         register.then().statusCode(201);
         String accessToken = register.jsonPath().getString("data.accessToken");
-        String oldRefreshToken = register.jsonPath().getString("data.refreshToken");
+        String oldRefreshToken = register.getCookie("pp_refresh");
 
         // Wrong current password: 400, not 401 (a 401 would make the frontend log the user out)
         given().header("Authorization", "Bearer " + accessToken)
@@ -128,11 +127,11 @@ public class P2_MiscApiTest extends BaseApiTest {
                 .when().put("/api/users/me/password");
         changed.then().statusCode(200)
                 .body("data.accessToken", notNullValue())
-                .body("data.refreshToken", notNullValue());
+                .body("data.refreshToken", nullValue())
+                .cookie("pp_refresh", not(equalTo(oldRefreshToken)));
 
         // The refresh token issued before the change no longer works
-        given().contentType(ContentType.JSON)
-                .body(Map.of("refreshToken", oldRefreshToken))
+        given().cookie("pp_refresh", oldRefreshToken)
                 .when().post("/api/auth/refresh")
                 .then().statusCode(401);
 
@@ -203,14 +202,11 @@ public class P2_MiscApiTest extends BaseApiTest {
         
         loginRes.then().statusCode(200);
         String accessToken = loginRes.jsonPath().getString("data.accessToken");
-        String refreshToken = loginRes.jsonPath().getString("data.refreshToken");
+        String refreshToken = loginRes.getCookie("pp_refresh");
 
-        // 2. Refresh Token
+        // 2. Refresh Token (sent by the browser as the httpOnly cookie)
         Response refreshRes = given()
-                .contentType(ContentType.JSON)
-                .body(Map.of(
-                        "refreshToken", refreshToken
-                ))
+                .cookie("pp_refresh", refreshToken)
         .when()
                 .post("/api/auth/refresh")
         .then()
@@ -235,15 +231,13 @@ public class P2_MiscApiTest extends BaseApiTest {
         .when()
                 .post("/api/auth/logout")
         .then()
-                .statusCode(200);
+                .statusCode(200)
+                .header("Set-Cookie", allOf(containsString("pp_refresh="), containsString("Max-Age=0")));
 
         // 5. Test Access Token is now unauthorized (if server handles immediate logout revocation, or subsequent calls fail)
         // Wait, standard JWT is stateless, but refresh token is revoked. Let's see if calling /refresh with revoked refresh token fails
         given()
-                .contentType(ContentType.JSON)
-                .body(Map.of(
-                        "refreshToken", refreshToken
-                ))
+                .cookie("pp_refresh", refreshRes.getCookie("pp_refresh"))
         .when()
                 .post("/api/auth/refresh")
         .then()

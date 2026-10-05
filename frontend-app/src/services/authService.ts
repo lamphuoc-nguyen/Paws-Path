@@ -13,7 +13,8 @@ interface ApiWrapper<T> {
 // Shape returned by the backend /auth/* endpoints
 interface BackendAuthResponse {
     accessToken: string;
-    refreshToken: string;
+    /** Always null now: the refresh token is set as an httpOnly cookie. */
+    refreshToken?: string | null;
     user: {
         id: string;
         email?: string;
@@ -63,7 +64,6 @@ export const authService = {
 
         const authResponse: AuthResponse = {
             accessToken: raw.accessToken,
-            refreshToken: raw.refreshToken,
             user,
         };
 
@@ -83,7 +83,6 @@ export const authService = {
 
         const authResponse: AuthResponse = {
             accessToken: raw.accessToken,
-            refreshToken: raw.refreshToken,
             user,
         };
 
@@ -93,13 +92,11 @@ export const authService = {
     },
 
     logout() {
-        // Optionally call backend logout endpoint (fire-and-forget)
-        const auth = this.getStoredAuth();
-        if (auth?.accessToken) {
-            apiClient
-                .post("/auth/logout")
-                .catch(() => {/* ignore errors on logout */});
-        }
+        // Always call it (fire-and-forget): the backend revokes the session and clears the
+        // httpOnly refresh cookie, which JavaScript cannot delete itself
+        apiClient
+            .post("/auth/logout")
+            .catch(() => {/* ignore errors on logout */});
         localStorage.removeItem(AUTH_STORAGE_KEY);
         localStorage.removeItem("jwt_token"); // legacy key from older builds
     },
@@ -127,10 +124,10 @@ export const authService = {
         return auth?.accessToken ?? null;
     },
 
-    /** Replace the stored tokens (e.g. after a password change), keeping the user. */
-    storeTokens(accessToken: string, refreshToken: string) {
+    /** Replace the stored access token (e.g. after a password change), keeping the user. */
+    storeAccessToken(accessToken: string) {
         const auth = this.getStoredAuth();
         if (!auth) return;
-        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ ...auth, accessToken, refreshToken }));
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ ...auth, accessToken }));
     },
 };

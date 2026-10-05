@@ -2,6 +2,7 @@ package com.pawspath.features.user.controller;
 
 import com.pawspath.common.dto.ApiResponse;
 import com.pawspath.common.security.CurrentUser;
+import com.pawspath.common.security.RefreshTokenCookie;
 import com.pawspath.features.auth.dto.AuthResponse;
 import com.pawspath.features.auth.dto.ChangePasswordRequest;
 import com.pawspath.features.auth.entity.User;
@@ -38,6 +39,7 @@ public class UserController {
     private final UserService userService;
     private final UserRepository userRepository;
     private final AuthService authService;
+    private final RefreshTokenCookie refreshCookie;
 
     // ── Student management ─────────────────────────────────────────────────────
 
@@ -138,10 +140,12 @@ public class UserController {
     @PutMapping("/me/password")
     public ResponseEntity<ApiResponse<AuthResponse>> changeMyPassword(
             @jakarta.validation.Valid @RequestBody ChangePasswordRequest request,
-            @AuthenticationPrincipal UserDetails principal) {
+            @AuthenticationPrincipal UserDetails principal,
+            jakarta.servlet.http.HttpServletResponse response) {
 
+        // New refresh token goes into the httpOnly cookie, the new access token into the body
         return ResponseEntity.ok(ApiResponse.ok("Đã đổi mật khẩu",
-                authService.changePassword(CurrentUser.id(principal), request)));
+                refreshCookie.issue(response, authService.changePassword(CurrentUser.id(principal), request))));
     }
 
 // ── GET /students ─────────────────────────────────────────────────────────
