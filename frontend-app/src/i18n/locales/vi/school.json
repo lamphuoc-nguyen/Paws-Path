@@ -39,7 +39,7 @@
   "overview": {
     "title": "Tổng quan",
     "subtitleActive": "Gói Trường học đang hoạt động: không giới hạn học sinh",
-    "subtitlePending": "Gói Trường học đang chờ xác nhận thanh toán",
+    "subtitlePending": "Gói Trường học chưa được kích hoạt. Hãy thanh toán ở mục Gói đăng ký.",
     "totalStudents": "Tổng số học sinh",
     "totalClasses": "Tổng số lớp",
     "activeReports": "Báo cáo đang hoạt động",
@@ -258,43 +258,21 @@
   },
   "payment": {
     "title": "Thanh toán gói Trường học",
-    "subtitle": "Hoàn tất chuyển khoản ngân hàng để quản trị viên xác nhận và kích hoạt gói Trường học.",
+    "subtitle": "Thanh toán trực tuyến qua VNPay. Gói Trường học được kích hoạt ngay khi VNPay xác nhận thanh toán.",
     "summary": "Tóm tắt gói",
     "currentPlan": "Gói hiện tại",
     "status": "Trạng thái",
-    "nextRenewal": "Ngày gia hạn tiếp theo",
-    "copied": "Đã sao chép vào bộ nhớ tạm.",
-    "copyFailed": "Không thể sao chép. Vui lòng sao chép thủ công.",
-    "copyLabel": "Sao chép {{label}}",
-    "bank": {
-      "title": "Thanh toán chuyển khoản ngân hàng",
-      "desc": "Tải lên biên lai chuyển khoản để được xác minh trong vòng 1 đến 2 ngày làm việc."
+    "nextRenewal": "Có hiệu lực đến",
+    "vnpay": {
+      "title": "Thanh toán qua VNPay",
+      "desc": "Bạn sẽ được chuyển sang trang bảo mật của VNPay để thanh toán bằng thẻ ATM, thẻ quốc tế, ứng dụng ngân hàng hoặc VNPay QR, sau đó quay lại đây.",
+      "secure": "Paws & Path không xem và không lưu thông tin thẻ của bạn.",
+      "extend": "Thanh toán khi gói đang còn hiệu lực sẽ cộng thêm một năm sau ngày hết hạn hiện tại."
     },
-    "details": {
-      "title": "Thông tin chuyển khoản",
-      "bank": "Ngân hàng",
-      "account": "Số tài khoản",
-      "holder": "Chủ tài khoản",
-      "amount": "Số tiền",
-      "content": "Nội dung chuyển khoản"
-    },
-    "upload": {
-      "title": "Tải lên biên lai chuyển khoản",
-      "file": "Tệp biên lai",
-      "hint": "JPG, PNG hoặc PDF, tối đa 10 MB.",
-      "note": "Ghi chú (không bắt buộc)",
-      "notePlaceholder": "Ví dụ: Đã chuyển khoản lúc 14:20",
-      "submit": "Xác nhận thanh toán",
-      "sending": "Đang gửi…"
-    },
-    "errors": {
-      "fileRequired": "Hãy chọn tệp biên lai chuyển khoản.",
-      "fileTooLarge": "Tệp lớn hơn 10 MB."
-    },
-    "toast": {
-      "sent": "Đã gửi biên lai thanh toán. Đang chờ quản trị viên xác nhận.",
-      "failed": "Không thể gửi thanh toán. Vui lòng thử lại."
-    }
+    "amount": "Số tiền (1 năm)",
+    "payButton": "Tiếp tục tới VNPay",
+    "redirecting": "Đang mở VNPay…",
+    "failed": "Không thể bắt đầu thanh toán. Vui lòng thử lại."
   },
   "profile": {
     "title": "Hồ sơ và cài đặt trường",

@@ -17,12 +17,6 @@ public class SchoolAdminRequests {
     }
 
     @Data
-    public static class SchoolPaymentRequest {
-        private String receiptFileName;
-        private String note;
-    }
-
-    @Data
     public static class SchoolProfileUpdateRequest {
         private String schoolName;
         private String schoolEmail;

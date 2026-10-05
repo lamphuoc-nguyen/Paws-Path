@@ -12,6 +12,7 @@ import RegisterParent from "./pages/RegisterParent";
 import RegisterSchool from "./pages/RegisterSchool";
 
 const ParentDashboard = lazy(() => import("./pages/ParentDashboard"));
+const PaymentResult = lazy(() => import("./pages/PaymentResult"));
 const SchoolDashboard = lazy(() => import("./pages/SchoolDashboard"));
 const MapContainer = lazy(() => import("./components/MapContainer"));
 
@@ -34,6 +35,8 @@ function App() {
           <Route path="/" element={<Landing />} />
 
           <Route path="/login" element={<Login />} />
+          {/* VNPay return URL (vnpay.return-url); public, the backend verifies the signed query */}
+          <Route path="/payment/result" element={<PaymentResult />} />
 
           <Route path="/register" element={<SelectRole />} />
 

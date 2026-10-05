@@ -4,7 +4,6 @@ import com.pawspath.common.exception.AppException;
 import com.pawspath.features.auth.entity.User;
 import com.pawspath.features.auth.repository.UserRepository;
 import com.pawspath.features.subscription.dto.PlanDto;
-import com.pawspath.features.subscription.dto.PurchaseRequest;
 import com.pawspath.features.subscription.entity.Plan;
 import com.pawspath.features.subscription.entity.Subscription;
 import com.pawspath.features.subscription.repository.PlanRepository;
@@ -14,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -68,65 +68,80 @@ public class SubscriptionService {
         }
     }
 
-    @Transactional
-    public String purchasePlan(UUID parentId, PurchaseRequest request) {
-        // Verify parent manages student
-        User student = userRepository.findById(request.getStudentId())
-                .orElseThrow(() -> AppException.notFound("Student not found"));
-
-        if (!parentId.equals(student.getManagedById()) || !"PARENT".equals(student.getManagedByType())) {
-            throw AppException.forbidden("You do not have permission to upgrade this student.");
-        }
-
-        // Map plan code logic because frontend sends 'monthly' or 'yearly' but DB uses 'PREMIUM_MONTHLY' and 'PREMIUM_YEARLY'
-        String planCode = mapFrontendPlanIdToDbCode(request.getPlanId());
-        
-        Plan targetPlan = planRepository.findByCode(planCode)
+    /**
+     * A paid plan that can be bought for {@code audience} (PERSONAL or SCHOOL).
+     * Accepts the frontend ids 'monthly' / 'yearly' or a plan code.
+     */
+    public Plan resolvePurchasablePlan(String planIdOrCode, String audience) {
+        Plan plan = planRepository.findByCode(mapFrontendPlanIdToDbCode(planIdOrCode))
                 .orElseThrow(() -> AppException.notFound("Plan not found"));
+        if (!plan.isActive() || !audience.equals(plan.getTargetAudience())
+                || plan.getPrice().signum() <= 0) {
+            throw AppException.badRequest("Plan cannot be purchased");
+        }
+        return plan;
+    }
 
-        // Expire any existing active subscription
-        Optional<Subscription> existingSub = subscriptionRepository.findByOwnerIdAndOwnerTypeAndStatus(student.getId(), "USER", "ACTIVE");
-        existingSub.ifPresent(sub -> {
+    /**
+     * Activates {@code plan} for the owner after a confirmed payment. Only PaymentService calls this.
+     * Buying the same plan again while it is still running extends it from its current end date.
+     */
+    @Transactional
+    public Subscription activatePaidPlan(UUID ownerId, String ownerType, Plan plan, BigDecimal pricePaid) {
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime periodStart = now;
+
+        Optional<Subscription> current = subscriptionRepository.findByOwnerIdAndOwnerTypeAndStatus(ownerId, ownerType, "ACTIVE");
+        if (current.isPresent()) {
+            Subscription sub = current.get();
+            boolean samePlanStillRunning = sub.getPlan().getId().equals(plan.getId())
+                    && sub.getExpiredAt() != null && sub.getExpiredAt().isAfter(now);
+            if (samePlanStillRunning) {
+                periodStart = sub.getExpiredAt();
+            }
             sub.setStatus("EXPIRED");
-            sub.setExpiredAt(LocalDateTime.now());
-            subscriptionRepository.save(sub);
-        });
-
-        // Create new subscription (simulating successful payment)
-        LocalDateTime expiry = LocalDateTime.now();
-        if ("MONTHLY".equals(targetPlan.getBillingCycle())) {
-            expiry = expiry.plusMonths(1);
-        } else if ("YEARLY".equals(targetPlan.getBillingCycle())) {
-            expiry = expiry.plusYears(1);
-        } else if ("FREE".equals(targetPlan.getBillingCycle())) {
-            expiry = null;
+            sub.setExpiredAt(now);
+            // Flush so the partial unique index (one ACTIVE per owner) is free before the insert
+            subscriptionRepository.saveAndFlush(sub);
         }
 
         Subscription newSub = Subscription.builder()
-                .ownerId(student.getId())
-                .ownerType("USER")
-                .plan(targetPlan)
-                .priceAtPurchase(targetPlan.getPrice())
+                .ownerId(ownerId)
+                .ownerType(ownerType)
+                .plan(plan)
+                .priceAtPurchase(pricePaid)
                 .status("ACTIVE")
-                .autoRenew(true)
-                .startedAt(LocalDateTime.now())
-                .expiredAt(expiry)
+                .autoRenew(false) // VNPay is one-off; there is no recurring charge
+                .startedAt(now)
+                .expiredAt(periodEnd(plan, periodStart))
                 .build();
-        subscriptionRepository.save(newSub);
-
-        return "Upgrade successful!";
+        return subscriptionRepository.save(newSub);
     }
-    
+
+    private static LocalDateTime periodEnd(Plan plan, LocalDateTime start) {
+        return switch (plan.getBillingCycle()) {
+            case "MONTHLY" -> start.plusMonths(1);
+            case "YEARLY" -> start.plusYears(1);
+            default -> null; // FREE never expires
+        };
+    }
+
     private String mapFrontendPlanIdToDbCode(String frontendId) {
         if ("monthly".equalsIgnoreCase(frontendId)) return "PREMIUM_MONTHLY";
         if ("yearly".equalsIgnoreCase(frontendId)) return "PREMIUM_YEARLY";
         if ("free".equalsIgnoreCase(frontendId)) return "FREE";
         return frontendId.toUpperCase();
     }
-    
+
+    /** The owner's ACTIVE subscription, ignoring one whose paid period has already ended. */
+    public Optional<Subscription> findCurrent(UUID ownerId, String ownerType) {
+        return subscriptionRepository.findByOwnerIdAndOwnerTypeAndStatus(ownerId, ownerType, "ACTIVE")
+                .filter(sub -> sub.getExpiredAt() == null || sub.getExpiredAt().isAfter(LocalDateTime.now()));
+    }
+
     public String getActiveSubscriptionCodeForUser(UUID userId) {
-        return subscriptionRepository.findByOwnerIdAndOwnerTypeAndStatus(userId, "USER", "ACTIVE")
+        return findCurrent(userId, "USER")
                 .map(sub -> sub.getPlan().getCode())
-                .orElse("FREE"); // Fallback
+                .orElse("FREE"); // Fallback, also when a paid period has ended
     }
 }

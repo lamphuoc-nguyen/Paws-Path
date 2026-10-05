@@ -8,6 +8,8 @@ import com.pawspath.features.school.student.dto.*;
 import com.pawspath.features.school.session.dto.*;
 import com.pawspath.features.school.common.entity.*;
 import com.pawspath.features.school.common.repository.*;
+import com.pawspath.features.subscription.repository.SubscriptionRepository;
+import com.pawspath.features.subscription.service.SubscriptionService;
 import com.pawspath.features.user.entity.UserProfile;
 import com.pawspath.features.user.repository.StudentProfileRepository;
 import com.pawspath.features.user.service.UserService;
@@ -40,6 +42,8 @@ public class SchoolAdminService {
     private final StudentProfileRepository studentProfileRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserService userService;
+    private final SubscriptionService subscriptionService;
+    private final SubscriptionRepository subscriptionRepository;
 
     // ── School ────────────────────────────────────────────────────────────────
 
@@ -65,13 +69,8 @@ public class SchoolAdminService {
                 .phone(school.getContactPhone() != null ? school.getContactPhone() : "0123456789")
                 .build();
 
-        // 2. Billing (Mock mapping)
-        SchoolAdminDashboardDto.SchoolBillingDto billing = SchoolAdminDashboardDto.SchoolBillingDto.builder()
-                .currentPlan("SCHOOL")
-                .status("Active")
-                .nextRenewal(LocalDate.now().plusYears(1).toString())
-                .autoRenewal(true)
-                .build();
+        // 2. Billing (from the school's subscription, paid through VNPay)
+        SchoolAdminDashboardDto.SchoolBillingDto billing = buildBilling(school);
 
         // 3. Classes and Students Data
         List<SchoolClass> classes = classRepository.findBySchoolId(school.getId());
@@ -218,14 +217,6 @@ public class SchoolAdminService {
     }
 
     @Transactional
-    public SchoolAdminDashboardDto confirmSchoolPayment(UUID adminId, SchoolAdminRequests.SchoolPaymentRequest request) {
-        verifySchoolOwnership(adminId);
-        // Dummy implementation for now
-        log.info("Payment confirmed by admin {}: {}", adminId, request.getNote());
-        return getDashboard(adminId);
-    }
-
-    @Transactional
     public SchoolAdminDashboardDto updateSchoolProfile(UUID adminId, SchoolAdminRequests.SchoolProfileUpdateRequest request) {
         School school = verifySchoolOwnership(adminId);
         school.setName(request.getSchoolName());
@@ -238,9 +229,29 @@ public class SchoolAdminService {
 
     @Transactional
     public SchoolAdminDashboardDto toggleAutoRenewal(UUID adminId, SchoolAdminRequests.AutoRenewalUpdateRequest request) {
-        verifySchoolOwnership(adminId);
-        // Dummy implementation
+        School school = verifySchoolOwnership(adminId);
+        // Stored preference only: VNPay payments are one-off, so nothing charges automatically yet
+        subscriptionService.findCurrent(school.getId(), "SCHOOL").ifPresent(sub -> {
+            sub.setAutoRenew(request.isAutoRenewal());
+            subscriptionRepository.save(sub);
+        });
         return getDashboard(adminId);
+    }
+
+    private SchoolAdminDashboardDto.SchoolBillingDto buildBilling(School school) {
+        return subscriptionService.findCurrent(school.getId(), "SCHOOL")
+                .map(sub -> SchoolAdminDashboardDto.SchoolBillingDto.builder()
+                        .currentPlan(sub.getPlan().getCode())
+                        .status("Active")
+                        .nextRenewal(sub.getExpiredAt() != null ? sub.getExpiredAt().toLocalDate().toString() : "")
+                        .autoRenewal(sub.isAutoRenew())
+                        .build())
+                .orElseGet(() -> SchoolAdminDashboardDto.SchoolBillingDto.builder()
+                        .currentPlan("SCHOOL")
+                        .status("Not Activated")
+                        .nextRenewal("")
+                        .autoRenewal(false)
+                        .build());
     }
 
     @Transactional

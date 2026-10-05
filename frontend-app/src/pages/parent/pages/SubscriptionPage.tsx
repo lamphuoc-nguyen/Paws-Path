@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import type { FormEvent } from "react";
-import { ArrowLeft, Check, CheckCircle2, Crown, Lock } from "lucide-react";
+import { useRef, useState } from "react";
+import { ArrowLeft, Check, CreditCard, Crown, Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import Button from "../../../components/ui/Button";
@@ -52,17 +51,6 @@ export default function SubscriptionPage(props: SubscriptionPageProps) {
                 plan={selectedPlan}
                 planId={selectedPlanId}
                 onConfirmPayment={props.onConfirmPayment}
-                onBack={() => setView("plans")}
-            />
-        );
-    }
-
-    if (view === "success-month" || view === "success-year") {
-        return (
-            <SuccessView
-                student={selectedStudent}
-                plan={selectedPlan}
-                planId={selectedPlanId}
                 onBack={() => setView("plans")}
             />
         );
@@ -214,8 +202,6 @@ function PlansView({
 
 /* ---------------- Payment ---------------- */
 
-type PayErrors = Partial<Record<"card" | "expiry" | "cvv" | "name" | "email", string>>;
-
 function PaymentView({
     student,
     plan,
@@ -232,50 +218,22 @@ function PaymentView({
     const { t, i18n } = useTranslation("parent");
     const toast = useToast();
     const inFlight = useRef(false);
-
-    const [cardNumber, setCardNumber] = useState("");
-    const [expiryDate, setExpiryDate] = useState("");
-    const [cvv, setCvv] = useState("");
-    const [cardholderName, setCardholderName] = useState("");
-    const [invoiceEmail, setInvoiceEmail] = useState("");
-    const [errors, setErrors] = useState<PayErrors>({});
-    const [submitting, setSubmitting] = useState(false);
+    const [redirecting, setRedirecting] = useState(false);
 
     const yearly = planId === "yearly";
-    const planKey = `subscription.plans.${planId}`;
-    const planName = t(`${planKey}.name`);
+    const planName = t(`subscription.plans.${planId}.name`);
     const price = formatMoney(parsePrice(plan?.price) || (yearly ? 1490000 : 149000), i18n.language);
 
-    async function handleSubmit(event: FormEvent) {
-        event.preventDefault();
+    async function handlePay() {
         if (inFlight.current) return;
-
-        const next: PayErrors = {};
-        const digits = cardNumber.replace(/\s/g, "");
-        if (!/^\d{13,19}$/.test(digits)) next.card = t("subscription.pay.errorCard");
-        if (!/^(0[1-9]|1[0-2])\s?\/\s?\d{2}$/.test(expiryDate.trim())) next.expiry = t("subscription.pay.errorExpiry");
-        if (!/^\d{3,4}$/.test(cvv)) next.cvv = t("subscription.pay.errorCvv");
-        if (!cardholderName.trim()) next.name = t("subscription.pay.errorName");
-        if (!/^\S+@\S+\.\S+$/.test(invoiceEmail.trim())) next.email = t("subscription.pay.errorEmail");
-        setErrors(next);
-        if (Object.keys(next).length > 0) return;
-
         inFlight.current = true;
-        setSubmitting(true);
+        setRedirecting(true);
         try {
-            await onConfirmPayment({
-                studentId: student.id,
-                planId,
-                cardNumber,
-                expiryDate,
-                cvv,
-                cardholderName,
-                invoiceEmail,
-            });
+            // Navigates away to VNPay on success, so the button stays in its loading state
+            await onConfirmPayment({ studentId: student.id, planId });
         } catch {
             toast.error(t("subscription.pay.failed"));
-            setSubmitting(false);
-        } finally {
+            setRedirecting(false);
             inFlight.current = false;
         }
     }
@@ -292,64 +250,13 @@ function PaymentView({
             </button>
             <PageHeader title={t("subscription.pay.title")} subtitle={t("subscription.pay.subtitle", { name: student.name })} />
 
-            <form onSubmit={handleSubmit} noValidate className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-start">
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-start">
                 <Card>
-                    <h2 className="text-lg font-extrabold text-ink">{t("subscription.pay.cardInfo")}</h2>
-                    <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                        <Field
-                            label={t("subscription.pay.cardNumber")}
-                            hint={t("subscription.pay.cardNumberHint")}
-                            placeholder="1234 5678 9012 3456"
-                            inputMode="numeric"
-                            autoComplete="cc-number"
-                            value={cardNumber}
-                            onChange={(e) => setCardNumber(e.target.value.replace(/[^\d\s]/g, "").slice(0, 23))}
-                            error={errors.card}
-                            className="sm:col-span-2"
-                            required
-                        />
-                        <Field
-                            label={t("subscription.pay.expiry")}
-                            hint={t("subscription.pay.expiryHint")}
-                            placeholder="MM/YY"
-                            inputMode="numeric"
-                            autoComplete="cc-exp"
-                            maxLength={7}
-                            value={expiryDate}
-                            onChange={(e) => setExpiryDate(e.target.value)}
-                            error={errors.expiry}
-                            required
-                        />
-                        <Field
-                            label={t("subscription.pay.cvv")}
-                            inputMode="numeric"
-                            autoComplete="cc-csc"
-                            maxLength={4}
-                            value={cvv}
-                            onChange={(e) => setCvv(e.target.value.replace(/\D/g, ""))}
-                            error={errors.cvv}
-                            required
-                        />
-                        <Field
-                            label={t("subscription.pay.cardholder")}
-                            autoComplete="cc-name"
-                            value={cardholderName}
-                            onChange={(e) => setCardholderName(e.target.value)}
-                            error={errors.name}
-                            className="sm:col-span-2"
-                            required
-                        />
-                        <Field
-                            label={t("subscription.pay.invoiceEmail")}
-                            type="email"
-                            autoComplete="email"
-                            value={invoiceEmail}
-                            onChange={(e) => setInvoiceEmail(e.target.value)}
-                            error={errors.email}
-                            className="sm:col-span-2"
-                            required
-                        />
-                    </div>
+                    <h2 className="flex items-center gap-2 text-lg font-extrabold text-ink">
+                        <CreditCard className="h-5 w-5 text-brand" aria-hidden="true" />
+                        {t("subscription.pay.vnpayTitle")}
+                    </h2>
+                    <p className="mt-3 text-base text-ink">{t("subscription.pay.vnpayDesc")}</p>
                     <p className="mt-5 flex items-center gap-2 text-sm text-muted">
                         <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
                         {t("subscription.pay.secure")}
@@ -371,11 +278,11 @@ function PaymentView({
                             <SummaryRow label={t("subscription.pay.total")} value={price} bold />
                         </div>
                     </dl>
-                    <Button type="submit" variant="accent" loading={submitting} className="mt-6 w-full">
-                        {submitting ? t("subscription.pay.processing") : t("subscription.pay.confirm")}
+                    <Button type="button" variant="accent" loading={redirecting} onClick={handlePay} className="mt-6 w-full">
+                        {redirecting ? t("subscription.pay.processing") : t("subscription.pay.confirm")}
                     </Button>
                 </Card>
-            </form>
+            </div>
         </>
     );
 }
@@ -388,67 +295,5 @@ function SummaryRow({ label, value, bold = false }: { label: string; value: stri
                 {value}
             </dd>
         </div>
-    );
-}
-
-/* ---------------- Success ---------------- */
-
-function SuccessView({
-    student,
-    plan,
-    planId,
-    onBack,
-}: {
-    student: ParentStudent;
-    plan?: Plan;
-    planId: PaidPlanId;
-    onBack: () => void;
-}) {
-    const { t, i18n } = useTranslation("parent");
-    const headingRef = useRef<HTMLHeadingElement>(null);
-    const planKey = `subscription.plans.${planId}`;
-    const planName = t(`${planKey}.name`);
-    const price = formatMoney(parsePrice(plan?.price) || (planId === "yearly" ? 1490000 : 149000), i18n.language);
-
-    useEffect(() => {
-        headingRef.current?.focus();
-    }, []);
-
-    return (
-        <Card className="mx-auto max-w-2xl text-center">
-            <CheckCircle2 className="mx-auto h-16 w-16 text-brand" aria-hidden="true" />
-            <h1 ref={headingRef} tabIndex={-1} className="mt-4 text-2xl font-extrabold text-ink outline-none sm:text-3xl">
-                {t("subscription.success.title")}
-            </h1>
-            <p className="mt-3 text-base text-muted">
-                {t("subscription.success.message", { plan: planName, name: student.name })}
-            </p>
-
-            <section aria-labelledby="order-details" className="mt-6 rounded-2xl bg-surface p-5 text-left">
-                <h2 id="order-details" className="text-base font-extrabold text-ink">
-                    {t("subscription.success.details")}
-                </h2>
-                <dl className="mt-3 space-y-2 text-sm text-ink">
-                    <div className="flex justify-between gap-4">
-                        <dt className="text-muted">{t("subscription.success.plan")}</dt>
-                        <dd className="text-right font-semibold">
-                            {planName} · {price} {t("subscription.perPeriod", { period: t(`${planKey}.period`) })}
-                        </dd>
-                    </div>
-                    <div className="flex justify-between gap-4">
-                        <dt className="text-muted">{t("subscription.success.activatedFor")}</dt>
-                        <dd className="text-right font-semibold">{student.name}</dd>
-                    </div>
-                    <div className="flex justify-between gap-4">
-                        <dt className="text-muted">{t("subscription.success.autoRenew")}</dt>
-                        <dd className="text-right font-semibold">{t("subscription.success.on")}</dd>
-                    </div>
-                </dl>
-            </section>
-
-            <Button onClick={onBack} className="mt-6">
-                {t("subscription.success.back")}
-            </Button>
-        </Card>
     );
 }

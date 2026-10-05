@@ -12,8 +12,9 @@ BE = `backend-service/src/main/java/com/pawspath`, FE = `frontend-app/src`.
 
 **Progress (2026-10-05):**
 - **Phase 1 (A1–A3):** committed as `598d743`.
-- **Phase 2 + 3 (A4–A6, A8–A13):** implemented, not committed (latest run below). Waiting on decisions: A7 (payments) and A14 (teacher default password).
-  - Latest `mvnw verify`: **BUILD SUCCESS**. 219 surefire tests pass (2 skipped) and all 6 `AuthIT` tests pass. `detect-changes` (scope all): risk **low**, 30 files, 0 affected processes, not partial or truncated.
+- **Phase 2 + 3 (A4–A6, A8–A13):** implemented, not committed (latest run below). A7 implemented with VNPay; A14 is an accepted risk.
+  - Latest `mvnw verify` (with VNPay): **BUILD SUCCESS**. 230 surefire tests pass (2 skipped) and all 6 `AuthIT` tests pass.
+  - `detect-changes` (scope all): risk **critical**, 36 files, 40 flows, not partial or truncated. Every flow traces to the intended payment and billing changes (see A7).
   - Frontend: `tsc` and `vite build` pass. No new ESLint errors (the existing `any`s in `parentService.getDashboard` and the `useStompMonitoring` effect errors were already there).
 - **Phase 2 run (before Phase 3):**
   - `mvnw verify`: **BUILD SUCCESS**. 206 surefire tests pass (2 skipped) and all 6 `AuthIT` tests pass.
@@ -114,14 +115,51 @@ BE = `backend-service/src/main/java/com/pawspath`, FE = `frontend-app/src`.
   - [x] Request with no token returns a JSON 401 (`P2_MiscApiTest.testAuthentication_MissingTokenReturns401Json`). A refresh token used as a Bearer now gets exactly 401 (`AuthIT`).
   - [ ] The frontend refreshes silently and the original request succeeds. **Not tested in a browser yet.** `tsc` and `vite build` pass. ESLint shows 2 errors in `useStompMonitoring.ts` that were already in the committed version.
 
-### [ ] A7. Simulated payments grant premium for free; card data sent to the backend
-- **Where:** BE/features/subscription/service/SubscriptionService.java:72-110 (`purchasePlan`), FE/services/parentService.ts:178-186
-- **Why:** ownership is checked correctly (`managedById`), but no charge happens. Card number and CVV are sent to and accepted by our API (PCI scope).
-- **Impact:** `purchasePlan`: LOW (1: `SubscriptionController.purchasePlan`).
+### [x] A7. Simulated payments grant premium for free; card data sent to the backend (done 2026-10-05: VNPay)
+- **Where (before):** BE/features/subscription/service/SubscriptionService.java (`purchasePlan`), FE/services/parentService.ts (`purchasePlan`), and the school's no-op `POST /school-admin/billing/payment` (receipt upload).
+- **Why:** ownership was checked, but no charge happened, and card number and CVV were sent to our API. The school billing was fully mocked ("Active", next renewal one year from today).
+- **Decision:** VNPay, for both parent plans and the school plan.
+- **Impact:**
+  - `purchasePlan` LOW (1).
+  - `SchoolAdminService.getDashboard` **CRITICAL** (15; every school-admin endpoint returns it). Only the billing block was replaced, by a private `buildBilling`; the `SchoolBillingDto` shape is unchanged.
+  - `detect-changes`: critical, 40 flows. All of them are the removed endpoints, the `getDashboard` callers, or the new frontend checkout. Verified by diff hunks.
 - **Fix:**
-  - [ ] Short term: disable premium purchase in production (feature flag), or restrict it to ADMIN.
-  - [ ] Real fix: hosted payment gateway (VNPay/MoMo/Stripe Checkout). Activate the subscription only from a verified webhook.
-  - [ ] Remove the card fields from `PurchaseRequest` and the frontend payload.
+  - [x] New `features/payment`:
+    - `VnPayClient` (v2.1.0, HMAC-SHA512 over sorted, URL-encoded `vnp_*`, constant-time check);
+    - `PaymentService`;
+    - `PaymentController`;
+    - `PaymentTransaction` entity on the existing `payment_transactions` table. V46 makes `subscription_id` nullable and adds `txn_ref` (unique), `owner_type`, `plan_id`, `payer_id`, `updated_at`.
+  - [x] Endpoints:
+    - `POST /api/payments/vnpay/parent-checkout` (PARENT, the managing parent only);
+    - `POST /api/payments/vnpay/school-checkout` (SCHOOL_ADMIN, own school);
+    - public `GET /api/payments/vnpay/ipn` (returns `{RspCode, Message}`: 00/01/02/04/97/99);
+    - public `GET /api/payments/vnpay/return`.
+  - [x] The plan is activated only by a signed callback (IPN or return URL), after checking the signature, the order and the amount (×100). Processing is idempotent and row-locked, so either callback can arrive first. Paying again for the same running plan extends it from its current end date.
+  - [x] Removed `POST /subscriptions/purchase`, `PurchaseRequest`, the card form, `POST /school-admin/billing/payment` and the receipt upload. No card data reaches our servers.
+  - [x] School billing now comes from the real `SCHOOL` subscription (`Active` + end date, or `Not Activated`). Auto-renew is stored as a preference only; VNPay is one-off.
+  - [x] A paid plan whose `expired_at` has passed no longer counts as active (`SubscriptionService.findCurrent`).
+  - [x] Frontend:
+    - "Continue to VNPay" on the parent and school payment pages;
+    - new public `/payment/result` page that verifies the return and shows success, failed or error;
+    - en/vi text.
+  - [x] Config:
+    - `vnpay.*` in `application.yml` (`VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `VNPAY_PAY_URL`, `VNPAY_RETURN_URL`), passed through docker-compose and added to both `.env.example` files;
+    - without credentials, checkout returns 503 and the rest of the app runs.
+- **Tests:**
+  - [x] `VnPayClientTest` (6), including a reference signature computed independently in Python.
+  - [x] `P3_PaymentFlowTest` (5) against the real database:
+    - parent pays, then the IPN activates premium;
+    - tampered signature (97), wrong amount (04) and unknown order (01) change nothing;
+    - a retried IPN gets 02, and the return URL shows SUCCESS;
+    - a cancelled payment is recorded as FAILED and grants nothing;
+    - non-parent and FREE-plan checkout are rejected;
+    - the school pays and its billing becomes Active.
+  - [ ] Not tested against the real VNPay sandbox (needs a TMN code + hash secret), and the redirect has not been clicked through in a browser.
+- **Before going live:**
+  - [ ] Register the IPN URL `https://<domain>/api/payments/vnpay/ipn` in the VNPay merchant portal.
+  - [ ] Set `VNPAY_RETURN_URL=https://<domain>/payment/result`.
+  - [ ] Switch `VNPAY_PAY_URL` to production.
+  - [ ] Existing schools without a paid subscription now show "Not Activated" (they showed a mocked "Active" before).
 
 ### [x] A8. AI gateway accepts any bearer token (done 2026-10-05, not run)
 - **Where:** ai-module/DeepSeek_Web/meejob_gateway.py:23 (`verify_token`)
@@ -129,7 +167,12 @@ BE = `backend-service/src/main/java/com/pawspath`, FE = `frontend-app/src`.
 - **Fix:**
   - [x] `meejob_gateway.py` compares the token to env `MEEJOB_API_KEY` using `hmac.compare_digest`. It also no longer hardcodes the upstream key; it reads env `API_KEY`, the same variable `server.py` uses.
   - [x] Refuses to start (`RuntimeError`) if `MEEJOB_API_KEY` is unset. Added to `.env.example`. Syntax-checked only: FastAPI is not installed locally, so this has not been run.
-  - [x] No caller to update: the backend does not call this gateway and docker-compose does not start it. **Same issue elsewhere:** `gptapi_gateway.py` and `server.py` fall back to public default keys (`sk-my-gateway-key`, `sk-my-secret-key-1`), and `gptapi_gateway.py` prints its key at startup.
+  - [x] No caller to update: the backend does not call this gateway and docker-compose does not start it.
+  - [x] Same issue fixed in the other two: `gptapi_gateway.py` and `server.py`.
+    - They no longer fall back to `sk-my-gateway-key` / `sk-my-secret-key-1` and refuse to start without `GPTAPI_API_KEY` / `API_KEY`.
+    - They compare keys with `hmac.compare_digest` and print only the last 4 characters at startup.
+    - `.env.example`, README, HuongDan and the manual test clients now use placeholders or read the key from the environment.
+    - Syntax-checked only; the Python dependencies are not installed locally.
 
 ---
 
@@ -183,12 +226,12 @@ BE = `backend-service/src/main/java/com/pawspath`, FE = `frontend-app/src`.
 - **Impact:** goes through `generateAccessToken` / `generateRefreshToken`, rated **HIGH** (login, register, refresh). The change only adds a claim, and nothing reads `jti`.
 - [x] Every token now gets a random `jti` (`setId(UUID)`). Test: `JwtUtilTest.tokensIssuedInTheSameSecond_areUnique` (it failed before the fix).
 
-### [ ] A14. Every teacher created by a school admin gets the same password
+### [-] A14. Every teacher created by a school admin gets the same password (accepted risk, 2026-10-05)
 - **Where:** BE/features/school/admin/service/SchoolAdminService.java:182 (`createTeacher`): `passwordEncoder.encode("Teacher123!")` with `mustChangePassword(false)`.
 - **Why:** anyone who knows a teacher's email can log in as that teacher until they change it, and nothing forces a change.
-- **Needs a decision:** how the admin gets a temporary password to the teacher (show it once in the response, as `createStudent` does with `temporaryPassword`, or email it).
-- [ ] Generate a random temporary password per teacher and set `mustChangePassword(true)`.
-- [ ] Enforce `mustChangePassword` at login (frontend: redirect to the change-password form; `PUT /api/users/me/password` already clears the flag).
+- **Decision (2026-10-05): keep the fixed passwords.** Teachers get `Teacher123!` and students get `Student123@`. Parents rely on knowing `Student123@`, because the add-child screen discards the response. `mustChangePassword` is set but never enforced. Revisit before any real (non-demo) rollout.
+- [-] (not doing) Generate a random temporary password per teacher and set `mustChangePassword(true)`.
+- [-] (not doing) Enforce `mustChangePassword` at login (frontend: redirect to the change-password form; `PUT /api/users/me/password` already clears the flag).
 
 ## Already correct (no action)
 - BCrypt passwords. `password` and `refreshToken` are `@JsonIgnore` on `User`.

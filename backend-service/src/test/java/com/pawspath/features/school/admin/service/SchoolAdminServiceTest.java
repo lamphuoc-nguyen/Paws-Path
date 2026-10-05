@@ -31,6 +31,8 @@ class SchoolAdminServiceTest {
     @Mock private SchoolClassRepository classRepository;
     @Mock private SchoolStudentRepository schoolStudentRepository;
     @Mock private UserRepository userRepository;
+    @Mock private com.pawspath.features.subscription.service.SubscriptionService subscriptionService;
+    @Mock private com.pawspath.features.subscription.repository.SubscriptionRepository subscriptionRepository;
     
     @InjectMocks
     private SchoolAdminService adminService;

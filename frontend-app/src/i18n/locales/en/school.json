@@ -39,7 +39,7 @@
   "overview": {
     "title": "Overview",
     "subtitleActive": "School plan is active: unlimited students",
-    "subtitlePending": "School plan is awaiting payment confirmation",
+    "subtitlePending": "School plan is not active yet. Pay for it under Subscription.",
     "totalStudents": "Total students",
     "totalClasses": "Total classes",
     "activeReports": "Active reports",
@@ -259,43 +259,21 @@
   },
   "payment": {
     "title": "Pay for school plan",
-    "subtitle": "Complete the bank transfer so an admin can confirm and activate the school plan.",
+    "subtitle": "Pay online with VNPay. The school plan is activated as soon as VNPay confirms the payment.",
     "summary": "Plan summary",
     "currentPlan": "Current plan",
     "status": "Status",
-    "nextRenewal": "Next renewal",
-    "copied": "Copied to clipboard.",
-    "copyFailed": "Couldn't copy. Please copy it manually.",
-    "copyLabel": "Copy {{label}}",
-    "bank": {
-      "title": "Bank transfer payment",
-      "desc": "Upload your transfer receipt for verification within 1 to 2 business days."
+    "nextRenewal": "Active until",
+    "vnpay": {
+      "title": "Pay with VNPay",
+      "desc": "You will be taken to VNPay's secure page to pay by ATM card, international card, bank app or VNPay QR, then brought back here.",
+      "secure": "Paws & Path never sees or stores your card details.",
+      "extend": "Paying again while the plan is active adds one more year after the current end date."
     },
-    "details": {
-      "title": "Bank transfer details",
-      "bank": "Bank",
-      "account": "Account number",
-      "holder": "Account holder",
-      "amount": "Amount",
-      "content": "Transfer content"
-    },
-    "upload": {
-      "title": "Upload transfer receipt",
-      "file": "Receipt file",
-      "hint": "JPG, PNG or PDF, up to 10 MB.",
-      "note": "Note (optional)",
-      "notePlaceholder": "e.g. Transfer completed at 14:20",
-      "submit": "Confirm payment",
-      "sending": "Sending…"
-    },
-    "errors": {
-      "fileRequired": "Choose your transfer receipt file.",
-      "fileTooLarge": "The file is larger than 10 MB."
-    },
-    "toast": {
-      "sent": "Payment receipt sent. It is pending admin confirmation.",
-      "failed": "Couldn't submit the payment. Please try again."
-    }
+    "amount": "Amount (1 year)",
+    "payButton": "Continue to VNPay",
+    "redirecting": "Opening VNPay…",
+    "failed": "Couldn't start the payment. Please try again."
   },
   "profile": {
     "title": "School profile and settings",

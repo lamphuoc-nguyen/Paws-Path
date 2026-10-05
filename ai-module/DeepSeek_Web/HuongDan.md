@@ -51,14 +51,14 @@ DEEPSEEK_PASSWORD=your_password_here
 # DEEPSEEK_ACCOUNTS=email1@gmail.com:pass1,email2@gmail.com:pass2
 
 # API key cho server.py
-API_KEY=sk-my-secret-key-1
+API_KEY=<your-API_KEY>
 
 # Cấu hình cho server.py
 PORT=5001
 HOST=0.0.0.0
 
 # Cấu hình cho gptapi_gateway.py
-GPTAPI_API_KEY=sk-my-gateway-key
+GPTAPI_API_KEY=<your-GPTAPI_API_KEY>
 GPTAPI_PORT=8005
 DEEPSEEK_SERVER_URL=http://localhost:5001
 ```
@@ -125,14 +125,14 @@ Kết quả mong đợi:
 ### 7.2 Lấy danh sách model
 
 ```bash
-curl -H "Authorization: Bearer sk-my-gateway-key" http://localhost:8005/v1/models
+curl -H "Authorization: Bearer <your-GPTAPI_API_KEY>" http://localhost:8005/v1/models
 ```
 
 ### 7.3 Gọi chat completion
 
 ```bash
 curl -X POST http://localhost:8005/v1/chat/completions \
-  -H "Authorization: Bearer sk-my-gateway-key" \
+  -H "Authorization: Bearer <your-GPTAPI_API_KEY>" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-4o",
@@ -145,7 +145,7 @@ curl -X POST http://localhost:8005/v1/chat/completions \
 
 ```bash
 curl -X POST http://localhost:8005/v1/chat/completions \
-  -H "Authorization: Bearer sk-my-gateway-key" \
+  -H "Authorization: Bearer <your-GPTAPI_API_KEY>" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-4o",
@@ -162,7 +162,7 @@ Nếu bạn dùng Cline, Roo Code, Qwen Companion hoặc app riêng, cấu hình
 
 - Provider: OpenAI Compatible / Custom Provider
 - Base URL: `http://localhost:8005/v1`
-- API Key: `sk-my-gateway-key`
+- API Key: `<your-GPTAPI_API_KEY>`
 - Model: `gpt-4o`
 
 Ví dụ cho các tool hỗ trợ OpenAI-compatible API.
@@ -249,7 +249,7 @@ import requests
 
 url = "http://localhost:8005/v1/chat/completions"
 headers = {
-    "Authorization": "Bearer sk-my-gateway-key",
+    "Authorization": "Bearer <your-GPTAPI_API_KEY>",
     "Content-Type": "application/json",
 }
 data = {

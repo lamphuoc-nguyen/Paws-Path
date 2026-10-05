@@ -17,6 +17,9 @@ import java.nio.file.Paths;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public abstract class BaseIntegrationTest {
 
+    protected static final String TEST_VNPAY_TMN_CODE = "TESTTMN1";
+    protected static final String TEST_VNPAY_HASH_SECRET = "TESTSECRETKEY0123456789ABCDEFGHIJ";
+
     @LocalServerPort
     protected Integer port;
 
@@ -42,6 +45,9 @@ public abstract class BaseIntegrationTest {
         registry.add("spring.datasource.username", () -> "postgres");
         registry.add("spring.datasource.password", () -> "123");
         registry.add("jwt.secret", () -> "integration-test-secret-key-at-least-32-bytes-long");
+        // Fake VNPay merchant: tests sign callbacks with this secret (no call to VNPay is made)
+        registry.add("vnpay.tmn-code", () -> TEST_VNPAY_TMN_CODE);
+        registry.add("vnpay.hash-secret", () -> TEST_VNPAY_HASH_SECRET);
     }
 
     @BeforeEach

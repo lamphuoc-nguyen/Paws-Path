@@ -54,7 +54,10 @@ public class SecurityConfig {
             "/v3/api-docs.yaml",
             "/actuator/health",
             "/actuator/info",
-            "/ws/**"
+            "/ws/**",
+            // VNPay callbacks: no JWT, authenticity is the HMAC-SHA512 vnp_SecureHash
+            "/api/payments/vnpay/ipn",
+            "/api/payments/vnpay/return"
     };
 
     @Bean

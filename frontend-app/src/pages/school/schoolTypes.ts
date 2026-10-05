@@ -64,7 +64,9 @@ export type SchoolAdmin = {
 
 export type SchoolBilling = {
     currentPlan: "SCHOOL";
-    status: "Active" | "Pending";
+    /** "Not Activated" until the school plan is paid through VNPay */
+    status: "Active" | "Not Activated";
+    /** ISO date the paid period ends; empty when there is no active plan */
     nextRenewal: string;
     autoRenewal: boolean;
 };
@@ -110,11 +112,6 @@ export type StudentCreateResponse = {
         temporaryPassword?: string;
     };
     dashboard: SchoolDashboardData;
-};
-
-export type SchoolPaymentPayload = {
-    receiptFileName: string;
-    note: string;
 };
 
 export type SchoolDashboardData = {

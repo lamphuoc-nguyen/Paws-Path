@@ -13,7 +13,6 @@ import type {
     ClassCreatePayload,
     CourseView,
     SchoolDashboardData,
-    SchoolPaymentPayload,
     SchoolProfile,
     SchoolTab,
     StudentCreatePayload,
@@ -96,8 +95,9 @@ export default function SchoolDashboard() {
         return response;
     }
 
-    async function handleConfirmPayment(payload: SchoolPaymentPayload) {
-        setDashboard(await schoolAdminService.confirmSchoolPayment(payload));
+    async function handleStartPayment() {
+        // Leaves the app for VNPay; the outcome is shown on /payment/result
+        await schoolAdminService.startSchoolCheckout();
     }
 
     async function handleSaveProfile(profile: SchoolProfile) {
@@ -167,7 +167,7 @@ export default function SchoolDashboard() {
                 )}
 
                 {activeTab === "subscription" && (
-                    <SchoolPlanPaymentPage billing={dashboard.billing} onConfirmPayment={handleConfirmPayment} />
+                    <SchoolPlanPaymentPage billing={dashboard.billing} onStartPayment={handleStartPayment} />
                 )}
 
                 {activeTab === "profile" && (

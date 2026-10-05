@@ -13,7 +13,6 @@ import type {
     TeacherStatus, 
     StudentCreatePayload, 
     StudentCreateResponse,
-    SchoolPaymentPayload, 
     SchoolProfile 
 } from '../pages/school/schoolTypes';
 
@@ -64,9 +63,14 @@ export const schoolAdminService = {
         return unwrap<StudentCreateResponse>(res);
     },
 
-    async confirmSchoolPayment(payload: SchoolPaymentPayload): Promise<SchoolDashboardData> {
-        const res = await apiClient.post('/school-admin/billing/payment', payload);
-        return unwrap<SchoolDashboardData>(res);
+    /** Creates a VNPay checkout for the school plan and sends the browser to VNPay. */
+    async startSchoolCheckout(): Promise<void> {
+        const res = await apiClient.post('/payments/vnpay/school-checkout');
+        const paymentUrl: string | undefined = res.data?.data?.paymentUrl;
+        if (!paymentUrl) {
+            throw new Error('No payment URL returned.');
+        }
+        window.location.assign(paymentUrl);
     },
 
     async saveSchoolProfile(profile: SchoolProfile): Promise<SchoolDashboardData> {

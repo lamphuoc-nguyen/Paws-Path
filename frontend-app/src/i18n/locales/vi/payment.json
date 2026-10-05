@@ -1,0 +1,20 @@
+{
+  "checking": "Đang kiểm tra thanh toán…",
+  "successTitle": "Thanh toán thành công",
+  "successMessage": "Gói Premium đã được kích hoạt cho con của bạn.",
+  "successMessageSchool": "Gói Trường học đã được kích hoạt.",
+  "failedTitle": "Thanh toán chưa hoàn tất",
+  "failedMessage": "Giao dịch đã bị huỷ hoặc bị từ chối. Bạn chưa bị trừ tiền; có thể thử lại từ trang chọn gói.",
+  "errorTitle": "Chưa xác nhận được thanh toán",
+  "errorMessage": "Không xác minh được kết quả thanh toán. Nếu tiền đã bị trừ, giao dịch sẽ được xác nhận tự động trong vài phút; nếu không, vui lòng thử lại.",
+  "plan": "Gói",
+  "amount": "Số tiền",
+  "orderId": "Mã đơn",
+  "back": "Về trang quản lý",
+  "login": "Đăng nhập",
+  "plans": {
+    "PREMIUM_MONTHLY": "Premium tháng",
+    "PREMIUM_YEARLY": "Premium năm",
+    "SCHOOL": "Gói Trường học"
+  }
+}

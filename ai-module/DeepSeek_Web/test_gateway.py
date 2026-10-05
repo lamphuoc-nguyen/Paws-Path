@@ -2,18 +2,19 @@
 Test client for the GPT API Gateway.
 Mirrors the exact pattern used in production projects:
 
-  GPTAPI_API_KEY=sk-my-gateway-key
+  GPTAPI_API_KEY=<your-GPTAPI_API_KEY>
   GPTAPI_MODEL=gpt-4o
   GPTAPI_BASE_URL=http://localhost:8005/v1
 """
 
 import asyncio
+import os
 from openai import AsyncOpenAI
 from pydantic import BaseModel
 
 
 class Settings:
-    gptapi_api_key   = "sk-my-gateway-key"
+    gptapi_api_key   = os.environ["GPTAPI_API_KEY"]  # same key as the gateway's .env
     gptapi_base_url  = "http://localhost:8005/v1"
     gptapi_model     = "gpt-4o"   # Will be mapped → deepseek-v4-flash internally
 

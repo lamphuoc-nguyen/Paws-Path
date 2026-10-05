@@ -162,30 +162,20 @@ export const parentService = {
         return this.getDashboard(); // Get latest from backend too
     },
 
-    async purchasePlan(payload: PaymentPayload): Promise<ParentDashboardData> {
-        if (!payload.cardNumber.trim()) {
-            throw new Error("Please enter card number.");
-        }
-
-        if (!payload.expiryDate.trim()) {
-            throw new Error("Please enter expiry date.");
-        }
-
-        if (!payload.cvv.trim()) {
-            throw new Error("Please enter CVV.");
-        }
-
-        await apiClient.post("/subscriptions/purchase", {
+    /**
+     * Creates a VNPay checkout and sends the browser to VNPay. The plan is activated by the
+     * backend when VNPay confirms the payment; the result is shown on /payment/result.
+     */
+    async startCheckout(payload: PaymentPayload): Promise<void> {
+        const response = await apiClient.post("/payments/vnpay/parent-checkout", {
             studentId: payload.studentId,
             planId: payload.planId,
-            cardNumber: payload.cardNumber,
-            expiryDate: payload.expiryDate,
-            cvv: payload.cvv,
-            cardholderName: payload.cardholderName,
-            invoiceEmail: payload.invoiceEmail,
         });
-
-        return this.getDashboard(); // Get latest from backend
+        const paymentUrl: string | undefined = response.data?.data?.paymentUrl;
+        if (!paymentUrl) {
+            throw new Error("No payment URL returned.");
+        }
+        window.location.assign(paymentUrl);
     },
 
     async saveProfile(profile: ParentProfile): Promise<ParentDashboardData> {
