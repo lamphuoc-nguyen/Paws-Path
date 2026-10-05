@@ -12,6 +12,7 @@ import com.pawspath.features.user.repository.UserDailyLoginRepository;
 import com.pawspath.features.user.repository.UserDiscoveryRepository;
 import com.pawspath.features.user.repository.UserLandmarkStampRepository;
 import com.pawspath.features.user.repository.UserMasteryClaimRepository;
+import com.pawspath.features.user.repository.LessonRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,7 +34,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class AdvancementService {
 
-    public enum Metric { WONDERS, STAMPS, PROVINCES, DISCOVERIES, NATURE, FLORA, FAUNA, MINERALS, LAYERS, LOGIN_DAYS, BEST_STREAK, SHIELDS_USED, LEVEL, MEDALS }
+    public enum Metric { WONDERS, STAMPS, PROVINCES, DISCOVERIES, NATURE, FLORA, FAUNA, MINERALS, LAYERS, LOGIN_DAYS, BEST_STREAK, SHIELDS_USED, LEVEL, MEDALS, LESSONS }
 
     /** target == null means "all of them" (resolved from the catalog at runtime). */
     record Def(String code, String tab, String parent, String frame, Metric metric, Integer target, int xp) {}
@@ -66,6 +67,9 @@ public class AdvancementService {
             new Def("GEO_MINERALS_ALL", "GEOLOGIST", "GEO_FIRST_MINERAL", "CHALLENGE", Metric.MINERALS, null, 150),
             new Def("GEO_DISCOVERIES_25", "GEOLOGIST", "GEO_FIRST_LAYER", "TASK", Metric.DISCOVERIES, 25, 60),
             new Def("GEO_DISCOVERIES_100", "GEOLOGIST", "GEO_DISCOVERIES_25", "GOAL", Metric.DISCOVERIES, 100, 150),
+            // Geologist: lessons in the Learn panel
+            new Def("GEO_FIRST_LESSON", "GEOLOGIST", "GEO_FIRST_LAYER", "TASK", Metric.LESSONS, 1, 20),
+            new Def("GEO_LESSONS_ALL", "GEOLOGIST", "GEO_FIRST_LESSON", "GOAL", Metric.LESSONS, null, 80),
             // Dedication: logins, streaks, levels, medals
             new Def("DED_FIRST_LOGIN", "DEDICATION", null, "TASK", Metric.LOGIN_DAYS, 1, 20),
             new Def("DED_STREAK_3", "DEDICATION", "DED_FIRST_LOGIN", "TASK", Metric.BEST_STREAK, 3, 40),
@@ -83,6 +87,7 @@ public class AdvancementService {
     private final UserDiscoveryRepository discoveryRepository;
     private final UserDailyLoginRepository loginRepository;
     private final UserMasteryClaimRepository medalRepository;
+    private final LessonRepository lessonRepository;
     private final UserAdvancementClaimRepository claimRepository;
     private final LandmarkRepository landmarkRepository;
     private final WonderRepository wonderRepository;
@@ -156,6 +161,7 @@ public class AdvancementService {
         t.put(Metric.FAUNA, catalog.getOrDefault("FAUNA", 0));
         t.put(Metric.MINERALS, catalog.getOrDefault("MINERAL", 0));
         t.put(Metric.LAYERS, DiscoveryBookService.LAYER_IDS.size());
+        t.put(Metric.LESSONS, LessonService.count());
         return t;
     }
 
@@ -177,6 +183,7 @@ public class AdvancementService {
         m.put(Metric.SHIELDS_USED, login == null ? 0 : login.getShieldsUsedTotal());
         m.put(Metric.LEVEL, progress.getCurrentLevel());
         m.put(Metric.MEDALS, (int) medalRepository.countByUserId(userId));
+        m.put(Metric.LESSONS, (int) lessonRepository.countByUserId(userId));
         return m;
     }
 }
