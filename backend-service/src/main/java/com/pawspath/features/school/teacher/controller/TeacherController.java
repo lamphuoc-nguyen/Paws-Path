@@ -54,7 +54,7 @@ public class TeacherController {
     public ResponseEntity<SchoolClass> getClassById(
             @PathVariable UUID classId,
             @AuthenticationPrincipal User currentUser) {
-        return ResponseEntity.ok(classService.getClassById(classId));
+        return ResponseEntity.ok(classService.getClassForTeacher(currentUser.getId(), classId));
     }
 
     @GetMapping("/classes/{classId}/students")

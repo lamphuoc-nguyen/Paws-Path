@@ -6,7 +6,7 @@ spring:
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${POSTGRES_DB:pawspath_db}
     username: ${POSTGRES_USER:pawspath_user}
-    password: ${POSTGRES_PASSWORD:ProdSecretPass123!@#}
+    password: ${POSTGRES_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 10
@@ -33,7 +33,7 @@ server:
 
 # ── JWT ───────────────────────────────────────────────────────────────────────
 jwt:
-  secret: ${JWT_SECRET:pawspath-default-secret-key-must-change-in-production-256bits}
+  secret: ${JWT_SECRET}  # bắt buộc — không có mặc định
   expiration-ms: ${JWT_EXPIRATION_MS:86400000}       # 24 giờ
   refresh-expiration-ms: ${JWT_REFRESH_MS:604800000} # 7 ngày
 

@@ -18,7 +18,7 @@ import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.userdetails.UserDetailsService;
+import com.pawspath.common.security.UserDetailsServiceImpl;
 
 import java.security.Principal;
 import java.util.Map;
@@ -35,7 +35,7 @@ class WebSocketConfigAuthTest {
 
     private static final String SECRET = "test-secret-key-that-is-long-enough-for-hs256-signing";
 
-    @Mock private UserDetailsService userDetailsService;
+    @Mock private UserDetailsServiceImpl userDetailsService;
     @Mock private WebSocketAuthorizationService wsAuthorizationService;
     @Mock private MessageChannel channel;
 
@@ -73,7 +73,7 @@ class WebSocketConfigAuthTest {
     void connect_withDisabledUser_isRejected() {
         User user = user(User.Role.TEACHER);
         user.setActive(false);
-        when(userDetailsService.loadUserByUsername(user.getId().toString())).thenReturn(user);
+        when(userDetailsService.loadUserById(user.getId().toString())).thenReturn(user);
 
         assertThatThrownBy(() -> interceptor.preSend(connect(accessTokenFor(user)), channel))
                 .isInstanceOf(MessageDeliveryException.class);
@@ -82,7 +82,7 @@ class WebSocketConfigAuthTest {
     @Test
     void connect_withValidAccessToken_setsUser() {
         User user = user(User.Role.STUDENT);
-        when(userDetailsService.loadUserByUsername(user.getId().toString())).thenReturn(user);
+        when(userDetailsService.loadUserById(user.getId().toString())).thenReturn(user);
 
         Message<?> result = interceptor.preSend(connect(accessTokenFor(user)), channel);
 

@@ -12,6 +12,7 @@ import javax.crypto.SecretKey;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 @Component
 public class JwtUtil {
@@ -24,6 +25,17 @@ public class JwtUtil {
     private static final String TYPE_REFRESH = "refresh";
     private static final String ROLE_CLAIM = "role";
 
+    private static final int MIN_SECRET_BYTES = 32; // HS256 cần tối thiểu 256 bit
+
+    // Secret mặc định cũ trong application.yml — đã công khai trong repo, ai cũng ký được token ADMIN
+    private static final String OLD_BUILT_IN_DEFAULT = "pawspath-default-secret-key-must-change-in-production-256bits";
+
+    // Giá trị mẫu trong .env.example / dev-guide — cũng công khai, chỉ cảnh báo để không làm sập môi trường đang dùng
+    private static final Set<String> PUBLIC_PLACEHOLDERS = Set.of(
+            "pawspath-super-secret-jwt-key-change-in-production-256bits-min",
+            "your-jwt-secret-key-must-be-at-least-256-bits-long",
+            "your-very-long-random-secret-key-at-least-256-bits");
+
     private final SecretKey secretKey;
     private final long expirationMs;
     private final long refreshExpirationMs;
@@ -33,9 +45,27 @@ public class JwtUtil {
             @Value("${jwt.expiration-ms}") long expirationMs,
             @Value("${jwt.refresh-expiration-ms}") long refreshExpirationMs) {
 
+        validateSecret(secret);
         this.secretKey = Keys.hmacShaKeyFor(secret.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         this.expirationMs = expirationMs;
         this.refreshExpirationMs = refreshExpirationMs;
+    }
+
+    private static void validateSecret(String secret) {
+        if (secret == null || secret.isBlank()) {
+            throw new IllegalStateException("JWT_SECRET is not set. Generate one with: openssl rand -base64 64");
+        }
+        if (secret.getBytes(java.nio.charset.StandardCharsets.UTF_8).length < MIN_SECRET_BYTES) {
+            throw new IllegalStateException("JWT_SECRET must be at least " + MIN_SECRET_BYTES
+                    + " bytes. Generate one with: openssl rand -base64 64");
+        }
+        if (OLD_BUILT_IN_DEFAULT.equals(secret)) {
+            throw new IllegalStateException("JWT_SECRET is the old public default. Generate one with: openssl rand -base64 64");
+        }
+        if (PUBLIC_PLACEHOLDERS.contains(secret)) {
+            log.warn("JWT_SECRET is a placeholder copied from .env.example; anyone can forge tokens. "
+                    + "Replace it with: openssl rand -base64 64");
+        }
     }
 
     // ── Generate access token ────────────────────────────────────────────────
@@ -53,6 +83,9 @@ public class JwtUtil {
     private String buildToken(String subject, Map<String, Object> claims, long expiration) {
         return Jwts.builder()
                 .setClaims(claims)
+                // jti duy nhất: iat/exp chỉ chính xác tới giây, thiếu jti thì 2 token cấp cùng giây
+                // giống hệt nhau và refresh token cũ vẫn khớp token đã lưu
+                .setId(java.util.UUID.randomUUID().toString())
                 .setSubject(subject)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + expiration))

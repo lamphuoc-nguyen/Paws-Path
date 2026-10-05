@@ -42,7 +42,7 @@ Mở `Paws-Path-Docker/.env` và kiểm tra/cập nhật các giá trị chính:
 POSTGRES_DB=pawspath_db
 POSTGRES_USER=pawspath_user
 POSTGRES_PASSWORD=pawspath
-JWT_SECRET=your-very-long-random-secret-key-at-least-256-bits
+JWT_SECRET=<openssl rand -base64 64>
 JWT_EXPIRATION_MS=86400000
 JWT_REFRESH_MS=604800000
 SPRING_PROFILES_ACTIVE=dev

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { Client, type IMessage, type StompSubscription } from '@stomp/stompjs';
+import { authService } from '../services/authService';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 // Mirrors the backend EarthSyncMessage DTO
@@ -67,8 +68,7 @@ export function useStompMonitoring(classId: string | null) {
       return;
     }
 
-    const token = localStorage.getItem('jwt_token');
-    if (!token) {
+    if (!authService.getAccessToken()) {
       setStatus('error');
       return;
     }
@@ -77,13 +77,14 @@ export function useStompMonitoring(classId: string | null) {
 
     const client = new Client({
       brokerURL: buildWsUrl(),
-      connectHeaders: {
-        Authorization: `Bearer ${token}`,
-      },
       reconnectDelay: 3000,
       heartbeatIncoming: 10000,
       heartbeatOutgoing: 10000,
     });
+    // Read the token on every (re)connect so a refreshed access token is picked up
+    client.beforeConnect = () => {
+      client.connectHeaders = { Authorization: `Bearer ${authService.getAccessToken() ?? ''}` };
+    };
 
     clientRef.current = client;
 

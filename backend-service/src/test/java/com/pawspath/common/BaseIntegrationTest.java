@@ -41,6 +41,7 @@ public abstract class BaseIntegrationTest {
         );
         registry.add("spring.datasource.username", () -> "postgres");
         registry.add("spring.datasource.password", () -> "123");
+        registry.add("jwt.secret", () -> "integration-test-secret-key-at-least-32-bytes-long");
     }
 
     @BeforeEach

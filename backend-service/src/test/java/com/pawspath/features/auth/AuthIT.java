@@ -27,7 +27,7 @@ public class AuthIT extends BaseIntegrationTest {
                                 .when()
                                 .post("/api/auth/register")
                                 .then()
-                                .statusCode(200)
+                                .statusCode(201)
                                 .body("success", equalTo(true))
                                 .body("data.user.email", equalTo("testparent@pawspath.com"))
                                 .body("data.user.role", equalTo("PARENT"))
@@ -52,8 +52,8 @@ public class AuthIT extends BaseIntegrationTest {
                                 .post("/api/auth/register")
                                 .then()
                                 .statusCode(400)
-                                .body("error", equalTo("BAD_REQUEST"))
-                                .body("message", containsString("Loại quan hệ không được để trống"));
+                                .body("success", equalTo(false))
+                                .body("error", containsString("Loại quan hệ không được để trống"));
         }
 
         @Test
@@ -73,7 +73,7 @@ public class AuthIT extends BaseIntegrationTest {
                                 .when()
                                 .post("/api/auth/register")
                                 .then()
-                                .statusCode(200)
+                                .statusCode(201)
                                 .body("success", equalTo(true))
                                 .body("data.user.role", equalTo("TEACHER"));
         }
@@ -96,12 +96,12 @@ public class AuthIT extends BaseIntegrationTest {
                                 .body(registerBody)
                                 .post("/api/auth/register")
                                 .then()
-                                .statusCode(200);
+                                .statusCode(201);
 
                 // Then login
                 String loginBody = """
                                 {
-                                    "username": "logintest@pawspath.com",
+                                    "identifier": "logintest@pawspath.com",
                                     "password": "Password123"
                                 }
                                 """;
@@ -127,7 +127,7 @@ public class AuthIT extends BaseIntegrationTest {
                                 .when()
                                 .get("/api/users/me")
                                 .then()
-                                .statusCode(anyOf(equalTo(401), equalTo(403)));
+                                .statusCode(401);
         }
 
         @Test

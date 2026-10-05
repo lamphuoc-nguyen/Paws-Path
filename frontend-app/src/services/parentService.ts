@@ -1,4 +1,5 @@
 import apiClient from "./apiClient";
+import { authService } from "./authService";
 import { defaultParentDashboardData } from "../pages/parent/parentMockData";
 import type {
     ChangePasswordPayload,
@@ -10,7 +11,6 @@ import type {
 } from "../pages/parent/parentTypes";
 
 const STORAGE_KEY = "pawpaths_parent_dashboard_mock_v3";
-const MOCK_PASSWORD = "123456";
 
 function delay(ms = 350) {
     return new Promise((resolve) => setTimeout(resolve, ms));
@@ -207,18 +207,19 @@ export const parentService = {
     },
 
     async changePassword(payload: ChangePasswordPayload): Promise<void> {
-        await delay();
-
-        if (payload.currentPassword !== MOCK_PASSWORD) {
-            throw new Error("Current password is not correct.");
-        }
-
-        if (payload.newPassword.length < 6) {
-            throw new Error("New password must be at least 6 characters long.");
-        }
-
         if (payload.newPassword !== payload.confirmPassword) {
             throw new Error("Confirm password does not match.");
+        }
+
+        const response = await apiClient.put("/users/me/password", {
+            currentPassword: payload.currentPassword,
+            newPassword: payload.newPassword,
+        });
+
+        // The backend issues new tokens; the old refresh token no longer works
+        const tokens = response.data?.data;
+        if (tokens?.accessToken && tokens?.refreshToken) {
+            authService.storeTokens(tokens.accessToken, tokens.refreshToken);
         }
     },
 

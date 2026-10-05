@@ -9,6 +9,7 @@ import java.util.Date;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class JwtUtilTest {
 
@@ -66,6 +67,36 @@ class JwtUtilTest {
     void garbageToken_isNeitherType() {
         assertThat(jwtUtil.isAccessToken("not-a-jwt")).isFalse();
         assertThat(jwtUtil.isRefreshToken("")).isFalse();
+    }
+
+    @Test
+    void tokensIssuedInTheSameSecond_areUnique() {
+        // iat/exp have one-second precision; without a unique id two tokens could be identical,
+        // so a replaced refresh token would still match the one stored for the user
+        assertThat(jwtUtil.generateRefreshToken("user-1")).isNotEqualTo(jwtUtil.generateRefreshToken("user-1"));
+        assertThat(jwtUtil.generateAccessToken("user-1", Map.of("role", "PARENT")))
+                .isNotEqualTo(jwtUtil.generateAccessToken("user-1", Map.of("role", "PARENT")));
+    }
+
+    @Test
+    void missingSecret_failsAtStartup() {
+        assertThatThrownBy(() -> new JwtUtil(null, 60_000, 120_000)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> new JwtUtil("  ", 60_000, 120_000)).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void shortSecret_failsAtStartup() {
+        assertThatThrownBy(() -> new JwtUtil("too-short-secret", 60_000, 120_000))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("at least 32 bytes");
+    }
+
+    @Test
+    void oldPublicDefaultSecret_failsAtStartup() {
+        assertThatThrownBy(() -> new JwtUtil(
+                "pawspath-default-secret-key-must-change-in-production-256bits", 60_000, 120_000))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("old public default");
     }
 
     private static String legacyToken(Map<String, Object> claims) {

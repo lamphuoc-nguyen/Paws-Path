@@ -1,7 +1,11 @@
 package com.pawspath.features.user.controller;
 
 import com.pawspath.common.dto.ApiResponse;
+import com.pawspath.common.security.CurrentUser;
+import com.pawspath.features.auth.dto.AuthResponse;
+import com.pawspath.features.auth.dto.ChangePasswordRequest;
 import com.pawspath.features.auth.entity.User;
+import com.pawspath.features.auth.service.AuthService;
 import com.pawspath.features.auth.repository.UserRepository;
 import com.pawspath.features.user.dto.LinkParentRequest;
 import com.pawspath.features.user.dto.StudentCreateRequest;
@@ -33,6 +37,7 @@ public class UserController {
 
     private final UserService userService;
     private final UserRepository userRepository;
+    private final AuthService authService;
 
     // ── Student management ─────────────────────────────────────────────────────
 
@@ -125,6 +130,18 @@ public class UserController {
         UUID userId = resolveUserId(principal);
         return ResponseEntity.ok(ApiResponse.ok("Đã cập nhật avatar",
                 userService.updateMyAvatar(userId, request.getAvatarCode())));
+    }
+
+    // ── PUT /me/password ──────────────────────────────────────────────────────
+
+    @Operation(summary = "Đổi mật khẩu của user đang đăng nhập (mọi role). Trả token mới.")
+    @PutMapping("/me/password")
+    public ResponseEntity<ApiResponse<AuthResponse>> changeMyPassword(
+            @jakarta.validation.Valid @RequestBody ChangePasswordRequest request,
+            @AuthenticationPrincipal UserDetails principal) {
+
+        return ResponseEntity.ok(ApiResponse.ok("Đã đổi mật khẩu",
+                authService.changePassword(CurrentUser.id(principal), request)));
     }
 
 // ── GET /students ─────────────────────────────────────────────────────────

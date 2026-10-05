@@ -92,7 +92,8 @@ export default function ProfilePage({
         if (savingPassword) return;
         const errors: typeof passwordErrors = {};
         if (!passwordForm.currentPassword) errors.currentPassword = t("profile.errorCurrent");
-        if (passwordForm.newPassword.length < 6) errors.newPassword = t("profile.errorNew");
+        // Same rule as the backend: 8+ characters with at least one uppercase letter
+        if (!/^(?=.*[A-Z]).{8,}$/.test(passwordForm.newPassword)) errors.newPassword = t("profile.errorNew");
         if (passwordForm.confirmPassword !== passwordForm.newPassword) errors.confirmPassword = t("profile.errorConfirm");
         setPasswordErrors(errors);
         if (Object.keys(errors).length > 0) return;

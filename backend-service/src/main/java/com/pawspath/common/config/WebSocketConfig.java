@@ -19,7 +19,7 @@ import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.messaging.support.MessageHeaderAccessor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
+import com.pawspath.common.security.UserDetailsServiceImpl;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
@@ -37,7 +37,7 @@ import java.util.regex.Pattern;
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     private final JwtUtil jwtUtil;
-    private final UserDetailsService userDetailsService;
+    private final UserDetailsServiceImpl userDetailsService;
     private final WebSocketAuthorizationService wsAuthorizationService;
 
     @Override
@@ -98,7 +98,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
         }
 
         String subject = jwtUtil.extractSubject(token);
-        UserDetails userDetails = userDetailsService.loadUserByUsername(subject);
+        UserDetails userDetails = userDetailsService.loadUserById(subject);
         if (!userDetails.isEnabled()) {
             log.warn("Disabled user {} attempted WebSocket CONNECT", subject);
             throw new MessageDeliveryException("Account disabled");
