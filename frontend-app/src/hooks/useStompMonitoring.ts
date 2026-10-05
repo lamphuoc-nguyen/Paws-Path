@@ -29,7 +29,8 @@ const MAX_EVENTS = 50;
 function buildWsUrl(): string {
   const fromEnv = import.meta.env.VITE_WS_URL as string | undefined;
   if (fromEnv) return fromEnv;
-  const apiBase = import.meta.env.VITE_API_URL as string | undefined
+  // Same variable as apiClient's baseURL; nothing sets VITE_API_URL.
+  const apiBase = import.meta.env.VITE_API_BASE_URL as string | undefined
     || 'http://localhost:8080/api';
   // http(s)://host/api  ->  ws(s)://host/ws
   const wsProto = apiBase.startsWith('https') ? 'wss' : 'ws';

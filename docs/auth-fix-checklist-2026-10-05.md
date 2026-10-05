@@ -11,7 +11,11 @@ BE = `backend-service/src/main/java/com/pawspath`, FE = `frontend-app/src`.
 3. Run `detect_changes --scope all` before each commit.
 
 **Progress (2026-10-05):**
-- **Latest round (uncommitted): A11 refresh cookie, linked parents can pay, summary-card fix.**
+- **Latest round (uncommitted): manual check for the teacher, school-admin and student roles, plus the A15 fix.**
+  - Ran on an isolated stack: the current commit's jar on `:8081` with a 60 s access token, a fresh Postgres on `:5433`, and Vite on `:5174`. The Docker stack on `:8080` predates `0219fc9` and was left untouched. Driven by headless Chrome (Playwright), because the browser extension was not connected.
+  - Found and fixed A15 (the live-class WebSocket URL ignored `VITE_API_BASE_URL`). Recorded A16 and A17 (not fixed).
+  - `detect-changes` (scope all): low, 1 symbol (`buildWsUrl`), 0 flows. `tsc` passes. ESLint shows only the 2 existing `useStompMonitoring` errors.
+- **A11 round (refresh cookie, linked parents can pay, summary-card fix):** committed as `0219fc9` (not pushed yet).
   - `mvnw verify`: **BUILD SUCCESS**. 233 surefire tests pass (2 skipped) and all 9 `AuthIT` tests pass.
   - Found while testing: a cookie-only `POST /auth/refresh` sent as form data returned 500. Two fixes: the endpoint no longer binds `@RequestBody` (it reads the cookie, plus a legacy JSON body), and `GlobalExceptionHandler` maps `HttpMediaTypeNotSupportedException` to 415.
   - `detect-changes` (scope all): critical, 14 files, 17 flows (refresh, change-password, parent checkout, payment view). All of them are intended; the other touched symbols are line shifts only. Not partial or truncated.
@@ -250,6 +254,22 @@ BE = `backend-service/src/main/java/com/pawspath`, FE = `frontend-app/src`.
 - [-] (not doing) Generate a random temporary password per teacher and set `mustChangePassword(true)`.
 - [-] (not doing) Enforce `mustChangePassword` at login (frontend: redirect to the change-password form; `PUT /api/users/me/password` already clears the flag).
 
+### [x] A15. Live-class WebSocket pointed at `localhost:8080` in every build (done 2026-10-05)
+- **Where:** FE/hooks/useStompMonitoring.ts (`buildWsUrl`)
+- **Why:** it derived the socket URL from `VITE_API_URL`, but nothing sets that variable. The Dockerfile, docker-compose and the dev guide only set `VITE_API_BASE_URL` (the one `apiClient` reads). So the production build connected to `ws://localhost:8080/ws` instead of `wss://pawsandpath.tech/ws`, and live classes could not work for real users. Found during the manual check: the student page opened its socket against the old backend on `:8080` instead of the one under test.
+- **Impact:** `buildWsUrl` LOW (called by `useStompMonitoring`, then `MapContainer`). Production nginx already proxies `/ws` to the backend.
+- [x] `buildWsUrl` now reads `VITE_API_BASE_URL`; `VITE_WS_URL` still overrides it. Checked in the browser: the socket goes to the configured backend.
+
+### [ ] A16. A student joining mid-session gets no current state (not fixed)
+- **Where:** FE/hooks/useStompMonitoring.ts (`onConnect`), BE/features/school/session/controller/EarthPresentationWebSocketController.java (`handleSubscribe`)
+- **Why:** the late-joiner state is served by `@SubscribeMapping("/classes/{id}/presentation")`, which only answers subscriptions to `/app/classes/{id}/presentation`. The client subscribes only to `/topic/classes/{id}/presentation`, so it never gets the cached state (or `NO_DATA_YET`). It sees nothing until the teacher's next sync. Not a security issue; the `/app` path is already authorized (A3).
+- **Fix (proposed):** also subscribe once to `/app/classes/{id}/presentation` on connect and treat its frame as the initial state.
+
+### [ ] A17. A rejected student reconnects every 3 seconds forever (not fixed)
+- **Where:** FE/hooks/useStompMonitoring.ts (`reconnectDelay: 3000`, `onStompError`)
+- **Why:** after `ERROR: Not allowed to subscribe to this class`, stompjs reconnects and is rejected again, indefinitely, for as long as the page is open.
+- **Fix (proposed):** in `onStompError`, call `client.deactivate()` when the error is an authorization error, and show the error state.
+
 ## Already correct (no action)
 - BCrypt passwords. `password` and `refreshToken` are `@JsonIgnore` on `User`.
 - Self-registration as ADMIN/STUDENT is blocked (`AuthService.register`).
@@ -263,6 +283,12 @@ BE = `backend-service/src/main/java/com/pawspath`, FE = `frontend-app/src`.
 - [~] All Phase 1 items done, with tests, and pushed to `origin/review/v1-authen`. Not merged into `main` yet (no PR).
 - [x] `detect-changes --scope all` was run before each commit. None were partial or truncated, and every HIGH/CRITICAL result was traced to intended changes (see the progress notes).
 - [x] `mvnw verify` (unit + integration) and the frontend `tsc` + build pass.
-- [~] Manual check (parent role done in the browser on 2026-10-05; teacher, school-admin and student still to do):
-  - Log in as each role (PARENT, TEACHER, SCHOOL, STUDENT); confirm the session expires and refreshes.
-  - Join a live class as an enrolled student; confirm a non-enrolled student is rejected.
+- [x] Manual check (2026-10-05; parent in the browser, the other roles in headless Chrome on the isolated stack):
+  - [x] Log in as each role (PARENT, TEACHER, SCHOOL, STUDENT); confirm the session expires and refreshes. For SCHOOL (`/school`), TEACHER (`/teacher-dashboard`) and STUDENT (`/map`):
+    - `pp_refresh` is httpOnly, Secure, SameSite=Strict, Path=/api/auth;
+    - localStorage holds no refresh token and no `jwt_token`;
+    - after the 60 s expiry and a reload, the calls got 401 (2, 6 and 30 of them), then exactly **one** `POST /auth/refresh` (200) rotated the cookie and every retry returned 2xx;
+    - the page stayed on its route, with no page errors.
+  - [x] Join a live class as an enrolled student; confirm a non-enrolled student is rejected. While a session ran for Class 8A:
+    - `student.demo` (enrolled) connected and received the teacher's sync message;
+    - a parent-created student outside the class got CONNECTED, then `ERROR: Not allowed to subscribe to this class`, and no sync message (see A17 for the reconnect loop).
