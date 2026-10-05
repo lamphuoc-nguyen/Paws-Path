@@ -8,7 +8,8 @@
     "error": "Không lấy được thời tiết ở điểm này.",
     "retry": "Thử lại",
     "localTime": "Giờ địa phương {{time}}",
-    "source": "Dữ liệu trực tiếp từ Open-Meteo. Màu trên bản đồ là dự báo nên có thể hơi khác."
+    "source": "Dữ liệu trực tiếp từ Open-Meteo. Màu trên bản đồ là dự báo nên có thể hơi khác.",
+    "mapTimeNote": "Bản đồ đang hiển thị lúc {{time}}. Thẻ này cho biết thời tiết ngay bây giờ."
   },
   "sky": {
     "clear": "Trời quang",
@@ -99,5 +100,94 @@
     "SW": "tây nam",
     "W": "tây",
     "NW": "tây bắc"
+  },
+  "panel": {
+    "show": "Chú giải thời tiết",
+    "hide": "Ẩn chú giải thời tiết",
+    "key": "Bảng màu ({{unit}})",
+    "lesson": "Bài học",
+    "what": {
+      "temp": "Màu sắc cho biết không khí nóng hay lạnh, ở độ cao khoảng 2 m trên mặt đất.",
+      "precipitation": "Màu sắc cho biết nơi nào đang mưa và mưa to đến đâu, tính bằng milimét mỗi giờ.",
+      "wind": "Màu sắc cho biết gió mạnh hay yếu; mũi tên chỉ hướng gió thổi tới.",
+      "pressure": "Màu sắc cho biết khí áp. Gió thổi từ nơi khí áp cao (C) đến nơi khí áp thấp (T), và vùng khí áp thấp thường mang mây và mưa.",
+      "clouds": "Vùng màu trắng là nơi đang có mây."
+    },
+    "time": {
+      "label": "Thời gian trên bản đồ",
+      "now": "bây giờ",
+      "inHours_other": "{{count}} giờ nữa",
+      "hoursAgo_other": "{{count}} giờ trước",
+      "play": "Phát dự báo",
+      "pause": "Tạm dừng",
+      "toNow": "Quay về hiện tại",
+      "needsHigh": "Kéo thanh trượt để xem trước. Bật đồ họa Cao để phát dự báo.",
+      "loading": "Đang tải dự báo…"
+    }
+  },
+  "legend": {
+    "units": {
+      "temp": "°C",
+      "precipitation": "mm/h",
+      "wind": "km/h",
+      "pressure": "hPa"
+    },
+    "range": {
+      "below": "dưới {{to}}",
+      "between": "{{from}}-{{to}}",
+      "above": "từ {{from}}"
+    },
+    "clouds": {
+      "title": "Mây"
+    },
+    "temp": {
+      "title": "Nhiệt độ",
+      "bands": {
+        "freezing": "Băng giá",
+        "cold": "Lạnh",
+        "cool": "Mát",
+        "mild": "Dễ chịu",
+        "warm": "Ấm",
+        "hot": "Nóng",
+        "veryHot": "Rất nóng",
+        "extreme": "Nóng gay gắt"
+      }
+    },
+    "precipitation": {
+      "title": "Mưa",
+      "bands": {
+        "light": "Mưa nhỏ",
+        "moderate": "Mưa vừa",
+        "heavy": "Mưa to",
+        "veryHeavy": "Mưa rất to",
+        "violent": "Mưa cực lớn"
+      }
+    },
+    "wind": {
+      "title": "Gió",
+      "bands": {
+        "calm": "Lặng gió",
+        "light": "Gió nhẹ",
+        "moderate": "Gió vừa",
+        "strong": "Gió mạnh",
+        "gale": "Gió bão",
+        "storm": "Bão mạnh",
+        "typhoon": "Bão rất mạnh"
+      },
+      "arrows": "Mũi tên chỉ hướng gió thổi tới; mũi tên càng to thì gió càng mạnh."
+    },
+    "pressure": {
+      "title": "Khí áp",
+      "bands": {
+        "veryLow": "Rất thấp (bão)",
+        "low": "Thấp (mây, mưa)",
+        "normal": "Bình thường",
+        "high": "Cao (trời quang, lặng gió)",
+        "veryHigh": "Rất cao"
+      },
+      "marks": "C = trung tâm khí áp cao · T = trung tâm khí áp thấp",
+      "letterHigh": "C",
+      "letterLow": "T"
+    }
   }
 }

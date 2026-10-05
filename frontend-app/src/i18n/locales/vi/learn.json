@@ -1,0 +1,1279 @@
+{
+  "title": "Phòng thí nghiệm Trái Đất",
+  "open": "Học",
+  "close": "Đóng",
+  "back": "Quay lại",
+  "next": "Tiếp",
+  "home": {
+    "lead": "Những bài học ngắn về hành tinh dưới chân em và bầu không khí quanh em. Đọc, khám phá, rồi trả lời vài câu hỏi để nhận XP.",
+    "progress": "Đã học xong {{done}}/{{total}} bài",
+    "lessonsTab": "Bài học",
+    "wordsTab": "Từ điển",
+    "guest": "Đăng nhập để lưu tiến độ và nhận XP.",
+    "done": "Đã xong",
+    "best": "Cao nhất: {{score}}/{{total}}",
+    "loadError": "Chưa tải được tiến độ của em. Em vẫn có thể học bình thường."
+  },
+  "modules": {
+    "earth-basics": "Trái Đất cơ bản",
+    "rocks-minerals": "Đá và khoáng vật",
+    "weather-climate": "Thời tiết và khí hậu"
+  },
+  "upcoming": {
+    "title": "Sắp ra mắt",
+    "plates": "Kiến tạo mảng",
+    "volcanoes": "Núi lửa",
+    "earthquakes": "Động đất",
+    "minerals": "Khoáng vật",
+    "fossils": "Hóa thạch",
+    "weathering": "Phong hóa và xói mòn",
+    "vietnam": "Địa chất Việt Nam"
+  },
+  "difficulty": {
+    "beginner": "Cơ bản",
+    "intermediate": "Trung bình",
+    "advanced": "Nâng cao"
+  },
+  "grade": "Lớp {{grade}}",
+  "minutes": "{{count}} phút",
+  "xp": "+{{count}} XP",
+  "steps": {
+    "label": "Bước {{n}}/{{total}}",
+    "start": "Bắt đầu",
+    "explore": "Khám phá",
+    "see": "Quan sát",
+    "world": "Thực tế",
+    "check": "Kiểm tra nhanh",
+    "reward": "Phần thưởng"
+  },
+  "start": {
+    "learn": "Em sẽ học được",
+    "go": "Vào bài"
+  },
+  "explore": {
+    "deeper": "Tìm hiểu thêm (không bắt buộc)"
+  },
+  "world": {
+    "didYouKnow": "Em có biết?",
+    "map": "Khám phá trên bản đồ",
+    "mapHint": "Chúng ta sẽ bay tới đó. Hãy tìm điểm lấp lánh nhé!",
+    "mapHintWeather": "Chúng ta sẽ bay tới đó và bật lớp thời tiết. Chạm vào bản đồ để xem thời tiết ở bất kỳ đâu!"
+  },
+  "check": {
+    "lead": "Trả lời hết các câu hỏi. Nếu sai, hãy đọc gợi ý và thử lại.",
+    "challenge": "Thử thách",
+    "true": "Đúng",
+    "false": "Sai",
+    "right": "Chính xác!",
+    "wrong": "Chưa đúng. Thử lại nhé!",
+    "check": "Kiểm tra",
+    "choose": "Chọn…",
+    "matchLabel": "{{item}} ghép với",
+    "orderHint": "Dùng các mũi tên để di chuyển từng bước.",
+    "moveUp": "Đưa \"{{step}}\" lên trên",
+    "moveDown": "Đưa \"{{step}}\" xuống dưới",
+    "remaining": "Còn {{count}} câu chưa trả lời",
+    "finish": "Hoàn thành bài học"
+  },
+  "reward": {
+    "title": "Hoàn thành bài học!",
+    "score": "Đúng ngay lần đầu: {{score}}/{{total}} câu",
+    "xp": "+{{xp}} XP",
+    "already": "Em đã nhận XP của bài này rồi. Luyện tập thêm rất tốt!",
+    "guest": "Lần sau hãy đăng nhập để nhận XP cho các bài học nhé.",
+    "saveError": "Chưa lưu được tiến độ. Hãy kiểm tra kết nối và thử lại.",
+    "retry": "Thử lưu lại",
+    "next": "Bài tiếp theo",
+    "home": "Tất cả bài học"
+  },
+  "glossary": {
+    "say": "Cách đọc: {{say}}",
+    "example": "Ví dụ",
+    "related": "Xem thêm",
+    "close": "Đóng",
+    "search": "Tìm một từ"
+  },
+  "terms": {
+    "geology": {
+      "word": "địa chất học",
+      "def": "Môn khoa học nghiên cứu Trái Đất: Trái Đất được cấu tạo từ gì, thay đổi ra sao và có lịch sử thế nào.",
+      "example": "Địa chất học giải thích vì sao vịnh Hạ Long có hàng nghìn đảo đá vôi."
+    },
+    "geologist": {
+      "word": "nhà địa chất",
+      "def": "Nhà khoa học nghiên cứu đá, khoáng vật, địa hình và các lực làm thay đổi Trái Đất.",
+      "example": "Nhà địa chất kiểm tra xem nền đất có đủ chắc để xây một cây cầu mới không."
+    },
+    "rock": {
+      "word": "đá",
+      "def": "Vật rắn tự nhiên được tạo thành từ một hay nhiều khoáng vật (hoặc từ mảnh vụn của đá cũ hơn).",
+      "example": "Đá granit gồm nhiều khoáng vật, nhìn thấy như những đốm màu."
+    },
+    "mineral": {
+      "word": "khoáng vật",
+      "def": "Chất rắn tự nhiên, không phải sinh vật, có thành phần hóa học riêng và cấu trúc bên trong sắp xếp có trật tự.",
+      "example": "Thạch anh, muối ăn (halit) và than chì là khoáng vật."
+    },
+    "crystal": {
+      "word": "tinh thể",
+      "def": "Chất rắn có các phần tử rất nhỏ sắp xếp theo một kiểu lặp đi lặp lại, thường tạo ra các mặt phẳng.",
+      "example": "Mác-ma nguội chậm tạo ra tinh thể lớn, như những đốm trong đá granit."
+    },
+    "crust": {
+      "word": "vỏ Trái Đất",
+      "def": "Lớp đá mỏng ngoài cùng của Trái Đất: dày khoảng 5-10 km dưới đại dương và tới khoảng 70 km dưới các dãy núi lớn.",
+      "example": "Chúng ta sống trên vỏ Trái Đất."
+    },
+    "mantle": {
+      "word": "lớp man-ti",
+      "def": "Lớp đá nóng rất dày nằm dưới vỏ Trái Đất, sâu tới khoảng 2.900 km. Nó ở thể rắn nhưng chuyển động rất chậm.",
+      "example": "Lớp man-ti chiếm phần lớn thể tích Trái Đất."
+    },
+    "outer-core": {
+      "word": "nhân ngoài",
+      "def": "Lớp kim loại lỏng (chủ yếu là sắt và niken) bao quanh nhân trong.",
+      "example": "Kim loại lỏng chuyển động trong nhân ngoài tạo ra từ trường Trái Đất, giúp la bàn hoạt động."
+    },
+    "inner-core": {
+      "word": "nhân trong",
+      "def": "Phần trung tâm của Trái Đất: một khối cầu rắn bằng sắt và niken, bán kính khoảng 1.220 km, nóng khoảng 5.200 °C.",
+      "example": "Nhân trong vẫn ở thể rắn vì chịu áp suất cực lớn."
+    },
+    "lithosphere": {
+      "word": "thạch quyển",
+      "def": "Lớp vỏ cứng bên ngoài của Trái Đất, gồm vỏ Trái Đất và phần trên cùng của lớp man-ti. Thạch quyển bị vỡ thành các mảng kiến tạo.",
+      "example": "Ở nhiều nơi, thạch quyển dày khoảng 100 km."
+    },
+    "asthenosphere": {
+      "word": "quyển mềm",
+      "def": "Phần nóng và mềm của lớp man-ti trên, nằm dưới thạch quyển. Đá ở đây chuyển động rất chậm và các mảng kiến tạo trượt trên nó.",
+      "example": "Các mảng trượt trên quyển mềm vài xăng-ti-mét mỗi năm."
+    },
+    "tectonic-plate": {
+      "word": "mảng kiến tạo",
+      "def": "Một mảnh rất lớn của thạch quyển, chuyển động chậm trên lớp mềm hơn bên dưới.",
+      "example": "Mảng Thái Bình Dương là mảng kiến tạo lớn nhất Trái Đất."
+    },
+    "seismic-wave": {
+      "word": "sóng địa chấn",
+      "def": "Sóng năng lượng truyền qua lòng Trái Đất, chẳng hạn khi có động đất.",
+      "example": "Các nhà khoa học dùng sóng địa chấn để \"nhìn\" vào bên trong Trái Đất."
+    },
+    "magma": {
+      "word": "mác-ma",
+      "def": "Đá nóng chảy nằm dưới lòng đất.",
+      "example": "Mác-ma dâng lên trong lòng núi lửa trước khi phun trào."
+    },
+    "lava": {
+      "word": "dung nham",
+      "def": "Đá nóng chảy đã trào lên bề mặt Trái Đất (khi còn dưới lòng đất thì gọi là mác-ma).",
+      "example": "Đá badan hình thành khi dung nham nguội đi."
+    },
+    "volcano": {
+      "word": "núi lửa",
+      "def": "Nơi vỏ Trái Đất có lỗ mở, để mác-ma, khí và tro thoát ra từ bên trong.",
+      "example": "Núi Phú Sĩ ở Nhật Bản là một núi lửa."
+    },
+    "igneous": {
+      "word": "đá mác-ma",
+      "def": "Đá hình thành khi mác-ma hoặc dung nham nguội đi và đông cứng lại.",
+      "example": "Đá granit và đá badan là đá mác-ma."
+    },
+    "sedimentary": {
+      "word": "đá trầm tích",
+      "def": "Đá tạo thành từ trầm tích lắng đọng thành từng lớp, rồi bị nén chặt và gắn kết lại.",
+      "example": "Đá vôi và sa thạch là đá trầm tích."
+    },
+    "metamorphic": {
+      "word": "đá biến chất",
+      "def": "Đá bị biến đổi bởi nhiệt độ và áp suất sâu trong lòng đất mà không bị nóng chảy.",
+      "example": "Đá hoa (cẩm thạch) là đá vôi đã bị nhiệt và áp suất biến đổi."
+    },
+    "sediment": {
+      "word": "trầm tích",
+      "def": "Những mảnh vụn đá, cát, bùn và vỏ sinh vật được nước, gió hoặc băng mang đi rồi lắng xuống.",
+      "example": "Các dòng sông mang trầm tích ra vùng châu thổ."
+    },
+    "fossil": {
+      "word": "hóa thạch",
+      "def": "Di tích hoặc dấu vết của sinh vật sống từ rất lâu, được lưu giữ lại trong đá.",
+      "example": "Vỏ sò trong đá vôi là hóa thạch."
+    },
+    "rock-cycle": {
+      "word": "vòng tuần hoàn của đá",
+      "def": "Quá trình chậm rãi đá biến đổi từ loại này sang loại khác, lặp đi lặp lại, theo nhiều con đường khác nhau.",
+      "example": "Cát trên bãi biển có thể thành sa thạch, rồi thành đá quarzit."
+    },
+    "weathering": {
+      "word": "phong hóa",
+      "def": "Quá trình đá bị phá vỡ thành mảnh nhỏ ngay tại chỗ, do nước, băng, nhiệt, cây cối hoặc các chất hóa học.",
+      "example": "Nước mưa hòa tan đá vôi từng chút một."
+    },
+    "erosion": {
+      "word": "xói mòn",
+      "def": "Quá trình các mảnh đá và đất bị nước, gió, băng hoặc trọng lực mang đi nơi khác.",
+      "example": "Một dòng sông đã tạo nên hẻm núi Grand Canyon nhờ xói mòn."
+    },
+    "deposition": {
+      "word": "bồi tụ",
+      "def": "Quá trình trầm tích lắng xuống ở nơi mới khi nước, gió hoặc băng chảy chậm lại.",
+      "example": "Đồng bằng sông Cửu Long được tạo nên nhờ bồi tụ."
+    },
+    "compaction": {
+      "word": "nén chặt",
+      "def": "Trầm tích bị ép sát lại với nhau dưới sức nặng của các lớp bên trên.",
+      "example": "Quá trình nén chặt ép nước ra khỏi lớp bùn."
+    },
+    "cementation": {
+      "word": "gắn kết",
+      "def": "Các khoáng chất trong nước gắn những hạt trầm tích lại với nhau thành đá rắn.",
+      "example": "Quá trình gắn kết biến cát rời thành sa thạch."
+    },
+    "weather": {
+      "word": "thời tiết",
+      "def": "Trạng thái của không khí ở một nơi vào một lúc nhất định: nhiệt độ, mưa, gió và mây.",
+      "example": "Thời tiết Hà Nội hôm nay mát và có mưa phùn."
+    },
+    "climate": {
+      "word": "khí hậu",
+      "def": "Kiểu thời tiết thường thấy của một nơi trong nhiều năm, thường là từ 30 năm trở lên.",
+      "example": "Việt Nam có khí hậu nhiệt đới gió mùa."
+    },
+    "temperature": {
+      "word": "nhiệt độ",
+      "def": "Mức độ nóng hay lạnh của một vật, đo bằng độ C (°C).",
+      "example": "Nước đóng băng ở 0 °C và sôi ở 100 °C (ở mực nước biển)."
+    },
+    "thermometer": {
+      "word": "nhiệt kế",
+      "def": "Dụng cụ dùng để đo nhiệt độ.",
+      "example": "Các trạm khí tượng đặt nhiệt kế trong bóng râm."
+    },
+    "latitude": {
+      "word": "vĩ độ",
+      "def": "Khoảng cách từ một nơi đến xích đạo theo hướng bắc hoặc nam, tính bằng độ.",
+      "example": "Hà Nội nằm ở khoảng vĩ độ 21° Bắc."
+    },
+    "altitude": {
+      "word": "độ cao",
+      "def": "Độ cao của một nơi so với mực nước biển.",
+      "example": "Đà Lạt có độ cao khoảng 1.500 m."
+    },
+    "season": {
+      "word": "mùa",
+      "def": "Một khoảng thời gian trong năm có kiểu thời tiết riêng.",
+      "example": "Miền Bắc có mùa đông lạnh; miền Nam có mùa mưa và mùa khô."
+    },
+    "wind": {
+      "word": "gió",
+      "def": "Sự chuyển động của không khí từ nơi khí áp cao đến nơi khí áp thấp.",
+      "example": "Gió mạnh làm cây cối nghiêng ngả."
+    },
+    "air-pressure": {
+      "word": "khí áp",
+      "def": "Sức nén của không khí lên mọi vật. Không khí nóng bốc lên tạo khí áp thấp; không khí lạnh chìm xuống tạo khí áp cao.",
+      "example": "Gió thổi từ nơi khí áp cao đến nơi khí áp thấp."
+    },
+    "sea-breeze": {
+      "word": "gió biển",
+      "def": "Gió thổi từ biển vào đất liền vào những ngày nắng ấm.",
+      "example": "Buổi chiều, bãi biển thường có gió biển mát."
+    },
+    "land-breeze": {
+      "word": "gió đất",
+      "def": "Gió thổi từ đất liền ra biển vào ban đêm.",
+      "example": "Ban đêm, gió đất nhẹ thổi từ bờ ra biển."
+    },
+    "monsoon": {
+      "word": "gió mùa",
+      "def": "Gió đổi hướng theo mùa giữa mùa hạ và mùa đông, thường mang theo mùa mưa.",
+      "example": "Gió mùa Tây Nam mang mưa mùa hạ đến Việt Nam."
+    },
+    "trade-winds": {
+      "word": "gió Tín phong",
+      "def": "Gió thổi đều đặn quanh năm từ hai bên về phía xích đạo.",
+      "example": "Thuyền buồm xưa nhờ gió Tín phong để vượt đại dương."
+    },
+    "foehn": {
+      "word": "gió phơn",
+      "def": "Gió khô nóng thổi xuống sườn núi sau khi không khí đã trút mưa ở sườn bên kia.",
+      "example": "Gió Lào ở miền Trung Việt Nam là một loại gió phơn."
+    },
+    "typhoon": {
+      "word": "bão",
+      "def": "Cơn xoáy khổng lồ có gió rất mạnh và mưa lớn, hình thành trên vùng biển ấm. Ở Đại Tây Dương, bão được gọi là hurricane.",
+      "example": "Bão ảnh hưởng đến Việt Nam nhiều nhất từ tháng 6 đến tháng 11."
+    },
+    "anemometer": {
+      "word": "máy đo gió",
+      "def": "Dụng cụ đo tốc độ gió, thường có những chiếc chén nhỏ quay khi có gió.",
+      "example": "Chén quay càng nhanh thì gió càng mạnh."
+    },
+    "beaufort": {
+      "word": "thang sức gió Beaufort",
+      "say": "Bô-pho",
+      "def": "Thang mô tả sức gió qua tác động của gió lên khói, cây cối và sóng, từ cấp 0 (lặng gió) đến cấp 12.",
+      "example": "Gió cấp 8 làm gãy cành cây nhỏ."
+    },
+    "water-cycle": {
+      "word": "vòng tuần hoàn của nước",
+      "def": "Hành trình không ngừng của nước: từ biển bốc hơi lên, thành mây, rơi xuống thành mưa rồi chảy về biển.",
+      "example": "Mặt Trời cung cấp năng lượng cho vòng tuần hoàn của nước."
+    },
+    "water-vapour": {
+      "word": "hơi nước",
+      "def": "Nước ở thể khí, không nhìn thấy được, có trong không khí.",
+      "example": "Hơi nước bốc lên từ cốc trà nóng, rồi nguội đi thành làn hơi trắng em nhìn thấy."
+    },
+    "evaporation": {
+      "word": "bốc hơi",
+      "def": "Nước ở thể lỏng chuyển thành hơi nước, thường là khi được làm nóng.",
+      "example": "Vũng nước khô đi là nhờ bốc hơi."
+    },
+    "condensation": {
+      "word": "ngưng tụ",
+      "def": "Hơi nước lạnh đi và chuyển lại thành những giọt nước nhỏ li ti.",
+      "example": "Những giọt nước bám ngoài cốc nước đá là do ngưng tụ."
+    },
+    "precipitation": {
+      "word": "giáng thủy (mưa)",
+      "def": "Nước rơi từ mây xuống dưới dạng mưa, mưa phùn, tuyết hoặc mưa đá.",
+      "example": "Mưa là dạng giáng thủy phổ biến nhất ở Việt Nam."
+    },
+    "humidity": {
+      "word": "độ ẩm",
+      "def": "Lượng hơi nước có trong không khí.",
+      "example": "Mùa hè Hà Nội oi bức vì độ ẩm cao."
+    },
+    "convection": {
+      "word": "đối lưu",
+      "def": "Không khí (hoặc nước) nóng bốc lên và không khí lạnh hơn chìm xuống, mang nhiệt đi khắp nơi.",
+      "example": "Đối lưu tạo nên những đám mây giông cao vào buổi chiều nóng."
+    },
+    "rain-shadow": {
+      "word": "sườn khuất mưa",
+      "def": "Phía khô của dãy núi, nằm khuất gió, nơi có rất ít mưa.",
+      "example": "Sườn bên kia của dãy núi thường là sườn khuất mưa."
+    },
+    "rain-gauge": {
+      "word": "vũ kế",
+      "def": "Dụng cụ hứng nước mưa để đo lượng mưa bằng milimét.",
+      "example": "Trường học có thể làm vũ kế từ một chai nhựa."
+    }
+  },
+  "families": {
+    "igneous": {
+      "name": "Đá mác-ma",
+      "tag": "Sinh ra từ lửa",
+      "how": "Mác-ma hoặc dung nham nguội đi và đông cứng."
+    },
+    "sedimentary": {
+      "name": "Đá trầm tích",
+      "tag": "Xếp thành từng lớp",
+      "how": "Trầm tích lắng đọng, rồi bị nén chặt và gắn kết."
+    },
+    "metamorphic": {
+      "name": "Đá biến chất",
+      "tag": "Biến đổi bởi nhiệt và áp suất",
+      "how": "Đá bất kỳ bị nén ép và nung nóng mà không nóng chảy."
+    }
+  },
+  "rocks": {
+    "granite": {
+      "name": "Đá granit",
+      "forms": "Mác-ma nguội rất chậm sâu dưới lòng đất, nên tinh thể có thời gian lớn lên.",
+      "looks": "Lốm đốm màu hồng, trắng, xám và đen.",
+      "where": "Núi Bà Đen ở Tây Ninh là một khối núi đá granit. Đá granit còn được dùng làm bậc thềm và mặt bếp.",
+      "fact": "Đá granit cứng và rất bền, nên thường được dùng để làm tượng đài."
+    },
+    "basalt": {
+      "name": "Đá badan",
+      "forms": "Dung nham nguội nhanh trên bề mặt, nên tinh thể quá nhỏ để nhìn thấy.",
+      "looks": "Màu xám sẫm đến đen, đôi khi có lỗ nhỏ.",
+      "where": "Đất đỏ Tây Nguyên hình thành từ đá badan bị phong hóa. Gành Đá Đĩa (thuộc Phú Yên cũ) có những cột đá badan.",
+      "fact": "Phần lớn đáy đại dương được cấu tạo từ đá badan."
+    },
+    "obsidian": {
+      "name": "Đá vỏ chai",
+      "forms": "Dung nham nguội nhanh đến mức không kịp tạo tinh thể: đây là thủy tinh tự nhiên.",
+      "looks": "Đen bóng, cạnh rất sắc.",
+      "where": "Gần một số núi lửa, ví dụ ở Iceland và Mỹ.",
+      "fact": "Người thời đồ đá đã ghè nó thành dao và mũi tên rất sắc."
+    },
+    "pumice": {
+      "name": "Đá bọt",
+      "forms": "Dung nham sủi bọt, chứa nhiều khí, nguội nhanh và giữ lại các bọt khí.",
+      "looks": "Màu xám nhạt, đầy lỗ nhỏ như miếng bọt biển.",
+      "where": "Gần những núi lửa phun nổ mạnh.",
+      "fact": "Nó chứa nhiều không khí đến mức có thể nổi trên mặt nước."
+    },
+    "sandstone": {
+      "name": "Sa thạch",
+      "forms": "Các lớp cát bị nén chặt và gắn kết lại.",
+      "looks": "Sần sùi, thường có màu nâu nhạt, vàng hoặc đỏ, đôi khi có vân lớp.",
+      "where": "Vách đá và hẻm núi khắp thế giới, kể cả nhiều lớp đá ở Grand Canyon.",
+      "fact": "Sờ vào, em có thể cảm nhận được những hạt cát."
+    },
+    "limestone": {
+      "name": "Đá vôi",
+      "forms": "Hình thành chủ yếu từ vỏ và xương của sinh vật biển trên đáy biển cổ.",
+      "looks": "Màu xám nhạt hoặc trắng ngà, thường có hóa thạch.",
+      "where": "Vịnh Hạ Long, Tràng An (Ninh Bình) và Phong Nha - Kẻ Bàng.",
+      "fact": "Nó sủi bọt khi nhỏ một giọt axit loãng lên, và xi măng được làm từ đá vôi."
+    },
+    "shale": {
+      "name": "Đá phiến sét",
+      "forms": "Bùn và sét mịn lắng xuống trong vùng nước lặng rồi bị nén lại.",
+      "looks": "Mịn, sẫm màu, tách được thành từng lớp mỏng.",
+      "where": "Đáy hồ và đáy biển cổ.",
+      "fact": "Đây là loại đá trầm tích phổ biến nhất trên Trái Đất."
+    },
+    "conglomerate": {
+      "name": "Đá cuội kết",
+      "forms": "Những viên cuội tròn được gắn với nhau bởi trầm tích mịn hơn.",
+      "looks": "Giống bê tông tự nhiên đầy sỏi cuội.",
+      "where": "Lòng sông và bãi biển cổ.",
+      "fact": "Cuội tròn cho nhà địa chất biết rằng nước đã từng lăn chúng."
+    },
+    "marble": {
+      "name": "Đá hoa (cẩm thạch)",
+      "forms": "Đá vôi bị nhiệt và áp suất biến đổi.",
+      "looks": "Màu trắng hoặc có màu, thường có vân, hơi lấp lánh.",
+      "where": "Ngũ Hành Sơn ở Đà Nẵng được tạo nên từ đá hoa và đá vôi.",
+      "fact": "Lăng Taj Mahal ở Ấn Độ được ốp đá hoa trắng."
+    },
+    "slate": {
+      "name": "Đá phiến",
+      "forms": "Đá phiến sét bị nhiệt và áp suất biến đổi.",
+      "looks": "Xám sẫm, phẳng, tách được thành những tấm mỏng và nhẵn.",
+      "where": "Được dùng làm ngói lợp và bảng viết thời xưa.",
+      "fact": "Đá tách thành tấm đều đến mức con người đã dùng nó lợp nhà hàng trăm năm."
+    },
+    "gneiss": {
+      "name": "Đá gơnai",
+      "forms": "Những loại đá như granit bị nhiệt và áp suất rất mạnh biến đổi.",
+      "looks": "Có các dải sáng tối xen kẽ, thường lượn sóng.",
+      "where": "Sâu trong phần gốc của những dãy núi cổ.",
+      "fact": "Một số loại đá cổ nhất Trái Đất là đá gơnai."
+    },
+    "quartzite": {
+      "name": "Đá quarzit",
+      "forms": "Sa thạch bị nhiệt và áp suất biến đổi đến khi các hạt cát gắn liền vào nhau.",
+      "looks": "Trắng, hồng hoặc xám, rất cứng và bóng như thủy tinh.",
+      "where": "Ở những dãy núi cổ.",
+      "fact": "Nó cứng hơn cả lưỡi dao thép."
+    }
+  },
+  "visuals": {
+    "around": {
+      "title": "Địa chất ở quanh em",
+      "lead": "Chạm vào từng thẻ để xem nó liên quan đến địa chất thế nào.",
+      "items": {
+        "phone": {
+          "name": "Điện thoại",
+          "fact": "Dây đồng, màn hình kính, chip làm từ silic (lấy từ thạch anh) và pin liti: tất cả đều khai thác từ đá."
+        },
+        "house": {
+          "name": "Ngôi nhà",
+          "fact": "Xi măng được làm bằng cách nung đá vôi, còn gạch là đất sét nung."
+        },
+        "bulb": {
+          "name": "Bóng đèn",
+          "fact": "Thủy tinh được làm bằng cách nấu chảy cát thạch anh."
+        },
+        "pencil": {
+          "name": "Bút chì",
+          "fact": "Ruột bút chì thật ra là than chì (graphit), một khoáng vật mềm làm từ cacbon."
+        },
+        "salt": {
+          "name": "Muối",
+          "fact": "Muối ăn chính là khoáng vật halit."
+        },
+        "road": {
+          "name": "Con đường",
+          "fact": "Đường sá được làm trên các lớp đá dăm và sỏi."
+        },
+        "water": {
+          "name": "Nước",
+          "fact": "Nhà địa chất tìm nước ngầm chứa trong các lớp đá dưới lòng đất để người dân đào giếng."
+        },
+        "volcano": {
+          "name": "Núi lửa",
+          "fact": "Nhà địa chất theo dõi núi lửa và động đất để cảnh báo người dân kịp thời."
+        }
+      }
+    },
+    "layers": {
+      "title": "Bóc từng lớp Trái Đất",
+      "lead": "Đào từ bề mặt xuống tâm Trái Đất. Chạm vào một lớp hoặc dùng thanh trượt.",
+      "dig": "Đào tới",
+      "notToScale": "Vỏ Trái Đất được vẽ dày hơn thực tế, nếu không em sẽ không nhìn thấy.",
+      "depth": "Độ sâu",
+      "temp": "Nhiệt độ",
+      "state": "Trạng thái",
+      "madeOf": "Thành phần",
+      "showLitho": "Hiện thạch quyển và quyển mềm",
+      "items": {
+        "crust": {
+          "name": "Vỏ Trái Đất",
+          "depth": "Từ 0 đến 5-70 km",
+          "temp": "Tới khoảng 1.000 °C ở đáy lớp vỏ",
+          "state": "Đá rắn",
+          "madeOf": "Các loại đá như granit và badan",
+          "note": "Mỏng nhất dưới đại dương (5-10 km), dày nhất dưới các dãy núi lớn (tới khoảng 70 km)."
+        },
+        "mantle": {
+          "name": "Lớp man-ti",
+          "depth": "Tới khoảng 2.900 km",
+          "temp": "Khoảng 1.000 °C đến 3.700 °C",
+          "state": "Rắn, nhưng chuyển động rất chậm",
+          "madeOf": "Đá nóng giàu sắt và magiê",
+          "note": "Lớp lớn nhất, chiếm phần lớn thể tích Trái Đất."
+        },
+        "outer": {
+          "name": "Nhân ngoài",
+          "depth": "Khoảng 2.900 đến 5.150 km",
+          "temp": "Khoảng 4.000 °C đến 5.000 °C",
+          "state": "Lỏng",
+          "madeOf": "Sắt và niken nóng chảy",
+          "note": "Kim loại lỏng chuyển động ở đây tạo ra từ trường Trái Đất."
+        },
+        "inner": {
+          "name": "Nhân trong",
+          "depth": "Khoảng 5.150 đến 6.371 km (tâm Trái Đất)",
+          "temp": "Khoảng 5.200 °C",
+          "state": "Rắn",
+          "madeOf": "Sắt và niken",
+          "note": "Nóng gần bằng bề mặt Mặt Trời, nhưng bị áp suất cực lớn ép ở thể rắn."
+        }
+      },
+      "litho": "Thạch quyển: vỏ Trái Đất + phần trên cùng của lớp man-ti, cứng, dày khoảng 100 km, vỡ thành các mảng.",
+      "astheno": "Quyển mềm: lớp đá nóng, mềm bên dưới, chuyển động rất chậm. Các mảng trượt trên lớp này."
+    },
+    "rocks": {
+      "title": "Khám phá các loại đá",
+      "lead": "Chạm vào một hòn đá để đọc câu chuyện của nó.",
+      "forms": "Hình thành thế nào",
+      "looks": "Trông ra sao",
+      "where": "Tìm thấy ở đâu",
+      "fact": "Điều thú vị"
+    },
+    "cycle": {
+      "title": "Theo chân một hòn đá",
+      "lead": "Chạm vào một giai đoạn để chọn điều xảy ra tiếp theo. Có nhiều hơn một con đường!",
+      "now": "Hòn đá của em bây giờ là:",
+      "next": "Điều gì có thể xảy ra tiếp?",
+      "journey": "Hành trình đến giờ",
+      "restart": "Bắt đầu lại",
+      "nodes": {
+        "magma": "Mác-ma",
+        "igneous": "Đá mác-ma",
+        "sediment": "Trầm tích",
+        "sedimentary": "Đá trầm tích",
+        "metamorphic": "Đá biến chất"
+      },
+      "processes": {
+        "cooling": "Nguội đi và đông cứng",
+        "weathering": "Phong hóa và xói mòn",
+        "compaction": "Nén chặt và gắn kết",
+        "heat": "Nhiệt độ và áp suất",
+        "melting": "Nóng chảy"
+      }
+    },
+    "wind": {
+      "breezeTitle": "Gió biển và gió đất",
+      "breezeLead": "Chuyển giữa ban ngày và ban đêm để xem không khí di chuyển theo hướng nào.",
+      "day": "Ban ngày",
+      "night": "Ban đêm",
+      "land": "Đất liền",
+      "sea": "Biển",
+      "high": "C = khí áp cao: không khí lạnh, chìm xuống",
+      "low": "T = khí áp thấp: không khí nóng, bốc lên",
+      "dayText": "Ban ngày, đất liền nóng lên nhanh hơn biển. Không khí nóng trên đất liền bốc lên, tạo khí áp thấp. Không khí mát hơn từ biển (khí áp cao) tràn vào thế chỗ: đó là gió biển.",
+      "nightText": "Ban đêm, đất liền nguội đi nhanh hơn biển. Lúc này không khí trên mặt biển ấm hơn bốc lên, và không khí mát từ đất liền thổi ra biển: đó là gió đất.",
+      "beaufortTitle": "Gió mạnh đến mức nào?",
+      "beaufortLead": "Kéo thanh trượt qua các cấp của thang Beaufort, từ lặng gió (cấp 0) đến cấp 12.",
+      "level": "Cấp {{n}}",
+      "speed": "{{range}} km/h",
+      "note": "Việt Nam mở rộng thang đến cấp 17 để mô tả những cơn bão mạnh nhất.",
+      "levels": [
+        {
+          "name": "Lặng gió",
+          "see": "Khói bốc thẳng lên."
+        },
+        {
+          "name": "Gió rất nhẹ",
+          "see": "Khói hơi lệch, lá cây vẫn đứng yên."
+        },
+        {
+          "name": "Gió nhẹ",
+          "see": "Em cảm thấy gió trên mặt; lá cây xào xạc."
+        },
+        {
+          "name": "Gió nhẹ vừa",
+          "see": "Lá và cành nhỏ lay động liên tục; cờ nhẹ bay phấp phới."
+        },
+        {
+          "name": "Gió vừa",
+          "see": "Bụi và giấy vụn bay lên; cành nhỏ đung đưa."
+        },
+        {
+          "name": "Gió khá mạnh",
+          "see": "Cây nhỏ đung đưa; mặt ao gợn sóng."
+        },
+        {
+          "name": "Gió mạnh",
+          "see": "Cành lớn lay động; khó cầm ô."
+        },
+        {
+          "name": "Gió rất mạnh",
+          "see": "Cả cây nghiêng ngả; đi ngược gió rất khó."
+        },
+        {
+          "name": "Bão",
+          "see": "Cành nhỏ bị gãy; rất khó đi lại."
+        },
+        {
+          "name": "Bão",
+          "see": "Ngói và biển hiệu có thể bị thổi bay."
+        },
+        {
+          "name": "Bão mạnh",
+          "see": "Cây bị bật rễ; nhà cửa bị hư hại."
+        },
+        {
+          "name": "Bão mạnh",
+          "see": "Thiệt hại ở khắp nơi."
+        },
+        {
+          "name": "Bão rất mạnh",
+          "see": "Tàn phá nặng nề, như một cơn bão lớn."
+        }
+      ]
+    },
+    "water": {
+      "title": "Vòng tuần hoàn của nước",
+      "lead": "Đi qua từng giai đoạn, hoặc chạm vào một giai đoạn.",
+      "next": "Giai đoạn tiếp",
+      "sun": "Mặt Trời",
+      "stages": {
+        "evaporation": {
+          "name": "Bốc hơi",
+          "text": "Mặt Trời sưởi ấm biển, sông và hồ. Một phần nước chuyển thành hơi nước, một chất khí không nhìn thấy, và bay lên không trung. Cây cối cũng thoát hơi nước qua lá."
+        },
+        "condensation": {
+          "name": "Ngưng tụ",
+          "text": "Càng lên cao không khí càng lạnh, và hơi nước ngưng lại thành những giọt nước li ti quanh các hạt bụi. Hàng tỉ giọt nước nhỏ hợp lại thành mây."
+        },
+        "precipitation": {
+          "name": "Mưa (giáng thủy)",
+          "text": "Các giọt nước va vào nhau và lớn dần. Khi quá nặng để lơ lửng, chúng rơi xuống thành mưa (hoặc tuyết, mưa đá khi trời đủ lạnh)."
+        },
+        "collection": {
+          "name": "Tập trung nước",
+          "text": "Nước mưa chảy vào suối, sông rồi về biển, hoặc thấm xuống đất thành nước ngầm. Rồi Mặt Trời lại sưởi ấm nó, và vòng tuần hoàn tiếp tục."
+        }
+      }
+    },
+    "temp": {
+      "altTitle": "Leo núi",
+      "altLead": "Đưa người leo núi lên cao. Trung bình, cứ lên cao 100 m thì không khí lạnh đi khoảng 0,6 °C.",
+      "seaLevel": "Ở mực nước biển",
+      "height": "Độ cao",
+      "temp": "Nhiệt độ không khí",
+      "places": {
+        "beach": "Bãi biển (mực nước biển)",
+        "dalat": "Đà Lạt (khoảng 1.500 m)",
+        "fansipan": "Đỉnh Fansipan (3.143 m)"
+      },
+      "altNote": "Nhiệt độ thực tế còn phụ thuộc vào thời tiết và mùa: 0,6 °C cho mỗi 100 m chỉ là con số trung bình.",
+      "sunTitle": "Vì sao xích đạo nóng nhất?",
+      "sunLead": "Càng xa xích đạo, cùng một chùm ánh nắng phải trải ra trên diện tích lớn hơn, nên mỗi mảnh đất nhận được ít nhiệt hơn.",
+      "latitude": "Vĩ độ",
+      "spread": "Cùng một lượng ánh nắng trải trên diện tích gấp {{x}} lần.",
+      "sunPlaces": {
+        "equator": "Xích đạo (0°)",
+        "hanoi": "Hà Nội (21°B)",
+        "paris": "Paris (49°B)",
+        "arctic": "Vòng cực Bắc (66,5°B)"
+      },
+      "sunNote": "Vẽ cho tháng 3 và tháng 9, khi Mặt Trời giữa trưa chiếu thẳng góc ở xích đạo."
+    }
+  },
+  "lessons": {
+    "what-is-geology": {
+      "title": "Địa chất học là gì?",
+      "hook": "Sàn nhà dưới chân em, kính cửa sổ và màn hình em đang đọc đều bắt nguồn từ đá. Làm thế nào chúng đến được đây?",
+      "objectives": [
+        "Từ \"địa chất học\" có nghĩa là gì",
+        "Nhà địa chất nghiên cứu và làm những gì",
+        "Địa chất có mặt trong cuộc sống hằng ngày ra sao"
+      ],
+      "concepts": {
+        "meaning": {
+          "title": "Môn học về Trái Đất",
+          "body": "Trong tiếng Việt, \"địa\" là đất, \"chất\" là vật chất. [[geology|Địa chất học]] là môn khoa học tìm hiểu Trái Đất được cấu tạo từ gì, thay đổi như thế nào và đã trải qua những gì trong lịch sử dài khoảng 4,6 tỉ năm của nó."
+        },
+        "jobs": {
+          "title": "Nhà địa chất làm gì?",
+          "body": "[[geologist|Nhà địa chất]] nghiên cứu [[rock|đá]], [[mineral|khoáng vật]], núi, sông và hang động. Họ tìm nước dưới lòng đất, tìm khoáng sản có ích, kiểm tra nền đất có an toàn để xây dựng không, và theo dõi núi lửa, động đất để cảnh báo người dân kịp thời. Họ còn đọc các lớp đá như đọc từng trang của một cuốn sách lịch sử."
+        },
+        "everyday": {
+          "title": "Địa chất mỗi ngày",
+          "body": "Xi măng làm từ đá vôi, thủy tinh làm từ cát thạch anh, còn ruột bút chì là khoáng vật than chì. Điện thoại của em cần đồng, silic và liti, tất cả đều được khai thác từ đá. Không có địa chất thì sẽ không có nhà cửa, đường sá hay màn hình."
+        }
+      },
+      "deeper": {
+        "title": "Nhiều ngành địa chất",
+        "body": "Địa chất có nhiều ngành nhỏ. Các nhà núi lửa học nghiên cứu núi lửa, nhà địa chấn học nghiên cứu động đất, nhà cổ sinh vật học nghiên cứu hóa thạch, nhà khoáng vật học nghiên cứu khoáng vật, và nhà địa chất thủy văn nghiên cứu nước dưới đất."
+      },
+      "world": {
+        "title": "Hẻm núi Grand Canyon, Mỹ",
+        "body": "Trong khoảng 5 đến 6 triệu năm, sông Colorado đã khoét nên một hẻm núi sâu gần 2 km. Vách hẻm núi lộ ra hết lớp đá này đến lớp đá khác, và đá ở đáy có tuổi gần 2 tỉ năm: một cuốn sách lịch sử khổng lồ em có thể đọc bằng mắt."
+      },
+      "didYouKnow": "Ruột bút chì không hề có chì. Đó là than chì (graphit), một khoáng vật làm từ cacbon, cùng nguyên tố tạo nên kim cương.",
+      "questions": {
+        "meaning": {
+          "prompt": "Địa chất học là môn học về điều gì?",
+          "options": {
+            "earth": "Trái Đất",
+            "life": "Các loài sinh vật",
+            "stars": "Các vì sao",
+            "weather": "Thời tiết"
+          },
+          "explain": "Địa chất học nghiên cứu Trái Đất: cấu tạo, sự thay đổi và lịch sử của nó."
+        },
+        "onlyRocks": {
+          "prompt": "Đúng hay sai: nhà địa chất chỉ nghiên cứu đá.",
+          "explain": "Họ còn nghiên cứu nước ngầm, địa hình, núi lửa, động đất và lịch sử Trái Đất."
+        },
+        "building": {
+          "prompt": "Một thành phố muốn xây tòa nhà cao tầng trên nền đất mềm, ẩm gần sông. Vì sao nên hỏi ý kiến nhà địa chất trước?",
+          "options": {
+            "ground": "Để kiểm tra nền đất có giữ được tòa nhà an toàn không",
+            "paint": "Để chọn màu sơn",
+            "birds": "Để đếm chim quanh đó",
+            "forecast": "Để dự báo thời tiết ngày mai"
+          },
+          "explain": "Nền đất mềm, ẩm có thể lún hoặc trượt, nên nhà địa chất kiểm tra trước khi xây."
+        },
+        "madeFrom": {
+          "prompt": "Ghép mỗi vật dụng với loại đá hoặc khoáng vật làm ra nó.",
+          "items": {
+            "glass": "Thủy tinh",
+            "cement": "Xi măng",
+            "pencil": "Ruột bút chì"
+          },
+          "choices": {
+            "sand": "Cát thạch anh",
+            "limestone": "Đá vôi",
+            "graphite": "Than chì"
+          },
+          "explain": "Thủy tinh là cát nấu chảy, xi măng là đá vôi nung, còn bút chì dùng than chì."
+        }
+      },
+      "challenge": {
+        "oldest": {
+          "prompt": "Các lớp đá trong hẻm núi giống những trang sách: lớp mới lắng lên trên lớp cũ. Nếu các lớp chưa từng bị lật ngược, lớp cổ nhất nằm ở đâu?",
+          "options": {
+            "bottom": "Ở dưới cùng",
+            "top": "Ở trên cùng",
+            "middle": "Ở giữa",
+            "same": "Các lớp có tuổi như nhau"
+          },
+          "explain": "Mỗi lớp lắng lên trên lớp trước nó, nên lớp dưới cùng là cổ nhất."
+        }
+      }
+    },
+    "earth-layers": {
+      "title": "Trái Đất từ trong ra ngoài",
+      "hook": "Từ bề mặt đến tâm Trái Đất dài khoảng 6.371 km, nhưng lỗ khoan sâu nhất con người từng khoan chỉ khoảng 12 km. Vậy làm sao ta biết bên trong có gì?",
+      "objectives": [
+        "Kể tên bốn lớp chính của Trái Đất",
+        "So sánh độ nóng, độ dày và trạng thái của từng lớp",
+        "Giải thích thạch quyển và quyển mềm"
+      ],
+      "concepts": {
+        "four": {
+          "title": "Bốn lớp",
+          "body": "Trái Đất có [[crust|vỏ Trái Đất]] bằng đá mỏng, [[mantle|lớp man-ti]] dày bằng đá nóng, [[outer-core|nhân ngoài]] bằng kim loại lỏng và [[inner-core|nhân trong]] bằng kim loại rắn. Hãy nghĩ đến quả trứng luộc: vỏ trứng là vỏ Trái Đất, lòng trắng là lớp man-ti, lòng đỏ là nhân. Nhưng so sánh này có giới hạn: nhân Trái Đất có hai phần (lỏng bên ngoài, rắn bên trong), và lớp man-ti không lỏng như lòng trắng mà là đá rắn chuyển động rất chậm."
+        },
+        "deeper": {
+          "title": "Càng sâu càng nóng",
+          "body": "Càng xuống sâu, nhiệt độ càng cao và mọi thứ càng bị ép mạnh. Nhân trong nóng khoảng 5.200 °C, gần bằng bề mặt Mặt Trời. Dù vậy nó vẫn ở thể rắn, vì áp suất ép kim loại mạnh đến mức không thể nóng chảy."
+        },
+        "plates": {
+          "title": "Lớp vỏ nứt và chuyển động",
+          "body": "Vỏ Trái Đất và phần trên cùng của lớp man-ti tạo thành một lớp cứng dày khoảng 100 km, gọi là [[lithosphere|thạch quyển]]. Lớp này nứt thành những mảnh khổng lồ gọi là [[tectonic-plate|mảng kiến tạo]]. Bên dưới là [[asthenosphere|quyển mềm]], đá nóng đủ mềm để chuyển động chậm, hơi giống một khối bột dẻo rất đặc. Các mảng trượt trên đó vài xăng-ti-mét mỗi năm, nhanh gần bằng tốc độ móng tay em dài ra."
+        }
+      },
+      "deeper": {
+        "title": "Làm sao ta biết?",
+        "body": "Động đất tạo ra [[seismic-wave|sóng địa chấn]] truyền qua cả hành tinh. Sóng đi nhanh lên, chậm lại và bị bẻ cong khi đi qua những vật chất khác nhau. Một loại sóng, sóng S, không đi qua được chất lỏng và không bao giờ tới được phía bên kia Trái Đất. Nhờ vậy các nhà khoa học biết nhân ngoài ở thể lỏng."
+      },
+      "world": {
+        "title": "Đỉnh Everest và dãy Himalaya",
+        "body": "Vỏ Trái Đất không dày bằng nhau ở mọi nơi. Dưới dãy Himalaya, dãy núi cao nhất thế giới, vỏ dày khoảng 70 km. Dưới đại dương, vỏ chỉ dày khoảng 5 đến 10 km."
+      },
+      "didYouKnow": "Lỗ khoan sâu nhất từng được khoan, giếng siêu sâu Kola ở Nga, mất khoảng 20 năm và chỉ đạt khoảng 12 km, chưa tới một nửa độ dày lớp vỏ ở đó.",
+      "questions": {
+        "thinnest": {
+          "prompt": "Lớp nào mỏng nhất?",
+          "options": {
+            "crust": "Vỏ Trái Đất",
+            "mantle": "Lớp man-ti",
+            "outer": "Nhân ngoài",
+            "inner": "Nhân trong"
+          },
+          "explain": "Vỏ Trái Đất chỉ dày 5-70 km, còn lớp man-ti dày khoảng 2.900 km."
+        },
+        "liquid": {
+          "prompt": "Lớp nào được cấu tạo từ kim loại lỏng?",
+          "options": {
+            "outer": "Nhân ngoài",
+            "inner": "Nhân trong",
+            "crust": "Vỏ Trái Đất",
+            "mantle": "Lớp man-ti"
+          },
+          "explain": "Nhân ngoài là sắt và niken nóng chảy. Nhân trong ở thể rắn."
+        },
+        "mantleLava": {
+          "prompt": "Đúng hay sai: lớp man-ti là một biển dung nham lỏng.",
+          "explain": "Lớp man-ti chủ yếu là đá rắn. Nó có chuyển động, nhưng rất chậm, qua hàng triệu năm."
+        },
+        "order": {
+          "prompt": "Sắp xếp các lớp theo thứ tự từ bề mặt vào tâm.",
+          "steps": {
+            "crust": "Vỏ Trái Đất",
+            "mantle": "Lớp man-ti",
+            "outer": "Nhân ngoài",
+            "inner": "Nhân trong"
+          },
+          "explain": "Vỏ Trái Đất, lớp man-ti, nhân ngoài, rồi nhân trong ở tâm."
+        }
+      },
+      "challenge": {
+        "solidCore": {
+          "prompt": "Nhân trong còn nóng hơn nhân ngoài, nhưng lại ở thể rắn. Vì sao?",
+          "options": {
+            "pressure": "Áp suất cực lớn ép kim loại nên nó không thể nóng chảy",
+            "ice": "Nó được làm bằng băng",
+            "cooler": "Thật ra nó mát hơn nhân ngoài",
+            "rock": "Nó làm bằng đá chứ không phải kim loại"
+          },
+          "explain": "Ở tâm Trái Đất áp suất lớn đến mức sắt vẫn ở thể rắn."
+        }
+      }
+    },
+    "rock-types": {
+      "title": "Ba loại đá",
+      "hook": "Mỗi hòn đá có một câu chuyện ra đời. Có loại sinh ra từ lửa, có loại được xếp từng lớp, và có loại bị nhiệt và sức ép biến đổi.",
+      "objectives": [
+        "Ba loại đá hình thành như thế nào",
+        "Nhận biết các ví dụ thường gặp",
+        "Tìm mỗi loại đá ở Việt Nam"
+      ],
+      "concepts": {
+        "igneous": {
+          "title": "Đá mác-ma: sinh ra từ lửa",
+          "body": "[[igneous|Đá mác-ma]] hình thành khi đá nóng chảy nguội đi và đông cứng. Khi ở dưới lòng đất, nó được gọi là [[magma|mác-ma]]; khi trào lên bề mặt thì gọi là [[lava|dung nham]]. Mác-ma nguội chậm dưới sâu tạo ra [[crystal|tinh thể]] lớn, như đá granit. Dung nham nguội nhanh có tinh thể rất nhỏ (đá badan) hoặc không có tinh thể (đá vỏ chai, một loại thủy tinh tự nhiên)."
+        },
+        "sedimentary": {
+          "title": "Đá trầm tích: xếp từng lớp",
+          "body": "Mảnh vụn đá, cát, bùn và vỏ sinh vật, gọi là [[sediment|trầm tích]], lắng xuống thành từng lớp, thường là dưới nước. Theo thời gian, sức nặng của các lớp mới ép chúng lại và khoáng chất gắn chúng thành [[sedimentary|đá trầm tích]]. Giống như xếp chồng chăn: chiếc mới luôn ở trên, nên chiếc dưới cùng là cũ nhất. Loại đá này thường chứa [[fossil|hóa thạch]]."
+        },
+        "metamorphic": {
+          "title": "Đá biến chất: được biến đổi",
+          "body": "Sâu dưới lòng đất, nhiệt độ và áp suất có thể biến bất kỳ loại đá nào thành đá mới mà không làm nó nóng chảy. Đó là [[metamorphic|đá biến chất]]. Đá vôi thành đá hoa, đá phiến sét thành đá phiến, sa thạch thành đá quarzit, và granit có thể thành đá gơnai."
+        }
+      },
+      "deeper": {
+        "title": "Đọc tinh thể",
+        "body": "Kích thước tinh thể là một manh mối. Tinh thể lớn nghĩa là mác-ma nguội chậm, sâu dưới đất, trong hàng nghìn năm. Tinh thể nhỏ nghĩa là dung nham nguội nhanh trên bề mặt. Không có tinh thể (thủy tinh) nghĩa là nó nguội chỉ trong chốc lát."
+      },
+      "world": {
+        "title": "Các loại đá ở Việt Nam",
+        "body": "Các đảo ở vịnh Hạ Long là đá vôi, một loại đá trầm tích hình thành chủ yếu từ vỏ và xương của sinh vật biển cổ. Đất đỏ Tây Nguyên bắt nguồn từ đá badan, một loại đá mác-ma từ những dòng dung nham xưa. Ngũ Hành Sơn ở Đà Nẵng được tạo nên từ đá hoa, một loại đá biến chất, và đá vôi."
+      },
+      "didYouKnow": "Đá bọt chứa nhiều bọt khí đến mức có thể nổi trên mặt nước.",
+      "questions": {
+        "magmaCools": {
+          "prompt": "Loại đá nào hình thành khi mác-ma hoặc dung nham nguội đi?",
+          "options": {
+            "sedimentary": "Đá trầm tích",
+            "metamorphic": "Đá biến chất",
+            "igneous": "Đá mác-ma",
+            "fossil": "Hóa thạch"
+          },
+          "explain": "Đá mác-ma hình thành từ mác-ma hoặc dung nham đã nguội."
+        },
+        "matchRocks": {
+          "prompt": "Ghép mỗi loại đá với nhóm của nó.",
+          "items": {
+            "granite": "Đá granit",
+            "sandstone": "Sa thạch",
+            "marble": "Đá hoa"
+          },
+          "choices": {
+            "igneous": "Đá mác-ma",
+            "sedimentary": "Đá trầm tích",
+            "metamorphic": "Đá biến chất"
+          },
+          "explain": "Granit nguội từ mác-ma, sa thạch là cát bị nén, còn đá hoa là đá vôi bị biến đổi."
+        },
+        "layers": {
+          "prompt": "Em tìm thấy một hòn đá có các lớp rõ ràng, hình thành từ cát bị nén lại. Đó là loại đá gì?",
+          "options": {
+            "igneous": "Đá mác-ma",
+            "sedimentary": "Đá trầm tích",
+            "metamorphic": "Đá biến chất",
+            "mineral": "Đó không phải là đá"
+          },
+          "explain": "Các lớp trầm tích bị nén là dấu hiệu của đá trầm tích."
+        },
+        "marble": {
+          "prompt": "Đúng hay sai: đá hoa có thể hình thành khi đá vôi bị nung nóng và nén ép sâu dưới lòng đất.",
+          "explain": "Nhiệt độ và áp suất biến đá vôi thành đá hoa, một loại đá biến chất."
+        }
+      },
+      "challenge": {
+        "crystals": {
+          "prompt": "Đá granit có tinh thể đủ lớn để nhìn thấy. Tinh thể của đá badan quá nhỏ để nhìn thấy. Điều đó cho em biết gì?",
+          "options": {
+            "cooling": "Granit nguội chậm dưới sâu; badan nguội nhanh trên bề mặt",
+            "younger": "Granit trẻ hơn badan",
+            "squeezed": "Badan bị ép mạnh hơn",
+            "sea": "Granit hình thành dưới biển"
+          },
+          "explain": "Nguội chậm giúp tinh thể lớn lên; nguội nhanh khiến tinh thể rất nhỏ."
+        }
+      }
+    },
+    "rock-cycle": {
+      "title": "Vòng tuần hoàn của đá",
+      "hook": "Cát trên bãi biển có thể từng là một phần của ngọn núi, và một ngày nào đó lại có thể trở thành một phần của ngọn núi.",
+      "objectives": [
+        "Các quá trình làm đá biến đổi",
+        "Vì sao đá có thể đi theo nhiều con đường khác nhau",
+        "Vòng tuần hoàn của đá tạo nên những nơi có thật"
+      ],
+      "concepts": {
+        "recycle": {
+          "title": "Trái Đất tái chế đá",
+          "body": "Đá không biến mất. Chúng chậm rãi chuyển từ loại này sang loại khác, gọi là [[rock-cycle|vòng tuần hoàn của đá]]. Hơi giống việc tái chế lon cũ thành lon mới, nhưng chậm hơn nhiều: thường mất hàng triệu năm, và không có thứ tự cố định."
+        },
+        "processes": {
+          "title": "Điều gì làm đá thay đổi?",
+          "body": "[[weathering|Phong hóa]] phá đá thành mảnh vụn. [[erosion|Xói mòn]] mang chúng đi, và [[deposition|bồi tụ]] đặt chúng xuống nơi mới. [[compaction|Nén chặt]] và [[cementation|gắn kết]] ép và dán chúng thành đá. Nhiệt độ và áp suất biến đổi đá, nóng chảy biến đá thành [[magma|mác-ma]], và nguội đi làm mác-ma đông cứng trở lại. Nhiệt từ lòng Trái Đất giúp đá nóng chảy và các mảng chuyển động; năng lượng Mặt Trời tạo ra gió và mưa bào mòn đá."
+        },
+        "paths": {
+          "title": "Không phải đường một chiều",
+          "body": "Đá nào cũng có thể bị phong hóa thành [[sediment|trầm tích]]. Đá nào cũng có thể bị nung nóng, nén ép thành đá biến chất. Đá nào nóng chảy cũng thành mác-ma. Vì vậy một hòn đá mác-ma có thể thành trầm tích, hoặc đi thẳng thành đá biến chất, hoặc lại nóng chảy. Mỗi hòn đá có một hành trình riêng."
+        }
+      },
+      "deeper": {
+        "title": "Đẩy lên, kéo xuống",
+        "body": "Các mảng chuyển động giữ cho vòng tuần hoàn tiếp diễn. Nơi các mảng va vào nhau, đá bị đẩy xuống sâu nơi nóng bỏng (để biến chất hoặc nóng chảy) và bị đẩy lên thành núi (để bị thời tiết bào mòn). Nếu các mảng không chuyển động, gió và mưa sẽ dần san phẳng đất liền."
+      },
+      "world": {
+        "title": "Sơn Đoòng và Phong Nha",
+        "body": "Nước mưa có tính axit nhẹ. Qua hàng triệu năm, nó hòa tan dần đá vôi ở Phong Nha - Kẻ Bàng, và một dòng sông ngầm mang đá đi. Quá trình phong hóa và xói mòn đó đã tạo nên Sơn Đoòng, một trong những hang động có lòng hang lớn nhất thế giới."
+      },
+      "didYouKnow": "Phần lớn cát trên bãi biển là những hạt thạch anh bị phong hóa ra từ các loại đá như granit.",
+      "questions": {
+        "sameOrder": {
+          "prompt": "Đúng hay sai: đá luôn đi qua vòng tuần hoàn theo cùng một thứ tự.",
+          "explain": "Đá có thể đi nhiều con đường, ví dụ đi thẳng từ đá mác-ma thành đá biến chất."
+        },
+        "sedimentToRock": {
+          "prompt": "Điều gì biến trầm tích rời thành đá trầm tích?",
+          "options": {
+            "compaction": "Nén chặt và gắn kết",
+            "melting": "Nóng chảy",
+            "lava": "Dung nham nguội đi",
+            "erosion": "Xói mòn"
+          },
+          "explain": "Trầm tích bị ép (nén chặt) và dán lại (gắn kết) thành đá."
+        },
+        "journey": {
+          "prompt": "Một hòn đá bắt đầu là mác-ma. Hãy sắp xếp các bước tiếp theo của hành trình này.",
+          "steps": {
+            "cool": "Nó nguội đi và đông cứng thành đá mác-ma",
+            "weather": "Gió và mưa phá nó thành trầm tích",
+            "compact": "Trầm tích bị nén chặt và gắn kết thành đá trầm tích",
+            "heat": "Nhiệt độ và áp suất sâu dưới đất biến nó thành đá biến chất"
+          },
+          "explain": "Nguội đi, rồi phong hóa, rồi nén chặt, rồi nhiệt và áp suất: một trong nhiều hành trình có thể xảy ra."
+        },
+        "uplift": {
+          "prompt": "Một hòn đá biến chất bị đẩy lên mặt đất và bị mưa bào mòn. Tiếp theo nó sẽ thành gì?",
+          "options": {
+            "sediment": "Trầm tích",
+            "magma": "Mác-ma",
+            "igneous": "Đá mác-ma",
+            "lava": "Dung nham"
+          },
+          "explain": "Phong hóa và xói mòn biến mọi loại đá thành trầm tích."
+        }
+      },
+      "challenge": {
+        "energy": {
+          "prompt": "Những nguồn năng lượng nào giữ cho vòng tuần hoàn của đá tiếp diễn?",
+          "options": {
+            "heatSun": "Nhiệt từ lòng Trái Đất và năng lượng Mặt Trời",
+            "moon": "Chỉ ánh sáng Mặt Trăng",
+            "planes": "Gió từ máy bay bay qua",
+            "lightning": "Chỉ điện từ tia sét"
+          },
+          "explain": "Nhiệt bên trong Trái Đất làm đá nóng chảy và các mảng chuyển động; Mặt Trời tạo ra thời tiết bào mòn đá."
+        }
+      }
+    },
+    "wind": {
+      "title": "Gió: vì sao không khí chuyển động?",
+      "hook": "Em không nhìn thấy gió, nhưng em thấy được việc gió làm: diều bay lên, cây nghiêng ngả, sóng xô vào bờ. Điều gì khiến không khí chuyển động?",
+      "objectives": [
+        "Gió là gì và vì sao gió thổi",
+        "Các loại gió chính, từ gió biển đến gió mùa và bão",
+        "Khi nào các loại gió thổi ở Việt Nam, và cách đo gió"
+      ],
+      "concepts": {
+        "what": {
+          "title": "Không khí di chuyển",
+          "body": "[[wind|Gió]] là không khí di chuyển từ nơi này đến nơi khác. Mọi thứ bắt đầu từ Mặt Trời: Mặt Trời sưởi ấm Trái Đất không đều. Không khí nóng nhẹ hơn nên bốc lên, làm [[air-pressure|khí áp]] bên dưới giảm (khí áp thấp). Không khí lạnh nặng hơn nên chìm xuống (khí áp cao). Không khí luôn đi từ nơi khí áp cao đến nơi khí áp thấp, giống như không khí xì ra từ quả bóng bay; chênh lệch càng lớn thì gió càng mạnh. Gió được gọi tên theo nơi nó thổi đến: gió bắc là gió thổi từ phía bắc tới."
+        },
+        "types": {
+          "title": "Các loại gió",
+          "body": "Có loại gió địa phương: [[sea-breeze|gió biển]] thổi vào đất liền vào buổi chiều nắng, còn [[land-breeze|gió đất]] thổi ra biển vào ban đêm. Có loại đổi hướng theo mùa, như [[monsoon|gió mùa]]. Có loại thổi khắp hành tinh quanh năm, như [[trade-winds|gió Tín phong]] gần xích đạo. Và có loại rất nguy hiểm: [[typhoon|bão]] là cơn xoáy khổng lồ hình thành trên vùng biển ấm."
+        },
+        "measure": {
+          "title": "Khi nào và đo thế nào?",
+          "body": "Việt Nam có hai mùa gió. Từ khoảng tháng 11 đến tháng 4, gió mùa Đông Bắc lạnh và khô thổi từ lục địa châu Á xuống, mang mùa đông đến miền Bắc. Từ khoảng tháng 5 đến tháng 10, gió mùa Tây Nam nóng ẩm thổi từ đại dương vào, mang theo mùa mưa. Bão ảnh hưởng đến Việt Nam chủ yếu từ tháng 6 đến tháng 11. Các trạm khí tượng đo tốc độ gió bằng [[anemometer|máy đo gió]], đo hướng gió bằng chong chóng gió, và mô tả sức gió bằng [[beaufort|thang sức gió Beaufort]]."
+        }
+      },
+      "deeper": {
+        "title": "Vì sao gió bị lệch hướng?",
+        "body": "Vì Trái Đất tự quay, không khí chuyển động bị lệch sang phải ở nửa cầu Bắc và lệch sang trái ở nửa cầu Nam. Hiện tượng này gọi là lực Coriolis. Nhờ vậy gió Tín phong ở phía bắc xích đạo thổi theo hướng đông bắc, và các cơn bão có dạng xoáy."
+      },
+      "world": {
+        "title": "Gió Lào: gió nóng của miền Trung",
+        "body": "Vào mùa hè, gió mùa Tây Nam thổi từ Lào sang Nghệ An, Hà Tĩnh và Quảng Trị. Để tới nơi, nó phải vượt qua dãy Trường Sơn. Khi bốc lên cao, không khí lạnh đi và trút mưa ở sườn phía Lào. Rồi nó đổ xuống sườn phía Việt Nam, nóng dần lên, và tới nơi thì vừa nóng vừa khô. Người dân gọi đó là gió Lào. Các nhà khoa học gọi loại gió này là [[foehn|gió phơn]]."
+      },
+      "didYouKnow": "Bản tin thời tiết Việt Nam dùng thang Beaufort để nói về bão: \"cấp 12\" nghĩa là gió mạnh 118-133 km/h. Với những cơn bão mạnh nhất, Việt Nam mở rộng thang đến cấp 17. Thang đo này do Francis Beaufort, một sĩ quan hải quân Anh, đặt ra năm 1805.",
+      "questions": {
+        "direction": {
+          "prompt": "Gió luôn thổi từ…",
+          "options": {
+            "highLow": "Nơi khí áp cao đến nơi khí áp thấp",
+            "lowHigh": "Nơi khí áp thấp đến nơi khí áp cao",
+            "northSouth": "Phía bắc xuống phía nam",
+            "seaMountain": "Biển đến núi"
+          },
+          "explain": "Không khí di chuyển từ nơi khí áp cao đến nơi khí áp thấp."
+        },
+        "northWind": {
+          "prompt": "Đúng hay sai: \"gió bắc\" là gió thổi về phía bắc.",
+          "explain": "Gió được gọi tên theo nơi nó thổi đến, nên gió bắc là gió thổi từ phía bắc tới."
+        },
+        "beach": {
+          "prompt": "Một buổi chiều nắng ở bãi biển: cát nóng, còn nước biển mát hơn. Gió thổi theo hướng nào?",
+          "options": {
+            "seaToLand": "Từ biển vào đất liền",
+            "landToSea": "Từ đất liền ra biển",
+            "up": "Thẳng lên trời",
+            "none": "Không có gió"
+          },
+          "explain": "Không khí nóng bốc lên trên đất liền, và không khí mát từ biển tràn vào: đó là gió biển."
+        },
+        "tools": {
+          "prompt": "Ghép mỗi dụng cụ với điều nó cho em biết.",
+          "items": {
+            "anemometer": "Máy đo gió",
+            "vane": "Chong chóng gió",
+            "beaufort": "Thang Beaufort"
+          },
+          "choices": {
+            "speed": "Tốc độ gió",
+            "direction": "Hướng gió",
+            "strength": "Sức gió, qua những gì em nhìn thấy"
+          },
+          "explain": "Máy đo gió quay nhanh hơn khi gió mạnh hơn, chong chóng gió chỉ về phía gió thổi tới, còn thang Beaufort mô tả tác động của gió lên khói, cây cối và sóng."
+        }
+      },
+      "challenge": {
+        "gioLao": {
+          "prompt": "Vì sao gió Lào lại nóng và khô khi tới Hà Tĩnh?",
+          "options": {
+            "mountains": "Nó đã trút mưa khi vượt dãy Trường Sơn, rồi nóng lên khi đổ xuống",
+            "desert": "Nó bắt nguồn từ một sa mạc nóng ở Lào",
+            "volcano": "Nó thổi qua một núi lửa",
+            "sea": "Biển làm nó nóng lên"
+          },
+          "explain": "Không khí bốc lên thì lạnh đi và mất hơi nước; không khí đổ xuống thì nóng lên. Vì vậy gió tới nơi vừa nóng vừa khô."
+        }
+      }
+    },
+    "rain": {
+      "title": "Mưa và vòng tuần hoàn của nước",
+      "hook": "Nước trong cốc của em có thể từng rơi xuống thành mưa trên một ngọn núi, chảy theo sông Mê Kông, hay thậm chí đã được một con khủng long uống. Nước đi khắp hành tinh bằng cách nào?",
+      "objectives": [
+        "Vòng tuần hoàn của nước diễn ra thế nào",
+        "Vì sao có mưa, và những cách không khí được đẩy lên cao",
+        "Mùa mưa ở Việt Nam đến khi nào, và cách đo lượng mưa"
+      ],
+      "concepts": {
+        "cycle": {
+          "title": "Vòng tuần hoàn của nước",
+          "body": "Mặt Trời sưởi ấm biển, sông và hồ, một phần nước chuyển thành [[water-vapour|hơi nước]] không nhìn thấy ([[evaporation|bốc hơi]]). Hơi nước bay lên, lạnh đi và chuyển thành những giọt nước li ti tạo nên mây ([[condensation|ngưng tụ]]). Khi giọt nước lớn và nặng quá, chúng rơi xuống thành mưa, tuyết hoặc mưa đá ([[precipitation|giáng thủy]]). Nước chảy về biển hoặc thấm xuống đất, và [[water-cycle|vòng tuần hoàn của nước]] lại bắt đầu."
+        },
+        "why": {
+          "title": "Vì sao có mưa?",
+          "body": "Để có mưa, không khí ẩm phải bốc lên cao và lạnh đi. Điều đó xảy ra theo ba cách chính. Mặt Trời đốt nóng mặt đất và không khí nóng bốc lên nhanh ([[convection|đối lưu]]), tạo những đám mây giông cao. Gió đẩy không khí leo lên sườn núi. Hoặc không khí nóng gặp không khí lạnh và trượt lên trên nó. Bão cũng đẩy lên một lượng khổng lồ không khí ẩm, vì vậy bão mang theo mưa rất lớn."
+        },
+        "when": {
+          "title": "Khi nào và bao nhiêu?",
+          "body": "Ở miền Bắc và miền Nam, phần lớn mưa rơi từ khoảng tháng 5 đến tháng 10, cùng gió mùa Tây Nam. Ở duyên hải miền Trung, từ Huế trở vào, mưa lớn nhất đến muộn hơn, khoảng tháng 9 đến tháng 12. Cuối đông và đầu xuân, miền Bắc thường có mưa phùn. Lượng mưa được đo bằng [[rain-gauge|vũ kế]], tính bằng milimét: mưa 1 mm nghĩa là mỗi mét vuông nhận được 1 lít nước."
+        }
+      },
+      "deeper": {
+        "title": "Sườn khuất mưa và hạt mưa",
+        "body": "Khi gió ẩm vượt qua một dãy núi, phần lớn mưa rơi ở sườn đón gió. Sườn bên kia khô hơn nhiều: đó là [[rain-shadow|sườn khuất mưa]]. Đây cũng là một phần lý do khiến gió Lào rất khô. Còn một hạt mưa chứa khoảng một triệu giọt nước mây, nên các giọt nước phải va vào nhau rất nhiều lần thì mới thành mưa."
+      },
+      "world": {
+        "title": "Mùa mưa Huế và mùa nước nổi",
+        "body": "Huế là một trong những thành phố mưa nhiều nhất Việt Nam. Từ tháng 9 đến tháng 12, gió mùa Đông Bắc đẩy không khí ẩm từ biển vào dãy Trường Sơn, cùng với bão từ Biển Đông, mang đến mưa lớn và đôi khi gây lũ lụt. Ở đồng bằng sông Cửu Long, mùa nước nổi từ khoảng tháng 8 đến tháng 11 mang phù sa mới phủ lên ruộng đồng, giúp lúa phát triển tốt."
+      },
+      "didYouKnow": "Hạt mưa không có hình giọt nước mắt. Hạt nhỏ thì tròn, còn hạt lớn bị dẹt ở phía dưới khi rơi, giống chiếc bánh mì kẹp.",
+      "questions": {
+        "cycleOrder": {
+          "prompt": "Sắp xếp các giai đoạn của vòng tuần hoàn của nước, bắt đầu từ biển.",
+          "steps": {
+            "evaporation": "Bốc hơi: nước thành hơi nước và bay lên",
+            "condensation": "Ngưng tụ: hơi nước lạnh đi thành giọt nước trong mây",
+            "precipitation": "Giáng thủy: giọt nước nặng rơi xuống thành mưa",
+            "collection": "Tập trung nước: nước chảy về sông và biển"
+          },
+          "explain": "Bốc hơi, ngưng tụ, giáng thủy, tập trung nước, rồi lại bắt đầu."
+        },
+        "clouds": {
+          "prompt": "Mây được tạo thành từ gì?",
+          "options": {
+            "droplets": "Những giọt nước hoặc tinh thể băng li ti",
+            "vapour": "Hơi nước không nhìn thấy",
+            "smoke": "Khói",
+            "cotton": "Sợi bông bay lơ lửng"
+          },
+          "explain": "Hơi nước không nhìn thấy được. Ta thấy mây vì hơi nước đã ngưng tụ thành giọt nước hoặc tinh thể băng li ti."
+        },
+        "millimetre": {
+          "prompt": "Đúng hay sai: mưa 1 mm nghĩa là mỗi mét vuông nhận được 1 lít nước.",
+          "explain": "Một lớp nước dày 1 mm trên diện tích 1 mét vuông đúng bằng 1 lít."
+        },
+        "mountain": {
+          "prompt": "Gió ẩm từ biển thổi vào một dãy núi cao. Phần lớn mưa rơi ở đâu?",
+          "options": {
+            "windward": "Ở sườn đón gió",
+            "leeward": "Ở sườn bên kia",
+            "top": "Chỉ trên đỉnh núi",
+            "nowhere": "Không nơi nào: núi chặn mưa lại"
+          },
+          "explain": "Không khí leo lên sườn đón gió thì lạnh đi và trút mưa; sườn bên kia là sườn khuất mưa."
+        }
+      },
+      "challenge": {
+        "afternoon": {
+          "prompt": "Vào mùa mưa ở miền Nam, mưa giông thường đến vào buổi chiều. Vì sao lại là buổi chiều?",
+          "options": {
+            "heating": "Mặt Trời đã đốt nóng mặt đất cả ngày, nên không khí nóng ẩm bốc lên nhanh và tạo mây cao",
+            "moon": "Mặt Trăng kéo mây lại gần",
+            "coldest": "Buổi chiều là lúc lạnh nhất trong ngày",
+            "mountains": "Chiều nào núi cũng chặn gió"
+          },
+          "explain": "Đến chiều mặt đất nóng nhất, nên đối lưu mạnh nhất."
+        }
+      }
+    },
+    "temperature": {
+      "title": "Nhiệt độ: nơi nóng, nơi lạnh",
+      "hook": "Cùng một ngày mùa đông, người ta có thể tắm biển ở Nha Trang trong khi sương muối phủ trắng cỏ gần đỉnh Fansipan. Sao một đất nước lại vừa nóng vừa lạnh như vậy?",
+      "objectives": [
+        "Nhiệt độ được đo thế nào, và thời tiết khác khí hậu ra sao",
+        "Vì sao có nơi nóng hơn, có nơi lạnh hơn",
+        "Khi nào nóng nhất: trong ngày, trong năm và trên khắp Việt Nam"
+      ],
+      "concepts": {
+        "measure": {
+          "title": "Đo nhiệt độ",
+          "body": "[[temperature|Nhiệt độ]] cho biết không khí nóng hay lạnh. Ta đo nhiệt độ bằng [[thermometer|nhiệt kế]], tính bằng độ C (°C). Các trạm khí tượng đặt nhiệt kế trong bóng râm, trong một chiếc lều trắng có vách chớp, cách mặt đất khoảng 1,5 m, để ánh nắng không làm sai kết quả. Nhiệt độ hôm nay là một phần của [[weather|thời tiết]]. Kiểu thời tiết thường thấy của một nơi trong nhiều năm (thường là 30 năm) là [[climate|khí hậu]] của nơi đó."
+        },
+        "why": {
+          "title": "Vì sao có nơi nóng, nơi lạnh?",
+          "body": "Có ba lý do lớn. [[latitude|Vĩ độ]]: gần xích đạo, Mặt Trời chiếu gần như thẳng góc nên nhiệt tập trung; gần hai cực, cùng lượng ánh nắng đó bị trải rộng ra. [[altitude|Độ cao]]: cứ lên cao 100 m thì không khí lạnh đi khoảng 0,6 °C, nên trên núi lạnh. Và biển: nước nóng lên và nguội đi chậm, nên vùng ven biển có nhiệt độ ôn hòa hơn vùng sâu trong đất liền."
+        },
+        "when": {
+          "title": "Khi nào nóng nhất?",
+          "body": "Trong ngày, lúc nóng nhất thường là đầu giờ chiều chứ không phải giữa trưa, vì mặt đất vẫn tiếp tục nóng lên sau khi Mặt Trời lên cao nhất. Lúc lạnh nhất là ngay trước khi Mặt Trời mọc. Trong năm, các [[season|mùa]] thay đổi vì Trái Đất nghiêng. Ở Việt Nam, miền Bắc có mùa đông thật sự khi gió mùa Đông Bắc tràn về, còn miền Nam ấm quanh năm, chỉ có mùa mưa và mùa khô."
+        }
+      },
+      "deeper": {
+        "title": "Mùa không do khoảng cách",
+        "body": "Nhiều người nghĩ mùa hè là lúc Trái Đất gần Mặt Trời nhất. Thật ra, Trái Đất gần Mặt Trời nhất vào đầu tháng 1, đúng mùa đông ở nửa cầu Bắc! Các mùa xuất hiện vì trục Trái Đất nghiêng khoảng 23,5°. Trong nửa năm, nửa cầu Bắc ngả về phía Mặt Trời, nhận ánh nắng thẳng góc hơn và có ngày dài hơn."
+      },
+      "world": {
+        "title": "Fansipan và Đà Lạt",
+        "body": "Fansipan ở Lào Cai cao 3.143 m, là ngọn núi cao nhất Đông Dương. Với 0,6 °C cho mỗi 100 m, đỉnh núi thường lạnh hơn vùng thấp dưới chân núi gần 20 °C, và có những mùa đông có tuyết rơi. Đà Lạt nằm trên cao nguyên cao khoảng 1.500 m nên mát mẻ quanh năm, vì thế được gọi là thành phố ngàn hoa, xứ sở mùa xuân."
+      },
+      "didYouKnow": "Nhiệt độ cao nhất từng đo được ở Việt Nam là khoảng 44 °C, tại Tương Dương (Nghệ An) vào tháng 5 năm 2023.",
+      "questions": {
+        "mountainTop": {
+          "prompt": "Vì sao trên đỉnh núi thường lạnh hơn?",
+          "options": {
+            "cooler": "Càng lên cao không khí càng lạnh, khoảng 0,6 °C mỗi 100 m",
+            "closerSun": "Đỉnh núi gần Mặt Trời hơn",
+            "ice": "Bên trong núi là băng",
+            "northWind": "Đỉnh núi lúc nào cũng có gió bắc"
+          },
+          "explain": "Càng lên cao không khí càng lạnh: giảm khoảng 0,6 °C cho mỗi 100 m."
+        },
+        "thousand": {
+          "prompt": "Ở mực nước biển, không khí nóng 30 °C. Lên cao 1.000 m thì khoảng bao nhiêu độ?",
+          "options": {
+            "t24": "Khoảng 24 °C",
+            "t36": "Khoảng 36 °C",
+            "t30": "Vẫn 30 °C",
+            "t0": "Khoảng 0 °C"
+          },
+          "explain": "1.000 m là 10 lần 100 m, và 10 × 0,6 °C = lạnh đi 6 °C: khoảng 24 °C."
+        },
+        "weatherClimate": {
+          "prompt": "Đúng hay sai: thời tiết và khí hậu có nghĩa giống nhau.",
+          "explain": "Thời tiết là trạng thái không khí hôm nay; khí hậu là kiểu thời tiết thường thấy của một nơi trong nhiều năm."
+        },
+        "equator": {
+          "prompt": "Vì sao gần xích đạo nóng hơn gần hai cực?",
+          "options": {
+            "direct": "Ánh nắng chiếu thẳng góc hơn nên nhiệt tập trung",
+            "closer": "Xích đạo gần Mặt Trời hơn nhiều",
+            "volcanoes": "Ở đó có nhiều núi lửa hơn",
+            "noSun": "Hai cực không bao giờ có ánh nắng"
+          },
+          "explain": "Gần hai cực, cùng lượng ánh nắng trải ra trên diện tích lớn hơn, nên mỗi mảnh đất nhận ít nhiệt hơn."
+        }
+      },
+      "challenge": {
+        "inland": {
+          "prompt": "Một thị trấn ven biển và một thị trấn sâu trong đất liền nhận lượng nắng như nhau. Nơi nào thường chênh lệch nhiệt độ ngày và đêm lớn hơn?",
+          "options": {
+            "inland": "Thị trấn trong đất liền, vì đất nóng lên và nguội đi nhanh hơn nước",
+            "coast": "Thị trấn ven biển, vì biển làm nó nóng hơn",
+            "same": "Lúc nào cũng như nhau",
+            "neither": "Không nơi nào: nhiệt độ ngày và đêm không đổi"
+          },
+          "explain": "Biển nóng lên và nguội đi chậm, giữ cho vùng ven biển ôn hòa. Trong đất liền, mặt đất nóng nhanh ban ngày và nguội nhanh ban đêm."
+        }
+      }
+    }
+  },
+  "wonderLink": "Tìm hiểu về nơi này",
+  "weatherLink": "Mở bài học “{{title}}”"
+}

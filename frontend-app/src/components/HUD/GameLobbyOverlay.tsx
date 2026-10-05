@@ -56,6 +56,8 @@ interface GameLobbyOverlayProps {
   onOpenReview?: () => void;
   /** Opens Memory Quiz, the multiple-choice review (the Quiz tab). */
   onOpenQuiz?: () => void;
+  /** Opens the Learn panel (geology lessons). */
+  onOpenLearn?: () => void;
   /** Bumped when a review game closes, so the "to review" counts refresh. */
   reviewRefreshKey?: number;
   /** Signed-in player: show the current event (Grand Opening...). */
@@ -84,7 +86,7 @@ function DueBadge({ count, label }: { count: number; label: string }) {
 
 const LOGIN_PROMPT_KEY = 'pawpaths_daily_login_prompt';
 
-export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAvatarClick, coins, onOpenShop, avatarFrame, avatarHat, petAccessory, wornBadge, dailyRefreshKey = 0, level, onProgress, title, onOpenTitles, onOpenReview, onOpenQuiz, reviewRefreshKey = 0, eventsEnabled = false, onShopChanged, promptsPaused = false }: GameLobbyOverlayProps) {
+export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAvatarClick, coins, onOpenShop, avatarFrame, avatarHat, petAccessory, wornBadge, dailyRefreshKey = 0, level, onProgress, title, onOpenTitles, onOpenReview, onOpenQuiz, onOpenLearn, reviewRefreshKey = 0, eventsEnabled = false, onShopChanged, promptsPaused = false }: GameLobbyOverlayProps) {
   const { t: tTitles } = useTranslation('titles');
   const { t } = useTranslation('game');
   const { t: tAvatar } = useTranslation('avatar');
@@ -237,6 +239,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
     { key: 'party' },
     { key: 'review' },
     { key: 'quiz' },
+    { key: 'learn' },
     { key: 'community' },
     { key: 'shop' },
   ];
@@ -257,19 +260,20 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
             const shop = item.key === 'shop' && !!onOpenShop;
             const review = item.key === 'review' && !!onOpenReview;
             const quiz = item.key === 'quiz' && !!onOpenQuiz;
-            const opens = shop || review || quiz;
+            const learn = item.key === 'learn' && !!onOpenLearn;
+            const opens = shop || review || quiz || learn;
             // "Coming soon" modes only fit next to the rest of the top bar on very wide screens.
             const comingSoon = !item.active && !opens;
             return (
             <GameButton
               key={item.key}
               size="sm"
-              color={item.active ? 'yellow' : review || quiz ? 'green' : 'grey'}
+              color={item.active ? 'yellow' : review || quiz || learn ? 'green' : 'grey'}
               disabled={comingSoon}
               aria-current={item.active ? 'page' : undefined}
               title={item.active || opens ? undefined : t('lobby.nav.comingSoon')}
               sound={opens}
-              onClick={shop ? onOpenShop : review ? onOpenReview : quiz ? onOpenQuiz : undefined}
+              onClick={shop ? onOpenShop : review ? onOpenReview : quiz ? onOpenQuiz : learn ? onOpenLearn : undefined}
               data-tour={item.key === 'review' ? 'review' : undefined}
               className={`relative min-w-[96px] whitespace-nowrap ${comingSoon ? 'hidden 2xl:inline-flex' : ''}`}
             >
@@ -389,11 +393,12 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
 
         {/* Centre: globe space + hint */}
         <div className="col-span-12 flex h-full flex-col items-center justify-end gap-3 pb-6 lg:col-span-6">
-          {(onOpenReview || onOpenQuiz) && (
-            // The top nav only fits on wide screens: offer the review games here too.
-            <div className="pointer-events-auto flex gap-2 xl:hidden" data-tour="review">
+          {(onOpenReview || onOpenQuiz || onOpenLearn) && (
+            // The top nav only fits on wide screens: offer the review games and lessons here too.
+            <div className="pointer-events-auto flex flex-wrap justify-center gap-2 xl:hidden" data-tour="review">
               {onOpenReview && <GameButton color="green" onClick={onOpenReview} className="relative">{t('lobby.nav.review')}{dueBadge('review')}</GameButton>}
               {onOpenQuiz && <GameButton color="green" onClick={onOpenQuiz} className="relative">{t('lobby.nav.quiz')}{dueBadge('quiz')}</GameButton>}
+              {onOpenLearn && <GameButton color="green" onClick={onOpenLearn}>{t('lobby.nav.learn')}</GameButton>}
             </div>
           )}
           {album && (

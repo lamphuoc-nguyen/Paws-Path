@@ -58,6 +58,43 @@ export const countryBorderLayer: LayerProps = {
 };
 
 // ─── City Weather Label Layer ─────────────────────────────────────────────────
+/** Wind arrows over the wind map: point where the wind blows to, bigger when it's stronger. */
+export const weatherArrowLayer: LayerProps = {
+  id: 'weather-arrows',
+  type: 'symbol',
+  source: 'weather-marks',
+  filter: ['==', ['get', 'kind'], 'arrow'],
+  layout: {
+    'icon-image': 'weather-arrow',
+    'icon-rotate': ['get', 'rotate'],
+    'icon-rotation-alignment': 'map',
+    'icon-allow-overlap': true,
+    'icon-ignore-placement': true,
+    'icon-size': ['interpolate', ['linear'], ['get', 'speed'], 0, 0.45, 10, 0.75, 25, 1.05],
+  },
+  paint: { 'icon-opacity': 0.9 },
+};
+
+/** H and L pressure centres over the pressure map, with their value in hPa. */
+export const pressureCentreLayer: LayerProps = {
+  id: 'weather-pressure-centres',
+  type: 'symbol',
+  source: 'weather-marks',
+  filter: ['==', ['get', 'kind'], 'pressure'],
+  layout: {
+    'icon-image': ['get', 'icon'],
+    'icon-allow-overlap': true,
+    'icon-size': 0.9,
+    'text-field': ['concat', ['to-string', ['get', 'value']], ' hPa'],
+    'text-font': ['Noto Sans Regular', 'Arial Unicode MS Regular'],
+    'text-size': 12,
+    'text-offset': [0, 1.7],
+    'text-anchor': 'top',
+    'text-optional': true,
+  },
+  paint: { 'text-color': '#ffffff', 'text-halo-color': '#0f172a', 'text-halo-width': 1.5 },
+};
+
 export const cityWeatherLabelLayer: LayerProps = {
   id: 'city-weather-labels',
   type: 'symbol',

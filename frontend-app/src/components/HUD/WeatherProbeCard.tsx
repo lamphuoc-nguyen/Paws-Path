@@ -36,6 +36,10 @@ type Props = {
     focus: WeatherLayer;
     onClose: () => void;
     onRetry: () => void;
+    /** Opens the lesson that explains this weather layer (and its title for the button). */
+    lesson?: { title: string; open: () => void };
+    /** Set when the map's timeline is away from now (unix seconds): the card says it shows now. */
+    mapTime?: number | null;
 };
 
 const SKY_ICON: Record<SkyKind, { day: LucideIcon; night: LucideIcon }> = {
@@ -70,8 +74,9 @@ function Section({ icon: Icon, title, accent, children }: { icon: LucideIcon; ti
 }
 
 /** Weather at a tapped point: temperature, rain (in mm and litres) and wind, with why the wind blows that way. */
-export default function WeatherProbeCard({ probe, focus, onClose, onRetry }: Props) {
-    const { t } = useTranslation('weather');
+export default function WeatherProbeCard({ probe, focus, onClose, onRetry, lesson, mapTime }: Props) {
+    const { t, i18n } = useTranslation('weather');
+    const { t: tLearn } = useTranslation('learn');
     const { point, status, data, place } = probe;
     if (!point) return null;
 
@@ -147,7 +152,7 @@ export default function WeatherProbeCard({ probe, focus, onClose, onRetry }: Pro
         const sections =
             focus === 'precipitation'
                 ? [rainSection, tempSection, windSection]
-                : focus === 'wind'
+                : focus === 'wind' || focus === 'pressure'
                     ? [windSection, tempSection, rainSection]
                     : [tempSection, rainSection, windSection];
 
@@ -215,7 +220,19 @@ export default function WeatherProbeCard({ probe, focus, onClose, onRetry }: Pro
                     {data && t('card.localTime', { time: data.localTime.slice(11, 16) })}
                 </p>
             </div>
+            {mapTime && data && (
+                <p className="rounded-lg bg-[#fff7e0] px-2 py-1 text-[11px] font-semibold leading-snug text-[#7c4a03] ring-1 ring-[#f2b705]">
+                    {t('card.mapTimeNote', {
+                        time: new Intl.DateTimeFormat(i18n.language, { weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(mapTime * 1000)),
+                    })}
+                </p>
+            )}
             {body}
+            {lesson && (
+                <GameButton size="sm" color="yellow" icon={<GameIcon name="book" size={20} />} onClick={lesson.open} className="w-full !normal-case !tracking-normal">
+                    {tLearn('weatherLink', { title: lesson.title })}
+                </GameButton>
+            )}
         </GamePanel>
     );
 }

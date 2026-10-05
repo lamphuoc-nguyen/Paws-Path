@@ -3,48 +3,56 @@ import type { Map as MaptilerMap } from '@maptiler/sdk';
 import type {
   TemperatureLayer,
   PrecipitationLayer,
+  PressureLayer,
   RadarLayer,
   WindLayer,
   ColorRamp,
 } from '@maptiler/weather';
 import { loadWeather, type WeatherModule } from '../utils/maptilerWeather';
 import { useCityTemperatures, type CityLabelCollection, EMPTY_LABELS } from './useCityTemperatures';
+import { WEATHER_SCALES, type ScaleLayer } from '../config/weatherScales';
 
 // ─── Shared types (re-exported so HUD components can import from here) ─────────
 export type GraphicsTier = 'low' | 'medium' | 'high';
-export type WeatherLayer = 'none' | 'clouds' | 'precipitation' | 'temp' | 'wind';
+export type WeatherLayer = 'none' | 'clouds' | 'precipitation' | 'temp' | 'wind' | 'pressure';
 export type WeatherStatus = 'idle' | 'loading' | 'ok' | 'error';
 
-// ─── Custom Color Ramps ────────────────────────────────────────────────────────
-// Built on first use: @maptiler/weather is only downloaded once a weather layer is turned on.
-let ramps: { windyStyle: ColorRamp; whiteParticles: ColorRamp } | null = null;
+/** The weather layers on the map right now (for the timeline, wind arrows and pressure centres). */
+export type BaseWeatherLayer = TemperatureLayer | PrecipitationLayer | PressureLayer | RadarLayer;
 
-function getRamps(weather: WeatherModule) {
-  ramps ??= {
-    windyStyle: new weather.ColorRamp({
-      stops: [
-        { value: -20, color: [49, 54, 149, 255] },
-        { value: -10, color: [69, 117, 180, 255] },
-        { value: 0, color: [116, 173, 209, 255] },
-        { value: 10, color: [171, 217, 233, 255] },
-        { value: 20, color: [253, 174, 97, 255] },
-        { value: 28, color: [244, 109, 67, 255] },
-        { value: 35, color: [215, 48, 39, 255] },
-        { value: 45, color: [165, 0, 38, 255] }
-      ]
-    }),
-    whiteParticles: new weather.ColorRamp({
-      stops: [
-        { value: 0, color: [255, 255, 255, 70] },   // Lowered alpha for softer particles
-        { value: 100, color: [255, 255, 255, 70] }
-      ]
-    }),
-  };
-  return ramps;
+export interface ActiveWeatherLayers {
+  /** Temperature, rain, clouds or pressure (null for the wind map). */
+  base: BaseWeatherLayer | null;
+  /** The wind map, or the wind particles drawn over a base layer. */
+  wind: WindLayer | null;
+  /** Changes every time the layers are rebuilt. */
+  key: number;
+}
+
+// ─── Colour ramps ──────────────────────────────────────────────────────────────
+// Built on first use from config/weatherScales (the same bands as the on-map legend):
+// @maptiler/weather is only downloaded once a weather layer is turned on.
+const ramps = new Map<string, ColorRamp>();
+
+function getRamp(weather: WeatherModule, layer: ScaleLayer | 'whiteParticles'): ColorRamp {
+  let ramp = ramps.get(layer);
+  if (!ramp) {
+    ramp =
+      layer === 'whiteParticles'
+        ? new weather.ColorRamp({
+            stops: [
+              { value: 0, color: [255, 255, 255, 70] }, // soft white particles over a colour layer
+              { value: 100, color: [255, 255, 255, 70] },
+            ],
+          })
+        : new weather.ColorRamp({ stops: WEATHER_SCALES[layer].stops.map(([value, color]) => ({ value, color })) });
+    ramps.set(layer, ramp);
+  }
+  return ramp;
 }
 
 
-function toggleMapClutter(mlMap: any, isWeatherActive: boolean, weatherLayer: string) {
+function toggleMapClutter(mlMap: any, isWeatherActive: boolean) {
   const styleLayers = mlMap.getStyle()?.layers ?? [];
 
   for (const layer of styleLayers) {
@@ -68,8 +76,8 @@ function toggleMapClutter(mlMap: any, isWeatherActive: boolean, weatherLayer: st
     const isCity = lowerId.includes('city') || lowerId.includes('town') ||
       lowerId.includes('village') || lowerId.includes('suburb');
 
-    // Our own landmark pins stay visible: they are game content, not basemap clutter.
-    if (layer.type === 'symbol' && layer.id !== 'city-weather-labels' && !layer.id.startsWith('landmarks')) {
+    // Our own landmark pins and weather marks stay visible: they are game content, not basemap clutter.
+    if (layer.type === 'symbol' && layer.id !== 'city-weather-labels' && !layer.id.startsWith('landmarks') && !layer.id.startsWith('weather-')) {
       if (isMacro) {
         try {
           mlMap.setLayoutProperty(layer.id, 'visibility', 'visible');
@@ -78,7 +86,8 @@ function toggleMapClutter(mlMap: any, isWeatherActive: boolean, weatherLayer: st
       } else if (isCity) {
         try {
           mlMap.setLayoutProperty(layer.id, 'visibility', 'visible');
-          mlMap.setPaintProperty(layer.id, 'text-opacity', weatherLayer === 'temp' ? 0 : 1);
+          // Town names crowd the weather colours (temperature shows its own city labels instead).
+          mlMap.setPaintProperty(layer.id, 'text-opacity', isWeatherActive ? 0 : 1);
         } catch (e) { }
       } else {
         try {
@@ -94,9 +103,9 @@ export function useWeather(
   weatherLayer: WeatherLayer,
   showWindOverlay: boolean,
   graphicsTier: GraphicsTier,
-  legendCanvasRef: React.RefObject<HTMLDivElement | null>,
-): { weatherStatus: WeatherStatus; cityWeatherLabels: CityLabelCollection } {
+): { weatherStatus: WeatherStatus; cityWeatherLabels: CityLabelCollection; activeLayers: ActiveWeatherLayers | null } {
   const [weatherStatus, setWeatherStatus] = useState<WeatherStatus>('idle');
+  const [activeLayers, setActiveLayers] = useState<ActiveWeatherLayers | null>(null);
   // The weather SDK, loaded the first time a weather layer is chosen.
   const [weatherMod, setWeatherMod] = useState<WeatherModule | null>(null);
   useEffect(() => {
@@ -166,7 +175,7 @@ export function useWeather(
     }
 
     const renderWeather = () => {
-      const isOverlay = weatherLayer === 'temp' || weatherLayer === 'precipitation';
+      const isOverlay = weatherLayer === 'temp' || weatherLayer === 'precipitation' || weatherLayer === 'pressure';
 
       const manageWindVisibility = () => {
         if (!activeWindLayerId.current || !mlMap.getLayer(activeWindLayerId.current)) return;
@@ -212,7 +221,7 @@ export function useWeather(
       }
 
       const isWeatherActive = weatherLayer !== 'none';
-      toggleMapClutter(mlMap, isWeatherActive, weatherLayer);
+      toggleMapClutter(mlMap, isWeatherActive);
 
       if (attachTimeoutRef.current) {
         clearTimeout(attachTimeoutRef.current);
@@ -261,6 +270,7 @@ export function useWeather(
           activeWindLayerId.current = null;
           activeWindLayerInst.current = null;
         }
+        setActiveLayers(null);
 
         if (weatherLayer === 'none') {
           setWeatherStatus('idle');
@@ -281,24 +291,32 @@ export function useWeather(
           const firstSymbolLayer = styleLayers.find((l: any) => l.type === 'symbol');
           const beforeId = firstSymbolLayer ? firstSymbolLayer.id : undefined;
 
-          let baseLayerInstance: TemperatureLayer | PrecipitationLayer | RadarLayer | undefined;
+          let baseLayerInstance: TemperatureLayer | PrecipitationLayer | PressureLayer | RadarLayer | undefined;
           let windLayerInstance: WindLayer | undefined;
 
           // 1. Base Layer
           const baseId = `mt-weather-base-${Date.now()}`;
           const windId = `mt-weather-wind-${Date.now()}`;
 
-          if (weatherLayer === 'temp' || weatherLayer === 'precipitation' || weatherLayer === 'clouds') {
+          if (weatherLayer === 'temp' || weatherLayer === 'precipitation' || weatherLayer === 'pressure' || weatherLayer === 'clouds') {
             if (weatherLayer === 'temp') {
               baseLayerInstance = new weatherMod.TemperatureLayer({
                 id: baseId,
-                colorramp: getRamps(weatherMod).windyStyle,
+                colorramp: getRamp(weatherMod, 'temp'),
                 opacity: 0.95,
               });
             } else if (weatherLayer === 'precipitation') {
               baseLayerInstance = new weatherMod.PrecipitationLayer({
                 id: baseId,
-                opacity: 0.8,
+                colorramp: getRamp(weatherMod, 'precipitation'),
+                opacity: 0.85,
+              });
+            } else if (weatherLayer === 'pressure') {
+              baseLayerInstance = new weatherMod.PressureLayer({
+                id: baseId,
+                colorramp: getRamp(weatherMod, 'pressure'),
+                opacity: 0.75,
+                smooth: true,
               });
             } else {
               baseLayerInstance = new weatherMod.RadarLayer({
@@ -319,7 +337,7 @@ export function useWeather(
             windLayerInstance = new weatherMod.WindLayer({
               id: windId,
               opacity: isOverlay ? 0.6 : 0.8,
-              colorramp: isOverlay ? getRamps(weatherMod).whiteParticles : undefined,
+              colorramp: getRamp(weatherMod, isOverlay ? 'whiteParticles' : 'wind'),
 
               // Note: density can be adjusted between 0.1 and 2.0 depending on desired visual sparsity.
               // maxAmount must remain a power of 2 (e.g., 32, 64, 128) to prevent WebGL compilation errors.
@@ -362,7 +380,6 @@ export function useWeather(
               (typeof e.sourceId === 'string' && e.sourceId.startsWith('mt-weather-'));
 
             if (isOurSource && e.isSourceLoaded) {
-              console.log('[Weather] Tiles fully loaded from MapTiler SDK.');
               mlMap.off('sourcedata', onSourceData);
               doSample();
             }
@@ -386,6 +403,13 @@ export function useWeather(
           mlMap.on('moveend', doSample);
           mlMap.on('zoomend', doSample);
           onMoveEndRef.current = doSample;
+          // City temperatures follow the timeline (the layer emits these as its time changes).
+          if (weatherLayer === 'temp' && baseLayerInstance) {
+            // The layers are event emitters, but the SDK's typings don't say so.
+            const emitter = baseLayerInstance as unknown as { on(event: string, fn: () => void): void };
+            emitter.on('tick', doSample);
+            emitter.on('animationTimeSet', doSample);
+          }
 
           // Store sourcedata / error handlers so the effect cleanup can remove them
           if (onSourceDataRef.current) {
@@ -400,11 +424,8 @@ export function useWeather(
           onErrorRef.current = onError;
           mlMap.on('error', onError);
 
-          // 5. High tier animation
-          if (graphicsTier === 'high') {
-            if (baseLayerInstance) (baseLayerInstance as any).animateByFactor(3600);
-            if (windLayerInstance) (windLayerInstance as any).animateByFactor(3600);
-          }
+          // 5. Time: the layers start paused; useWeatherTimeline sets them to "now" and plays them.
+          setActiveLayers({ base: baseLayerInstance ?? null, wind: windLayerInstance ?? null, key: Date.now() });
 
           setWeatherStatus('ok');
         } catch (e) {
@@ -484,29 +505,10 @@ export function useWeather(
         activeWindLayerId.current = null;
         activeWindLayerInst.current = null;
       }
+      setActiveLayers(null);
       setCityWeatherLabels(EMPTY_LABELS);
     };
   }, [weatherLayer, showWindOverlay, graphicsTier, sampleCityTemperatures, setCityWeatherLabels, weatherMod]);
-
-  useEffect(() => {
-    if (!legendCanvasRef.current) return;
-    legendCanvasRef.current.innerHTML = '';
-    if (!weatherMod) return;
-
-    if (weatherLayer === 'temp') {
-      const canvas = getRamps(weatherMod).windyStyle.getCanvasStrip();
-      canvas.style.width = '100%';
-      canvas.style.height = '100%';
-      canvas.style.borderRadius = '4px';
-      legendCanvasRef.current.appendChild(canvas);
-    } else if (weatherLayer === 'precipitation') {
-      const canvas = weatherMod.ColorRamp.builtin.PRECIPITATION.getCanvasStrip();
-      canvas.style.width = '100%';
-      canvas.style.height = '100%';
-      canvas.style.borderRadius = '4px';
-      legendCanvasRef.current.appendChild(canvas);
-    }
-  }, [weatherLayer, legendCanvasRef, weatherMod]);
 
   useEffect(() => {
     if (weatherLayer !== 'temp') {
@@ -514,5 +516,5 @@ export function useWeather(
     }
   }, [weatherLayer, setCityWeatherLabels]);
 
-  return { weatherStatus, cityWeatherLabels };
+  return { weatherStatus, cityWeatherLabels, activeLayers };
 }

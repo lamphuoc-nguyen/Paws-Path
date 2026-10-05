@@ -8,7 +8,8 @@
     "error": "Couldn't get the weather for this spot.",
     "retry": "Try again",
     "localTime": "Local time {{time}}",
-    "source": "Live data from Open-Meteo. The map colours are a forecast, so they can differ a little."
+    "source": "Live data from Open-Meteo. The map colours are a forecast, so they can differ a little.",
+    "mapTimeNote": "The map is showing {{time}}. This card shows the weather right now."
   },
   "sky": {
     "clear": "Clear sky",
@@ -99,5 +100,96 @@
     "SW": "southwest",
     "W": "west",
     "NW": "northwest"
+  },
+  "panel": {
+    "show": "Weather key",
+    "hide": "Hide the weather key",
+    "key": "Colour key ({{unit}})",
+    "lesson": "Lesson",
+    "what": {
+      "temp": "Colours show how warm the air is, about 2 m above the ground.",
+      "precipitation": "Colours show where rain is falling, and how hard, in millimetres per hour.",
+      "wind": "Colours show how fast the wind is; arrows point where it is blowing to.",
+      "pressure": "Colours show air pressure. Wind blows from high (H) towards low (L) pressure, and low pressure often brings clouds and rain.",
+      "clouds": "White areas show where there are clouds right now."
+    },
+    "time": {
+      "label": "Time on the map",
+      "now": "now",
+      "inHours_one": "in {{count}} hour",
+      "inHours_other": "in {{count}} hours",
+      "hoursAgo_one": "{{count}} hour ago",
+      "hoursAgo_other": "{{count}} hours ago",
+      "play": "Play the forecast",
+      "pause": "Pause",
+      "toNow": "Back to now",
+      "needsHigh": "Drag the slider to look ahead. Turn on High graphics to play the forecast.",
+      "loading": "Loading the forecast…"
+    }
+  },
+  "legend": {
+    "units": {
+      "temp": "°C",
+      "precipitation": "mm/h",
+      "wind": "km/h",
+      "pressure": "hPa"
+    },
+    "range": {
+      "below": "under {{to}}",
+      "between": "{{from}}-{{to}}",
+      "above": "{{from}}+"
+    },
+    "clouds": {
+      "title": "Clouds"
+    },
+    "temp": {
+      "title": "Temperature",
+      "bands": {
+        "freezing": "Freezing",
+        "cold": "Cold",
+        "cool": "Cool",
+        "mild": "Mild",
+        "warm": "Warm",
+        "hot": "Hot",
+        "veryHot": "Very hot",
+        "extreme": "Extreme heat"
+      }
+    },
+    "precipitation": {
+      "title": "Rain",
+      "bands": {
+        "light": "Light",
+        "moderate": "Moderate",
+        "heavy": "Heavy",
+        "veryHeavy": "Very heavy",
+        "violent": "Violent"
+      }
+    },
+    "wind": {
+      "title": "Wind",
+      "bands": {
+        "calm": "Calm",
+        "light": "Light breeze",
+        "moderate": "Moderate",
+        "strong": "Strong",
+        "gale": "Gale",
+        "storm": "Storm",
+        "typhoon": "Typhoon force"
+      },
+      "arrows": "Arrows point where the wind is going; bigger arrows mean stronger wind."
+    },
+    "pressure": {
+      "title": "Air pressure",
+      "bands": {
+        "veryLow": "Very low (storms)",
+        "low": "Low (clouds, rain)",
+        "normal": "Normal",
+        "high": "High (clear, calm)",
+        "veryHigh": "Very high"
+      },
+      "marks": "H = centre of high pressure · L = centre of low pressure",
+      "letterHigh": "H",
+      "letterLow": "L"
+    }
   }
 }

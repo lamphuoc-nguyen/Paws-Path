@@ -110,6 +110,14 @@
         "name": "Lifelong Scientist",
         "desc": "Make {{target}} discoveries."
       },
+      "GEO_FIRST_LESSON": {
+        "name": "Young Geologist",
+        "desc": "Finish your first lesson in the Learn panel."
+      },
+      "GEO_LESSONS_ALL": {
+        "name": "Earth Lab Graduate",
+        "desc": "Finish all {{target}} lessons in the Learn panel."
+      },
       "DED_FIRST_LOGIN": {
         "name": "Day One",
         "desc": "Claim your daily login reward."

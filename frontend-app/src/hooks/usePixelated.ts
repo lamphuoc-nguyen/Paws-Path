@@ -48,11 +48,11 @@ function pixelate(src: string, size: number): Promise<string> {
 
 /**
  * The pixel-art version of `src` (see pixelate), or `src` itself until it's ready, when it can't be
- * made (no canvas) or for animated GIFs, which would lose their animation.
+ * made (no canvas) or for animated GIFs and WebPs (the farm animals), which would lose their animation.
  */
 export function usePixelated(src: string | undefined, size: number): string | undefined {
   const [done, setDone] = useState<{ key: string; url: string } | null>(null);
-  const skip = !src || /\.gif($|\?)/i.test(src);
+  const skip = !src || /\.(gif|webp)($|\?)/i.test(src);
   const key = `${src}@${size}`;
   useEffect(() => {
     if (skip || !src) return;

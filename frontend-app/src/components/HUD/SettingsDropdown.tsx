@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Cloud, CloudRain, LogOut, Thermometer, Wind, X } from 'lucide-react';
+import { Cloud, CloudRain, Gauge, LogOut, Thermometer, Wind, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -20,7 +20,6 @@ interface SettingsDropdownProps {
   weatherLayer: WeatherLayer;
   setWeatherLayer: (layer: WeatherLayer) => void;
   weatherStatus: WeatherStatus;
-  legendCanvasRef: React.RefObject<HTMLDivElement | null>;
   showWindOverlay: boolean;
   setShowWindOverlay: (val: boolean) => void;
   onReturnToLobby?: () => void;
@@ -37,6 +36,7 @@ const WEATHER_OPTIONS: ReadonlyArray<{ id: WeatherLayer; Icon: LucideIcon }> = [
   { id: 'precipitation', Icon: CloudRain },
   { id: 'temp', Icon: Thermometer },
   { id: 'wind', Icon: Wind },
+  { id: 'pressure', Icon: Gauge },
 ];
 
 /** Focus ring that stays visible on the light-grey pack panel (the kit default is pale sky). */
@@ -96,7 +96,6 @@ const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
   weatherLayer,
   setWeatherLayer,
   weatherStatus,
-  legendCanvasRef,
   showWindOverlay,
   setShowWindOverlay,
   onReturnToLobby,
@@ -148,7 +147,8 @@ const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
     };
   }, [isOpen, close]);
 
-  const showLegend = weatherLayer === 'temp' || weatherLayer === 'precipitation';
+  // Moving wind particles can be drawn over the colour layers (the wind map has its own arrows).
+  const canOverlayWind = weatherLayer === 'temp' || weatherLayer === 'precipitation' || weatherLayer === 'pressure';
   const statusKey =
     weatherStatus === 'ok' ? (graphicsTier === 'high' ? 'animating' : 'loaded') : weatherStatus;
   const statusStyle = weatherStatus === 'idle' ? null : STATUS_STYLE[weatherStatus];
@@ -170,7 +170,7 @@ const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
         <GameIcon name="gear" size={30} className={`motion-safe:transition-transform motion-safe:duration-300 ${isOpen ? 'rotate-90' : ''}`} />
       </GameIconButton>
 
-      {/* 2. The panel (kept mounted so the weather legend canvas stays attached) */}
+      {/* 2. The panel */}
       <GamePanel
         as="div"
         id={panelId}
@@ -277,17 +277,10 @@ const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
               <p className="mt-1.5 text-xs leading-snug text-[#3d4257]">{t('weather.staticNote')}</p>
             )}
 
-            {/* Particle overlay switch + colour legend */}
-            {showLegend && (
+            {/* Particle overlay switch (the colour key is on the map, in the weather panel) */}
+            {canOverlayWind && (
               <GameWell className="mt-3 px-2 py-1.5">
                 <GameSwitch checked={showWindOverlay} onChange={setShowWindOverlay} label={t('weather.particles')} />
-                <hr className="my-1.5 border-t-2 border-[#d4d7e2]" />
-                <p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-[#3d4257]">{t('weather.legendLabel')}</p>
-                <div ref={legendCanvasRef} aria-hidden="true" className="h-2.5 w-full overflow-hidden rounded" />
-                <div className="mt-1 flex justify-between text-[11px] font-semibold text-[#3d4257]">
-                  <span>{weatherLayer === 'temp' ? '-10°C' : '0'}</span>
-                  <span>{weatherLayer === 'temp' ? '50°C' : '50+ mm/h'}</span>
-                </div>
               </GameWell>
             )}
 

@@ -79,7 +79,7 @@
   "rulerLabel": "Depth",
   "deeper": {
     "title": "Deeper still…",
-    "body": "Under the bedrock is the Earth's crust, then the hot mantle, and the core more than 6,000 km down!"
+    "body": "The bedrock is the top of Earth's crust. Below it lies the hot mantle, then the core, which starts about 2,900 km down. The centre of the Earth is about 6,371 km below you!"
   },
   "foundCount": "{{found}}/{{total}}",
   "foundLabel": "{{found}} of {{total}} found in this province",
@@ -89,6 +89,7 @@
     "close": "Hooray!"
   },
   "whyHere": "Why here?",
+  "learnLayers": "Lesson: Earth from the inside out",
   "waterTable": "Water table",
   "liveBadge": "Live",
   "liveWeather": "{{sky}}, {{t}}°C right now"
