@@ -42,11 +42,18 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
 
         try {
-            if (jwtUtil.isValid(token)) {
+            // Chỉ access token mới được dùng làm Bearer — refresh token chỉ dùng cho /auth/refresh
+            if (jwtUtil.isAccessToken(token)) {
                 String subject = jwtUtil.extractSubject(token);
 
                 if (subject != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                     UserDetails userDetails = userDetailsService.loadUserByUsername(subject);
+
+                    // Tài khoản bị vô hiệu hoá thì token còn hạn cũng không được dùng
+                    if (!userDetails.isEnabled()) {
+                        filterChain.doFilter(request, response);
+                        return;
+                    }
 
                     UsernamePasswordAuthenticationToken auth =
                             new UsernamePasswordAuthenticationToken(

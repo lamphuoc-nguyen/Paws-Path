@@ -11,5 +11,6 @@ import java.util.UUID;
 public interface SchoolClassRepository extends JpaRepository<SchoolClass, UUID> {
     List<SchoolClass> findByTeacherId(UUID teacherId);
     List<SchoolClass> findBySchoolId(UUID schoolId);
+    boolean existsByIdAndTeacherId(UUID id, UUID teacherId);
 }
 

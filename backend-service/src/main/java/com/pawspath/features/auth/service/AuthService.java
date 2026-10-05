@@ -118,7 +118,7 @@ public class AuthService {
     public AuthResponse refreshToken(RefreshTokenRequest request) {
         String token = request.getRefreshToken();
 
-        if (!jwtUtil.isValid(token)) {
+        if (!jwtUtil.isRefreshToken(token)) {
             throw AppException.unauthorized("Refresh token không hợp lệ hoặc đã hết hạn");
         }
 
@@ -132,6 +132,9 @@ public class AuthService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> AppException.notFound("Người dùng không tồn tại"));
 
+        if (!user.isActive()) {
+            throw AppException.unauthorized("Tài khoản đã bị vô hiệu hoá");
+        }
         if (user.getRefreshToken() == null || !user.getRefreshToken().equals(token)) {
             throw AppException.unauthorized("Refresh token không khớp");
         }

@@ -207,7 +207,12 @@ public class SchoolAdminService {
             throw new AccessDeniedException("Teacher does not belong to your school");
         }
 
-        teacher.setActive("Active".equalsIgnoreCase(request.getStatus()));
+        boolean active = "Active".equalsIgnoreCase(request.getStatus());
+        teacher.setActive(active);
+        if (!active) {
+            // Thu hồi refresh token để giáo viên bị khoá không thể lấy token mới
+            teacher.setRefreshTokenRevoked(true);
+        }
         userRepository.save(teacher);
         return getDashboard(adminId);
     }

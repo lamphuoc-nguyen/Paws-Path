@@ -116,4 +116,50 @@ public class AuthIT extends BaseIntegrationTest {
                                 .body("success", equalTo(true))
                                 .body("data.accessToken", notNullValue());
         }
+
+        @Test
+        void refreshTokenCannotBeUsedAsBearerToken() {
+                String refreshToken = registerParent("refreshbearer@pawspath.com")
+                                .path("data.refreshToken");
+
+                given()
+                                .header("Authorization", "Bearer " + refreshToken)
+                                .when()
+                                .get("/api/users/me")
+                                .then()
+                                .statusCode(anyOf(equalTo(401), equalTo(403)));
+        }
+
+        @Test
+        void accessTokenCannotBeUsedToRefresh() {
+                String accessToken = registerParent("accessrefresh@pawspath.com")
+                                .path("data.accessToken");
+
+                given()
+                                .contentType(ContentType.JSON)
+                                .body(java.util.Map.of("refreshToken", accessToken))
+                                .when()
+                                .post("/api/auth/refresh")
+                                .then()
+                                .statusCode(401);
+        }
+
+        private io.restassured.response.ExtractableResponse<io.restassured.response.Response> registerParent(String email) {
+                String body = """
+                                {
+                                    "fullName": "Token Test Parent",
+                                    "email": "%s",
+                                    "password": "Password123",
+                                    "role": "PARENT",
+                                    "relationshipType": "PARENT"
+                                }
+                                """.formatted(email);
+
+                return given()
+                                .contentType(ContentType.JSON)
+                                .body(body)
+                                .post("/api/auth/register")
+                                .then()
+                                .extract();
+        }
 }
