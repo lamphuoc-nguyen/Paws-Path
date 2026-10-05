@@ -42,8 +42,8 @@ Sau khi tải xuống, bạn hãy giải nén toàn bộ nội dung trong file z
 
 ```ini
 # Đăng nhập 1 tài khoản mặc định
-DEEPSEEK_EMAIL=your_email@gmail.com
-DEEPSEEK_PASSWORD=your_password_here
+DEEPSEEK_EMAIL="your-deepseek-email@example.com"
+DEEPSEEK_PASSWORD="your-deepseek-password"
 
 # HOẶC xoay vòng nhiều tài khoản cùng lúc (ngăn cách bằng dấu phẩy)
 # DEEPSEEK_ACCOUNTS=email1@gmail.com:pass1,email2@gmail.com:pass2

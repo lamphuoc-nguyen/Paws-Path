@@ -44,8 +44,8 @@ Ví dụ mẫu:
 
 ```env
 # DeepSeek account
-DEEPSEEK_EMAIL=your_email@gmail.com
-DEEPSEEK_PASSWORD=your_password_here
+DEEPSEEK_EMAIL="your-deepseek-email@example.com"
+DEEPSEEK_PASSWORD="your-deepseek-password"
 
 # Hoặc dùng nhiều account ngăn cách bằng dấu phẩy
 # DEEPSEEK_ACCOUNTS=email1@gmail.com:pass1,email2@gmail.com:pass2
