@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { ToastProvider } from "./components/ui/Toast";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
+import LiveClassGate from "./components/auth/LiveClassGate";
 
 // Public pages
 import Landing from "./pages/Landing";
@@ -71,7 +72,7 @@ function App() {
             }
           />
 
-          <Route path="/map" element={<ProtectedRoute><MapContainer /></ProtectedRoute>} />
+          <Route path="/map" element={<ProtectedRoute><LiveClassGate><MapContainer /></LiveClassGate></ProtectedRoute>} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

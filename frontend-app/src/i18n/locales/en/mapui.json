@@ -68,7 +68,19 @@
     "empty": "No events yet. Waiting for presentation data…",
     "event": "Event",
     "target": "target: {{slug}}",
-    "camera": "camera: {{lng}}, {{lat}}"
+    "camera": "camera: {{lng}}, {{lat}}",
+    "move": "Move panel (arrow keys, Home to reset)",
+    "moveHint": "Drag to move · double-click to put it back"
+  },
+  "follow": {
+    "label": "Live class",
+    "live": "Your class is live!",
+    "join": "Join class",
+    "following": "Following your teacher",
+    "teacherAway": "Teacher reconnecting…",
+    "exploring": "Exploring on your own",
+    "optOut": "Explore on my own",
+    "followAgain": "Follow again"
   },
   "xp": {
     "gained": "+{{xp}} XP for a new discovery!"

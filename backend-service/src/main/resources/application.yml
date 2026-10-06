@@ -37,6 +37,13 @@ jwt:
   expiration-ms: ${JWT_EXPIRATION_MS:86400000}       # 24 giờ
   refresh-expiration-ms: ${JWT_REFRESH_MS:604800000} # 7 ngày
 
+# Refresh token is sent only as an httpOnly cookie (pp_refresh, path /api/auth, SameSite=Strict).
+# Secure stays on: browsers accept Secure cookies from http://localhost; set false only for a
+# plain-http host that is not localhost.
+auth:
+  refresh-cookie:
+    secure: ${AUTH_COOKIE_SECURE:true}
+
 # ── Actuator (healthcheck cho Docker) ────────────────────────────────────────
 management:
   endpoints:

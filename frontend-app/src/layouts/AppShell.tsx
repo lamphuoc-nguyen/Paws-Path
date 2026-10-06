@@ -29,7 +29,7 @@ type AppShellProps = {
 };
 
 const ITEM_BASE =
-    "flex min-h-[48px] w-full items-center gap-3 rounded-xl px-4 py-2.5 text-left text-[15px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+    "flex min-h-[48px] w-full items-center gap-3 rounded-xl px-4 py-2.5 text-left font-display text-[15px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 const ITEM_ACTIVE = "bg-white/15 text-white shadow-[inset_3px_0_0_#C2FE47]";
 const ITEM_IDLE = "text-white/75 hover:bg-white/10 hover:text-white";
 
@@ -107,7 +107,7 @@ export default function AppShell({
             <div className="flex items-center gap-3">
                 <div
                     aria-hidden="true"
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#75D6FF] to-[#2667F2] text-lg font-extrabold text-white"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#75D6FF] to-[#2667F2] font-display text-lg font-extrabold text-white"
                 >
                     {initial}
                 </div>
@@ -119,7 +119,7 @@ export default function AppShell({
             <button
                 type="button"
                 onClick={onLogout}
-                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-white/25 px-4 text-sm font-semibold text-white transition hover:bg-white hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-white/25 px-4 font-display text-sm font-semibold text-white transition hover:bg-white hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
                 {t("logout")}
@@ -128,7 +128,7 @@ export default function AppShell({
     );
 
     const panel = (
-        <div className="flex h-full flex-col gap-8 overflow-y-auto px-5 py-6">
+        <div className="scroll-dark scroll-slim flex h-full flex-col gap-8 overflow-y-auto px-5 py-6">
             <img src={Logo} alt={t("appName")} className="h-10 self-start object-contain" />
             {nav}
             {footer}
@@ -158,7 +158,7 @@ export default function AppShell({
                 >
                     <Menu className="h-6 w-6" aria-hidden="true" />
                 </button>
-                <p className="min-w-0 flex-1 truncate text-center text-base font-bold">{title ?? t("appName")}</p>
+                <p className="min-w-0 flex-1 truncate text-center font-display text-base font-bold">{title ?? t("appName")}</p>
                 <LanguageSwitcher tone="dark" />
             </header>
 

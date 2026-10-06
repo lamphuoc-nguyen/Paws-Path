@@ -263,7 +263,7 @@ function PaymentView({
                     </p>
                 </Card>
 
-                <Card as="div" className="bg-ink text-white">
+                <Card as="div" className="!bg-ink text-white">
                     <h2 className="text-lg font-extrabold">{t("subscription.pay.summary")}</h2>
                     <dl className="mt-5 space-y-3 text-sm">
                         <SummaryRow label={t("subscription.pay.package")} value={planName} />

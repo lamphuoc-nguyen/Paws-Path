@@ -159,6 +159,24 @@ public class AuthService {
         userRepository.save(user);
     }
 
+    /** Logout when the access token has expired: revoke the session the refresh cookie belongs to. */
+    @Transactional
+    public void logoutByRefreshToken(String token) {
+        if (!jwtUtil.isRefreshToken(token)) return;
+        UUID userId;
+        try {
+            userId = UUID.fromString(jwtUtil.extractSubject(token));
+        } catch (IllegalArgumentException e) {
+            return;
+        }
+        userRepository.findById(userId)
+                .filter(user -> token.equals(user.getRefreshToken()))
+                .ifPresent(user -> {
+                    user.setRefreshTokenRevoked(true);
+                    userRepository.save(user);
+                });
+    }
+
     // ── Đổi mật khẩu ──────────────────────────────────────────────────────────
 
     /**

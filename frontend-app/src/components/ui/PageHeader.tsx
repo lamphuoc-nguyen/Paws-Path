@@ -68,7 +68,7 @@ export function StatCard({
             )}
             <div className="min-w-0">
                 <p className="text-sm font-medium text-muted">{label}</p>
-                <p className="truncate text-2xl font-extrabold text-ink">{value}</p>
+                <p className="truncate font-display text-2xl font-extrabold text-ink">{value}</p>
             </div>
         </div>
     );

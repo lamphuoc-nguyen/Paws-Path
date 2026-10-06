@@ -5,6 +5,8 @@ import com.pawspath.features.school.common.entity.ClassSession;
 import com.pawspath.features.school.common.entity.SchoolClass;
 import com.pawspath.features.school.common.repository.ClassSessionRepository;
 import com.pawspath.features.school.common.repository.SchoolClassRepository;
+import com.pawspath.features.school.common.repository.SchoolStudentRepository;
+import com.pawspath.features.school.session.dto.StudentLiveSessionDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -25,6 +27,7 @@ public class LiveSessionService {
 
     private final ClassSessionRepository sessionRepository;
     private final SchoolClassRepository classRepository;
+    private final SchoolStudentRepository schoolStudentRepository;
     private final SimpMessagingTemplate messagingTemplate;
 
     // Cache: Class ID -> Last Known EarthSyncMessage (Object/String)
@@ -48,6 +51,10 @@ public class LiveSessionService {
         session = sessionRepository.save(session);
         lastActivityCache.put(classId, LocalDateTime.now());
 
+        // Students already on the map switch to following the teacher
+        messagingTemplate.convertAndSend(presentationTopic(classId),
+                Map.of("action", "SESSION_STARTED", "sessionId", String.valueOf(session.getId())));
+
         return ClassSessionDto.builder()
                 .id(session.getId())
                 .classId(classId)
@@ -63,15 +70,24 @@ public class LiveSessionService {
                 .orElseThrow(() -> com.pawspath.common.exception.AppException.notFound("Class not found"));
         verifyClassOwnership(teacherId, schoolClass);
 
-        List<ClassSession> activeSessions = sessionRepository.findBySchoolClassIdAndStatus(classId, "ACTIVE");
-        for (ClassSession session : activeSessions) {
-            session.setStatus("ENDED");
-            session.setEndedAt(LocalDateTime.now());
-            sessionRepository.save(session);
+        // A PAUSED session (the teacher's socket dropped) ends too, or students keep waiting for it
+        for (String status : List.of("ACTIVE", "PAUSED")) {
+            for (ClassSession session : sessionRepository.findBySchoolClassIdAndStatus(classId, status)) {
+                session.setStatus("ENDED");
+                session.setEndedAt(LocalDateTime.now());
+                sessionRepository.save(session);
+            }
         }
 
         // Cleanup cache immediately
         cleanupCache(classId);
+
+        // Followers leave follow mode (sent even with no active session, so stale followers leave too)
+        messagingTemplate.convertAndSend(presentationTopic(classId), Map.of("action", "SESSION_ENDED"));
+    }
+
+    private static String presentationTopic(UUID classId) {
+        return "/topic/classes/" + classId + "/presentation";
     }
 
     @Transactional
@@ -160,11 +176,16 @@ public class LiveSessionService {
                 .orElseThrow(() -> com.pawspath.common.exception.AppException.notFound("Class not found"));
         verifyClassOwnership(teacherId, schoolClass);
 
-        List<ClassSession> activeSessions = sessionRepository.findBySchoolClassIdAndStatus(classId, "ACTIVE");
-        if (activeSessions.isEmpty()) {
+        // A PAUSED session (the teacher's socket dropped) is still running: the teacher can go back
+        // to it or end it, instead of starting a second one
+        List<ClassSession> running = sessionRepository.findBySchoolClassIdAndStatus(classId, "ACTIVE");
+        if (running.isEmpty()) {
+            running = sessionRepository.findBySchoolClassIdAndStatus(classId, "PAUSED");
+        }
+        if (running.isEmpty()) {
             return null;
         }
-        ClassSession session = activeSessions.get(0);
+        ClassSession session = running.get(0);
         return ClassSessionDto.builder()
                 .id(session.getId())
                 .classId(classId)
@@ -172,6 +193,29 @@ public class LiveSessionService {
                 .isPresentationMode(session.isPresentationMode())
                 .startedAt(session.getStartedAt())
                 .build();
+    }
+
+    /**
+     * The student's class and its running session (ACTIVE first, then PAUSED), or empty when the
+     * student is not enrolled in a class. A class with no running session has a null session.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<StudentLiveSessionDto> getLiveSessionForStudent(UUID studentId) {
+        return schoolStudentRepository.findByStudentId(studentId)
+                .filter(ss -> ss.getSchoolClass() != null)
+                .map(ss -> {
+                    UUID classId = ss.getSchoolClass().getId();
+                    List<ClassSession> running = sessionRepository.findBySchoolClassIdAndStatus(classId, "ACTIVE");
+                    if (running.isEmpty()) {
+                        running = sessionRepository.findBySchoolClassIdAndStatus(classId, "PAUSED");
+                    }
+                    ClassSession session = running.isEmpty() ? null : running.get(0);
+                    return StudentLiveSessionDto.builder()
+                            .classId(classId)
+                            .sessionId(session == null ? null : session.getId())
+                            .status(session == null ? null : session.getStatus())
+                            .build();
+                });
     }
 
     public ClassSessionDto getSessionById(UUID sessionId) {

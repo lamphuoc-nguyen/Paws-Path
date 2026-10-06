@@ -7,6 +7,8 @@ import com.pawspath.features.school.student.dto.HomeworkSubmitRequest;
 import com.pawspath.features.school.common.entity.SchoolStudent;
 import com.pawspath.features.school.common.entity.TeacherFeedback;
 import com.pawspath.features.school.student.service.StudentHomeworkService;
+import com.pawspath.features.school.session.dto.StudentLiveSessionDto;
+import com.pawspath.features.school.session.service.LiveSessionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -23,6 +25,7 @@ import java.util.UUID;
 public class StudentHomeworkController {
 
     private final StudentHomeworkService studentHomeworkService;
+    private final LiveSessionService liveSessionService;
 
     // ── Submit Homework ───────────────────────────────────────────────────────
 
@@ -62,6 +65,16 @@ public class StudentHomeworkController {
     @GetMapping("/class")
     public ResponseEntity<com.pawspath.features.school.common.entity.SchoolClass> getMyClass(@AuthenticationPrincipal User currentUser) {
         return ResponseEntity.ok(studentHomeworkService.getMyClass(currentUser.getId()));
+    }
+
+    // ── My Class's Live Session ───────────────────────────────────────────────
+
+    /** The class channel the student's map follows; 204 when the student is not in a class. */
+    @GetMapping("/live-session")
+    public ResponseEntity<StudentLiveSessionDto> getMyLiveSession(@AuthenticationPrincipal User currentUser) {
+        return liveSessionService.getLiveSessionForStudent(currentUser.getId())
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
     }
 }
 

@@ -62,4 +62,56 @@ public class P0_1_StudentFlowTest extends BaseApiTest {
                 .body("type", hasItem("KUDOS"))
                 .body("message", hasItem("Em hoc rat cham chi va lam bai rat tot!"));
     }
+
+    @Test
+    void testLiveSessionLookup() {
+        String sessionsPath = "/api/teacher/classes/" + SharedState.classId + "/sessions";
+
+        // While the teacher's session runs, the student's map finds it
+        String sessionId = given()
+                .header("Authorization", "Bearer " + SharedState.teacherToken)
+        .when()
+                .post(sessionsPath + "/start")
+        .then()
+                .statusCode(200)
+                .extract().jsonPath().getString("id");
+
+        given()
+                .header("Authorization", "Bearer " + SharedState.studentToken)
+        .when()
+                .get("/api/student/live-session")
+        .then()
+                .statusCode(200)
+                .body("classId", equalTo(SharedState.classId.toString()))
+                .body("sessionId", equalTo(sessionId))
+                .body("status", equalTo("ACTIVE"));
+
+        // Once it ends, the class is still known but no session is running
+        given()
+                .header("Authorization", "Bearer " + SharedState.teacherToken)
+        .when()
+                .post(sessionsPath + "/end")
+        .then()
+                .statusCode(200);
+
+        given()
+                .header("Authorization", "Bearer " + SharedState.studentToken)
+        .when()
+                .get("/api/student/live-session")
+        .then()
+                .statusCode(200)
+                .body("classId", equalTo(SharedState.classId.toString()))
+                .body("sessionId", nullValue())
+                .body("status", nullValue());
+
+        // Students only
+        for (String token : new String[] {SharedState.teacherToken, SharedState.parentToken}) {
+            given()
+                    .header("Authorization", "Bearer " + token)
+            .when()
+                    .get("/api/student/live-session")
+            .then()
+                    .statusCode(403);
+        }
+    }
 }

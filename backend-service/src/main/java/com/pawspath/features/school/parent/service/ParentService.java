@@ -6,7 +6,7 @@ import com.pawspath.features.school.student.dto.AttendanceSummaryDto;
 import com.pawspath.features.school.student.dto.HomeworkStatusDto;
 import com.pawspath.features.school.common.entity.AttendanceRecord;
 import com.pawspath.features.school.common.entity.HomeworkSubmission;
-import com.pawspath.features.school.common.entity.StudentEarthActivity;
+import com.pawspath.features.school.session.dto.StudentActivityDto;
 import com.pawspath.features.school.common.entity.TeacherFeedback;
 import com.pawspath.features.school.common.repository.AttendanceRecordRepository;
 import com.pawspath.features.school.common.repository.HomeworkSubmissionRepository;
@@ -80,9 +80,11 @@ public class ParentService {
     // ── Get Child Earth Activity Log ──────────────────────────────────────────
 
     @Transactional(readOnly = true)
-    public List<StudentEarthActivity> getChildActivities(UUID parentId, UUID childId) {
+    public List<StudentActivityDto> getChildActivities(UUID parentId, UUID childId) {
         verifyChildOwnership(parentId, childId);
-        return earthActivityRepository.findByStudentId(childId);
+        return earthActivityRepository.findByStudentId(childId).stream()
+                .map(StudentActivityDto::from)
+                .toList();
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

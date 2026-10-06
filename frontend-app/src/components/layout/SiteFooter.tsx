@@ -38,7 +38,7 @@ export default function SiteFooter({ variant = "landing" }: SiteFooterProps) {
 
     return (
         <footer className="bg-[#002DAC] py-12 text-white">
-            <div className="mx-auto grid max-w-[1240px] grid-cols-1 gap-10 px-6 sm:grid-cols-2 md:grid-cols-5 xl:px-0">
+            <div className="grid w-full grid-cols-1 gap-10 px-6 sm:grid-cols-2 md:grid-cols-5 lg:px-8 2xl:px-16">
                 <div>
                     <img src={Logo} alt={t("header.logoAlt")} className="h-[48px]" />
 

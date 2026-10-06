@@ -12,7 +12,7 @@ import com.pawspath.features.school.common.entity.SchoolStudent;
 import com.pawspath.features.school.common.entity.TeacherFeedback;
 import com.pawspath.features.school.common.entity.Attendance;
 import com.pawspath.features.school.common.entity.AttendanceRecord;
-import com.pawspath.features.school.common.entity.StudentEarthActivity;
+import com.pawspath.features.school.session.dto.StudentActivityDto;
 import com.pawspath.features.school.teacher.service.ClassService;
 import com.pawspath.features.school.session.service.LiveSessionService;
 import com.pawspath.features.school.teacher.service.TeacherService;
@@ -93,14 +93,14 @@ public class TeacherController {
     // ── Student Earth Activities (3D Map Monitoring) ─────────────────────────
 
     @GetMapping("/sessions/{sessionId}/activities")
-    public ResponseEntity<List<StudentEarthActivity>> getSessionActivities(
+    public ResponseEntity<List<StudentActivityDto>> getSessionActivities(
             @PathVariable UUID sessionId,
             @AuthenticationPrincipal User currentUser) {
         return ResponseEntity.ok(teacherService.getSessionActivities(currentUser.getId(), sessionId));
     }
 
     @GetMapping("/classes/{classId}/activities")
-    public ResponseEntity<List<StudentEarthActivity>> getClassActivities(
+    public ResponseEntity<List<StudentActivityDto>> getClassActivities(
             @PathVariable UUID classId,
             @RequestParam(required = false) Integer limit,
             @AuthenticationPrincipal User currentUser) {

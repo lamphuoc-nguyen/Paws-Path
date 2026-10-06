@@ -120,8 +120,9 @@ export function useLandmark3DView(mapRef: React.RefObject<MapRef | null>) {
         }
     }, [mapRef]);
 
+    /** `moveCamera` false: only show the model and buildings (a student whose camera follows the teacher). */
     const enter = useCallback(
-        (lng: number, lat: number, color: string, model: LandmarkModel | null = null) => {
+        (lng: number, lat: number, color: string, model: LandmarkModel | null = null, moveCamera = true) => {
             const map = mapRef.current?.getMap();
             if (!map) return;
             stopOrbit();
@@ -136,6 +137,11 @@ export function useLandmark3DView(mapRef: React.RefObject<MapRef | null>) {
             const zoom = 16.2 - Math.log2(Math.max(1, height / 250));
             const pitch = height > 300 ? 55 : 62;
             const padding = { ...NO_PADDING, top: Math.round(map.getCanvas().clientHeight * Math.min(0.45, height / 1800)) };
+            if (!moveCamera) {
+                // Same padding as the teacher's view, so the same centre frames the monument the same way
+                map.setPadding(padding);
+                return;
+            }
             map.flyTo({ center: [lng, lat], zoom, pitch, padding, bearing: map.getBearing() - 30, duration: 4500, essential: true });
             map.once('moveend', () => startOrbit());
         },

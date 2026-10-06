@@ -1,7 +1,7 @@
 import { AlertTriangle, Calendar, ClipboardList, RefreshCcw, TrendingUp, Users, Wifi, WifiOff } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import FeedbackModal from '../components/teacher/FeedbackModal';
 import { Avatar, SearchBox } from '../components/teacher/parts';
@@ -10,6 +10,7 @@ import { reviewProgressApi, type ReviewSummary } from '../services/reviewProgres
 import { apiMessage, normalizeStatus } from '../components/teacher/utils';
 import { useFormatters } from '../components/teacher/useFormatters';
 import { useLoad } from '../components/teacher/useLoad';
+import { classIdFromState, classNav } from '../utils/classNav';
 import Button from '../components/ui/Button';
 import Modal from '../components/ui/Modal';
 import { Card, PageHeader, StatCard } from '../components/ui/PageHeader';
@@ -124,9 +125,9 @@ const ClassManagement = () => {
   const f = useFormatters();
   const toast = useToast();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const location = useLocation();
 
-  const [picked, setPicked] = useState<string | null>(searchParams.get('class'));
+  const [picked, setPicked] = useState<string | null>(() => classIdFromState(location.state));
   const [search, setSearch] = useState('');
   const [showAttendance, setShowAttendance] = useState(false);
   const [feedbackFor, setFeedbackFor] = useState<RosterStudent | null>(null);
@@ -165,7 +166,7 @@ const ClassManagement = () => {
       await teacherService.startSession(classId);
       toast.success(t('session.started'));
       // Starting also opens the 3D map + live monitoring in one step.
-      navigate(`/map?classId=${classId}`);
+      navigate('/map', { state: classNav(classId) });
     } catch (e) {
       toast.error(apiMessage(e, t('session.startError')));
       setSessionBusy(false);
@@ -216,7 +217,7 @@ const ClassManagement = () => {
         {!sessionBusy && <WifiOff className="h-4 w-4" aria-hidden="true" />}
         {t('session.end')}
       </Button>
-      <Button onClick={() => navigate(`/map?classId=${classId}`)} disabled={!classId}>
+      <Button onClick={() => classId && navigate('/map', { state: classNav(classId) })} disabled={!classId}>
         <Wifi className="h-4 w-4" aria-hidden="true" />
         {t('session.liveMonitoring')}
       </Button>
@@ -261,6 +262,8 @@ const ClassManagement = () => {
                   onClick={() => {
                     setPicked(cls.id);
                     setSearch('');
+                    // Kept in history state, not the URL, so a reload stays on this class
+                    navigate(location.pathname, { replace: true, state: classNav(cls.id) });
                   }}
                   className={`min-h-[44px] rounded-2xl border-2 p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2 ${
                     active ? 'border-brand bg-white shadow-md' : 'border-transparent bg-white/70 hover:bg-white'

@@ -6,6 +6,7 @@ import com.pawspath.features.user.dto.ProgressResponseDTO;
 import com.pawspath.features.user.entity.UserDiscovery;
 import com.pawspath.features.user.exception.AlreadyDiscoveredException;
 import com.pawspath.features.user.repository.UserDiscoveryRepository;
+import com.pawspath.features.school.session.service.ClassActivityLogger;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,7 @@ public class DiscoveryService {
     private final CoinService coinService;
     private final UserRepository userRepository;
     private final com.pawspath.features.earth.repository.ProvinceRepository provinceRepository;
+    private final ClassActivityLogger classActivityLogger;
 
     private static final int DEFAULT_TOTAL_INTERACTABLES = 5;
 
@@ -54,6 +56,7 @@ public class DiscoveryService {
         // Assume 50 XP per discovery as requested
         ProgressResponseDTO progress = userProgressService.addXp(userId, 50);
         coinService.earnForXp(userId, CoinService.REASON_DISCOVERY, provinceId + ":" + interactableId, 50);
+        classActivityLogger.logIfInLiveSession(userId, ClassActivityLogger.DISCOVERY, provinceId + ":" + interactableId);
         return progress;
     }
 

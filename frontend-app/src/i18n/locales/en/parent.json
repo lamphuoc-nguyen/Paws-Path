@@ -36,8 +36,6 @@
     "linkedSince": "Linked on {{date}}",
     "viewReport": "View report",
     "upgrade": "Upgrade",
-    "progress": "Learning score",
-    "progressLabel": "Learning score for {{name}}: {{score}} out of 100",
     "add": {
       "title": "Add a child",
       "subtitle": "Create a new learner account or link one that already exists.",
@@ -109,15 +107,11 @@
       "3": "Perfect Score",
       "4": "7-Day Streak"
     },
-    "scoreTitle": "Summary scorecard",
-    "ratingGood": "Rating: Good",
-    "ratingFair": "Rating: Fair",
-    "scoreOutOf": "{{score}} / 100",
-    "lessons": "{{done}} of {{total}} lessons completed",
     "aiReport": "AI report",
     "aiReportSoon": "AI report is coming soon",
     "buyPremium": "Buy Premium",
-    "premiumHint": "Upgrade to unlock AI reports and exports for this child."
+    "premiumHint": "Upgrade to unlock AI reports and exports for this child.",
+    "levelTitle": "Level and XP"
   },
   "subscription": {
     "title": "Subscription",
@@ -139,19 +133,32 @@
       "free": {
         "name": "Free trial",
         "description": "Get started with the basics.",
-        "features": ["Track learning progress", "Weekly overview of activity", "Link a school class"]
+        "features": [
+          "Track learning progress",
+          "Weekly overview of activity",
+          "Link a school class"
+        ]
       },
       "monthly": {
         "name": "Premium monthly",
         "description": "Flexible, cancel any time.",
         "period": "month",
-        "features": ["AI learning reports", "Export reports", "Advanced features"]
+        "features": [
+          "AI learning reports",
+          "Export reports",
+          "Advanced features"
+        ]
       },
       "yearly": {
         "name": "Premium yearly",
         "description": "Everything in monthly, billed once a year.",
         "period": "year",
-        "features": ["AI learning reports", "Export reports", "Advanced features", "Priority support"]
+        "features": [
+          "AI learning reports",
+          "Export reports",
+          "Advanced features",
+          "Priority support"
+        ]
       }
     },
     "pay": {
@@ -213,5 +220,13 @@
     "teacher": "Teacher praise and reminders",
     "screenTime": "Screen time limit reminders",
     "notificationFailed": "We couldn't save this setting. Please try again."
+  },
+  "level": {
+    "level": "Level {{level}}",
+    "toNext": "{{xp}} / {{needed}} XP to level {{next}}",
+    "max": "Top level reached!",
+    "totalXp": "{{xp}} XP earned in total",
+    "barLabel": "{{name}}'s progress through level {{level}}",
+    "unavailable": "Level and XP aren't available right now."
   }
 }

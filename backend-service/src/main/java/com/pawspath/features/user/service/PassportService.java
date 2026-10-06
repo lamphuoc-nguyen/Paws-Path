@@ -3,6 +3,7 @@ package com.pawspath.features.user.service;
 import com.pawspath.common.exception.AppException;
 import com.pawspath.features.earth.entity.Landmark;
 import com.pawspath.features.earth.repository.LandmarkRepository;
+import com.pawspath.features.school.session.service.ClassActivityLogger;
 import com.pawspath.features.user.dto.PassportDtos;
 import com.pawspath.features.user.dto.ProgressResponseDTO;
 import com.pawspath.features.user.repository.UserLandmarkStampRepository;
@@ -25,6 +26,7 @@ public class PassportService {
     private final LandmarkRepository landmarkRepository;
     private final UserProgressService userProgressService;
     private final CoinService coinService;
+    private final ClassActivityLogger classActivityLogger;
 
     @Transactional(readOnly = true)
     public PassportDtos.Passport getPassport(UUID userId) {
@@ -44,6 +46,8 @@ public class PassportService {
                 ? userProgressService.addXp(userId, STAMP_XP)
                 : userProgressService.getProgress(userId);
         if (isNew) coinService.earnForXp(userId, CoinService.REASON_STAMP, landmarkId.toString(), STAMP_XP);
+
+        classActivityLogger.logIfInLiveSession(userId, ClassActivityLogger.LANDMARK_VISIT, landmarkId.toString());
 
         var row = stampRepository.findByUserIdAndLandmarkId(userId, landmarkId)
                 .orElseThrow(() -> new IllegalStateException("Stamp missing right after insert"));

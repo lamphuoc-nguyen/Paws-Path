@@ -5,6 +5,7 @@ import io.restassured.http.ContentType;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 
 public class AuthIT extends BaseIntegrationTest {
@@ -120,7 +121,7 @@ public class AuthIT extends BaseIntegrationTest {
         @Test
         void refreshTokenCannotBeUsedAsBearerToken() {
                 String refreshToken = registerParent("refreshbearer@pawspath.com")
-                                .path("data.refreshToken");
+                                .cookie("pp_refresh");
 
                 given()
                                 .header("Authorization", "Bearer " + refreshToken)
@@ -142,6 +143,60 @@ public class AuthIT extends BaseIntegrationTest {
                                 .post("/api/auth/refresh")
                                 .then()
                                 .statusCode(401);
+        }
+
+        @Test
+        void refreshTokenIsAnHttpOnlyCookie_notInTheBody() {
+                io.restassured.response.ExtractableResponse<io.restassured.response.Response> register =
+                                registerParent("cookieonly@pawspath.com");
+
+                assertThat(register.path("data.refreshToken"), nullValue());
+                String setCookie = register.header("Set-Cookie");
+                assertThat(setCookie, allOf(
+                                startsWith("pp_refresh="),
+                                containsString("HttpOnly"),
+                                containsString("Secure"),
+                                containsString("SameSite=Strict"),
+                                containsString("Path=/api/auth")));
+
+                // The cookie alone refreshes, and rotates the token
+                String refreshToken = register.cookie("pp_refresh");
+                given()
+                                .cookie("pp_refresh", refreshToken)
+                                .when()
+                                .post("/api/auth/refresh")
+                                .then()
+                                .statusCode(200)
+                                .body("data.accessToken", notNullValue())
+                                .body("data.refreshToken", nullValue())
+                                .cookie("pp_refresh", not(equalTo(refreshToken)));
+        }
+
+        @Test
+        void legacyBodyRefreshToken_stillAccepted_forOneRelease() {
+                String refreshToken = registerParent("legacybody@pawspath.com").cookie("pp_refresh");
+
+                given()
+                                .contentType(ContentType.JSON)
+                                .body(java.util.Map.of("refreshToken", refreshToken))
+                                .when()
+                                .post("/api/auth/refresh")
+                                .then()
+                                .statusCode(200)
+                                .cookie("pp_refresh", notNullValue());
+        }
+
+        @Test
+        void logoutWithExpiredAccessToken_revokesThroughTheCookie() {
+                String refreshToken = registerParent("cookielogout@pawspath.com").cookie("pp_refresh");
+
+                // No Authorization header: only the refresh cookie identifies the session
+                given().cookie("pp_refresh", refreshToken)
+                                .when().post("/api/auth/logout")
+                                .then().statusCode(200);
+                given().cookie("pp_refresh", refreshToken)
+                                .when().post("/api/auth/refresh")
+                                .then().statusCode(401);
         }
 
         private io.restassured.response.ExtractableResponse<io.restassured.response.Response> registerParent(String email) {

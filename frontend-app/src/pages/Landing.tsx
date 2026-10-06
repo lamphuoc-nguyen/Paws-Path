@@ -100,8 +100,6 @@ export default function Landing() {
         </div>
       </section>
 
-      <div className="h-[110px] bg-[#000843]" aria-hidden="true" />
-
       {/* WHO IS IT FOR */}
       <section className="bg-white py-16">
         <div className="mx-auto max-w-[1240px] px-6 xl:px-0">
@@ -146,7 +144,7 @@ export default function Landing() {
 
       {/* FEATURES */}
       <section id="features" className="relative bg-[#F6F8FF] py-16">
-        <div className="mx-auto max-w-[1240px] px-6 xl:px-0">
+        <div className="w-full px-4 sm:px-6 lg:px-8 2xl:px-16">
           <SectionTitle
             eyebrow={t("features.eyebrow")}
             title={t("features.title")}
@@ -172,7 +170,7 @@ export default function Landing() {
 
       {/* PRICING */}
       <section id="pricing" className="bg-white py-16">
-        <div className="mx-auto max-w-[1240px] px-6 xl:px-0">
+        <div className="w-full px-4 sm:px-6 lg:px-8 2xl:px-16">
           <SectionTitle
             eyebrow={t("pricing.eyebrow")}
             title={t("pricing.title")}
@@ -287,7 +285,7 @@ export default function Landing() {
 
       {/* FAQ */}
       <section id="faq" className="bg-[#F6F8FF] py-16">
-        <div className="mx-auto max-w-[1240px] px-6 xl:px-0">
+        <div className="w-full px-4 sm:px-6 lg:px-8 2xl:px-16">
           <SectionTitle eyebrow={t("faq.eyebrow")} title={t("faq.title")} />
 
           <div className="mt-10 space-y-8">
@@ -415,13 +413,13 @@ function PricingCard({
           {period && <span className="pb-1 text-[14px] font-medium text-white">{period}</span>}
         </div>
 
-        <p className="mt-6 whitespace-pre-line text-[14px] font-medium leading-6 text-white">
+        <p className="mt-6 flex-1 whitespace-pre-line text-[14px] font-medium leading-6 text-white">
           {desc}
         </p>
 
         <Link
           to={to}
-          className="mt-6 inline-flex min-h-[44px] w-fit items-center rounded-full bg-[#C2FE47] px-8 py-3 text-[18px] font-semibold text-black transition hover:scale-[1.04] hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:text-[20px]"
+          className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#C2FE47] px-8 py-3 text-[18px] font-semibold text-black transition hover:scale-[1.04] hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:text-[20px]"
         >
           {button}
         </Link>

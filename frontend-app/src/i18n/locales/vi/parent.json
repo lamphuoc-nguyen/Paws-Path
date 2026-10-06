@@ -35,8 +35,6 @@
     "linkedSince": "Liên kết ngày {{date}}",
     "viewReport": "Xem báo cáo",
     "upgrade": "Nâng cấp",
-    "progress": "Điểm học tập",
-    "progressLabel": "Điểm học tập của {{name}}: {{score}} trên 100",
     "add": {
       "title": "Thêm bé",
       "subtitle": "Tạo tài khoản học sinh mới hoặc liên kết tài khoản đã có.",
@@ -108,15 +106,11 @@
       "3": "Điểm tuyệt đối",
       "4": "Chuỗi 7 ngày"
     },
-    "scoreTitle": "Bảng điểm tổng hợp",
-    "ratingGood": "Xếp loại: Tốt",
-    "ratingFair": "Xếp loại: Khá",
-    "scoreOutOf": "{{score}} / 100",
-    "lessons": "Đã hoàn thành {{done}}/{{total}} bài học",
     "aiReport": "Báo cáo AI",
     "aiReportSoon": "Báo cáo AI sắp ra mắt",
     "buyPremium": "Mua Premium",
-    "premiumHint": "Nâng cấp để mở khóa báo cáo AI và xuất báo cáo cho bé."
+    "premiumHint": "Nâng cấp để mở khóa báo cáo AI và xuất báo cáo cho bé.",
+    "levelTitle": "Cấp độ và XP"
   },
   "subscription": {
     "title": "Gói dịch vụ",
@@ -138,19 +132,32 @@
       "free": {
         "name": "Dùng thử miễn phí",
         "description": "Bắt đầu với các tính năng cơ bản.",
-        "features": ["Theo dõi tiến độ học tập", "Tổng quan hoạt động hằng tuần", "Liên kết lớp học ở trường"]
+        "features": [
+          "Theo dõi tiến độ học tập",
+          "Tổng quan hoạt động hằng tuần",
+          "Liên kết lớp học ở trường"
+        ]
       },
       "monthly": {
         "name": "Premium theo tháng",
         "description": "Linh hoạt, hủy bất cứ lúc nào.",
         "period": "tháng",
-        "features": ["Báo cáo học tập bằng AI", "Xuất báo cáo", "Tính năng nâng cao"]
+        "features": [
+          "Báo cáo học tập bằng AI",
+          "Xuất báo cáo",
+          "Tính năng nâng cao"
+        ]
       },
       "yearly": {
         "name": "Premium theo năm",
         "description": "Đầy đủ như gói tháng, thanh toán một lần mỗi năm.",
         "period": "năm",
-        "features": ["Báo cáo học tập bằng AI", "Xuất báo cáo", "Tính năng nâng cao", "Hỗ trợ ưu tiên"]
+        "features": [
+          "Báo cáo học tập bằng AI",
+          "Xuất báo cáo",
+          "Tính năng nâng cao",
+          "Hỗ trợ ưu tiên"
+        ]
       }
     },
     "pay": {
@@ -212,5 +219,13 @@
     "teacher": "Lời khen và nhắc nhở từ giáo viên",
     "screenTime": "Nhắc nhở giới hạn thời gian dùng màn hình",
     "notificationFailed": "Không thể lưu cài đặt này. Vui lòng thử lại."
+  },
+  "level": {
+    "level": "Cấp {{level}}",
+    "toNext": "{{xp}} / {{needed}} XP để lên cấp {{next}}",
+    "max": "Đã đạt cấp cao nhất!",
+    "totalXp": "Tổng cộng {{xp}} XP",
+    "barLabel": "Tiến độ cấp {{level}} của {{name}}",
+    "unavailable": "Hiện chưa xem được cấp và XP."
   }
 }

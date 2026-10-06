@@ -67,7 +67,19 @@
     "empty": "Chưa có sự kiện. Đang chờ dữ liệu trình chiếu…",
     "event": "Sự kiện",
     "target": "mục tiêu: {{slug}}",
-    "camera": "camera: {{lng}}, {{lat}}"
+    "camera": "camera: {{lng}}, {{lat}}",
+    "move": "Di chuyển bảng (phím mũi tên, Home để đặt lại)",
+    "moveHint": "Kéo để di chuyển · nhấp đúp để đưa về chỗ cũ"
+  },
+  "follow": {
+    "label": "Lớp học trực tiếp",
+    "live": "Lớp của bạn đang học trực tiếp!",
+    "join": "Vào lớp",
+    "following": "Đang theo cô/thầy giáo",
+    "teacherAway": "Cô/thầy đang kết nối lại…",
+    "exploring": "Đang tự khám phá",
+    "optOut": "Tự khám phá",
+    "followAgain": "Theo lại"
   },
   "xp": {
     "gained": "+{{xp}} XP cho khám phá mới!"

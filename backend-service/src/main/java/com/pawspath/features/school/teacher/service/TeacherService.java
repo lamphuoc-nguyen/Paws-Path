@@ -11,6 +11,7 @@ import com.pawspath.features.school.teacher.dto.StudentAttendanceDto;
 import com.pawspath.features.school.common.entity.*;
 import com.pawspath.features.school.common.repository.*;
 import com.pawspath.features.user.repository.StudentProfileRepository;
+import com.pawspath.features.school.session.dto.StudentActivityDto;
 import com.pawspath.features.school.session.service.LiveSessionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -196,23 +197,27 @@ public class TeacherService {
 
     // ── Student Earth Activities (3D Map Monitoring) ────────────────────────
 
-    public List<StudentEarthActivity> getSessionActivities(UUID teacherId, UUID sessionId) {
+    @Transactional(readOnly = true)
+    public List<StudentActivityDto> getSessionActivities(UUID teacherId, UUID sessionId) {
         // Verify teacher owns the class of this session
         // We need to find the session's class first
         var session = liveSessionService.getSessionById(sessionId);
         if (session != null) {
             verifyClassOwnership(teacherId, session.getClassId());
         }
-        return activityRepository.findBySessionIdOrderByOccurredAtDesc(sessionId);
+        return activityRepository.findBySessionIdOrderByOccurredAtDesc(sessionId).stream()
+                .map(StudentActivityDto::from)
+                .toList();
     }
 
-    public List<StudentEarthActivity> getClassActivities(UUID teacherId, UUID classId, Integer limit) {
+    @Transactional(readOnly = true)
+    public List<StudentActivityDto> getClassActivities(UUID teacherId, UUID classId, Integer limit) {
         verifyClassOwnership(teacherId, classId);
-        List<StudentEarthActivity> activities = activityRepository.findByClassIdOrderByOccurredAtDesc(classId);
+        var activities = activityRepository.findByClassIdOrderByOccurredAtDesc(classId).stream();
         if (limit != null && limit > 0) {
-            return activities.stream().limit(limit).toList();
+            activities = activities.limit(limit);
         }
-        return activities;
+        return activities.map(StudentActivityDto::from).toList();
     }
 
     // ── Students & Feedbacks ────────────────────────────────────────────────

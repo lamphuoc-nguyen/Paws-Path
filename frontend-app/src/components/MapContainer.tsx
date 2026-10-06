@@ -31,15 +31,19 @@ import MapOverlays from './HUD/MapOverlays';
 import PlayerHud from './PlayerHud';
 import GameLobbyOverlay from './HUD/GameLobbyOverlay';
 import TeacherMonitorPanel from './HUD/TeacherMonitorPanel';
+import FollowTeacherBanner from './HUD/FollowTeacherBanner';
 import TitleBook from './titles/TitleBook';
 import { useTitles } from '../hooks/useTitles';
 import { useToast } from './ui/Toast';
 import { useTranslation } from 'react-i18next';
 import { earthService } from '../services/earthService';
 import { recordMapDiscovery, fetchUserProgress, type ProgressResponse } from '../services/progressApi';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { classIdFromState } from '../utils/classNav';
 import { teacherService } from '../services/teacherService';
-import { useStompMonitoring } from '../hooks/useStompMonitoring';
+import { useStompMonitoring, type ClassMapSelection } from '../hooks/useStompMonitoring';
+import { usePresentationPublisher } from '../hooks/usePresentationPublisher';
+import { useFollowTeacher } from '../hooks/useFollowTeacher';
 import { skinStyle } from './HUD/skin/SkinFrame';
 import { buttonPiece, ON_COLOR } from './HUD/skin/uiSkin';
 import GameIcon from './HUD/skin/GameIcon';
@@ -107,10 +111,10 @@ import { useAuth } from '../context/AuthContext';
 // ─── MapContainer ──────────────────────────────────────────────────────────────
 
 export default function MapContainer() {
-  // ── Teacher Monitoring Mode (Routing Params) ──────────────────────────────
-  const [searchParams] = useSearchParams();
+  // ── Teacher Monitoring Mode (class id in router state, never in the URL) ────
+  const location = useLocation();
   const navigate = useNavigate();
-  const classId = searchParams.get('classId');
+  const classId = classIdFromState(location.state);
 
   // ── High-level state ────────────────────────────────────────────────────────
   const { user } = useAuth();
@@ -269,7 +273,7 @@ export default function MapContainer() {
   // Live STOMP connection to the presentation channel. Only active when classId
   // is present. Cleanup on unmount deactivates the socket so the backend's
   // SessionDisconnectEvent fires for the teacher's connection.
-  const { status: monitorStatus, events: monitorEvents } = useStompMonitoring(classId);
+  const { status: monitorStatus, events: monitorEvents, publish: publishToClass } = useStompMonitoring(classId);
 
   const handleStopMonitoring = async () => {
     if (!classId) return;
@@ -278,7 +282,7 @@ export default function MapContainer() {
     try {
       await teacherService.endSession(classId);
       // Navigating unmounts MapContainer -> useStompMonitoring cleanup closes the socket.
-      navigate(`/teacher-dashboard?class=${classId}`);
+      navigate('/teacher-dashboard');
     } catch (err) {
       console.error('Failed to end session:', err);
       setMonitorError('monitor.stopError');
@@ -408,8 +412,23 @@ export default function MapContainer() {
   // ── World landmarks (one iconic landmark per country) ───────────────────────
   const landmarkState = useLandmarks(viewMode === 'GLOBE');
   const { select: selectLandmark, clear: clearLandmark } = landmarkState;
+
   const landmark3D = useLandmark3DView(mapRef);
   const { exit: exitLandmark3D } = landmark3D;
+
+  // ── Live class: the teacher's camera and selection go to the class ───────────
+  const handleTeacherMoveEnd = usePresentationPublisher({
+    enabled: !!classId && user?.role === 'TEACHER',
+    status: monitorStatus,
+    publish: publishToClass,
+    mapRef,
+    selection: {
+      country: selectedCountry,
+      province: selectedProvince,
+      landmark: landmarkState.selectedId,
+      view3d: landmark3D.active,
+    },
+  });
 
   const { visit: visitLandmark, clearCardStamp } = passport;
   const closeLandmark = useCallback(() => {
@@ -418,12 +437,16 @@ export default function MapContainer() {
     clearCardStamp();
   }, [landmark3D.active, exitLandmark3D, clearLandmark, clearCardStamp]);
 
+  // A landmark the teacher opened on a following student's map: no stamp or XP for it.
+  const teacherLandmarkRef = useRef<string | null>(null);
+
   // Opening a landmark's card stamps the passport (XP + fog lifts on the first visit only).
   const [stampAnnouncement, setStampAnnouncement] = useState('');
   const { t: tPassport } = useTranslation('passport');
   const openedLandmark = landmarkState.detail;
   useEffect(() => {
     if (!openedLandmark || !user?.id || classId) return;
+    if (teacherLandmarkRef.current === openedLandmark.id) return;
     let cancelled = false;
     visitLandmark(openedLandmark.id)
       .then((result) => {
@@ -505,6 +528,7 @@ export default function MapContainer() {
   const openFromPassport = useCallback((l: LandmarkSummary) => {
     setPassportOpen(false);
     if (landmark3D.active) exitLandmark3D(false);
+    teacherLandmarkRef.current = null;
     selectLandmark(l.id);
     flyToLandmark(l, 5);
   }, [landmark3D.active, exitLandmark3D, selectLandmark, flyToLandmark]);
@@ -522,10 +546,53 @@ export default function MapContainer() {
   const openLandmarkAt = useCallback((id: string, lng: number, lat: number) => {
     if (openWonder) closeWonder(false);
     closeWeatherProbe();
+    teacherLandmarkRef.current = null;
     selectLandmark(id);
     const map = mapRef.current?.getMap();
     map?.flyTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 5), duration: 1800, essential: true });
   }, [openWonder, closeWonder, closeWeatherProbe, selectLandmark]);
+
+  // ── Live class: a student's map follows the teacher's camera and selection ───
+  // The camera comes with the same message, so selecting here never flies anywhere.
+  const [teacher3D, setTeacher3D] = useState(false);
+  const applyTeacherSelection = (s: ClassMapSelection) => {
+    if (s.country !== selectedCountry) setSelectedCountry(s.country);
+    if (s.province !== selectedProvince) setSelectedProvince(s.province);
+    if (s.landmark && s.landmark !== landmarkState.selectedId) {
+      if (openWonder) closeWonder(false);
+      teacherLandmarkRef.current = s.landmark;
+      selectLandmark(s.landmark);
+    } else if (!s.landmark && landmarkState.selectedId) {
+      if (landmark3D.active) exitLandmark3D(false);
+      clearLandmark();
+      clearCardStamp();
+    }
+    setTeacher3D(s.view3d);
+  };
+  const followTeacher = useFollowTeacher({
+    enabled: user?.role === 'STUDENT' && !classId,
+    canFollow: viewMode === 'GLOBE',
+    mapRef,
+    applySelection: applyTeacherSelection,
+  });
+  const followingTeacher = followTeacher.live && !followTeacher.optedOut && viewMode === 'GLOBE';
+
+  // The teacher's 3D view: show the same model and buildings here (once the landmark's details
+  // have loaded). Only the layers: the camera, orbit included, already follows the teacher.
+  const { enter: enterLandmark3D } = landmark3D;
+  const teacher3DShownRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!followingTeacher) return;
+    const d = landmarkState.detail;
+    const want = teacher3D && d ? d.id : null;
+    const shown = landmark3D.active ? teacher3DShownRef.current : null;
+    if (want === shown) return;
+    if (landmark3D.active) exitLandmark3D(false);
+    teacher3DShownRef.current = want;
+    if (want && d) {
+      enterLandmark3D(d.longitude, d.latitude, landmarkColor(d.wikidataId, d.categoryEn), landmarkModel(d.wikidataId), false);
+    }
+  }, [followingTeacher, teacher3D, landmarkState.detail, landmark3D.active, enterLandmark3D, exitLandmark3D]);
 
   const handleLandmarkSparkle = useCallback((l: LandmarkSummary) => {
     playSfx('reward', 0.4);
@@ -1038,6 +1105,21 @@ export default function MapContainer() {
     ...(landmarkState.landmarks.length > 0 ? [LANDMARK_LAYER_ID] : [])
   ], [selectedCountry, currentZoom, landmarkState.landmarks.length]);
 
+  // Student in a live class: in the lobby under its top bar, on the globe in the right-hand column
+  const followBanner = followTeacher.live && (viewMode === 'LOBBY' || viewMode === 'GLOBE') ? (
+    <FollowTeacherBanner
+      inLobby={viewMode === 'LOBBY'}
+      teacherAway={followTeacher.teacherAway}
+      optedOut={followTeacher.optedOut}
+      onJoin={() => {
+        followTeacher.followAgain();
+        handlePlayNow();
+      }}
+      onOptOut={followTeacher.optOut}
+      onFollowAgain={followTeacher.followAgain}
+    />
+  ) : null;
+
   return (
     <div className={`game-map w-screen h-screen relative overflow-clip ${mapVariant === 'pixel' ? 'pixel-globe' : ''}`} style={globeBackground}>
 
@@ -1071,6 +1153,7 @@ export default function MapContainer() {
             onMouseLeave={handleMouseLeave}
             onClick={onGlobalMapClick}
             onZoom={handleZoom}
+            onMoveEnd={handleTeacherMoveEnd}
             attributionControl={false}
             interactiveLayerIds={viewMode === 'LOBBY' ? [] : interactiveLayerIds}
             minZoom={0}
@@ -1305,6 +1388,9 @@ export default function MapContainer() {
         />
       )}
 
+      {/* ── HUD: Student in a live class, lobby (under the top bar) ── */}
+      {viewMode === 'LOBBY' && followBanner}
+
       {/* ── HUD: Bottom overlays (tooltips, hints, drill button) ── */}
       {viewMode !== 'LOBBY' && (
         <MapOverlays
@@ -1322,6 +1408,9 @@ export default function MapContainer() {
 
       {/* ── HUD: Right-side panel (Graphics + Weather) ── */}
       <div className="absolute right-3 top-[294px] z-[60] flex flex-col items-end gap-2 sm:right-16 sm:top-4">
+
+        {/* Student in a live class, globe: top right on wide screens, under the player HUD on phones */}
+        {viewMode === 'GLOBE' && followBanner}
 
         {viewMode === 'GLOBE' && (
           <SettingsDropdown
@@ -1471,11 +1560,18 @@ export default function MapContainer() {
           onView3D={() => {
             const d = landmarkState.detail;
             if (d) {
+              // Taking over the 3D view is exploring on their own, like dragging the map
+              if (followingTeacher) followTeacher.optOut();
+              // Not the teacher's 3D view: "Follow again" replaces it with theirs
+              teacher3DShownRef.current = 'own';
               playSfx('whoosh', 0.4);
               landmark3D.enter(d.longitude, d.latitude, landmarkColor(d.wikidataId, d.categoryEn), landmarkModel(d.wikidataId));
             }
           }}
-          onExit3D={() => exitLandmark3D(true)}
+          onExit3D={() => {
+            if (followingTeacher) followTeacher.optOut();
+            exitLandmark3D(true);
+          }}
           onResumeOrbit={landmark3D.startOrbit}
           stamp={passport.cardStamp}
         />
