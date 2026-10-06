@@ -40,6 +40,7 @@ import { recordMapDiscovery, fetchUserProgress, type ProgressResponse } from '..
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { teacherService } from '../services/teacherService';
 import { useStompMonitoring } from '../hooks/useStompMonitoring';
+import { usePresentationPublisher } from '../hooks/usePresentationPublisher';
 import { skinStyle } from './HUD/skin/SkinFrame';
 import { buttonPiece, ON_COLOR } from './HUD/skin/uiSkin';
 import GameIcon from './HUD/skin/GameIcon';
@@ -269,7 +270,7 @@ export default function MapContainer() {
   // Live STOMP connection to the presentation channel. Only active when classId
   // is present. Cleanup on unmount deactivates the socket so the backend's
   // SessionDisconnectEvent fires for the teacher's connection.
-  const { status: monitorStatus, events: monitorEvents } = useStompMonitoring(classId);
+  const { status: monitorStatus, events: monitorEvents, publish: publishToClass } = useStompMonitoring(classId);
 
   const handleStopMonitoring = async () => {
     if (!classId) return;
@@ -408,6 +409,15 @@ export default function MapContainer() {
   // ── World landmarks (one iconic landmark per country) ───────────────────────
   const landmarkState = useLandmarks(viewMode === 'GLOBE');
   const { select: selectLandmark, clear: clearLandmark } = landmarkState;
+
+  // ── Live class: the teacher's camera and selection go to the class ───────────
+  const handleTeacherMoveEnd = usePresentationPublisher({
+    enabled: !!classId && user?.role === 'TEACHER',
+    status: monitorStatus,
+    publish: publishToClass,
+    mapRef,
+    selection: { country: selectedCountry, province: selectedProvince, landmark: landmarkState.selectedId },
+  });
   const landmark3D = useLandmark3DView(mapRef);
   const { exit: exitLandmark3D } = landmark3D;
 
@@ -1071,6 +1081,7 @@ export default function MapContainer() {
             onMouseLeave={handleMouseLeave}
             onClick={onGlobalMapClick}
             onZoom={handleZoom}
+            onMoveEnd={handleTeacherMoveEnd}
             attributionControl={false}
             interactiveLayerIds={viewMode === 'LOBBY' ? [] : interactiveLayerIds}
             minZoom={0}
