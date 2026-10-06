@@ -135,6 +135,61 @@ class LiveSessionServiceTest {
         verify(sessionRepository, never()).save(any());
     }
 
+    // ── lifecycle broadcasts (students on the map follow or stop following) ────
+
+    @Test
+    void startSession_broadcastsSessionStarted_withSessionId() {
+        UUID sessionId = UUID.randomUUID();
+        ClassSession saved = new ClassSession();
+        saved.setId(sessionId);
+        saved.setSchoolClass(schoolClass);
+
+        when(classRepository.findById(classId)).thenReturn(Optional.of(schoolClass));
+        when(sessionRepository.save(any())).thenReturn(saved);
+
+        service.startSession(teacherId, classId);
+
+        verify(messagingTemplate).convertAndSend("/topic/classes/" + classId + "/presentation",
+                (Object) java.util.Map.of("action", "SESSION_STARTED", "sessionId", sessionId.toString()));
+    }
+
+    @Test
+    void startSession_doesNotBroadcast_whenTeacherDoesNotOwnClass() {
+        when(classRepository.findById(classId)).thenReturn(Optional.of(schoolClass));
+
+        assertThatThrownBy(() -> service.startSession(otherTeacherId, classId))
+                .isInstanceOf(AccessDeniedException.class);
+
+        verify(messagingTemplate, never()).convertAndSend(any(String.class), any(Object.class));
+    }
+
+    @Test
+    void endSession_broadcastsSessionEnded_andClearsLateJoinerState() {
+        ClassSession active = new ClassSession();
+        active.setStatus("ACTIVE");
+        when(classRepository.findById(classId)).thenReturn(Optional.of(schoolClass));
+        when(sessionRepository.findBySchoolClassIdAndStatus(classId, "PAUSED")).thenReturn(Collections.emptyList());
+        when(sessionRepository.findBySchoolClassIdAndStatus(classId, "ACTIVE")).thenReturn(List.of(active));
+        service.updateLastKnownState(classId, "last camera");
+
+        service.endSession(teacherId, classId);
+
+        verify(messagingTemplate).convertAndSend("/topic/classes/" + classId + "/presentation",
+                (Object) java.util.Map.of("action", "SESSION_ENDED"));
+        assertThat(service.getLastKnownState(classId)).isNull();
+    }
+
+    @Test
+    void endSession_stillBroadcastsSessionEnded_whenNoActiveSession() {
+        when(classRepository.findById(classId)).thenReturn(Optional.of(schoolClass));
+        when(sessionRepository.findBySchoolClassIdAndStatus(classId, "ACTIVE")).thenReturn(Collections.emptyList());
+
+        service.endSession(teacherId, classId);
+
+        verify(messagingTemplate).convertAndSend("/topic/classes/" + classId + "/presentation",
+                (Object) java.util.Map.of("action", "SESSION_ENDED"));
+    }
+
     // ── updateLastKnownState ──────────────────────────────────────────────────
 
     @Test

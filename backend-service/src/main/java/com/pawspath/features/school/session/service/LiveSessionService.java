@@ -48,6 +48,10 @@ public class LiveSessionService {
         session = sessionRepository.save(session);
         lastActivityCache.put(classId, LocalDateTime.now());
 
+        // Students already on the map switch to following the teacher
+        messagingTemplate.convertAndSend(presentationTopic(classId),
+                Map.of("action", "SESSION_STARTED", "sessionId", String.valueOf(session.getId())));
+
         return ClassSessionDto.builder()
                 .id(session.getId())
                 .classId(classId)
@@ -72,6 +76,13 @@ public class LiveSessionService {
 
         // Cleanup cache immediately
         cleanupCache(classId);
+
+        // Followers leave follow mode (sent even with no active session, so stale followers leave too)
+        messagingTemplate.convertAndSend(presentationTopic(classId), Map.of("action", "SESSION_ENDED"));
+    }
+
+    private static String presentationTopic(UUID classId) {
+        return "/topic/classes/" + classId + "/presentation";
     }
 
     @Transactional
