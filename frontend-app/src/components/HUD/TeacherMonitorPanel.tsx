@@ -3,7 +3,14 @@ import { useTranslation } from 'react-i18next';
 
 import GamePanel, { GameWell } from './skin/GamePanel';
 import GameButton from './skin/GameButton';
-import type { MonitoringEvent, MonitoringStatus } from '../../hooks/useStompMonitoring';
+import { decodeSelection } from '../../hooks/useStompMonitoring';
+import type { EarthSyncMessage, MonitoringEvent, MonitoringStatus } from '../../hooks/useStompMonitoring';
+
+/** The most specific thing the teacher has open (landmark > province > country), for the feed. */
+function selectionLabel(message: EarthSyncMessage): string {
+  const s = decodeSelection(message);
+  return s?.landmark ?? s?.province ?? s?.country ?? '';
+}
 
 type Props = {
   monitorStatus: MonitoringStatus;
@@ -99,11 +106,11 @@ export default function TeacherMonitorPanel({ monitorStatus, monitorEvents, moni
                   </div>
                   <div className="mt-0.5 truncate text-[#3d4257]">
                     {[
-                      evt.message.slug ? tMap('monitor.target', { slug: evt.message.slug }) : '',
+                      selectionLabel(evt.message) ? tMap('monitor.target', { slug: selectionLabel(evt.message) }) : '',
                       evt.message.cameraPosition
                         ? tMap('monitor.camera', {
-                          lng: evt.message.cameraPosition.longitude?.toFixed?.(1) ?? '?',
-                          lat: evt.message.cameraPosition.latitude?.toFixed?.(1) ?? '?',
+                          lng: evt.message.cameraPosition.lng?.toFixed?.(1) ?? '?',
+                          lat: evt.message.cameraPosition.lat?.toFixed?.(1) ?? '?',
                         })
                         : '',
                     ].filter(Boolean).join(' · ')}

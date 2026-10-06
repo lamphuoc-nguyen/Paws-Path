@@ -4,15 +4,54 @@ import { authService } from '../services/authService';
 import { refreshAccessToken } from '../services/apiClient';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
-// Mirrors the backend EarthSyncMessage DTO
-// (session/controller/EarthPresentationWebSocketController + dto/EarthSyncMessage).
+// Mirrors the backend EarthSyncMessage DTO (session/dto/EarthSyncMessage): field names must match
+// or Jackson drops them.
+export interface SyncCamera {
+  lat: number;
+  lng: number;
+  zoom: number;
+  pitch: number;
+  heading: number;
+}
+
+/** What the teacher has open. Sent whole with every message, so the last one is the full state. */
+export interface ClassMapSelection {
+  country: string | null;
+  province: string | null;
+  landmark: string | null;
+}
+
+/**
+ * Teacher messages: CAMERA_MOVE, HEARTBEAT (keeps the session alive while the teacher is idle),
+ * SELECT. Server messages: NO_DATA_YET, SESSION_STARTED, SESSION_ENDED, TEACHER_DISCONNECTED,
+ * TEACHER_RESUMED.
+ */
 export interface EarthSyncMessage {
   sessionId?: string;
   action?: string;
-  cameraPosition?: { longitude?: number; latitude?: number; zoom?: number };
+  cameraPosition?: SyncCamera;
+  /** 'selection' when targetSlug carries a ClassMapSelection as JSON. */
   targetType?: string;
-  slug?: string;
-  timestamp?: string;
+  targetSlug?: string;
+  timestamp?: number;
+}
+
+export const SELECTION_TARGET = 'selection';
+
+export function encodeSelection(selection: ClassMapSelection): Pick<EarthSyncMessage, 'targetType' | 'targetSlug'> {
+  return { targetType: SELECTION_TARGET, targetSlug: JSON.stringify(selection) };
+}
+
+/** The selection a message carries, or null when it carries none (server events, old clients). */
+export function decodeSelection(message: EarthSyncMessage): ClassMapSelection | null {
+  if (message.targetType !== SELECTION_TARGET || !message.targetSlug) return null;
+  try {
+    const raw = JSON.parse(message.targetSlug) as Partial<ClassMapSelection>;
+    const pick = (v: unknown) => (typeof v === 'string' && v ? v : null);
+    return { country: pick(raw.country), province: pick(raw.province), landmark: pick(raw.landmark) };
+  } catch {
+    return null;
+  }
 }
 
 export type MonitoringStatus = 'idle' | 'connecting' | 'connected' | 'error';
