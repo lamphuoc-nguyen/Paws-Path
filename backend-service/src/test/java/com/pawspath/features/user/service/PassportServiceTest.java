@@ -3,6 +3,7 @@ package com.pawspath.features.user.service;
 import com.pawspath.common.exception.AppException;
 import com.pawspath.features.earth.entity.Landmark;
 import com.pawspath.features.earth.repository.LandmarkRepository;
+import com.pawspath.features.school.session.service.ClassActivityLogger;
 import com.pawspath.features.user.dto.PassportDtos;
 import com.pawspath.features.user.dto.ProgressResponseDTO;
 import com.pawspath.features.user.entity.UserLandmarkStamp;
@@ -35,6 +36,7 @@ class PassportServiceTest {
     @Mock private UserProgressService userProgressService;
 
     @Mock private CoinService coinService;
+    @Mock private ClassActivityLogger classActivityLogger;
 
     @InjectMocks
     private PassportService passportService;
@@ -76,6 +78,7 @@ class PassportServiceTest {
         assertThat(result.stampCount()).isEqualTo(4L);
         assertThat(result.progress()).isEqualTo(progress);
         verify(coinService).earnForXp(userId, CoinService.REASON_STAMP, landmarkId.toString(), PassportService.STAMP_XP);
+        verify(classActivityLogger).logIfInLiveSession(userId, ClassActivityLogger.LANDMARK_VISIT, landmarkId.toString());
     }
 
     @Test

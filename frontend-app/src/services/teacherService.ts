@@ -53,7 +53,9 @@ export interface ClassSession {
 
 export interface StudentEarthActivity {
   id: string;
-  sessionId: string;
+  // Null for activity outside a live session
+  sessionId: string | null;
+  classId: string | null;
   studentId: string;
   actionType: string;
   targetSlug?: string;

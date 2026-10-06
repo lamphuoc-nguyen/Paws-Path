@@ -3,7 +3,7 @@ package com.pawspath.features.school.parent.controller;
 import com.pawspath.features.auth.entity.User;
 import com.pawspath.features.school.student.dto.AttendanceSummaryDto;
 import com.pawspath.features.school.student.dto.HomeworkStatusDto;
-import com.pawspath.features.school.common.entity.StudentEarthActivity;
+import com.pawspath.features.school.session.dto.StudentActivityDto;
 import com.pawspath.features.school.common.entity.TeacherFeedback;
 import com.pawspath.features.school.parent.service.ParentService;
 import lombok.RequiredArgsConstructor;
@@ -50,7 +50,7 @@ public class ParentController {
 
     /** View Earth exploration activity log for a specific child. */
     @GetMapping("/children/{childId}/activities")
-    public ResponseEntity<List<StudentEarthActivity>> getChildActivities(
+    public ResponseEntity<List<StudentActivityDto>> getChildActivities(
             @PathVariable UUID childId,
             @AuthenticationPrincipal User currentUser) {
         return ResponseEntity.ok(parentService.getChildActivities(currentUser.getId(), childId));
