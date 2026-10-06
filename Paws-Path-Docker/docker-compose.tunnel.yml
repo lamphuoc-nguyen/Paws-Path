@@ -1,0 +1,32 @@
+# ── Production on your own machine, published through Cloudflare Tunnel ──
+# Guide: docs/deploy-cloudflare-tunnel.md. Run it with ./tunnel.sh (up | update | logs | down),
+# which is short for:
+#   docker compose -p pawspath-prod --env-file .env.production \
+#     -f docker-compose.yml -f docker-compose.tunnel.yml up -d --build
+#
+# Cloudflare serves https://pawsandpath.tech and forwards it through an outbound tunnel to
+# nginx: no open ports on the router, no certificates here.
+
+services:
+  # Plain HTTP edge with the same routes as the VM setup; reached only by cloudflared
+  nginx:
+    ports: !reset []
+    volumes:
+      - ./nginx/tunnel:/etc/nginx/conf.d:ro
+
+  # Cloudflare handles HTTPS: no Let's Encrypt here
+  certbot:
+    profiles: ["donotstart"]
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: pawspath-cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      # From Cloudflare Zero Trust > Networks > Tunnels > your tunnel (the token in the install command)
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?Set CLOUDFLARE_TUNNEL_TOKEN in .env.production}
+    depends_on:
+      - nginx
+    networks:
+      - app-network
