@@ -49,9 +49,28 @@ return the VM's IP before step 3 can get the certificate.
 
 ## 3. Set up the server
 
+The repository is private, so the server reads it with its own **read-only deploy key**:
+
 ```bash
+# on the server: create the key and let git use it for github.com
 ssh azureuser@<VM IP>
-curl -fsSL https://raw.githubusercontent.com/lamphuoc-nguyen/Paws-Path/main/Paws-Path-Docker/server-setup.sh -o server-setup.sh
+ssh-keygen -q -t ed25519 -N '' -C 'pawspath-server-deploy' -f ~/.ssh/github_deploy
+printf 'Host github.com\n    IdentityFile ~/.ssh/github_deploy\n    IdentitiesOnly yes\n' >> ~/.ssh/config
+cat ~/.ssh/github_deploy.pub
+```
+
+Add that public key on GitHub (repo **Settings → Deploy keys → Add deploy key**, *Allow write
+access* off), or from your machine:
+`gh repo deploy-key add github_deploy.pub --title "production server (read-only)"`.
+
+Then copy the setup script from your clone of the repo and run it twice:
+
+```bash
+# your machine, from the repository root
+scp Paws-Path-Docker/server-setup.sh azureuser@<VM IP>:
+
+# the server
+ssh azureuser@<VM IP>
 bash server-setup.sh          # installs Docker, swap, clones to /opt/Paws-Path, creates .env, stops
 nano /opt/Paws-Path/Paws-Path-Docker/.env
 bash server-setup.sh          # checks .env and DNS, gets the certificate, builds and starts everything
