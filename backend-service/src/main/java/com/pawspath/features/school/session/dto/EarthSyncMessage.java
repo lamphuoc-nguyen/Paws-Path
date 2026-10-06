@@ -34,6 +34,8 @@ public class EarthSyncMessage {
         private double altitude;
         private double pitch;
         private double heading;
+        // Map zoom level as the web map uses it (altitude stays for other clients)
+        private double zoom;
     }
 }
 
