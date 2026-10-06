@@ -1,15 +1,17 @@
 #!/bin/bash
-# One-time setup of a fresh Ubuntu VM (Azure) as the PawsPath production server.
-# Full walkthrough: docs/deploy-azure.md. Run it as the VM's admin user (with sudo), from anywhere:
+# One-time setup of a fresh Ubuntu VM (Azure, DigitalOcean...) as the PawsPath production server.
+# Full walkthrough: docs/deploy-azure.md. Copy it to the server and run it as the admin user
+# (root or a sudo user), after adding the server's read-only deploy key on GitHub:
 #
-#   curl -fsSL https://raw.githubusercontent.com/lamphuoc-nguyen/Paws-Path/main/Paws-Path-Docker/server-setup.sh -o server-setup.sh
-#   bash server-setup.sh
+#   scp Paws-Path-Docker/server-setup.sh <user>@<server>:
+#   ssh <user>@<server> bash server-setup.sh
 #
 # The first run stops after creating .env for you to fill in; run it again afterwards.
 # Safe to re-run: every step skips what is already done.
 set -euo pipefail
 
-REPO_URL="https://github.com/lamphuoc-nguyen/Paws-Path.git"
+# The repository is private: the server reads it with a read-only deploy key (see the guide)
+REPO_URL="${REPO_URL:-git@github.com:lamphuoc-nguyen/Paws-Path.git}"
 REPO_DIR="/opt/Paws-Path"            # deploy.sh and the GitHub Actions deploy expect this path
 COMPOSE_DIR="$REPO_DIR/Paws-Path-Docker"
 SWAP_SIZE="4G"
@@ -39,8 +41,18 @@ fi
 # ── 3. Code ──────────────────────────────────────────────────────────────────
 if [ ! -d "$REPO_DIR/.git" ]; then
   step "Cloning the repository into $REPO_DIR"
-  sudo git clone "$REPO_URL" "$REPO_DIR"
-  sudo chown -R "$USER:$USER" "$REPO_DIR"
+  case "$REPO_URL" in
+    git@github.com:*)
+      # GitHub always ends this test with exit code 1, so only its message counts
+      greeting=$(ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -T git@github.com 2>&1 || true)
+      grep -q "successfully authenticated" <<<"$greeting" \
+        || fail "this server can't read the repository. Add its key as a read-only deploy key (docs/deploy-azure.md, step 3), then run again."
+      ;;
+  esac
+  # Cloned as this user, not with sudo, so git uses this user's deploy key
+  sudo mkdir -p "$REPO_DIR"
+  sudo chown "$USER:$USER" "$REPO_DIR"
+  git clone "$REPO_URL" "$REPO_DIR"
 fi
 cd "$COMPOSE_DIR"
 
