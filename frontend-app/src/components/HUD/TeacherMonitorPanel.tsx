@@ -1,8 +1,9 @@
-import { AlertTriangle, Loader2, Wifi, WifiOff } from 'lucide-react';
+import { AlertTriangle, Loader2, Move, Wifi, WifiOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import GamePanel, { GameWell } from './skin/GamePanel';
 import GameButton from './skin/GameButton';
+import { useDraggablePanel } from '../../hooks/useDraggablePanel';
 import { decodeSelection } from '../../hooks/useStompMonitoring';
 import type { EarthSyncMessage, MonitoringEvent, MonitoringStatus } from '../../hooks/useStompMonitoring';
 
@@ -25,17 +26,36 @@ type Props = {
  * Teacher monitoring mode (top left): live connection status, stop button and the class's sync feed.
  * It takes the player HUD's slot (same corner and width; the teacher has no HUD) and stays above
  * the landmark card under it (sm: from 306px). On phones the card is a bottom sheet, so the panel
- * keeps to the top third. The feed shrinks and scrolls to fit.
+ * keeps to the top third. The feed shrinks and scrolls to fit. The teacher can drag it elsewhere
+ * by its title bar (remembered per device; double-click puts it back).
  */
 export default function TeacherMonitorPanel({ monitorStatus, monitorEvents, monitorError, endingSession, onStop }: Props) {
   const { t: tMap, i18n } = useTranslation('mapui');
   const handleStopMonitoring = onStop;
+  const { ref: panelRef, style: dragStyle, handleProps: dragHandle } = useDraggablePanel<HTMLElement>('pawpaths_monitor_panel_offset');
   return (
     <GamePanel
       as="aside"
+      ref={panelRef}
+      style={dragStyle}
       aria-label={tMap('monitor.title')}
       headerColor="green"
-      title={tMap('monitor.title')}
+      title={
+        <span {...dragHandle} title={tMap('monitor.moveHint')} className="block cursor-grab touch-none select-none active:cursor-grabbing">
+          {tMap('monitor.title')}
+        </span>
+      }
+      headerExtra={
+        <button
+          type="button"
+          {...dragHandle}
+          aria-label={tMap('monitor.move')}
+          title={tMap('monitor.moveHint')}
+          className="-mr-1 flex h-8 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white active:cursor-grabbing"
+        >
+          <Move className="h-4 w-4" aria-hidden="true" />
+        </button>
+      }
       className="absolute left-3 top-3 z-30 max-h-[min(276px,30dvh)] w-[min(360px,calc(100vw-24px))] drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)] sm:left-6 sm:top-6 sm:max-h-[276px]"
       bodyClassName="flex flex-col"
     >

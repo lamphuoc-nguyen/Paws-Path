@@ -68,7 +68,9 @@
     "empty": "No events yet. Waiting for presentation data…",
     "event": "Event",
     "target": "target: {{slug}}",
-    "camera": "camera: {{lng}}, {{lat}}"
+    "camera": "camera: {{lng}}, {{lat}}",
+    "move": "Move panel (arrow keys, Home to reset)",
+    "moveHint": "Drag to move · double-click to put it back"
   },
   "follow": {
     "label": "Live class",
