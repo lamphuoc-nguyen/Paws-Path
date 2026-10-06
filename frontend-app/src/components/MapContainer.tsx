@@ -1105,6 +1105,21 @@ export default function MapContainer() {
     ...(landmarkState.landmarks.length > 0 ? [LANDMARK_LAYER_ID] : [])
   ], [selectedCountry, currentZoom, landmarkState.landmarks.length]);
 
+  // Student in a live class: in the lobby under its top bar, on the globe in the right-hand column
+  const followBanner = followTeacher.live && (viewMode === 'LOBBY' || viewMode === 'GLOBE') ? (
+    <FollowTeacherBanner
+      inLobby={viewMode === 'LOBBY'}
+      teacherAway={followTeacher.teacherAway}
+      optedOut={followTeacher.optedOut}
+      onJoin={() => {
+        followTeacher.followAgain();
+        handlePlayNow();
+      }}
+      onOptOut={followTeacher.optOut}
+      onFollowAgain={followTeacher.followAgain}
+    />
+  ) : null;
+
   return (
     <div className={`game-map w-screen h-screen relative overflow-clip ${mapVariant === 'pixel' ? 'pixel-globe' : ''}`} style={globeBackground}>
 
@@ -1373,20 +1388,8 @@ export default function MapContainer() {
         />
       )}
 
-      {/* ── HUD: Student in a live class (top centre) ── */}
-      {followTeacher.live && (viewMode === 'LOBBY' || viewMode === 'GLOBE') && (
-        <FollowTeacherBanner
-          inLobby={viewMode === 'LOBBY'}
-          teacherAway={followTeacher.teacherAway}
-          optedOut={followTeacher.optedOut}
-          onJoin={() => {
-            followTeacher.followAgain();
-            handlePlayNow();
-          }}
-          onOptOut={followTeacher.optOut}
-          onFollowAgain={followTeacher.followAgain}
-        />
-      )}
+      {/* ── HUD: Student in a live class, lobby (under the top bar) ── */}
+      {viewMode === 'LOBBY' && followBanner}
 
       {/* ── HUD: Bottom overlays (tooltips, hints, drill button) ── */}
       {viewMode !== 'LOBBY' && (
@@ -1405,6 +1408,9 @@ export default function MapContainer() {
 
       {/* ── HUD: Right-side panel (Graphics + Weather) ── */}
       <div className="absolute right-3 top-[294px] z-[60] flex flex-col items-end gap-2 sm:right-16 sm:top-4">
+
+        {/* Student in a live class, globe: top right on wide screens, under the player HUD on phones */}
+        {viewMode === 'GLOBE' && followBanner}
 
         {viewMode === 'GLOBE' && (
           <SettingsDropdown

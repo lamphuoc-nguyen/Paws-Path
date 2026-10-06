@@ -21,7 +21,12 @@ type Props = {
   onStop: () => void;
 };
 
-/** Teacher monitoring mode (top left): live connection status, stop button and the class's sync feed. */
+/**
+ * Teacher monitoring mode (top left): live connection status, stop button and the class's sync feed.
+ * It takes the player HUD's slot (same corner and width; the teacher has no HUD) and stays above
+ * the landmark card under it (sm: from 306px). On phones the card is a bottom sheet, so the panel
+ * keeps to the top third. The feed shrinks and scrolls to fit.
+ */
 export default function TeacherMonitorPanel({ monitorStatus, monitorEvents, monitorError, endingSession, onStop }: Props) {
   const { t: tMap, i18n } = useTranslation('mapui');
   const handleStopMonitoring = onStop;
@@ -31,11 +36,12 @@ export default function TeacherMonitorPanel({ monitorStatus, monitorEvents, moni
       aria-label={tMap('monitor.title')}
       headerColor="green"
       title={tMap('monitor.title')}
-      className="absolute left-3 top-3 z-30 w-[min(20rem,calc(100vw-5rem))] drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)] sm:left-5 sm:top-5"
+      className="absolute left-3 top-3 z-30 max-h-[min(276px,30dvh)] w-[min(360px,calc(100vw-24px))] drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)] sm:left-6 sm:top-6 sm:max-h-[276px]"
+      bodyClassName="flex flex-col"
     >
-      <div className="flex flex-col gap-2 p-1">
+      <div className="flex min-h-0 flex-1 flex-col gap-2 p-1">
         {/* Connection status + stop */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2">
           <p role="status" className="flex min-w-0 flex-1 items-center gap-2 text-sm font-bold">
             {monitorStatus === 'connected' ? (
               <span className="relative flex h-3 w-3 shrink-0" aria-hidden="true">
@@ -74,7 +80,7 @@ export default function TeacherMonitorPanel({ monitorStatus, monitorEvents, moni
 
         {/* Stop error */}
         {monitorError && (
-          <div role="alert">
+          <div role="alert" className="shrink-0">
             <GameWell className="flex items-start gap-2 px-2 py-1.5 text-xs font-semibold !text-red-800">
               <AlertTriangle className="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{tMap(monitorError)}</span>
@@ -83,8 +89,8 @@ export default function TeacherMonitorPanel({ monitorStatus, monitorEvents, moni
         )}
 
         {/* Live sync feed */}
-        <GameWell className="flex max-h-64 flex-col">
-          <div className="flex items-center justify-between gap-2 border-b-2 border-[#d4d7e2] px-2 py-1.5 text-xs font-extrabold uppercase tracking-wide">
+        <GameWell className="flex min-h-0 flex-1 flex-col">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b-2 border-[#d4d7e2] px-2 py-1.5 text-xs font-extrabold uppercase tracking-wide">
             <h3>{tMap('monitor.feed')}</h3>
             <span className="font-game normal-case text-[#3d4257]" aria-label={tMap('monitor.eventCount', { count: monitorEvents.length })}>
               {monitorEvents.length}

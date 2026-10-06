@@ -15,7 +15,14 @@ type Props = {
   onFollowAgain: () => void;
 };
 
-/** A student's live-class strip (top centre): join from the lobby, then follow or explore alone. */
+/**
+ * A student's live-class strip: join from the lobby, then follow or explore alone.
+ * Lobby: centred under the lobby's top bar. Globe, wide screens: placed by the parent (the
+ * right-hand HUD column, top right), never wider than the room left beside the player HUD
+ * (360px + 24px margin + 16px gap + the column's 64px right offset). Globe, phones: one line
+ * pinned to the top, over the HUD and the landmark bottom sheet (z-65, which would otherwise hide
+ * "Explore on my own"), under full-screen overlays (z-68 and up).
+ */
 export default function FollowTeacherBanner({ inLobby, teacherAway, optedOut, onJoin, onOptOut, onFollowAgain }: Props) {
   const { t } = useTranslation('mapui');
   const color = optedOut ? 'grey' : 'green';
@@ -39,13 +46,16 @@ export default function FollowTeacherBanner({ inLobby, teacherAway, optedOut, on
       skin={buttonPiece(color, 'rectangle', 'depth_flat')}
       role="status"
       aria-label={t('follow.label')}
-      className={`pointer-events-auto absolute left-1/2 z-[45] flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-3 px-3 py-1.5 drop-shadow-[0_6px_16px_rgba(0,0,0,0.4)] ${
-        inLobby ? 'top-[76px]' : 'top-3 sm:top-4'
+      className={`pointer-events-auto flex items-center gap-x-3 gap-y-1.5 px-3 py-1.5 drop-shadow-[0_6px_16px_rgba(0,0,0,0.4)] ${
+        inLobby
+          ? 'absolute left-1/2 top-[76px] z-[45] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2'
+          : 'max-sm:fixed max-sm:inset-x-3 max-sm:top-3 max-sm:z-[66] sm:max-w-[calc(100vw-464px)] sm:flex-wrap sm:justify-end'
       }`}
       style={{ color: ON_COLOR[color] }}
     >
-      {icon}
-      <span className="min-w-0 text-sm font-extrabold">{message}</span>
+      {/* The text says the same: on a phone's one-line strip the room goes to the text */}
+      <span className={inLobby ? 'contents' : 'contents max-sm:hidden'}>{icon}</span>
+      <span className="min-w-0 truncate text-xs font-extrabold max-sm:flex-1 sm:whitespace-normal sm:text-sm">{message}</span>
       {inLobby ? (
         <GameButton size="sm" color="yellow" onClick={onJoin} className="shrink-0 whitespace-nowrap !normal-case !tracking-normal">
           {t('follow.join')}
