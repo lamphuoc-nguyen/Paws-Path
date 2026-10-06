@@ -70,6 +70,16 @@
     "target": "target: {{slug}}",
     "camera": "camera: {{lng}}, {{lat}}"
   },
+  "follow": {
+    "label": "Live class",
+    "live": "Your class is live!",
+    "join": "Join class",
+    "following": "Following your teacher",
+    "teacherAway": "Teacher reconnecting…",
+    "exploring": "Exploring on your own",
+    "optOut": "Explore on my own",
+    "followAgain": "Follow again"
+  },
   "xp": {
     "gained": "+{{xp}} XP for a new discovery!"
   },

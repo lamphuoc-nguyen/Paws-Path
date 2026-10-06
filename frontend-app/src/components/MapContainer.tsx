@@ -31,6 +31,7 @@ import MapOverlays from './HUD/MapOverlays';
 import PlayerHud from './PlayerHud';
 import GameLobbyOverlay from './HUD/GameLobbyOverlay';
 import TeacherMonitorPanel from './HUD/TeacherMonitorPanel';
+import FollowTeacherBanner from './HUD/FollowTeacherBanner';
 import TitleBook from './titles/TitleBook';
 import { useTitles } from '../hooks/useTitles';
 import { useToast } from './ui/Toast';
@@ -39,8 +40,9 @@ import { earthService } from '../services/earthService';
 import { recordMapDiscovery, fetchUserProgress, type ProgressResponse } from '../services/progressApi';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { teacherService } from '../services/teacherService';
-import { useStompMonitoring } from '../hooks/useStompMonitoring';
+import { useStompMonitoring, type ClassMapSelection } from '../hooks/useStompMonitoring';
 import { usePresentationPublisher } from '../hooks/usePresentationPublisher';
+import { useFollowTeacher } from '../hooks/useFollowTeacher';
 import { skinStyle } from './HUD/skin/SkinFrame';
 import { buttonPiece, ON_COLOR } from './HUD/skin/uiSkin';
 import GameIcon from './HUD/skin/GameIcon';
@@ -428,12 +430,16 @@ export default function MapContainer() {
     clearCardStamp();
   }, [landmark3D.active, exitLandmark3D, clearLandmark, clearCardStamp]);
 
+  // A landmark the teacher opened on a following student's map: no stamp or XP for it.
+  const teacherLandmarkRef = useRef<string | null>(null);
+
   // Opening a landmark's card stamps the passport (XP + fog lifts on the first visit only).
   const [stampAnnouncement, setStampAnnouncement] = useState('');
   const { t: tPassport } = useTranslation('passport');
   const openedLandmark = landmarkState.detail;
   useEffect(() => {
     if (!openedLandmark || !user?.id || classId) return;
+    if (teacherLandmarkRef.current === openedLandmark.id) return;
     let cancelled = false;
     visitLandmark(openedLandmark.id)
       .then((result) => {
@@ -515,6 +521,7 @@ export default function MapContainer() {
   const openFromPassport = useCallback((l: LandmarkSummary) => {
     setPassportOpen(false);
     if (landmark3D.active) exitLandmark3D(false);
+    teacherLandmarkRef.current = null;
     selectLandmark(l.id);
     flyToLandmark(l, 5);
   }, [landmark3D.active, exitLandmark3D, selectLandmark, flyToLandmark]);
@@ -532,10 +539,31 @@ export default function MapContainer() {
   const openLandmarkAt = useCallback((id: string, lng: number, lat: number) => {
     if (openWonder) closeWonder(false);
     closeWeatherProbe();
+    teacherLandmarkRef.current = null;
     selectLandmark(id);
     const map = mapRef.current?.getMap();
     map?.flyTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 5), duration: 1800, essential: true });
   }, [openWonder, closeWonder, closeWeatherProbe, selectLandmark]);
+
+  // ── Live class: a student's map follows the teacher's camera and selection ───
+  // The camera comes with the same message, so selecting here never flies anywhere.
+  const applyTeacherSelection = (s: ClassMapSelection) => {
+    if (s.country !== selectedCountry) setSelectedCountry(s.country);
+    if (s.province !== selectedProvince) setSelectedProvince(s.province);
+    if (s.landmark && s.landmark !== landmarkState.selectedId) {
+      if (openWonder) closeWonder(false);
+      teacherLandmarkRef.current = s.landmark;
+      selectLandmark(s.landmark);
+    } else if (!s.landmark && landmarkState.selectedId) {
+      closeLandmark();
+    }
+  };
+  const followTeacher = useFollowTeacher({
+    enabled: user?.role === 'STUDENT' && !classId,
+    canFollow: viewMode === 'GLOBE',
+    mapRef,
+    applySelection: applyTeacherSelection,
+  });
 
   const handleLandmarkSparkle = useCallback((l: LandmarkSummary) => {
     playSfx('reward', 0.4);
@@ -1313,6 +1341,21 @@ export default function MapContainer() {
           monitorError={monitorError}
           endingSession={endingSession}
           onStop={handleStopMonitoring}
+        />
+      )}
+
+      {/* ── HUD: Student in a live class (top centre) ── */}
+      {followTeacher.live && (viewMode === 'LOBBY' || viewMode === 'GLOBE') && (
+        <FollowTeacherBanner
+          inLobby={viewMode === 'LOBBY'}
+          teacherAway={followTeacher.teacherAway}
+          optedOut={followTeacher.optedOut}
+          onJoin={() => {
+            followTeacher.followAgain();
+            handlePlayNow();
+          }}
+          onOptOut={followTeacher.optOut}
+          onFollowAgain={followTeacher.followAgain}
         />
       )}
 
