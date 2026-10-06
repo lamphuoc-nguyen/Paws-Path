@@ -5,6 +5,8 @@ import com.pawspath.features.school.common.entity.ClassSession;
 import com.pawspath.features.school.common.entity.SchoolClass;
 import com.pawspath.features.school.common.repository.ClassSessionRepository;
 import com.pawspath.features.school.common.repository.SchoolClassRepository;
+import com.pawspath.features.school.common.repository.SchoolStudentRepository;
+import com.pawspath.features.school.session.dto.StudentLiveSessionDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -25,6 +27,7 @@ public class LiveSessionService {
 
     private final ClassSessionRepository sessionRepository;
     private final SchoolClassRepository classRepository;
+    private final SchoolStudentRepository schoolStudentRepository;
     private final SimpMessagingTemplate messagingTemplate;
 
     // Cache: Class ID -> Last Known EarthSyncMessage (Object/String)
@@ -183,6 +186,29 @@ public class LiveSessionService {
                 .isPresentationMode(session.isPresentationMode())
                 .startedAt(session.getStartedAt())
                 .build();
+    }
+
+    /**
+     * The student's class and its running session (ACTIVE first, then PAUSED), or empty when the
+     * student is not enrolled in a class. A class with no running session has a null session.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<StudentLiveSessionDto> getLiveSessionForStudent(UUID studentId) {
+        return schoolStudentRepository.findByStudentId(studentId)
+                .filter(ss -> ss.getSchoolClass() != null)
+                .map(ss -> {
+                    UUID classId = ss.getSchoolClass().getId();
+                    List<ClassSession> running = sessionRepository.findBySchoolClassIdAndStatus(classId, "ACTIVE");
+                    if (running.isEmpty()) {
+                        running = sessionRepository.findBySchoolClassIdAndStatus(classId, "PAUSED");
+                    }
+                    ClassSession session = running.isEmpty() ? null : running.get(0);
+                    return StudentLiveSessionDto.builder()
+                            .classId(classId)
+                            .sessionId(session == null ? null : session.getId())
+                            .status(session == null ? null : session.getStatus())
+                            .build();
+                });
     }
 
     public ClassSessionDto getSessionById(UUID sessionId) {

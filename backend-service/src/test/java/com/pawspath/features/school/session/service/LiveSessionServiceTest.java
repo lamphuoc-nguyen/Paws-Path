@@ -6,6 +6,9 @@ import com.pawspath.features.school.common.entity.ClassSession;
 import com.pawspath.features.school.common.entity.SchoolClass;
 import com.pawspath.features.school.common.repository.ClassSessionRepository;
 import com.pawspath.features.school.common.repository.SchoolClassRepository;
+import com.pawspath.features.school.common.repository.SchoolStudentRepository;
+import com.pawspath.features.school.common.entity.SchoolStudent;
+import com.pawspath.features.school.session.dto.StudentLiveSessionDto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,6 +37,7 @@ class LiveSessionServiceTest {
     @Mock private ClassSessionRepository sessionRepository;
     @Mock private SchoolClassRepository classRepository;
     @Mock private SimpMessagingTemplate messagingTemplate;
+    @Mock private SchoolStudentRepository schoolStudentRepository;
 
     @InjectMocks
     private LiveSessionService service;
@@ -188,6 +192,70 @@ class LiveSessionServiceTest {
 
         verify(messagingTemplate).convertAndSend("/topic/classes/" + classId + "/presentation",
                 (Object) java.util.Map.of("action", "SESSION_ENDED"));
+    }
+
+    // ── getLiveSessionForStudent ──────────────────────────────────────────────
+
+    private UUID enrolStudent() {
+        UUID studentId = UUID.randomUUID();
+        SchoolStudent enrolment = new SchoolStudent();
+        enrolment.setSchoolClass(schoolClass);
+        when(schoolStudentRepository.findByStudentId(studentId)).thenReturn(Optional.of(enrolment));
+        return studentId;
+    }
+
+    private ClassSession sessionWithStatus(String status) {
+        ClassSession session = new ClassSession();
+        session.setId(UUID.randomUUID());
+        session.setStatus(status);
+        return session;
+    }
+
+    @Test
+    void getLiveSessionForStudent_returnsActiveSession() {
+        UUID studentId = enrolStudent();
+        ClassSession active = sessionWithStatus("ACTIVE");
+        when(sessionRepository.findBySchoolClassIdAndStatus(classId, "ACTIVE")).thenReturn(List.of(active));
+
+        StudentLiveSessionDto dto = service.getLiveSessionForStudent(studentId).orElseThrow();
+
+        assertThat(dto.getClassId()).isEqualTo(classId);
+        assertThat(dto.getSessionId()).isEqualTo(active.getId());
+        assertThat(dto.getStatus()).isEqualTo("ACTIVE");
+    }
+
+    @Test
+    void getLiveSessionForStudent_returnsPausedSession_whenNoneActive() {
+        UUID studentId = enrolStudent();
+        ClassSession paused = sessionWithStatus("PAUSED");
+        when(sessionRepository.findBySchoolClassIdAndStatus(classId, "ACTIVE")).thenReturn(Collections.emptyList());
+        when(sessionRepository.findBySchoolClassIdAndStatus(classId, "PAUSED")).thenReturn(List.of(paused));
+
+        StudentLiveSessionDto dto = service.getLiveSessionForStudent(studentId).orElseThrow();
+
+        assertThat(dto.getSessionId()).isEqualTo(paused.getId());
+        assertThat(dto.getStatus()).isEqualTo("PAUSED");
+    }
+
+    @Test
+    void getLiveSessionForStudent_returnsClassWithoutSession_whenNothingRunning() {
+        UUID studentId = enrolStudent();
+        when(sessionRepository.findBySchoolClassIdAndStatus(eq(classId), any())).thenReturn(Collections.emptyList());
+
+        StudentLiveSessionDto dto = service.getLiveSessionForStudent(studentId).orElseThrow();
+
+        assertThat(dto.getClassId()).isEqualTo(classId);
+        assertThat(dto.getSessionId()).isNull();
+        assertThat(dto.getStatus()).isNull();
+    }
+
+    @Test
+    void getLiveSessionForStudent_isEmpty_whenStudentNotEnrolled() {
+        UUID studentId = UUID.randomUUID();
+        when(schoolStudentRepository.findByStudentId(studentId)).thenReturn(Optional.empty());
+
+        assertThat(service.getLiveSessionForStudent(studentId)).isEmpty();
+        verify(sessionRepository, never()).findBySchoolClassIdAndStatus(any(), any());
     }
 
     // ── updateLastKnownState ──────────────────────────────────────────────────
