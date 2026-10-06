@@ -70,11 +70,13 @@ public class LiveSessionService {
                 .orElseThrow(() -> com.pawspath.common.exception.AppException.notFound("Class not found"));
         verifyClassOwnership(teacherId, schoolClass);
 
-        List<ClassSession> activeSessions = sessionRepository.findBySchoolClassIdAndStatus(classId, "ACTIVE");
-        for (ClassSession session : activeSessions) {
-            session.setStatus("ENDED");
-            session.setEndedAt(LocalDateTime.now());
-            sessionRepository.save(session);
+        // A PAUSED session (the teacher's socket dropped) ends too, or students keep waiting for it
+        for (String status : List.of("ACTIVE", "PAUSED")) {
+            for (ClassSession session : sessionRepository.findBySchoolClassIdAndStatus(classId, status)) {
+                session.setStatus("ENDED");
+                session.setEndedAt(LocalDateTime.now());
+                sessionRepository.save(session);
+            }
         }
 
         // Cleanup cache immediately

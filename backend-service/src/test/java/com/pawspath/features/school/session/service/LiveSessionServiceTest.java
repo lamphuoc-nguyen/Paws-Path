@@ -112,12 +112,32 @@ class LiveSessionServiceTest {
         when(classRepository.findById(classId)).thenReturn(Optional.of(schoolClass));
         when(sessionRepository.findBySchoolClassIdAndStatus(classId, "ACTIVE"))
                 .thenReturn(List.of(active));
+        when(sessionRepository.findBySchoolClassIdAndStatus(classId, "PAUSED"))
+                .thenReturn(Collections.emptyList());
 
         service.endSession(teacherId, classId);
 
         assertThat(active.getStatus()).isEqualTo("ENDED");
         assertThat(active.getEndedAt()).isNotNull();
         verify(sessionRepository).save(active);
+    }
+
+    @Test
+    void endSession_alsoEndsPausedSessions() {
+        ClassSession paused = new ClassSession();
+        paused.setStatus("PAUSED");
+
+        when(classRepository.findById(classId)).thenReturn(Optional.of(schoolClass));
+        when(sessionRepository.findBySchoolClassIdAndStatus(classId, "ACTIVE"))
+                .thenReturn(Collections.emptyList());
+        when(sessionRepository.findBySchoolClassIdAndStatus(classId, "PAUSED"))
+                .thenReturn(List.of(paused));
+
+        service.endSession(teacherId, classId);
+
+        assertThat(paused.getStatus()).isEqualTo("ENDED");
+        assertThat(paused.getEndedAt()).isNotNull();
+        verify(sessionRepository).save(paused);
     }
 
     @Test
@@ -132,6 +152,8 @@ class LiveSessionServiceTest {
     void endSession_doesNothing_whenNoActiveSessions() {
         when(classRepository.findById(classId)).thenReturn(Optional.of(schoolClass));
         when(sessionRepository.findBySchoolClassIdAndStatus(classId, "ACTIVE"))
+                .thenReturn(Collections.emptyList());
+        when(sessionRepository.findBySchoolClassIdAndStatus(classId, "PAUSED"))
                 .thenReturn(Collections.emptyList());
 
         service.endSession(teacherId, classId);
@@ -187,6 +209,7 @@ class LiveSessionServiceTest {
     void endSession_stillBroadcastsSessionEnded_whenNoActiveSession() {
         when(classRepository.findById(classId)).thenReturn(Optional.of(schoolClass));
         when(sessionRepository.findBySchoolClassIdAndStatus(classId, "ACTIVE")).thenReturn(Collections.emptyList());
+        when(sessionRepository.findBySchoolClassIdAndStatus(classId, "PAUSED")).thenReturn(Collections.emptyList());
 
         service.endSession(teacherId, classId);
 
