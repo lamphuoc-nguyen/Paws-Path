@@ -176,11 +176,16 @@ public class LiveSessionService {
                 .orElseThrow(() -> com.pawspath.common.exception.AppException.notFound("Class not found"));
         verifyClassOwnership(teacherId, schoolClass);
 
-        List<ClassSession> activeSessions = sessionRepository.findBySchoolClassIdAndStatus(classId, "ACTIVE");
-        if (activeSessions.isEmpty()) {
+        // A PAUSED session (the teacher's socket dropped) is still running: the teacher can go back
+        // to it or end it, instead of starting a second one
+        List<ClassSession> running = sessionRepository.findBySchoolClassIdAndStatus(classId, "ACTIVE");
+        if (running.isEmpty()) {
+            running = sessionRepository.findBySchoolClassIdAndStatus(classId, "PAUSED");
+        }
+        if (running.isEmpty()) {
             return null;
         }
-        ClassSession session = activeSessions.get(0);
+        ClassSession session = running.get(0);
         return ClassSessionDto.builder()
                 .id(session.getId())
                 .classId(classId)

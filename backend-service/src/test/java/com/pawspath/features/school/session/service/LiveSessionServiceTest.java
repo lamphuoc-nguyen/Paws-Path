@@ -217,6 +217,42 @@ class LiveSessionServiceTest {
                 (Object) java.util.Map.of("action", "SESSION_ENDED"));
     }
 
+    // ── getActiveSession (teacher) ────────────────────────────────────────────
+
+    @Test
+    void getActiveSession_returnsActiveSession() {
+        ClassSession active = sessionWithStatus("ACTIVE");
+        when(classRepository.findById(classId)).thenReturn(Optional.of(schoolClass));
+        when(sessionRepository.findBySchoolClassIdAndStatus(classId, "ACTIVE")).thenReturn(List.of(active));
+
+        ClassSessionDto dto = service.getActiveSession(teacherId, classId);
+
+        assertThat(dto.getId()).isEqualTo(active.getId());
+        assertThat(dto.getStatus()).isEqualTo("ACTIVE");
+    }
+
+    @Test
+    void getActiveSession_returnsPausedSession_whenTeacherDisconnected() {
+        ClassSession paused = sessionWithStatus("PAUSED");
+        when(classRepository.findById(classId)).thenReturn(Optional.of(schoolClass));
+        when(sessionRepository.findBySchoolClassIdAndStatus(classId, "ACTIVE")).thenReturn(Collections.emptyList());
+        when(sessionRepository.findBySchoolClassIdAndStatus(classId, "PAUSED")).thenReturn(List.of(paused));
+
+        ClassSessionDto dto = service.getActiveSession(teacherId, classId);
+
+        assertThat(dto.getId()).isEqualTo(paused.getId());
+        assertThat(dto.getStatus()).isEqualTo("PAUSED");
+    }
+
+    @Test
+    void getActiveSession_returnsNull_whenNothingRunning() {
+        when(classRepository.findById(classId)).thenReturn(Optional.of(schoolClass));
+        when(sessionRepository.findBySchoolClassIdAndStatus(classId, "ACTIVE")).thenReturn(Collections.emptyList());
+        when(sessionRepository.findBySchoolClassIdAndStatus(classId, "PAUSED")).thenReturn(Collections.emptyList());
+
+        assertThat(service.getActiveSession(teacherId, classId)).isNull();
+    }
+
     // ── getLiveSessionForStudent ──────────────────────────────────────────────
 
     private UUID enrolStudent() {
