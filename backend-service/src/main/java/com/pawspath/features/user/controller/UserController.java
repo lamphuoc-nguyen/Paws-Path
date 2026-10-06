@@ -13,6 +13,8 @@ import com.pawspath.features.user.dto.StudentCreateRequest;
 import com.pawspath.features.user.dto.StudentResponse;
 import com.pawspath.features.user.dto.UpdateAvatarRequest;
 import com.pawspath.features.user.dto.UserProfileResponse;
+import com.pawspath.features.user.dto.ProgressResponseDTO;
+import com.pawspath.features.user.service.UserProgressService;
 import com.pawspath.features.user.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -40,6 +42,7 @@ public class UserController {
     private final UserRepository userRepository;
     private final AuthService authService;
     private final RefreshTokenCookie refreshCookie;
+    private final UserProgressService userProgressService;
 
     // ── Student management ─────────────────────────────────────────────────────
 
@@ -172,5 +175,18 @@ public class UserController {
         UUID parentId = resolveUserId(principal);
         return ResponseEntity.ok(ApiResponse.ok("Thành công",
                 userService.getStudentDetail(studentId, parentId)));
+    }
+
+// ── GET /students/{studentId}/progress ────────────────────────────────────
+
+    @Operation(summary = "A linked child's level and XP (parents only)")
+    @PreAuthorize("hasRole('PARENT')")
+    @GetMapping("/students/{studentId}/progress")
+    public ResponseEntity<ApiResponse<ProgressResponseDTO>> getStudentProgress(
+            @PathVariable UUID studentId,
+            @AuthenticationPrincipal UserDetails principal) {
+
+        UUID parentId = resolveUserId(principal);
+        return ResponseEntity.ok(ApiResponse.ok(userProgressService.getProgressForParent(parentId, studentId)));
     }
 }

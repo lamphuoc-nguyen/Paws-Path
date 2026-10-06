@@ -21,7 +21,16 @@ export type ParentStudent = {
     subscription: "free" | "premium";
     statusTitle: string;
     role: "Student";
-    reportScore: number;
+    /** Level and XP from the game; null when it could not be loaded. */
+    progress: ChildProgress | null;
+};
+
+/** `nextLevelXp` is null at the top level (the backend sends -1 there). */
+export type ChildProgress = {
+    level: number;
+    totalXp: number;
+    levelStartXp: number;
+    nextLevelXp: number | null;
 };
 
 export type DiaryItem = {

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { LogOut, Menu, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import Logo from "../../assets/LOGO.svg";
@@ -109,7 +109,7 @@ export default function SiteHeader({
                 {showNav && (
                     <nav
                         aria-label={tc("mainNavigation")}
-                        className={`${bar.show} items-center gap-10 text-[14px] font-medium xl:gap-12`}
+                        className={`${bar.show} items-center gap-8 text-[14px] font-medium xl:gap-12`}
                     >
                         {NAV.map((item) => (
                             <a key={item.key} href={item.href} className={LINK}>
@@ -119,14 +119,14 @@ export default function SiteHeader({
                     </nav>
                 )}
 
-                <div className="flex items-center gap-3 justify-self-end whitespace-nowrap text-[16px] font-medium lg:gap-6">
+                <div className="flex items-center gap-3 justify-self-end whitespace-nowrap text-[16px] font-medium xl:gap-6">
                     {/* Desktop actions */}
-                    <div className={`${bar.show} items-center gap-3 lg:gap-6`}>
+                    <div className={`${bar.show} items-center gap-3 xl:gap-6`}>
                         {isAuthenticated && user ? (
                             <>
                                 <Link
                                     to={dashboardPath}
-                                    className={`inline-flex min-h-[44px] items-center rounded-full bg-white/15 px-4 text-white transition hover:bg-white/25 lg:px-5 ${FOCUS}`}
+                                    className={`inline-flex min-h-[44px] items-center rounded-full bg-white/15 px-4 text-white transition hover:bg-white/25 xl:px-5 ${FOCUS}`}
                                 >
                                     {t("header.dashboard")}
                                 </Link>
@@ -147,12 +147,17 @@ export default function SiteHeader({
                                     </span>
                                 )}
 
+                                {/* Icon only below xl: with the text, the signed-in group outgrew its column
+                                    and pushed the section links off centre (worst in Vietnamese). */}
                                 <button
                                     type="button"
                                     onClick={handleLogout}
-                                    className={`min-h-[44px] rounded-full border border-white/40 px-4 text-white transition hover:bg-white hover:text-[#000843] lg:px-5 ${FOCUS}`}
+                                    aria-label={t("header.logout")}
+                                    title={t("header.logout")}
+                                    className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-white/40 px-3 text-white transition hover:bg-white hover:text-[#000843] xl:px-5 ${FOCUS}`}
                                 >
-                                    {t("header.logout")}
+                                    <LogOut className="h-4 w-4 xl:hidden" aria-hidden="true" />
+                                    <span className="hidden xl:inline">{t("header.logout")}</span>
                                 </button>
                             </>
                         ) : (

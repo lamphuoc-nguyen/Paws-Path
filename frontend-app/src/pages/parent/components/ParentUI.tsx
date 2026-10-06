@@ -4,11 +4,11 @@ import { BarChart3, Brain, Clock, Crown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import Button from "../../../components/ui/Button";
-import type { ParentStudent } from "../parentTypes";
+import type { ChildProgress, ParentStudent } from "../parentTypes";
 import { reviewProgressApi } from "../../../services/reviewProgressApi";
 import { PLAY_LIMIT_CHOICES, playLimitApi } from "../../../services/playLimitApi";
 import type { ReviewSummary } from "../../../services/reviewProgressApi";
-import { formatDate } from "../parentUtils";
+import { formatDate, levelProgress } from "../parentUtils";
 
 /** Round initial avatar. Decorative: the name is always rendered next to it. */
 export function Avatar({
@@ -167,6 +167,53 @@ function ChildPlayTime({ studentId, name }: { studentId: string; name: string })
     );
 }
 
+/** The child's game level and an XP bar toward the next level. */
+export function ChildLevel({
+    name,
+    progress,
+    size = "md",
+}: {
+    name: string;
+    progress: ChildProgress | null;
+    size?: "md" | "lg";
+}) {
+    const { t, i18n } = useTranslation("parent");
+
+    if (!progress) {
+        return <p className="text-sm text-muted">{t("level.unavailable")}</p>;
+    }
+
+    const { percent, xpIntoLevel, xpForLevel, maxed } = levelProgress(progress);
+    const status = maxed
+        ? t("level.max")
+        : t("level.toNext", { xp: xpIntoLevel, needed: xpForLevel, next: progress.level + 1 });
+
+    return (
+        <div>
+            <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <span className={`font-display font-extrabold text-ink ${size === "lg" ? "text-4xl" : "text-lg"}`}>
+                    {t("level.level", { level: progress.level })}
+                </span>
+                <span className="text-sm font-semibold text-muted">{status}</span>
+            </div>
+            <div
+                role="progressbar"
+                aria-label={t("level.barLabel", { name, level: progress.level })}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={percent}
+                aria-valuetext={status}
+                className={`overflow-hidden rounded-full bg-slate-100 ${size === "lg" ? "h-3" : "h-2.5"}`}
+            >
+                <div className="h-full rounded-full bg-brand" style={{ width: `${percent}%` }} />
+            </div>
+            <p className="mt-1.5 text-xs text-muted">
+                {t("level.totalXp", { xp: progress.totalXp.toLocaleString(i18n.language) })}
+            </p>
+        </div>
+    );
+}
+
 export function ChildCard({
     student,
     onUpgrade,
@@ -179,7 +226,6 @@ export function ChildCard({
     const { t, i18n } = useTranslation("parent");
     const premium = student.subscription === "premium";
     const linked = formatDate(student.linkedDate, i18n.language);
-    const score = Math.max(0, Math.min(100, student.reportScore || 0));
 
     return (
         <article className="rounded-3xl border border-slate-200/70 bg-white p-5 shadow-sm sm:p-6">
@@ -203,20 +249,7 @@ export function ChildCard({
             </div>
 
             <div className="mt-5">
-                <div className="mb-1.5 flex items-center justify-between text-sm">
-                    <span className="font-medium text-muted">{t("children.progress")}</span>
-                    <span className="font-bold text-ink">{score}/100</span>
-                </div>
-                <div
-                    role="progressbar"
-                    aria-label={t("children.progressLabel", { name: student.name, score })}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={score}
-                    className="h-2.5 overflow-hidden rounded-full bg-slate-100"
-                >
-                    <div className="h-full rounded-full bg-brand" style={{ width: `${score}%` }} />
-                </div>
+                <ChildLevel name={student.name} progress={student.progress} />
             </div>
 
             <ChildMemory studentId={student.id} />

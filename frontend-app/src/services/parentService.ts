@@ -3,6 +3,7 @@ import { authService } from "./authService";
 import { defaultParentDashboardData } from "../pages/parent/parentMockData";
 import type {
     ChangePasswordPayload,
+    ChildProgress,
     NotificationSettings,
     ParentDashboardData,
     ParentProfile,
@@ -42,6 +43,30 @@ function writeData(data: ParentDashboardData) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
+type ProgressResponse = {
+    currentLevel: number;
+    totalXp: number;
+    xpRequiredForCurrentLevel: number;
+    xpRequiredForNextLevel: number;
+};
+
+/** A linked child's level and XP (GET /users/students/{id}/progress), or null if unavailable. */
+async function fetchChildProgress(studentId: string): Promise<ChildProgress | null> {
+    try {
+        const res = await apiClient.get<{ data: ProgressResponse }>(`/users/students/${studentId}/progress`);
+        const p = res.data?.data;
+        if (!p) return null;
+        return {
+            level: p.currentLevel,
+            totalXp: p.totalXp,
+            levelStartXp: p.xpRequiredForCurrentLevel,
+            nextLevelXp: p.xpRequiredForNextLevel < 0 ? null : p.xpRequiredForNextLevel,
+        };
+    } catch {
+        return null;
+    }
+}
+
 export const parentService = {
     async getDashboard(): Promise<ParentDashboardData> {
         const mockData = readData();
@@ -65,9 +90,19 @@ export const parentService = {
                 avatarText: profile.fullName ? profile.fullName.charAt(0).toUpperCase() : mockData.profile.avatarText,
             };
 
+            // Each child's level and XP; one failing child shows "not available" instead of failing the page.
+            const progressById = new Map<string, ChildProgress | null>(
+                await Promise.all(
+                    students.map(async (s: { id: string }): Promise<[string, ChildProgress | null]> => [
+                        s.id,
+                        await fetchChildProgress(s.id),
+                    ])
+                )
+            );
+
             const mappedStudents: ParentStudent[] = students.map((s: any) => {
                 const existingMockStudent = mockData.students.find((ms) => ms.id === s.id);
-                
+
                 const isFree = !s.subscriptionCode || s.subscriptionCode === "FREE";
 
                 return {
@@ -79,7 +114,7 @@ export const parentService = {
                     subscription: isFree ? "free" : "premium",
                     statusTitle: isFree ? "Account needs upgrading" : "Premium Plan Active",
                     role: "Student",
-                    reportScore: existingMockStudent?.reportScore || 0,
+                    progress: progressById.get(s.id) ?? null,
                 };
             });
 

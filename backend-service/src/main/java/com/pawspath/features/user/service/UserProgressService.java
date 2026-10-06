@@ -1,8 +1,10 @@
 package com.pawspath.features.user.service;
 
+import com.pawspath.common.exception.AppException;
 import com.pawspath.features.auth.entity.User;
 import com.pawspath.features.auth.repository.UserRepository;
 import com.pawspath.features.user.dto.ProgressResponseDTO;
+import com.pawspath.features.user.repository.ParentStudentLinkRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,7 @@ import java.util.UUID;
 public class UserProgressService {
 
     private final UserRepository userRepository;
+    private final ParentStudentLinkRepository linkRepository;
 
     // Static Leveling Curve mapping Level -> Cumulative XP required to reach that level
     private static final Map<Integer, Integer> LEVELING_CURVE = Map.ofEntries(
@@ -41,6 +44,14 @@ public class UserProgressService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));
         return buildProgressResponse(user);
+    }
+
+    /** A linked child's level and XP, for their parent's dashboard (403 for anyone else's child). */
+    public ProgressResponseDTO getProgressForParent(UUID parentId, UUID studentId) {
+        if (!linkRepository.existsByParentIdAndStudentIdAndStatus(parentId, studentId, "ACTIVE")) {
+            throw AppException.forbidden("You can only see your own children's progress");
+        }
+        return getProgress(studentId);
     }
 
     /**

@@ -5,7 +5,7 @@ import Button from "../../../components/ui/Button";
 import Field from "../../../components/ui/Field";
 import { EmptyState } from "../../../components/ui/States";
 import { Card, PageHeader } from "../../../components/ui/PageHeader";
-import { PlanBadge } from "../components/ParentUI";
+import { ChildLevel, PlanBadge } from "../components/ParentUI";
 import type { BadgeItem, DiaryItem, ParentStudent, SchoolActivity } from "../parentTypes";
 
 type ReportsPageProps = {
@@ -18,9 +18,6 @@ type ReportsPageProps = {
     onUpgrade: (studentId: string) => void;
     onGoToChildren: () => void;
 };
-
-const LESSONS_TOTAL = 26;
-const LESSONS_SAMPLE_DONE = 12;
 
 export default function ReportsPage({
     students,
@@ -50,8 +47,6 @@ export default function ReportsPage({
     const premium = student.subscription === "premium";
     const studentDiary = diary.filter((item) => item.studentId === student.id);
     const studentActivities = activities.filter((item) => item.studentId === student.id);
-    const score = Math.max(0, Math.min(100, student.reportScore || 0));
-    const lessonsDone = score > 0 ? LESSONS_SAMPLE_DONE : 0;
 
     const activityTone = {
         praise: "bg-accent/50 text-ink",
@@ -96,24 +91,10 @@ export default function ReportsPage({
 
             <div className="grid gap-6 lg:grid-cols-2">
                 <Card className="lg:row-span-1">
-                    <h2 className="text-lg font-extrabold text-ink">{t("reports.scoreTitle")}</h2>
-                    <p className="mt-3 text-sm font-semibold text-muted">
-                        {score >= 80 ? t("reports.ratingGood") : t("reports.ratingFair")}
-                    </p>
-                    <p className="mt-1 text-5xl font-extrabold text-ink">{t("reports.scoreOutOf", { score })}</p>
-                    <div
-                        role="progressbar"
-                        aria-label={t("reports.scoreTitle")}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-valuenow={score}
-                        className="mt-4 h-3 overflow-hidden rounded-full bg-slate-100"
-                    >
-                        <div className="h-full rounded-full bg-brand" style={{ width: `${score}%` }} />
+                    <h2 className="text-lg font-extrabold text-ink">{t("reports.levelTitle")}</h2>
+                    <div className="mt-4">
+                        <ChildLevel name={student.name} progress={student.progress} size="lg" />
                     </div>
-                    <p className="mt-3 text-sm text-muted">
-                        {t("reports.lessons", { done: lessonsDone, total: LESSONS_TOTAL })}
-                    </p>
 
                     <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                         <Button
