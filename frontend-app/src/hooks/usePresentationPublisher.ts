@@ -11,7 +11,7 @@ const CAMERA_THROTTLE_MS = 250;
 const HEARTBEAT_MS = 30_000;
 
 type Options = {
-  /** True only for the class's teacher in monitoring mode (/map?classId=). */
+  /** True only for the class's teacher in monitoring mode (/map opened with the class in router state). */
   enabled: boolean;
   status: MonitoringStatus;
   publish: (message: EarthSyncMessage) => void;

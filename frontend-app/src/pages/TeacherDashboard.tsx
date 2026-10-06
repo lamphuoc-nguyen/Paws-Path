@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import { Chip } from '../components/teacher/parts';
+import { classNav } from '../utils/classNav';
 import { daysUntil } from '../components/teacher/utils';
 import { useFormatters } from '../components/teacher/useFormatters';
 import { useLoad } from '../components/teacher/useLoad';
@@ -134,7 +135,8 @@ const TeacherDashboard = () => {
                     <div className="flex items-center gap-3 sm:shrink-0">
                       {typeof cls.progress === 'number' && <Chip tone="lime">{f.number(cls.progress)}%</Chip>}
                       <Link
-                        to={`/class-management?class=${encodeURIComponent(cls.id)}`}
+                        to="/class-management"
+                        state={classNav(cls.id)}
                         aria-label={t('dashboard.classes.viewAria', { name: cls.name })}
                         className={SECONDARY_LINK}
                       >

@@ -38,7 +38,8 @@ import { useToast } from './ui/Toast';
 import { useTranslation } from 'react-i18next';
 import { earthService } from '../services/earthService';
 import { recordMapDiscovery, fetchUserProgress, type ProgressResponse } from '../services/progressApi';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { classIdFromState } from '../utils/classNav';
 import { teacherService } from '../services/teacherService';
 import { useStompMonitoring, type ClassMapSelection } from '../hooks/useStompMonitoring';
 import { usePresentationPublisher } from '../hooks/usePresentationPublisher';
@@ -110,10 +111,10 @@ import { useAuth } from '../context/AuthContext';
 // ─── MapContainer ──────────────────────────────────────────────────────────────
 
 export default function MapContainer() {
-  // ── Teacher Monitoring Mode (Routing Params) ──────────────────────────────
-  const [searchParams] = useSearchParams();
+  // ── Teacher Monitoring Mode (class id in router state, never in the URL) ────
+  const location = useLocation();
   const navigate = useNavigate();
-  const classId = searchParams.get('classId');
+  const classId = classIdFromState(location.state);
 
   // ── High-level state ────────────────────────────────────────────────────────
   const { user } = useAuth();
@@ -281,7 +282,7 @@ export default function MapContainer() {
     try {
       await teacherService.endSession(classId);
       // Navigating unmounts MapContainer -> useStompMonitoring cleanup closes the socket.
-      navigate(`/teacher-dashboard?class=${classId}`);
+      navigate('/teacher-dashboard');
     } catch (err) {
       console.error('Failed to end session:', err);
       setMonitorError('monitor.stopError');
