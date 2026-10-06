@@ -90,7 +90,7 @@ export default function SiteHeader({
             {/* With section links: three columns, so the links stay centred on the page whatever the
                 language makes the logo and button widths (the side columns grow only if they must). */}
             <div
-                className={`mx-auto flex h-full max-w-[1240px] items-center justify-between gap-3 px-4 sm:px-6 xl:px-0 ${
+                className={`flex h-full w-full items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 2xl:px-16 ${
                     showNav ? "lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-8" : ""
                 }`}
             >
@@ -109,7 +109,7 @@ export default function SiteHeader({
                 {showNav && (
                     <nav
                         aria-label={tc("mainNavigation")}
-                        className={`${bar.show} items-center gap-8 text-[14px] font-medium xl:gap-12`}
+                        className={`${bar.show} items-center gap-8 text-[14px] font-medium xl:gap-12 xl:text-[16px]`}
                     >
                         {NAV.map((item) => (
                             <a key={item.key} href={item.href} className={LINK}>
