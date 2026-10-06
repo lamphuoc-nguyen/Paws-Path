@@ -7,6 +7,9 @@ import { decodeSelection, useStompMonitoring } from './useStompMonitoring';
 import type { ClassMapSelection, EarthSyncMessage } from './useStompMonitoring';
 
 const EASE_MS = 800;
+/** Floor for the ease when the teacher's camera streams in (orbit, drag): about one message apart. */
+const STREAM_EASE_MS = 200;
+const linear = (t: number) => t;
 
 type Options = {
   /** Students on their own map (not a teacher's monitoring view). */
@@ -71,12 +74,27 @@ export function useFollowTeacher({ enabled, canFollow, mapRef, applySelection }:
     applyRef.current = applySelection;
   });
 
+  // A one-off move eases in and out; a stream of moves (the teacher's 3D orbit sends one every
+  // ~250 ms) eases linearly over the gap between messages, so the camera glides instead of
+  // restarting from rest each time.
+  const lastAppliedRef = useRef(0);
   const applyState = useCallback(
     (message: EarthSyncMessage) => {
       const map = mapRef.current?.getMap();
       const cam = message.cameraPosition;
       if (map && cam) {
-        map.easeTo({ center: [cam.lng, cam.lat], zoom: cam.zoom, pitch: cam.pitch, bearing: cam.heading, duration: EASE_MS });
+        const now = Date.now();
+        const gap = now - lastAppliedRef.current;
+        lastAppliedRef.current = now;
+        const streaming = gap < EASE_MS;
+        map.easeTo({
+          center: [cam.lng, cam.lat],
+          zoom: cam.zoom,
+          pitch: cam.pitch,
+          bearing: cam.heading,
+          duration: streaming ? Math.max(STREAM_EASE_MS, gap) : EASE_MS,
+          ...(streaming ? { easing: linear } : {}),
+        });
       }
       const selection = decodeSelection(message);
       if (selection) applyRef.current(selection);

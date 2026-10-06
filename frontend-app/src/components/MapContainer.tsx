@@ -413,16 +413,22 @@ export default function MapContainer() {
   const landmarkState = useLandmarks(viewMode === 'GLOBE');
   const { select: selectLandmark, clear: clearLandmark } = landmarkState;
 
+  const landmark3D = useLandmark3DView(mapRef);
+  const { exit: exitLandmark3D } = landmark3D;
+
   // ── Live class: the teacher's camera and selection go to the class ───────────
   const handleTeacherMoveEnd = usePresentationPublisher({
     enabled: !!classId && user?.role === 'TEACHER',
     status: monitorStatus,
     publish: publishToClass,
     mapRef,
-    selection: { country: selectedCountry, province: selectedProvince, landmark: landmarkState.selectedId },
+    selection: {
+      country: selectedCountry,
+      province: selectedProvince,
+      landmark: landmarkState.selectedId,
+      view3d: landmark3D.active,
+    },
   });
-  const landmark3D = useLandmark3DView(mapRef);
-  const { exit: exitLandmark3D } = landmark3D;
 
   const { visit: visitLandmark, clearCardStamp } = passport;
   const closeLandmark = useCallback(() => {
@@ -548,6 +554,7 @@ export default function MapContainer() {
 
   // ── Live class: a student's map follows the teacher's camera and selection ───
   // The camera comes with the same message, so selecting here never flies anywhere.
+  const [teacher3D, setTeacher3D] = useState(false);
   const applyTeacherSelection = (s: ClassMapSelection) => {
     if (s.country !== selectedCountry) setSelectedCountry(s.country);
     if (s.province !== selectedProvince) setSelectedProvince(s.province);
@@ -556,8 +563,11 @@ export default function MapContainer() {
       teacherLandmarkRef.current = s.landmark;
       selectLandmark(s.landmark);
     } else if (!s.landmark && landmarkState.selectedId) {
-      closeLandmark();
+      if (landmark3D.active) exitLandmark3D(false);
+      clearLandmark();
+      clearCardStamp();
     }
+    setTeacher3D(s.view3d);
   };
   const followTeacher = useFollowTeacher({
     enabled: user?.role === 'STUDENT' && !classId,
@@ -565,6 +575,24 @@ export default function MapContainer() {
     mapRef,
     applySelection: applyTeacherSelection,
   });
+  const followingTeacher = followTeacher.live && !followTeacher.optedOut && viewMode === 'GLOBE';
+
+  // The teacher's 3D view: show the same model and buildings here (once the landmark's details
+  // have loaded). Only the layers: the camera, orbit included, already follows the teacher.
+  const { enter: enterLandmark3D } = landmark3D;
+  const teacher3DShownRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!followingTeacher) return;
+    const d = landmarkState.detail;
+    const want = teacher3D && d ? d.id : null;
+    const shown = landmark3D.active ? teacher3DShownRef.current : null;
+    if (want === shown) return;
+    if (landmark3D.active) exitLandmark3D(false);
+    teacher3DShownRef.current = want;
+    if (want && d) {
+      enterLandmark3D(d.longitude, d.latitude, landmarkColor(d.wikidataId, d.categoryEn), landmarkModel(d.wikidataId), false);
+    }
+  }, [followingTeacher, teacher3D, landmarkState.detail, landmark3D.active, enterLandmark3D, exitLandmark3D]);
 
   const handleLandmarkSparkle = useCallback((l: LandmarkSummary) => {
     playSfx('reward', 0.4);
@@ -1526,11 +1554,18 @@ export default function MapContainer() {
           onView3D={() => {
             const d = landmarkState.detail;
             if (d) {
+              // Taking over the 3D view is exploring on their own, like dragging the map
+              if (followingTeacher) followTeacher.optOut();
+              // Not the teacher's 3D view: "Follow again" replaces it with theirs
+              teacher3DShownRef.current = 'own';
               playSfx('whoosh', 0.4);
               landmark3D.enter(d.longitude, d.latitude, landmarkColor(d.wikidataId, d.categoryEn), landmarkModel(d.wikidataId));
             }
           }}
-          onExit3D={() => exitLandmark3D(true)}
+          onExit3D={() => {
+            if (followingTeacher) followTeacher.optOut();
+            exitLandmark3D(true);
+          }}
           onResumeOrbit={landmark3D.startOrbit}
           stamp={passport.cardStamp}
         />

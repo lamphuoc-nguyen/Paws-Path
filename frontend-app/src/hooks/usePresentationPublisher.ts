@@ -52,11 +52,11 @@ export function usePresentationPublisher({ enabled, status, publish, mapRef, sel
 
   // A new selection goes out at once (and on connect, so students and the late-joiner cache get
   // the state straight away; it also registers the teacher's socket for disconnect handling).
-  const { country, province, landmark } = selection;
+  const { country, province, landmark, view3d } = selection;
   useEffect(() => {
-    selectionRef.current = { country, province, landmark };
+    selectionRef.current = { country, province, landmark, view3d };
     send('SELECT');
-  }, [country, province, landmark, send]);
+  }, [country, province, landmark, view3d, send]);
 
   useEffect(() => {
     if (!connected) return;

@@ -19,6 +19,8 @@ export interface ClassMapSelection {
   country: string | null;
   province: string | null;
   landmark: string | null;
+  /** The landmark is shown in 3D (model + buildings). */
+  view3d: boolean;
 }
 
 /**
@@ -48,7 +50,13 @@ export function decodeSelection(message: EarthSyncMessage): ClassMapSelection | 
   try {
     const raw = JSON.parse(message.targetSlug) as Partial<ClassMapSelection>;
     const pick = (v: unknown) => (typeof v === 'string' && v ? v : null);
-    return { country: pick(raw.country), province: pick(raw.province), landmark: pick(raw.landmark) };
+    const landmark = pick(raw.landmark);
+    return {
+      country: pick(raw.country),
+      province: pick(raw.province),
+      landmark,
+      view3d: !!landmark && raw.view3d === true,
+    };
   } catch {
     return null;
   }
