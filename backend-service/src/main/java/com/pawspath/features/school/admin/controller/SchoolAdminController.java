@@ -154,12 +154,7 @@ public class SchoolAdminController {
 
     // ── Billing ───────────────────────────────────────────────────────────────
 
-    @PostMapping("/billing/payment")
-    public ResponseEntity<SchoolAdminDashboardDto> confirmSchoolPayment(
-            @RequestBody SchoolAdminRequests.SchoolPaymentRequest request,
-            @AuthenticationPrincipal User currentUser) {
-        return ResponseEntity.ok(schoolAdminService.confirmSchoolPayment(currentUser.getId(), request));
-    }
+    // Paying for the school plan: POST /api/payments/vnpay/school-checkout (PaymentController)
 
     @PutMapping("/billing/auto-renewal")
     public ResponseEntity<SchoolAdminDashboardDto> toggleAutoRenewal(

@@ -18,15 +18,16 @@ import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.messaging.support.MessageHeaderAccessor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
+import com.pawspath.common.security.UserDetailsServiceImpl;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
 
 import java.security.Principal;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Configuration
 @EnableWebSocketMessageBroker
@@ -36,7 +37,7 @@ import java.util.UUID;
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     private final JwtUtil jwtUtil;
-    private final UserDetailsService userDetailsService;
+    private final UserDetailsServiceImpl userDetailsService;
     private final WebSocketAuthorizationService wsAuthorizationService;
 
     @Override
@@ -78,56 +79,68 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
         });
     }
 
+    // Kênh được phép SUBSCRIBE: /topic/classes/{id}/presentation (broadcast) và
+    // /app/classes/{id}/presentation (@SubscribeMapping trả state cho người vào muộn).
+    private static final Pattern CLASS_PRESENTATION_DESTINATION =
+            Pattern.compile("^/(?:topic|app)/classes/([^/]+)/presentation$");
+
     private void handleConnect(StompHeaderAccessor accessor) {
         String authHeader = accessor.getFirstNativeHeader("Authorization");
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            String token = authHeader.substring(7);
-            if (jwtUtil.isValid(token)) {
-                String subject = jwtUtil.extractSubject(token);
-                UserDetails userDetails = userDetailsService.loadUserByUsername(subject);
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                SecurityContextHolder.getContext().setAuthentication(authentication);
-                accessor.setUser(authentication);
-                log.info("WebSocket authenticated user: {}", subject);
-            } else {
-                log.warn("Invalid JWT token during WebSocket CONNECT");
-            }
-        } else {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             log.warn("No Authorization header provided during WebSocket CONNECT");
+            throw new MessageDeliveryException("Authentication required");
         }
+
+        String token = authHeader.substring(7);
+        if (!jwtUtil.isAccessToken(token)) {
+            log.warn("Invalid JWT token during WebSocket CONNECT");
+            throw new MessageDeliveryException("Invalid token");
+        }
+
+        String subject = jwtUtil.extractSubject(token);
+        UserDetails userDetails = userDetailsService.loadUserById(subject);
+        if (!userDetails.isEnabled()) {
+            log.warn("Disabled user {} attempted WebSocket CONNECT", subject);
+            throw new MessageDeliveryException("Account disabled");
+        }
+
+        // Chỉ gắn user vào session STOMP — không set SecurityContextHolder vì thread
+        // inbound là thread pool dùng chung, context sẽ rò sang message của người khác.
+        accessor.setUser(new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities()));
+        log.info("WebSocket authenticated user: {}", subject);
     }
 
     private void handleSubscribe(StompHeaderAccessor accessor) {
-        String destination = accessor.getDestination();
-        // Guard: only validate /topic/classes/{classId}/presentation subscriptions
-        if (destination == null
-                || !destination.startsWith("/topic/classes/")
-                || !destination.endsWith("/presentation")) {
-            return;
+        Principal principal = accessor.getUser();
+        if (!(principal instanceof UsernamePasswordAuthenticationToken token)
+                || !(token.getPrincipal() instanceof User user)) {
+            throw new MessageDeliveryException("Authentication required");
         }
 
-        String[] parts = destination.split("/");
-        if (parts.length != 5) return;
+        String destination = accessor.getDestination();
+        Matcher matcher = destination == null ? null : CLASS_PRESENTATION_DESTINATION.matcher(destination);
+        if (matcher == null || !matcher.matches()) {
+            log.warn("User {} attempted to subscribe to unknown destination {}", user.getId(), destination);
+            throw new MessageDeliveryException("Subscription not allowed");
+        }
 
         UUID classId;
         try {
-            classId = UUID.fromString(parts[3]);
+            classId = UUID.fromString(matcher.group(1));
         } catch (IllegalArgumentException e) {
             log.warn("Invalid classId in subscription destination: {}", destination);
-            return;
+            throw new MessageDeliveryException("Subscription not allowed");
         }
 
-        Principal principal = accessor.getUser();
-        if (!(principal instanceof UsernamePasswordAuthenticationToken token)) return;
-        if (!(token.getPrincipal() instanceof User user)) return;
-
-        if (user.getRole() == User.Role.STUDENT) {
-            boolean allowed = wsAuthorizationService.studentBelongsToClass(user.getId(), classId);
-            if (!allowed) {
-                log.warn("Student {} attempted to subscribe to class {} without permission", user.getId(), classId);
-                throw new MessageDeliveryException("Student does not belong to this class");
-            }
+        boolean allowed = switch (user.getRole()) {
+            case TEACHER -> wsAuthorizationService.teacherOwnsClass(user.getId(), classId);
+            case STUDENT -> wsAuthorizationService.studentBelongsToClass(user.getId(), classId);
+            default -> false;
+        };
+        if (!allowed) {
+            log.warn("User {} ({}) attempted to subscribe to class {} without permission",
+                    user.getId(), user.getRole(), classId);
+            throw new MessageDeliveryException("Not allowed to subscribe to this class");
         }
     }
 

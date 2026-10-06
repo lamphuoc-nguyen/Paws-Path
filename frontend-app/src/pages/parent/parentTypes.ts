@@ -1,11 +1,6 @@
 export type ParentTab = "children" | "reports" | "subscription" | "profile";
 
-export type SubscriptionView =
-    | "plans"
-    | "payment-month"
-    | "payment-year"
-    | "success-month"
-    | "success-year";
+export type SubscriptionView = "plans" | "payment-month" | "payment-year";
 
 export type PlanId = "free" | "monthly" | "yearly";
 
@@ -78,14 +73,10 @@ export type ParentDashboardData = {
     notifications: NotificationSettings;
 };
 
+/** Starts a VNPay checkout; card details are entered on VNPay's page, never here. */
 export type PaymentPayload = {
     studentId: string;
     planId: Exclude<PlanId, "free">;
-    cardNumber: string;
-    expiryDate: string;
-    cvv: string;
-    cardholderName: string;
-    invoiceEmail: string;
 };
 
 export type ChangePasswordPayload = {

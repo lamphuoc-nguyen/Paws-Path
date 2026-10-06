@@ -3,6 +3,7 @@ package com.pawspath.features.auth.service;
 import com.pawspath.common.exception.AppException;
 import com.pawspath.common.security.JwtUtil;
 import com.pawspath.features.auth.dto.AuthResponse;
+import com.pawspath.features.auth.dto.ChangePasswordRequest;
 import com.pawspath.features.auth.dto.LoginRequest;
 import com.pawspath.features.auth.dto.RefreshTokenRequest;
 import com.pawspath.features.auth.dto.RegisterRequest;
@@ -118,7 +119,7 @@ public class AuthService {
     public AuthResponse refreshToken(RefreshTokenRequest request) {
         String token = request.getRefreshToken();
 
-        if (!jwtUtil.isValid(token)) {
+        if (!jwtUtil.isRefreshToken(token)) {
             throw AppException.unauthorized("Refresh token không hợp lệ hoặc đã hết hạn");
         }
 
@@ -132,6 +133,9 @@ public class AuthService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> AppException.notFound("Người dùng không tồn tại"));
 
+        if (!user.isActive()) {
+            throw AppException.unauthorized("Tài khoản đã bị vô hiệu hoá");
+        }
         if (user.getRefreshToken() == null || !user.getRefreshToken().equals(token)) {
             throw AppException.unauthorized("Refresh token không khớp");
         }
@@ -153,6 +157,30 @@ public class AuthService {
                 .orElseThrow(() -> AppException.notFound("Người dùng không tồn tại"));
         user.setRefreshTokenRevoked(true);
         userRepository.save(user);
+    }
+
+    // ── Đổi mật khẩu ──────────────────────────────────────────────────────────
+
+    /**
+     * Đổi mật khẩu của chính user. Trả token mới: refresh token cũ bị thay thế,
+     * nên các thiết bị khác mất phiên khi access token của họ hết hạn.
+     */
+    @Transactional
+    public AuthResponse changePassword(UUID userId, ChangePasswordRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> AppException.notFound("Người dùng không tồn tại"));
+
+        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
+            throw AppException.badRequest("Mật khẩu hiện tại không đúng");
+        }
+        if (passwordEncoder.matches(request.getNewPassword(), user.getPassword())) {
+            throw AppException.badRequest("Mật khẩu mới phải khác mật khẩu hiện tại");
+        }
+
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        user.setMustChangePassword(false);
+        log.info("Đổi mật khẩu: {}", userId);
+        return buildAuthResponse(user);
     }
 
     // ── Helper (package-private) ───────────────────────────────────────────────

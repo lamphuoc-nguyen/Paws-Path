@@ -42,14 +42,14 @@ Sau khi tải xuống, bạn hãy giải nén toàn bộ nội dung trong file z
 
 ```ini
 # Đăng nhập 1 tài khoản mặc định
-DEEPSEEK_EMAIL=your_email@gmail.com
-DEEPSEEK_PASSWORD=your_password_here
+DEEPSEEK_EMAIL="your-deepseek-email@example.com"
+DEEPSEEK_PASSWORD="your-deepseek-password"
 
 # HOẶC xoay vòng nhiều tài khoản cùng lúc (ngăn cách bằng dấu phẩy)
 # DEEPSEEK_ACCOUNTS=email1@gmail.com:pass1,email2@gmail.com:pass2
 
 # Cấu hình API kết nối
-API_KEY=sk-my-secret-key-1
+API_KEY=<your-API_KEY>
 PORT=5001
 HOST=0.0.0.0
 ```
@@ -69,7 +69,7 @@ Khi hiển thị thông báo `[auth] Login OK` và Server chạy ở cổng `500
 Truyền các tham số sau vào phần cấu hình của Agent để liên kết:
 - **Provider (Nhà cung cấp)**: Chọn `OpenAI Compatible` (hoặc `Custom Provider`)
 - **Base URL**: `http://localhost:5001/v1`
-- **API Key**: `sk-my-secret-key-1` *(hoặc key bạn tự đặt trong file `.env`)*
+- **API Key**: `<your-API_KEY>` *(hoặc key bạn tự đặt trong file `.env`)*
 - **Model ID**: `deepseek-v4-flash` *(hoặc mô hình nâng cao `deepseek-v4-pro`)*
 
 ---

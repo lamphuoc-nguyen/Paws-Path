@@ -1,0 +1,20 @@
+{
+  "checking": "Checking your payment…",
+  "successTitle": "Payment successful",
+  "successMessage": "Premium is now active for your child.",
+  "successMessageSchool": "The school plan is now active.",
+  "failedTitle": "Payment not completed",
+  "failedMessage": "The payment was cancelled or declined. You have not been charged; you can try again from the plans page.",
+  "errorTitle": "We couldn't confirm this payment",
+  "errorMessage": "The payment result could not be verified. If money was taken, it will be confirmed automatically within a few minutes; otherwise please try again.",
+  "plan": "Plan",
+  "amount": "Amount",
+  "orderId": "Order ID",
+  "back": "Back to dashboard",
+  "login": "Log in",
+  "plans": {
+    "PREMIUM_MONTHLY": "Premium monthly",
+    "PREMIUM_YEARLY": "Premium yearly",
+    "SCHOOL": "School plan"
+  }
+}

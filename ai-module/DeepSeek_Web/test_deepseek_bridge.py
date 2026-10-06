@@ -6,7 +6,7 @@ from openai import AsyncOpenAI
 # The OpenAI library inherently looks for OPENAI_API_KEY and OPENAI_BASE_URL,
 # but pulling them explicitly via os.environ guarantees we have visibility and control.
 client = AsyncOpenAI(
-    api_key=os.environ.get("OPENAI_API_KEY", "sk-my-gateway-key"),
+    api_key=os.environ["OPENAI_API_KEY"],  # set to the gateway's GPTAPI_API_KEY
     base_url=os.environ.get("OPENAI_BASE_URL", "http://deepseek-gateway:8005/v1")
 )
 

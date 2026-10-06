@@ -75,6 +75,32 @@ class ClassServiceTest {
                 .isInstanceOf(com.pawspath.common.exception.AppException.class)
                 .hasMessageContaining("Class not found");
     }
+
+    // ── getClassForTeacher ────────────────────────────────────────────────────
+
+    @Test
+    void getClassForTeacher_returnsClass_whenTeacherOwnsIt() {
+        schoolClass.setTeacher(teacher(teacherId));
+        when(classRepository.findById(classId)).thenReturn(Optional.of(schoolClass));
+
+        assertThat(service.getClassForTeacher(teacherId, classId)).isEqualTo(schoolClass);
+    }
+
+    @Test
+    void getClassForTeacher_throwsForbidden_whenAnotherTeacherOwnsIt() {
+        schoolClass.setTeacher(teacher(UUID.randomUUID()));
+        when(classRepository.findById(classId)).thenReturn(Optional.of(schoolClass));
+
+        assertThatThrownBy(() -> service.getClassForTeacher(teacherId, classId))
+                .isInstanceOf(com.pawspath.common.exception.AppException.class)
+                .hasMessageContaining("does not own");
+    }
+
+    private static com.pawspath.features.auth.entity.User teacher(UUID id) {
+        com.pawspath.features.auth.entity.User teacher = new com.pawspath.features.auth.entity.User();
+        teacher.setId(id);
+        return teacher;
+    }
 }
 
 

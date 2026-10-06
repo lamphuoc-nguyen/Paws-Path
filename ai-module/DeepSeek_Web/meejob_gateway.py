@@ -1,3 +1,5 @@
+import hmac
+import os
 import time
 import uuid
 from typing import List, Optional, Dict, Any
@@ -19,12 +21,18 @@ app.add_middleware(
 
 security = HTTPBearer()
 
+# Key clients must send to this gateway. Required: without it anyone could use the gateway.
+MEEJOB_API_KEY = os.environ.get("MEEJOB_API_KEY", "")
+if not MEEJOB_API_KEY:
+    raise RuntimeError("MEEJOB_API_KEY is not set. Generate one with: openssl rand -hex 32")
+
+# Key of the internal DeepSeek Flask server (server.py reads the same API_KEY variable)
+DEEPSEEK_API_KEY = os.environ.get("API_KEY", "")
+
 # --- Security ---
 def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
-    # In a real scenario, validate against a DB or environment variable
-    # For now, let's just accept any token or a specific dummy one
     token = credentials.credentials
-    if not token:
+    if not token or not hmac.compare_digest(token.encode(), MEEJOB_API_KEY.encode()):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid authentication credentials",
@@ -88,7 +96,7 @@ async def create_chat_completion(
     
     # The internal Flask server expects the secret key configured in its .env
     headers = {
-        "Authorization": "Bearer sk-my-secret-key-1",
+        "Authorization": f"Bearer {DEEPSEEK_API_KEY}",
         "Content-Type": "application/json"
     }
     

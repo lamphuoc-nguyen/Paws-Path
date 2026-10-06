@@ -32,6 +32,7 @@ def load_env():
 
 load_env()
 
+import hmac
 import json
 import time
 import uuid
@@ -49,9 +50,11 @@ from deepseek_client import (
 # CONFIG
 # ============================================================
 
-VALID_API_KEYS = {
-    os.environ.get("API_KEY", "sk-my-secret-key-1"),
-}
+# No public default key: the old default was in the docs, so anyone could use the bridge
+API_KEY = os.environ.get("API_KEY", "")
+if not API_KEY:
+    raise RuntimeError("API_KEY is not set in .env. Generate one with: openssl rand -hex 32")
+VALID_API_KEYS = {API_KEY}
 
 ACCOUNTS = []
 accounts_env = os.environ.get("DEEPSEEK_ACCOUNTS", "")
@@ -193,7 +196,7 @@ def require_auth():
     key = get_caller_key()
     if not key:
         return jsonify({"error": {"message": "Missing API key", "type": "invalid_request_error"}}), 401
-    if VALID_API_KEYS and key not in VALID_API_KEYS:
+    if not any(hmac.compare_digest(key.encode(), valid.encode()) for valid in VALID_API_KEYS):
         return jsonify({"error": {"message": "Invalid API key", "type": "invalid_request_error"}}), 401
     return None
 
@@ -439,18 +442,18 @@ def chat_completions():
 if __name__ == "__main__":
     host = os.environ.get("HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", "5001"))
-    api_key = os.environ.get("API_KEY", "sk-my-secret-key-1")
+    masked_key = "*" * max(len(API_KEY) - 4, 0) + API_KEY[-4:]
 
     print("=" * 50)
     print("DeepSeek API Bridge (Flask) - OpenAI Compatible")
     print("=" * 50)
     print(f"Endpoint: http://{host if host != '0.0.0.0' else 'localhost'}:{port}/v1/chat/completions")
     print(f"Models:   http://{host if host != '0.0.0.0' else 'localhost'}:{port}/v1/models")
-    print(f"API Key:  {api_key}")
+    print(f"API Key:  {masked_key}")
     print("=" * 50)
     print("[Qwen Code Companion] Custom Provider settings:")
     print(f"  API Base URL : http://{host if host != '0.0.0.0' else 'localhost'}:{port}/v1")
-    print(f"  API Key      : {api_key}")
+    print("  API Key      : <value of API_KEY in .env>")
     print("  Model        : qwen-plus  (hoặc deepseek-v4-flash)")
     print("=" * 50)
     print("[info] Khởi động trình duyệt và đăng nhập DeepSeek tự động trong nền...")

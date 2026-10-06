@@ -68,7 +68,6 @@ export const authService = {
         };
 
         localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authResponse));
-        localStorage.setItem("jwt_token", authResponse.accessToken);
 
         return authResponse;
     },
@@ -89,7 +88,6 @@ export const authService = {
         };
 
         localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authResponse));
-        localStorage.setItem("jwt_token", authResponse.accessToken);
 
         return authResponse;
     },
@@ -103,6 +101,7 @@ export const authService = {
                 .catch(() => {/* ignore errors on logout */});
         }
         localStorage.removeItem(AUTH_STORAGE_KEY);
+        localStorage.removeItem("jwt_token"); // legacy key from older builds
     },
 
     getStoredAuth(): AuthResponse | null {
@@ -126,5 +125,12 @@ export const authService = {
     getAccessToken(): string | null {
         const auth = this.getStoredAuth();
         return auth?.accessToken ?? null;
+    },
+
+    /** Replace the stored tokens (e.g. after a password change), keeping the user. */
+    storeTokens(accessToken: string, refreshToken: string) {
+        const auth = this.getStoredAuth();
+        if (!auth) return;
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ ...auth, accessToken, refreshToken }));
     },
 };

@@ -3,7 +3,7 @@ GPT API Gateway — OpenAI-Compatible
 A clean FastAPI proxy that sits in front of the DeepSeek Flask server (server.py).
 
 Your other projects connect to this gateway as if it were the OpenAI API:
-  GPTAPI_API_KEY=sk-my-gateway-key
+  GPTAPI_API_KEY=<your-GPTAPI_API_KEY>
   GPTAPI_MODEL=gpt-4o
   GPTAPI_BASE_URL=http://localhost:8005/v1
 """
@@ -32,6 +32,7 @@ def _load_env():
 
 _load_env()
 
+import hmac
 import json
 import time
 import uuid
@@ -49,10 +50,15 @@ from pydantic import BaseModel
 # CONFIG  (all overridable via .env)
 # ============================================================
 
-GPTAPI_API_KEY      = os.environ.get("GPTAPI_API_KEY", "sk-my-gateway-key")
+GPTAPI_API_KEY      = os.environ.get("GPTAPI_API_KEY", "")
 GPTAPI_PORT         = int(os.environ.get("GPTAPI_PORT", "8005"))
 DEEPSEEK_SERVER_URL = os.environ.get("DEEPSEEK_SERVER_URL", "http://localhost:5001")
-DEEPSEEK_API_KEY    = os.environ.get("API_KEY", "sk-my-secret-key-1")
+DEEPSEEK_API_KEY    = os.environ.get("API_KEY", "")
+
+# No public default keys: the old defaults were in the docs, so anyone could use the gateway
+for _name, _value in (("GPTAPI_API_KEY", GPTAPI_API_KEY), ("API_KEY", DEEPSEEK_API_KEY)):
+    if not _value:
+        raise RuntimeError(f"{_name} is not set in .env. Generate one with: openssl rand -hex 32")
 
 # Model name aliases — maps GPT/other names → DeepSeek model names
 MODEL_ALIASES: Dict[str, str] = {
@@ -109,12 +115,17 @@ security = HTTPBearer(auto_error=False)
 # AUTH
 # ============================================================
 
+def _mask(key: str) -> str:
+    """Show only the last 4 characters of a key in logs."""
+    return "*" * max(len(key) - 4, 0) + key[-4:]
+
+
 def verify_api_key(
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
 ):
     """Validate the incoming Bearer token against GPTAPI_API_KEY."""
     token = credentials.credentials if credentials else None
-    if not token or token != GPTAPI_API_KEY:
+    if not token or not hmac.compare_digest(token.encode(), GPTAPI_API_KEY.encode()):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail={"error": {"message": "Invalid API key.", "type": "invalid_request_error"}},
@@ -266,13 +277,13 @@ if __name__ == "__main__":
     print("  GPT API Gateway — OpenAI Compatible")
     print("=" * 55)
     print(f"  Base URL  : http://{display_host}:{GPTAPI_PORT}/v1")
-    print(f"  API Key   : {GPTAPI_API_KEY}")
+    print(f"  API Key   : {_mask(GPTAPI_API_KEY)}")
     print(f"  Models    : http://{display_host}:{GPTAPI_PORT}/v1/models")
     print(f"  Docs      : http://{display_host}:{GPTAPI_PORT}/docs")
     print(f"  Upstream  : {DEEPSEEK_SERVER_URL}")
     print("=" * 55)
     print("  Connect your project with:")
-    print(f"    GPTAPI_API_KEY   = {GPTAPI_API_KEY}")
+    print("    GPTAPI_API_KEY   = <value of GPTAPI_API_KEY in .env>")
     print(f"    GPTAPI_BASE_URL  = http://{display_host}:{GPTAPI_PORT}/v1")
     print(f"    GPTAPI_MODEL     = gpt-4o")
     print("=" * 55)

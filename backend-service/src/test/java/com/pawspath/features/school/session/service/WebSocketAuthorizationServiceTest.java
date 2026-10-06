@@ -2,6 +2,7 @@ package com.pawspath.features.school.session.service;
 
 import com.pawspath.features.school.common.entity.SchoolClass;
 import com.pawspath.features.school.common.entity.SchoolStudent;
+import com.pawspath.features.school.common.repository.SchoolClassRepository;
 import com.pawspath.features.school.common.repository.SchoolStudentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,6 +22,9 @@ class WebSocketAuthorizationServiceTest {
 
     @Mock
     private SchoolStudentRepository schoolStudentRepository;
+
+    @Mock
+    private SchoolClassRepository schoolClassRepository;
 
     @InjectMocks
     private WebSocketAuthorizationService service;
@@ -71,6 +75,24 @@ class WebSocketAuthorizationServiceTest {
                 .thenReturn(Optional.empty());
 
         assertThat(service.studentBelongsToClass(studentId, classId)).isFalse();
+    }
+
+    // ── teacherOwnsClass ──────────────────────────────────────────────────────
+
+    @Test
+    void teacherOwnsClass_returnsTrue_whenTeacherOwnsClass() {
+        UUID teacherId = UUID.randomUUID();
+        when(schoolClassRepository.existsByIdAndTeacherId(classId, teacherId)).thenReturn(true);
+
+        assertThat(service.teacherOwnsClass(teacherId, classId)).isTrue();
+    }
+
+    @Test
+    void teacherOwnsClass_returnsFalse_whenAnotherTeacherOwnsClass() {
+        UUID teacherId = UUID.randomUUID();
+        when(schoolClassRepository.existsByIdAndTeacherId(classId, teacherId)).thenReturn(false);
+
+        assertThat(service.teacherOwnsClass(teacherId, classId)).isFalse();
     }
 }
 

@@ -190,7 +190,7 @@ export default function SchoolProfilePage({
                                 </span>
                             }
                         />
-                        <InfoRow label={t("profile.billing.renewal")} value={fmt.date(billing.nextRenewal)} />
+                        <InfoRow label={t("profile.billing.renewal")} value={billing.nextRenewal ? fmt.date(billing.nextRenewal) : "—"} />
                         <div className="flex items-center justify-between gap-4 py-1">
                             <dt id="auto-renewal-label" className="text-sm font-semibold text-muted">
                                 {t("profile.billing.autoRenewal")}

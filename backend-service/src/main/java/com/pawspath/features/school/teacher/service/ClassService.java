@@ -25,5 +25,15 @@ public class ClassService {
         return classRepository.findById(classId)
                 .orElseThrow(() -> com.pawspath.common.exception.AppException.notFound("Class not found"));
     }
+
+    /** Same as {@link #getClassById} but only for the teacher who owns the class. */
+    @Transactional(readOnly = true)
+    public SchoolClass getClassForTeacher(UUID teacherId, UUID classId) {
+        SchoolClass schoolClass = getClassById(classId);
+        if (!schoolClass.getTeacher().getId().equals(teacherId)) {
+            throw com.pawspath.common.exception.AppException.forbidden("Teacher does not own this class");
+        }
+        return schoolClass;
+    }
 }
 

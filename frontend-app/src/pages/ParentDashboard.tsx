@@ -4,7 +4,6 @@ import { BarChart3, CreditCard, UserRound, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { ErrorState, Skeleton } from "../components/ui/States";
-import { useToast } from "../components/ui/Toast";
 import { useAuth } from "../context/AuthContext";
 import AppShell from "../layouts/AppShell";
 import type { ShellNavItem } from "../layouts/AppShell";
@@ -32,7 +31,6 @@ const TAB_KEYS: ParentTab[] = ["children", "reports", "subscription", "profile"]
 export default function ParentDashboard() {
     const { t } = useTranslation("parent");
     const { t: tc } = useTranslation();
-    const toast = useToast();
     const navigate = useNavigate();
     const { logout } = useAuth();
 
@@ -116,11 +114,8 @@ export default function ParentDashboard() {
     }
 
     async function handleConfirmPayment(payload: PaymentPayload) {
-        const data = await parentService.purchasePlan(payload);
-        setDashboard(data);
-        setSubscriptionView(payload.planId === "yearly" ? "success-year" : "success-month");
-        toast.success(t("subscription.pay.successToast"));
-        window.scrollTo({ top: 0 });
+        // Leaves the app for VNPay; the outcome is shown on /payment/result
+        await parentService.startCheckout(payload);
     }
 
     async function handleSaveProfile(profile: ParentProfile) {

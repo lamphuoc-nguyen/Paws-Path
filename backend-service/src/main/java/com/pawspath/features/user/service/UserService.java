@@ -36,6 +36,8 @@ public class UserService {
     private final ParentStudentLinkRepository parentStudentLinkRepository;
     private final PasswordEncoder passwordEncoder;
     private final SubscriptionService subscriptionService;
+    private final com.pawspath.features.school.common.repository.SchoolRepository schoolRepository;
+    private final com.pawspath.features.school.common.repository.SchoolStudentRepository schoolStudentRepository;
 
     /** Số con tối đa một Parent được quản lý. */
     private static final int MAX_CHILDREN_PER_PARENT = 5;
@@ -206,41 +208,46 @@ public class UserService {
     @Transactional
     public ApiResponse<String> resetStudentPassword(UUID studentId, String newPassword, UUID operatorId) {
         if (operatorId == null) {
-            return ApiResponse.fail("Không xác định được người thực hiện");
+            throw AppException.unauthorized("Không xác định được người thực hiện");
         }
         if (newPassword == null || newPassword.length() < 8) {
-            return ApiResponse.fail("Mật khẩu mới phải ít nhất 8 ký tự");
+            throw AppException.badRequest("Mật khẩu mới phải ít nhất 8 ký tự");
         }
 
-        User student = userRepository.findById(studentId).orElse(null);
-        if (student == null || student.getRole() != User.Role.STUDENT) {
-            return ApiResponse.fail("Không tìm thấy học sinh");
-        }
+        User student = userRepository.findById(studentId)
+                .filter(u -> u.getRole() == User.Role.STUDENT)
+                .orElseThrow(() -> AppException.notFound("Không tìm thấy học sinh"));
 
-        User operator = userRepository.findById(operatorId).orElse(null);
-        if (operator == null) {
-            return ApiResponse.fail("Không xác định được người thực hiện");
-        }
+        User operator = userRepository.findById(operatorId)
+                .orElseThrow(() -> AppException.unauthorized("Không xác định được người thực hiện"));
 
         boolean hasPermission = switch (operator.getRole()) {
             case ADMIN -> true;
             case PARENT -> parentStudentLinkRepository
                     .existsByParentIdAndStudentIdAndStatus(operatorId, studentId, "ACTIVE");
-            case SCHOOL_ADMIN ->
-                // TODO: kiểm tra học sinh thuộc trường của School Admin khi có module School
-                    false;
+            case SCHOOL_ADMIN -> studentBelongsToAdminsSchool(operatorId, studentId);
             default -> false;
         };
 
         if (!hasPermission) {
-            return ApiResponse.fail("Bạn không có quyền đặt lại mật khẩu cho học sinh này");
+            throw AppException.forbidden("Bạn không có quyền đặt lại mật khẩu cho học sinh này");
         }
 
         student.setPassword(passwordEncoder.encode(newPassword));
         student.setMustChangePassword(false);
+        // Mật khẩu đổi thì các phiên cũ (refresh token) phải hết hiệu lực
+        student.setRefreshTokenRevoked(true);
         userRepository.save(student);
 
         return ApiResponse.ok("Đặt lại mật khẩu thành công", "OK");
+    }
+
+    /** True if the student is enrolled in the school this admin owns. */
+    private boolean studentBelongsToAdminsSchool(UUID adminId, UUID studentId) {
+        return schoolRepository.findByOwnerId(adminId)
+                .flatMap(school -> schoolStudentRepository.findByStudentId(studentId)
+                        .map(ss -> ss.getSchool().getId().equals(school.getId())))
+                .orElse(false);
     }
     // ── GET /me — Profile của user đang đăng nhập ─────────────────────────────
 
