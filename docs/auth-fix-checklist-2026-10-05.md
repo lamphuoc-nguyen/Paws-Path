@@ -283,6 +283,17 @@ BE = `backend-service/src/main/java/com/pawspath`, FE = `frontend-app/src`.
   - A student with a tampered access token got `ERROR: Invalid token`, then one `POST /auth/refresh` (200), then CONNECTED, the cached state and the live sync.
   - When the refresh returned 401 (a stale cookie), there was one ERROR and no retries.
 
+### [x] A18. Ending a class left a PAUSED session behind (done 2026-10-06)
+- **Where:** BE/features/school/session/service/LiveSessionService.java (`endSession`)
+- **Why:** `endSession` closed only ACTIVE sessions. A session is PAUSED when the teacher's socket drops, so a teacher who closed the tab and then ended the class from the dashboard left the row PAUSED. `GET /student/live-session` (live-class plan, `docs/plans/2026-10-06-gitnexus-plan-live-class-sessions.md`) kept reporting it, so students would wait on "Teacher reconnecting…" indefinitely. The next session's first sync also resumed it as a second ACTIVE session. Found during the live-class check: Class 8A had a stale PAUSED session.
+- **Impact:** `endSession` LOW (one caller: `TeacherController.endSession`).
+- [x] `endSession` ends ACTIVE and PAUSED sessions. New test `endSession_alsoEndsPausedSessions`.
+- **Not fixed:** `startSession` does not close an ACTIVE or PAUSED session already open for the class, so starting twice leaves two open rows. `endSession` closes both.
+
+### [~] A19. Parent activity endpoint cannot be checked with the seeded accounts (noted 2026-10-06)
+- **Where:** BE/features/school/parent/service/ParentService.java (`verifyChildOwnership`)
+- **Why:** parent ownership is checked against the child's `managedById` / `managedByType = PARENT`, not against `parent_student_links`. `student.demo` is linked to `parent@pawspath.com` but managed by the school, so every `/api/parent/children/{id}/...` call for it returns 403, including `/feedbacks` and `/activities`. Unchanged; confirm whether school-managed children should be visible to their linked parent.
+
 ## Already correct (no action)
 - BCrypt passwords. `password` and `refreshToken` are `@JsonIgnore` on `User`.
 - Self-registration as ADMIN/STUDENT is blocked (`AuthService.register`).

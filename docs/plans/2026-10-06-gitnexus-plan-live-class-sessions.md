@@ -666,3 +666,31 @@ implementation_context:
 - The teacher's monitor panel shows the teacher's own sync messages, and a teacher idle for over 2 minutes is not reported as disconnected.
 - No student-originated message reaches `/topic/classes/{id}/presentation`.
 - Teacher and parent activity endpoints return DTOs, discoveries during a live session create rows, and a logging failure never blocks a discovery.
+
+## 14. Progress (2026-10-06)
+
+| Step | Status | Commit |
+| --- | --- | --- |
+| 1. Backend contract (`CameraPosition.zoom`) | done | `70f2f8d` |
+| 2. Lifecycle broadcasts | done | `0e83a36` |
+| 3. `GET /api/student/live-session` | done | `c173886` |
+| 4. Frontend type alignment | done | `eba03b5` |
+| 5. Teacher publishing (`usePresentationPublisher`) | done | `e672535` |
+| 6. Student follow mode (`useFollowTeacher`, `FollowTeacherBanner`) | done | `7659371` |
+| — `endSession` also ends PAUSED sessions (found in step 6) | done | `c8e17fb` |
+| 7. Activity logging (`StudentActivityDto`, `ClassActivityLogger`) | done | `e3a6167` |
+| 8. Bookkeeping, Docker rebuild | done | this commit |
+
+**Deviations from §6**
+- Selections are sent as one `SELECT` message carrying the whole `{country, province, landmark}` as JSON in `targetSlug` (`targetType: "selection"`), instead of separate `TARGET_CLICK` / `PANEL_CLOSE`. Every message carries the full state, so the cached last message is enough for late joiners.
+- Students in the lobby see "Your class is live!" with a **Join class** button; following starts on the globe only.
+- Passport visits are logged as `LANDMARK_VISIT` (every visit, not only first stamps); discoveries as `DISCOVERY`.
+
+**Verified**
+- `./mvnw test`: 251 tests, 0 failures (2 skipped, as before).
+- `npm run build` passes. `npm run lint`: 49 errors in 12 files, none in lines this work touched (the "two errors" in §13 was out of date).
+- Against Docker (scripted STOMP + REST): the student endpoint reports ACTIVE while live and null after; the student receives the teacher's `SELECT` (camera + selection) and `SESSION_ENDED`; a student's own publish is dropped; no activity row outside a session; one `LANDMARK_VISIT` row during one, returned as a DTO by both teacher endpoints.
+
+**Not yet verified**
+- The manual two-browser check (§8, scenarios 1–9) in a real browser: banner, camera follow, opt-out on drag, no stamp for teacher-opened landmarks, idle heartbeat, teacher reconnecting, end session.
+- The parent activity endpoint with real data (see A19 in `docs/auth-fix-checklist-2026-10-05.md`: the seeded parent gets 403 for `student.demo` on every child endpoint).
