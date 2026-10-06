@@ -36,10 +36,11 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// One refresh at a time: parallel 401s all wait for the same /auth/refresh call.
+// One refresh at a time: parallel 401s (and a WebSocket reconnect) all wait for the same
+// /auth/refresh call.
 let refreshInFlight: Promise<string | null> | null = null;
 
-function refreshAccessToken(): Promise<string | null> {
+export function refreshAccessToken(): Promise<string | null> {
   if (!refreshInFlight) {
     refreshInFlight = (async () => {
       const auth = readStoredAuth();

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { Client, type IMessage, type StompSubscription } from '@stomp/stompjs';
 import { authService } from '../services/authService';
+import { refreshAccessToken } from '../services/apiClient';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 // Mirrors the backend EarthSyncMessage DTO
@@ -82,8 +83,16 @@ export function useStompMonitoring(classId: string | null) {
       heartbeatIncoming: 10000,
       heartbeatOutgoing: 10000,
     });
-    // Read the token on every (re)connect so a refreshed access token is picked up
-    client.beforeConnect = () => {
+    // Set once the server has refused us for good, so the close that follows keeps 'error'.
+    let refused = false;
+    // One token refresh per refusal streak; reset by a successful connect.
+    let refreshedForRetry = false;
+    let pendingRefresh: Promise<string | null> | null = null;
+
+    // Read the token on every (re)connect so a refreshed access token is picked up.
+    // A reconnect waits for a refresh started by onStompError.
+    client.beforeConnect = async () => {
+      if (pendingRefresh) await pendingRefresh;
       client.connectHeaders = { Authorization: `Bearer ${authService.getAccessToken() ?? ''}` };
     };
 
@@ -91,23 +100,51 @@ export function useStompMonitoring(classId: string | null) {
 
     client.onConnect = () => {
       setStatus('connected');
-      // Late-joiner state is delivered via @SubscribeMapping as the first frame.
+      refreshedForRetry = false;
+      let liveMessageSeen = false;
       subscriptionRef.current = client.subscribe(
         `/topic/classes/${classId}/presentation`,
         (frame: IMessage) => {
           try {
             const message = JSON.parse(frame.body) as EarthSyncMessage;
+            liveMessageSeen = true;
             pushEvent(message);
           } catch {
             // Ignore malformed frames
           }
         }
       );
+      // Late-joiner state: the backend's @SubscribeMapping answers a subscription to the /app
+      // destination once, with the last sync of the running session (or NO_DATA_YET).
+      // A live message that arrived first is newer, so the cached state is then dropped.
+      client.subscribe(`/app/classes/${classId}/presentation`, (frame: IMessage) => {
+        try {
+          const message = JSON.parse(frame.body) as EarthSyncMessage;
+          if (!liveMessageSeen && message.action !== 'NO_DATA_YET') {
+            pushEvent(message);
+          }
+        } catch {
+          // Ignore malformed frames
+        }
+      });
     };
 
-    client.onStompError = (frame) => {
-      console.error('[STOMP] protocol error', frame.headers['message'], frame.body);
+    // The server closes the socket after an ERROR frame. Retrying a refusal (not in the class,
+    // account disabled) would loop forever, so stop. An expired access token shows up as
+    // "Invalid token": refresh it once and let the client reconnect with the new one.
+    client.onStompError = async (frame) => {
+      const reason = frame.headers['message'];
+      console.error('[STOMP] protocol error', reason, frame.body);
+      if (reason === 'Invalid token' && !refreshedForRetry) {
+        refreshedForRetry = true;
+        pendingRefresh = refreshAccessToken();
+        const accessToken = await pendingRefresh;
+        pendingRefresh = null;
+        if (accessToken) return;
+      }
+      refused = true;
       setStatus('error');
+      void client.deactivate();
     };
 
     client.onWebSocketError = () => {
@@ -115,6 +152,7 @@ export function useStompMonitoring(classId: string | null) {
     };
 
     client.onWebSocketClose = () => {
+      if (refused) return;
       // After the client has been explicitly deactivated we set 'idle'.
       // A close during an active session means the transport dropped.
       if (client.active) {

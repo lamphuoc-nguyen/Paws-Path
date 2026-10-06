@@ -11,7 +11,12 @@ BE = `backend-service/src/main/java/com/pawspath`, FE = `frontend-app/src`.
 3. Run `detect_changes --scope all` before each commit.
 
 **Progress (2026-10-05):**
-- **Latest round (uncommitted): manual check for the teacher, school-admin and student roles, plus the A15 fix.**
+- **Latest round (uncommitted): A16 late-joiner state and A17 no reconnect loop.**
+  - Checked on the same isolated stack (headless Chrome, plus a STOMP teacher client): see the A16 and A17 tests.
+  - `detect-changes` (scope all): low, 2 files, 0 flows. `useStompMonitoring` and `refreshAccessToken` changed on purpose; `publish` and `refreshInFlight` are a line shift and a comment.
+  - `refreshAccessToken` was rated **CRITICAL** (every API call uses it through the interceptor). The only change is `export`; its body and the interceptor are unchanged.
+  - `tsc` passes. ESLint shows only the 2 existing `useStompMonitoring` errors.
+- **Manual-check round (teacher, school-admin and student roles, plus A15):** committed as `07c7928` (not pushed yet).
   - Ran on an isolated stack: the current commit's jar on `:8081` with a 60 s access token, a fresh Postgres on `:5433`, and Vite on `:5174`. The Docker stack on `:8080` predates `0219fc9` and was left untouched. Driven by headless Chrome (Playwright), because the browser extension was not connected.
   - Found and fixed A15 (the live-class WebSocket URL ignored `VITE_API_BASE_URL`). Recorded A16 and A17 (not fixed).
   - `detect-changes` (scope all): low, 1 symbol (`buildWsUrl`), 0 flows. `tsc` passes. ESLint shows only the 2 existing `useStompMonitoring` errors.
@@ -260,15 +265,23 @@ BE = `backend-service/src/main/java/com/pawspath`, FE = `frontend-app/src`.
 - **Impact:** `buildWsUrl` LOW (called by `useStompMonitoring`, then `MapContainer`). Production nginx already proxies `/ws` to the backend.
 - [x] `buildWsUrl` now reads `VITE_API_BASE_URL`; `VITE_WS_URL` still overrides it. Checked in the browser: the socket goes to the configured backend.
 
-### [ ] A16. A student joining mid-session gets no current state (not fixed)
+### [x] A16. A student joining mid-session gets no current state (done 2026-10-05)
 - **Where:** FE/hooks/useStompMonitoring.ts (`onConnect`), BE/features/school/session/controller/EarthPresentationWebSocketController.java (`handleSubscribe`)
 - **Why:** the late-joiner state is served by `@SubscribeMapping("/classes/{id}/presentation")`, which only answers subscriptions to `/app/classes/{id}/presentation`. The client subscribes only to `/topic/classes/{id}/presentation`, so it never gets the cached state (or `NO_DATA_YET`). It sees nothing until the teacher's next sync. Not a security issue; the `/app` path is already authorized (A3).
-- **Fix (proposed):** also subscribe once to `/app/classes/{id}/presentation` on connect and treat its frame as the initial state.
+- **Impact:** `useStompMonitoring` LOW (one caller: `MapContainer`).
+- [x] On every (re)connect the hook also subscribes to `/app/classes/{id}/presentation` and shows its reply as the current state. It skips `NO_DATA_YET`, and skips the reply if a live `/topic` message already arrived on that connection (the live one is newer).
+- **Test (isolated stack):** the teacher synced `EARLY_STATE` before any student joined. The enrolled student got `EARLY_STATE` right after CONNECTED, then the later `LIVE_AFTER_JOIN`.
 
-### [ ] A17. A rejected student reconnects every 3 seconds forever (not fixed)
+### [x] A17. A rejected student reconnects every 3 seconds forever (done 2026-10-05)
 - **Where:** FE/hooks/useStompMonitoring.ts (`reconnectDelay: 3000`, `onStompError`)
 - **Why:** after `ERROR: Not allowed to subscribe to this class`, stompjs reconnects and is rejected again, indefinitely, for as long as the page is open.
-- **Fix (proposed):** in `onStompError`, call `client.deactivate()` when the error is an authorization error, and show the error state.
+- **Impact:** `useStompMonitoring` LOW. `refreshAccessToken` **CRITICAL**, but it was only exported (see the progress notes).
+- [x] An ERROR frame now stops the client (`deactivate`), and the status stays `error` instead of going back to `idle`.
+- [x] Exception: `Invalid token` (usually an expired access token) refreshes once through the shared `refreshAccessToken` and lets the client reconnect. `beforeConnect` waits for that refresh, so the reconnect sends the new token. If the refresh fails, the client stops.
+- **Test (isolated stack):**
+  - The outsider got one CONNECTED and one ERROR in 15 s (before: a new pair every 3 s).
+  - A student with a tampered access token got `ERROR: Invalid token`, then one `POST /auth/refresh` (200), then CONNECTED, the cached state and the live sync.
+  - When the refresh returned 401 (a stale cookie), there was one ERROR and no retries.
 
 ## Already correct (no action)
 - BCrypt passwords. `password` and `refreshToken` are `@JsonIgnore` on `User`.

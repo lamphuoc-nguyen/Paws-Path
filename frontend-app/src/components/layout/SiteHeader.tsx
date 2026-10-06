@@ -19,7 +19,14 @@ type SiteHeaderProps = {
 
 const FOCUS =
     "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C2FE47]";
-const LINK = `inline-flex min-h-[44px] items-center transition hover:text-[#C2FE47] ${FOCUS}`;
+const LINK = `inline-flex min-h-[44px] items-center whitespace-nowrap transition hover:text-[#C2FE47] ${FOCUS}`;
+
+/* With section links the bar needs more room (Vietnamese labels are wider), so it switches to the
+   menu button below lg instead of md. Full class names, so Tailwind can see them. */
+const BAR = {
+    nav: { show: "hidden lg:flex", hide: "lg:hidden" },
+    plain: { show: "hidden md:flex", hide: "md:hidden" },
+} as const;
 
 const NAV = [
     { href: "#features", key: "features" },
@@ -64,6 +71,7 @@ export default function SiteHeader({
     const showLogin = authRight === "login" || authRight === "both";
     const showSignup = authRight === "signup" || authRight === "both";
     const showNav = variant === "landing";
+    const bar = showNav ? BAR.nav : BAR.plain;
 
     function handleLogout() {
         setMenuOpen(false);
@@ -79,11 +87,17 @@ export default function SiteHeader({
 
     return (
         <header className="relative z-40 h-[111px] bg-[#000843] text-white">
-            <div className="mx-auto flex h-full max-w-[1240px] items-center justify-between gap-3 px-4 sm:px-6 xl:px-0">
+            {/* With section links: three columns, so the links stay centred on the page whatever the
+                language makes the logo and button widths (the side columns grow only if they must). */}
+            <div
+                className={`mx-auto flex h-full max-w-[1240px] items-center justify-between gap-3 px-4 sm:px-6 xl:px-0 ${
+                    showNav ? "lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-8" : ""
+                }`}
+            >
                 {/* Logo goes to the landing page only; it never logs out. */}
                 <Link
                     to="/"
-                    className={`flex shrink-0 items-center gap-4 rounded-md ${FOCUS}`}
+                    className={`flex shrink-0 items-center gap-4 justify-self-start rounded-md ${FOCUS}`}
                 >
                     <img
                         src={Logo}
@@ -95,7 +109,7 @@ export default function SiteHeader({
                 {showNav && (
                     <nav
                         aria-label={tc("mainNavigation")}
-                        className="hidden items-center gap-6 text-[14px] font-medium md:flex lg:gap-12"
+                        className={`${bar.show} items-center gap-10 text-[14px] font-medium xl:gap-12`}
                     >
                         {NAV.map((item) => (
                             <a key={item.key} href={item.href} className={LINK}>
@@ -105,9 +119,9 @@ export default function SiteHeader({
                     </nav>
                 )}
 
-                <div className="flex items-center gap-3 text-[16px] font-medium lg:gap-6">
+                <div className="flex items-center gap-3 justify-self-end whitespace-nowrap text-[16px] font-medium lg:gap-6">
                     {/* Desktop actions */}
-                    <div className="hidden items-center gap-3 md:flex lg:gap-6">
+                    <div className={`${bar.show} items-center gap-3 lg:gap-6`}>
                         {isAuthenticated && user ? (
                             <>
                                 <Link
@@ -117,7 +131,7 @@ export default function SiteHeader({
                                     {t("header.dashboard")}
                                 </Link>
 
-                                <div className="hidden items-center gap-2 rounded-full bg-white/20 px-3 py-1 lg:flex">
+                                <div className="hidden items-center gap-2 rounded-full bg-white/20 px-3 py-1 xl:flex">
                                     <span
                                         aria-hidden="true"
                                         className="flex h-6 w-6 items-center justify-center rounded-full bg-[#3EA7FE] text-[14px] font-bold text-white"
@@ -128,7 +142,7 @@ export default function SiteHeader({
                                 </div>
 
                                 {roleLabel && (
-                                    <span className="hidden rounded-full bg-[#C2FE47] px-5 py-2 font-semibold text-black lg:inline">
+                                    <span className="hidden rounded-full bg-[#C2FE47] px-5 py-2 font-semibold text-black xl:inline">
                                         {roleLabel}
                                     </span>
                                 )}
@@ -175,7 +189,7 @@ export default function SiteHeader({
                         aria-controls={menuId}
                         aria-label={menuOpen ? tc("closeMenu") : tc("openMenu")}
                         onClick={() => setMenuOpen((open) => !open)}
-                        className={`flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 md:hidden ${FOCUS}`}
+                        className={`flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 ${bar.hide} ${FOCUS}`}
                     >
                         {menuOpen ? (
                             <X className="h-6 w-6" aria-hidden="true" />
@@ -190,7 +204,7 @@ export default function SiteHeader({
             {menuOpen && (
                 <div
                     id={menuId}
-                    className="absolute inset-x-0 top-full border-t border-white/10 bg-[#000843] px-4 pb-5 pt-2 shadow-xl sm:px-6 md:hidden"
+                    className={`absolute inset-x-0 top-full border-t border-white/10 bg-[#000843] px-4 pb-5 pt-2 shadow-xl sm:px-6 ${bar.hide}`}
                 >
                     {showNav && (
                         <nav
