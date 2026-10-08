@@ -3,6 +3,15 @@ name: Deploy PawsPath
 on:
   push:
     branches: [main]
+  # Manual redeploy (Actions → Deploy PawsPath → Run workflow, or `gh workflow run deploy.yml -f service=all`),
+  # e.g. after a merge that only touched deploy config, or to rebuild a fresh server
+  workflow_dispatch:
+    inputs:
+      service:
+        description: Service to redeploy
+        type: choice
+        options: [all, backend, frontend]
+        default: all
 
 concurrency:
   group: pawspath-deploy
@@ -12,12 +21,14 @@ jobs:
   detect-changes:
     runs-on: ubuntu-latest
     outputs:
-      backend: ${{ steps.filter.outputs.backend }}
-      frontend: ${{ steps.filter.outputs.frontend }}
+      # A manual run deploys the chosen service(s) whatever changed; a push deploys what changed
+      backend: ${{ (github.event_name == 'workflow_dispatch' && (inputs.service == 'all' || inputs.service == 'backend')) && 'true' || steps.filter.outputs.backend }}
+      frontend: ${{ (github.event_name == 'workflow_dispatch' && (inputs.service == 'all' || inputs.service == 'frontend')) && 'true' || steps.filter.outputs.frontend }}
       ai_module: ${{ steps.filter.outputs.ai_module }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
+        if: github.event_name == 'push'
         id: filter
         with:
           filters: |
