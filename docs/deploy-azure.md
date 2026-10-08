@@ -140,6 +140,9 @@ Then rerun the last deploy (`gh run rerun <run id>`) or push to `main`.
 ## Day to day
 
 - **Deploys:** merge to `main`; the workflow rebuilds what changed (`deploy.sh backend|frontend`).
+  To redeploy without a code change (e.g. after a config-only merge or on a new server):
+  `gh workflow run deploy.yml -f service=all` (or `backend` / `frontend`), or *Actions → Deploy
+  PawsPath → Run workflow*.
 - **Logs:** `cd /opt/Paws-Path/Paws-Path-Docker && docker compose logs --tail 200 -f backend`
 - **Certificate:** the `certbot` container renews it; a cron job (`/etc/cron.d/pawspath-nginx-reload`)
   reloads nginx twice a day. Let's Encrypt emails `CERTBOT_EMAIL` if renewal ever fails.
