@@ -83,6 +83,7 @@ const StyleSwitcher = React.memo(function StyleSwitcher({ mapVariant, onVariantC
               type="button"
               aria-pressed={active}
               disabled={locked}
+              data-track={`map.style.${variant}`}
               onClick={() => {
                 if (active) return;
                 playUiSound('click');
@@ -106,6 +107,7 @@ const StyleSwitcher = React.memo(function StyleSwitcher({ mapVariant, onVariantC
           <button
             type="button"
             aria-pressed={regions.on}
+            data-track="map.regions"
             onClick={() => {
               playUiSound('click');
               regions.onToggle();

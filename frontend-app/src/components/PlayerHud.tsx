@@ -105,6 +105,7 @@ const PlayerHud = memo(function PlayerHud({
                     playUiSound('click');
                     onAvatarClick();
                   }}
+                  data-track="hud.avatar"
                   aria-label={tAvatar('change')}
                   title={tAvatar('change')}
                   className="block h-full w-full transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-amber-300"
@@ -135,6 +136,7 @@ const PlayerHud = memo(function PlayerHud({
                 playUiSound('click');
                 onTitleClick();
               }}
+              data-track="hud.titles"
               aria-label={`${badgeName} · ${tTitles('change')}`}
               className="-ml-1 max-w-full rounded-full transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
             >
@@ -153,6 +155,7 @@ const PlayerHud = memo(function PlayerHud({
                 playUiSound('click');
                 onCoinsClick?.();
               }}
+              data-track="hud.coins"
               aria-label={tShop('hud', { count: coins })}
               title={tShop('hud', { count: coins })}
               className="relative inline-flex min-h-[32px] items-center gap-1.5 rounded-full bg-[#fff7d6] py-0.5 pl-1 pr-3 text-sm font-black tabular-nums text-[#7c4a03] ring-2 ring-[#f5b301] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
@@ -191,6 +194,7 @@ const PlayerHud = memo(function PlayerHud({
                 playUiSound('click');
                 onPassportClick();
               }}
+              data-track="hud.passport"
               aria-label={tPassport('hudAria', { count: passport.count, total: passport.total })}
               className="mr-auto inline-flex min-h-[40px] items-center gap-1 rounded-xl bg-[#e3effb] pl-1 pr-2.5 text-sm font-extrabold text-[#0b4f8a] ring-1 ring-[#9cc3ea] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
             >
@@ -208,6 +212,7 @@ const PlayerHud = memo(function PlayerHud({
                 playUiSound('click');
                 book.onClick();
               }}
+              data-track={`hud.book.${book.key}`}
               aria-label={book.label}
               title={book.label}
               className="relative inline-flex h-10 w-[38px] items-center justify-center rounded-xl bg-white/70 ring-1 ring-[#c7cbd6] transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"

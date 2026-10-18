@@ -117,6 +117,7 @@ function QuestRow({ quest, claiming, onClaim }: { quest: DailyQuest; claiming: b
                     disabled={!quest.completed}
                     loading={claiming}
                     onClick={onClaim}
+                    data-track="lobby.daily_claim"
                     aria-label={`${title}: ${t("daily.claim", { xp: quest.rewardXp })}`}
                     className="min-w-[64px] shrink-0"
                 >
@@ -265,7 +266,7 @@ export default function DailyPanel({
                 </>
             )}
 
-            <GameButton color="green" size="lg" className="w-full" onClick={onPlayNow} data-tour="play">
+            <GameButton color="green" size="lg" className="w-full" onClick={onPlayNow} data-tour="play" data-track="lobby.play">
                 {t("daily.playNow")}
             </GameButton>
         </GamePanel>

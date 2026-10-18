@@ -8,5 +8,5 @@ export const roleRedirectMap: Record<UserRole, string> = {
   SCHOOL: "/school",
   TEACHER: "/teacher-dashboard",
   STUDENT: "/map",
-  ADMIN: "/",
+  ADMIN: "/admin",
 };

@@ -165,6 +165,7 @@ const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
         aria-controls={panelId}
         aria-haspopup="dialog"
         onClick={() => (isOpen ? close(true) : setIsOpen(true))}
+        data-track="settings.open"
         className="relative z-50 drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
       >
         <GameIcon name="gear" size={30} className={`motion-safe:transition-transform motion-safe:duration-300 ${isOpen ? 'rotate-90' : ''}`} />
@@ -231,6 +232,7 @@ const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
                 color="yellow"
                 className="mt-2 w-full !normal-case !tracking-normal"
                 icon={<img src="/images/AI/CHIBI_4.png" alt="" aria-hidden="true" className="h-6 w-6 object-contain" />}
+                data-track="settings.replay_tutorial"
                 onClick={() => {
                   setIsOpen(false);
                   onReplayTutorial();
@@ -258,6 +260,7 @@ const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
                     disabled={disabled}
                     aria-describedby={disabled ? cloudsNoteId : undefined}
                     onClick={() => setWeatherLayer(id)}
+                    data-track={`settings.weather.${id}`}
                     className={`relative !px-2 !normal-case !tracking-normal ${id === 'none' ? 'col-span-2' : ''} ${PANEL_FOCUS}`}
                   >
                     <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -301,6 +304,7 @@ const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
               <GameButton
                 color="red"
                 icon={<LogOut className="h-4 w-4" aria-hidden="true" />}
+                data-track="settings.return_lobby"
                 onClick={() => {
                   setIsOpen(false);
                   onReturnToLobby();

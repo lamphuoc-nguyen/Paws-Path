@@ -2,6 +2,7 @@ import { useState, useRef, useCallback } from 'react';
 import type { MapRef, MapLayerMouseEvent, ViewStateChangeEvent } from 'react-map-gl/maplibre';
 import type { ViewMode } from '../types';
 import { CROSS_SECTION_ZOOM_THRESHOLD, ZOOMED_IN_ZOOM, FLY_DURATION, INTERACTIVE_COUNTRIES } from '../config/mapConfig';
+import { trackFeature } from '../services/featureAnalytics';
 
 export function useMapInteractions(
   mapRef: React.RefObject<MapRef | null>,
@@ -209,6 +210,7 @@ export function useMapInteractions(
             const feature = provinceFeatures[0];
             const slug = feature.properties?.slug;
             if (slug && slug !== selectedProvince) {
+              trackFeature('map.province_click');
               setSelectedProvince(slug);
 
               // Fly to the clicked point (acts as a proxy for centroid on vector tiles)
