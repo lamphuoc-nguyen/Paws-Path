@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { GitMerge, Map as MapIcon, Telescope, Users, X } from 'lucide-react';
+import { GitMerge, Map as MapIcon, Move, Telescope, Users, X } from 'lucide-react';
 
+import { useDraggablePanel } from '../../hooks/useDraggablePanel';
 import { useProvinceGeoData } from '../../hooks/useProvinceGeoData';
 import type { ProvinceMineral, ProvinceSpecies } from '../../hooks/useProvinceGeoData';
-import { getProvinceImages } from '../../utils/provinceImages';
+import { getProvinceImages, OFFLINE_PROVINCE_IMAGE } from '../../utils/provinceImages';
 import { slugToTitle } from '../../utils/provinceName';
 import GameButton from './skin/GameButton';
 import GameIconButton from './skin/GameIconButton';
@@ -19,6 +20,8 @@ interface ProvinceDetailsPanelProps {
   provinceSlug: string | null;
   /** The real (accented) name; the title-cased slug is used until it loads. */
   provinceName?: string;
+  /** Slug of the open country, for a country photo when the province has none. */
+  countrySlug?: string | null;
   onClose: () => void;
   onLookForward: () => void;
   onPopulationClick?: () => void;
@@ -42,6 +45,7 @@ const MUTED = '#4a4f68';
 export default function ProvinceDetailsPanel({
   provinceSlug,
   provinceName: provinceNameProp,
+  countrySlug,
   onClose,
   onLookForward,
   onPopulationClick,
@@ -51,7 +55,9 @@ export default function ProvinceDetailsPanel({
 }: ProvinceDetailsPanelProps) {
   // All hooks run before the early return (rules-of-hooks).
   const { t, i18n } = useTranslation('province');
+  const { t: tMap } = useTranslation('mapui');
   const { data: geoData, loading } = useProvinceGeoData(provinceSlug);
+  const { ref: panelRef, style: dragStyle, handleProps: dragHandle } = useDraggablePanel<HTMLElement>('pawpaths_province_panel_offset');
   const [funFactsExpanded, setFunFactsExpanded] = useState(false);
 
   if (!provinceSlug) return null;
@@ -60,7 +66,7 @@ export default function ProvinceDetailsPanel({
   const isCity = CITY_SLUGS.includes(provinceSlug);
 
   const population = geoData?.statistics?.[0]?.population;
-  const imageUrls = getProvinceImages(provinceSlug);
+  const imageUrls = getProvinceImages(provinceSlug, countrySlug);
   const minerals = geoData?.minerals ?? [];
   const species = geoData?.species ?? [];
 
@@ -95,13 +101,31 @@ export default function ProvinceDetailsPanel({
         @media (prefers-reduced-motion: reduce) { .pdp-anim { animation: none; } }
       `}</style>
 
+      {/* Dragged by its own transform: the wrapper's slide-in animation holds a transform of its own. */}
       <GamePanel
         as="aside"
+        ref={panelRef}
+        style={dragStyle}
         aria-label={t('panel.aria', { name: provinceName })}
-        title={provinceName}
+        title={
+          <span {...dragHandle} title={tMap('panelDrag.moveHint')} className="block cursor-grab touch-none select-none active:cursor-grabbing">
+            {provinceName}
+          </span>
+        }
         headerColor="blue"
         headerExtra={
-          <GameIconButton id="btn-province-panel-close" label={t('panel.close')} sprite="close" onClick={onClose} />
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              {...dragHandle}
+              aria-label={tMap('panelDrag.move')}
+              title={tMap('panelDrag.moveHint')}
+              className="flex h-8 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white active:cursor-grabbing"
+            >
+              <Move className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <GameIconButton id="btn-province-panel-close" label={t('panel.close')} sprite="close" onClick={onClose} />
+          </div>
         }
         className="max-h-[70vh] font-sans drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)] sm:max-h-[calc(100vh-120px)]"
         bodyClassName="scroll-slim flex flex-col gap-3 overflow-y-auto overflow-x-hidden px-1.5"
@@ -333,6 +357,10 @@ function ProvinceCarousel({ urls, name, badge }: ProvinceCarouselProps) {
           src={url}
           alt={t('panel.imageAlt', { name, index: idx + 1 })}
           aria-hidden={idx !== current || undefined}
+          onError={(e) => {
+            // A dead remote photo shows the local scenery instead of a broken image.
+            if (!e.currentTarget.src.endsWith(OFFLINE_PROVINCE_IMAGE)) e.currentTarget.src = OFFLINE_PROVINCE_IMAGE;
+          }}
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 motion-reduce:transition-none ${
             idx === current ? 'opacity-100' : 'opacity-0'
           }`}
