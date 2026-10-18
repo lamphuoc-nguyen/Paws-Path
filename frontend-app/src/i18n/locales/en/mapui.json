@@ -73,6 +73,10 @@
     "move": "Move panel (arrow keys, Home to reset)",
     "moveHint": "Drag to move · double-click to put it back"
   },
+  "panelDrag": {
+    "move": "Move panel (arrow keys, Home to reset)",
+    "moveHint": "Drag to move · double-click to put it back"
+  },
   "follow": {
     "label": "Live class",
     "live": "Your class is live!",

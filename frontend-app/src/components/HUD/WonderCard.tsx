@@ -1,6 +1,7 @@
-import { Mountain, RotateCw } from 'lucide-react';
+import { Mountain, Move, RotateCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import { useDraggablePanel } from '../../hooks/useDraggablePanel';
 import { localized } from '../../services/landmarkApi';
 import type { Wonder } from '../../services/wondersApi';
 import GameButton from './skin/GameButton';
@@ -27,6 +28,8 @@ type Props = {
 export default function WonderCard({ wonder, justFoundXp, in3D, orbiting, onClose, onView3D, onExit3D, onResumeOrbit, onLearn }: Props) {
     const { t: tLearn } = useTranslation('learn');
     const { t, i18n } = useTranslation('wonders');
+    const { t: tMap } = useTranslation('mapui');
+    const { ref: panelRef, style: dragStyle, handleProps: dragHandle } = useDraggablePanel<HTMLElement>('pawpaths_place_card_offset');
     const lang = i18n.language;
     const name = localized(lang, wonder.nameVi, wonder.nameEn);
     const fact = localized(lang, wonder.factVi, wonder.factEn);
@@ -34,10 +37,29 @@ export default function WonderCard({ wonder, justFoundXp, in3D, orbiting, onClos
     return (
         <GamePanel
             as="aside"
+            ref={panelRef}
+            style={dragStyle}
             aria-label={t('card.aria', { name })}
-            title={name}
+            title={
+                <span {...dragHandle} title={tMap('panelDrag.moveHint')} className="block cursor-grab touch-none select-none active:cursor-grabbing">
+                    {name}
+                </span>
+            }
             headerColor={wonder.kind === 'ANCIENT' ? 'blue' : 'green'}
-            headerExtra={<GameIconButton label={t('card.close')} sprite="close" size={40} onClick={onClose} />}
+            headerExtra={
+                <div className="flex shrink-0 items-center gap-1">
+                    <button
+                        type="button"
+                        {...dragHandle}
+                        aria-label={tMap('panelDrag.move')}
+                        title={tMap('panelDrag.moveHint')}
+                        className="flex h-8 w-8 shrink-0 cursor-grab touch-none items-center justify-center rounded-md hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white active:cursor-grabbing"
+                    >
+                        <Move className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <GameIconButton label={t('card.close')} sprite="close" size={40} onClick={onClose} />
+                </div>
+            }
             className="pointer-events-auto fixed inset-x-2 bottom-2 z-[65] max-h-[72dvh] sm:inset-x-auto sm:bottom-auto sm:left-6 sm:top-[306px] sm:w-[340px] sm:max-h-[calc(100dvh-326px)]"
             bodyClassName="flex flex-col gap-2 overflow-y-auto"
         >

@@ -574,6 +574,7 @@ export default function MapContainer() {
         <ProvinceDetailsPanel
           provinceSlug={selectedProvince}
           provinceName={provinceDisplayName(selectedProvince, provincesGeoJson)}
+          countrySlug={selectedCountry ? INTERACTIVE_COUNTRIES[selectedCountry]?.slug : null}
           onClose={handleCloseProvinceDetails}
           onLookForward={handleLookForward}
           onPopulationClick={handleFetchPopulationDensity}

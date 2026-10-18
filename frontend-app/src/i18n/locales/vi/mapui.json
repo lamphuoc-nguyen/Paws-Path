@@ -72,6 +72,10 @@
     "move": "Di chuyển bảng (phím mũi tên, Home để đặt lại)",
     "moveHint": "Kéo để di chuyển · nhấp đúp để đưa về chỗ cũ"
   },
+  "panelDrag": {
+    "move": "Di chuyển bảng (phím mũi tên, Home để đặt lại)",
+    "moveHint": "Kéo để di chuyển · nhấp đúp để đưa về chỗ cũ"
+  },
   "follow": {
     "label": "Lớp học trực tiếp",
     "live": "Lớp của bạn đang học trực tiếp!",
