@@ -25,6 +25,7 @@ const StudentDirectory = lazy(() => import("./pages/StudentDirectory"));
 const SchoolProfile = lazy(() => import("./pages/SchoolProfile"));
 const MapSlideshow = lazy(() => import("./pages/MapSlideshow"));
 const Assignments = lazy(() => import("./pages/Assignments"));
+const AdminAnalytics = lazy(() => import("./pages/AdminAnalytics"));
 
 function App() {
   return (
@@ -73,6 +74,8 @@ function App() {
           />
 
           <Route path="/map" element={<ProtectedRoute><LiveClassGate><MapContainer /></LiveClassGate></ProtectedRoute>} />
+
+          <Route path="/admin" element={<ProtectedRoute roles={["ADMIN"]}><AdminAnalytics /></ProtectedRoute>} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

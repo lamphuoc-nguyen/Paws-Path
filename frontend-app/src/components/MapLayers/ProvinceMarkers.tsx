@@ -5,6 +5,7 @@ import type { MapRef } from 'react-map-gl/maplibre';
 import ProvinceProgressMarker from '../ProvinceProgressMarker';
 import { CROSS_SECTION_ZOOM_THRESHOLD } from '../../config/mapConfig';
 import { useAuth } from '../../context/AuthContext';
+import { trackFeature } from '../../services/featureAnalytics';
 import { fetchAllProvincesProgress, type ProvinceProgress } from '../../services/progressApi';
 
 const MARKER_MIN_ZOOM = CROSS_SECTION_ZOOM_THRESHOLD - 1;
@@ -185,6 +186,7 @@ export default function ProvinceMarkers({
               discoveredCount={discoveredCount}
               totalCount={totalCount}
               onClick={() => {
+                trackFeature('map.province_marker');
                 setSelectedProvince(province.slug as string);
               }}
             />

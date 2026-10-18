@@ -275,6 +275,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
               sound={opens}
               onClick={shop ? onOpenShop : review ? onOpenReview : quiz ? onOpenQuiz : learn ? onOpenLearn : undefined}
               data-tour={item.key === 'review' ? 'review' : undefined}
+              data-track={`lobby.nav.${item.key}`}
               className={`relative min-w-[96px] whitespace-nowrap ${comingSoon ? 'hidden 2xl:inline-flex' : ''}`}
             >
               {t(`lobby.nav.${item.key}`)}
@@ -290,6 +291,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
             color="yellow"
             onClick={openNews}
             data-tour="news"
+            data-track="lobby.news"
             aria-label={unreadNews > 0 ? tNews('openAria', { count: unreadNews }) : tNews('open')}
             icon={<GameIcon name="scroll" size={22} />}
             className="relative whitespace-nowrap !normal-case !tracking-normal max-md:!px-2"
@@ -305,6 +307,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
               size="sm"
               color="red"
               onClick={openEvent}
+              data-track="lobby.event"
               aria-label={`${tEvent(`${event.code}.title`)} · ${tEvent('cardOpen')}`}
               icon={<GameIcon name="gift" size={22} />}
               className="relative max-md:!px-2 md:hidden"
@@ -318,6 +321,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
             <button
               type="button"
               onClick={onOpenTitles}
+              data-track="lobby.titles"
               aria-label={`${wornBadge ? tShop(`items.${wornBadge}.name`) : tTitles(`names.${title.id}`)} · ${tTitles('change')}`}
               className="hidden rounded-full transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300 sm:inline-flex"
             >
@@ -330,6 +334,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
                 <button
                   type="button"
                   onClick={onAvatarClick}
+                  data-track="lobby.avatar"
                   aria-label={tAvatar('change')}
                   title={tAvatar('change')}
                   className="block rounded-md transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
@@ -350,6 +355,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
                 type="button"
                 onClick={onOpenShop}
                 data-tour="coins"
+                data-track="lobby.coins"
                 aria-label={tShop('hud', { count: coins })}
                 title={tShop('hud', { count: coins })}
                 className="inline-flex min-h-[28px] items-center gap-1 rounded-full bg-[#fff7d6] px-2 text-xs font-black tabular-nums text-[#7c4a03] ring-1 ring-[#f5b301] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
@@ -385,7 +391,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
               </li>
             ))}
           </ul>
-          <GameButton color="green" className="w-full" onClick={() => (window.location.href = '/#pricing')}>
+          <GameButton color="green" className="w-full" onClick={() => (window.location.href = '/#pricing')} data-track="lobby.view_plans">
             {t('lobby.viewPlans')}
           </GameButton>
         </GamePanel>
@@ -396,9 +402,9 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
           {(onOpenReview || onOpenQuiz || onOpenLearn) && (
             // The top nav only fits on wide screens: offer the review games and lessons here too.
             <div className="pointer-events-auto flex flex-wrap justify-center gap-2 xl:hidden" data-tour="review">
-              {onOpenReview && <GameButton color="green" onClick={onOpenReview} className="relative">{t('lobby.nav.review')}{dueBadge('review')}</GameButton>}
-              {onOpenQuiz && <GameButton color="green" onClick={onOpenQuiz} className="relative">{t('lobby.nav.quiz')}{dueBadge('quiz')}</GameButton>}
-              {onOpenLearn && <GameButton color="green" onClick={onOpenLearn}>{t('lobby.nav.learn')}</GameButton>}
+              {onOpenReview && <GameButton color="green" onClick={onOpenReview} data-track="lobby.nav.review" className="relative">{t('lobby.nav.review')}{dueBadge('review')}</GameButton>}
+              {onOpenQuiz && <GameButton color="green" onClick={onOpenQuiz} data-track="lobby.nav.quiz" className="relative">{t('lobby.nav.quiz')}{dueBadge('quiz')}</GameButton>}
+              {onOpenLearn && <GameButton color="green" onClick={onOpenLearn} data-track="lobby.nav.learn">{t('lobby.nav.learn')}</GameButton>}
             </div>
           )}
           {album && (
@@ -411,6 +417,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
                   setAlbumOpen(true);
                   void loadAlbum();
                 }}
+                data-track="lobby.album"
                 className="relative mb-6"
               >
                 {t('lobby.album', { earned: album.earned, total: album.total })}
@@ -422,6 +429,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
             <button
               type="button"
               onClick={placesDue >= thingsDue ? onOpenReview : onOpenQuiz}
+              data-track="lobby.review_nudge"
               className="pointer-events-auto rounded-xl transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
             >
               <GameWell className="flex items-center gap-2 px-3 py-2 text-left text-sm font-bold motion-safe:animate-pop-in">
