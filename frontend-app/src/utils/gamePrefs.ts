@@ -12,10 +12,12 @@ export type GamePrefs = {
     xpPopups: boolean;
     /** Animated title-badge effects (flames, frost, petals, lightning…). */
     titleEffects: boolean;
+    /** Animate lesson drawings even when the device asks for reduced motion (off by default). */
+    lessonMotion: boolean;
 };
 
 const STORAGE_KEY = "pawpaths_game_prefs";
-const DEFAULTS: GamePrefs = { achievementPopups: true, xpPopups: true, titleEffects: true };
+const DEFAULTS: GamePrefs = { achievementPopups: true, xpPopups: true, titleEffects: true, lessonMotion: false };
 const listeners = new Set<() => void>();
 
 function read(): GamePrefs {
@@ -29,6 +31,14 @@ function read(): GamePrefs {
 
 let prefs = read();
 
+/** <html data-motion="on"> lets the lesson drawings' CSS animate despite reduced motion (visuals/motion.ts). */
+function applyMotion() {
+    if (typeof document === "undefined") return;
+    if (prefs.lessonMotion) document.documentElement.dataset.motion = "on";
+    else delete document.documentElement.dataset.motion;
+}
+applyMotion();
+
 export function getGamePrefs(): GamePrefs {
     return prefs;
 }
@@ -40,6 +50,7 @@ export function setGamePref<K extends keyof GamePrefs>(key: K, value: GamePrefs[
     } catch {
         // preference only
     }
+    applyMotion();
     listeners.forEach((l) => l());
 }
 

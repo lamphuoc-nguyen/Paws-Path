@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import Map, { AttributionControl, Layer, Marker, Source, type MapLayerMouseEvent, type MapRef } from 'react-map-gl/maplibre';
 import type { FeatureCollection } from 'geojson';
@@ -51,7 +51,22 @@ function readEasy(): boolean {
 const SCOPE_BOUNDS: Record<ReviewScope, LngLatBoundsLike> = {
   WORLD: [[-170, -55], [180, 75]],
   VIETNAM: [[102.1, 8.3], [109.6, 23.4]],
+  // Any other country: framed on its province outlines once they load (the whole world until then).
+  COUNTRY: [[-170, -55], [180, 75]],
 };
+
+/** Bounding box of a FeatureCollection's outlines, to start a province round on its whole country. */
+function boundsOf(fc: FeatureCollection): LngLatBoundsLike | null {
+  let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
+  const walk = (c: unknown): void => {
+    if (Array.isArray(c) && typeof c[0] === 'number') {
+      w = Math.min(w, c[0] as number); e = Math.max(e, c[0] as number);
+      s = Math.min(s, c[1] as number); n = Math.max(n, c[1] as number);
+    } else if (Array.isArray(c)) c.forEach(walk);
+  };
+  fc.features.forEach((f) => walk((f.geometry as { coordinates?: unknown } | null)?.coordinates));
+  return Number.isFinite(w) ? [[w, s], [e, n]] : null;
+}
 /** Labels that would give the answer away (the cartoon style already drops roads, POIs and provinces). */
 const HIDDEN_LAYERS = new Set(['City labels']);
 const VIETNAM_SLUG = INTERACTIVE_COUNTRIES.VN.slug;
@@ -146,7 +161,8 @@ export default function MemoryTrip({ open, onClose, onExplore, onProgress }: Pro
   const [reveal, setReveal] = useState<ReviewReveal | null>(null);
   const [guesses, setGuesses] = useState<ReviewGuess[]>([]);
   const [result, setResult] = useState<ReviewFinishResult | null>(null);
-  const [provinces, setProvinces] = useState<FeatureCollection | null>(null);
+  // Province outlines (no names) by country slug, for the province rounds.
+  const [outlines, setOutlines] = useState<Record<string, FeatureCollection>>({});
   const [easy, setEasy] = useState(readEasy);
 
   const card: ReviewCard | undefined = deck?.cards[round];
@@ -185,17 +201,28 @@ export default function MemoryTrip({ open, onClose, onExplore, onProgress }: Pro
     if (open) void loadDeck();
   }, [open, loadDeck]);
 
-  // Province outlines (no names) for the Vietnam rounds; loaded once.
-  const needsProvinces = !!deck?.cards.some((c) => c.scope === 'VIETNAM');
+  // Load each country's outlines once, for every country the deck's province cards are in.
+  const outlineCountries = [...new Set((deck?.cards ?? []).filter((c) => c.scope !== 'WORLD').map((c) => c.country ?? VIETNAM_SLUG))].join(',');
+  // Slugs already asked for, so a country arriving doesn't re-request the ones still loading.
+  const requestedOutlines = useRef(new Set<string>());
   useEffect(() => {
-    if (!open || !needsProvinces || provinces) return;
-    earthService.getProvincesGeoJson(VIETNAM_SLUG)
-      .then((data: FeatureCollection) => setProvinces(data))
-      .catch((err) => console.error('Memory Trip: province outlines unavailable', err));
-  }, [open, needsProvinces, provinces]);
+    if (!open || !outlineCountries) return;
+    for (const slug of outlineCountries.split(',')) {
+      if (requestedOutlines.current.has(slug)) continue;
+      requestedOutlines.current.add(slug);
+      earthService.getProvincesGeoJson(slug)
+        .then((data: FeatureCollection) => setOutlines((all) => ({ ...all, [slug]: data })))
+        .catch((err) => {
+          requestedOutlines.current.delete(slug); // the next deck tries again
+          console.error('Memory Trip: province outlines unavailable', slug, err);
+        });
+    }
+  }, [open, outlineCountries]);
+  const provinces = card && card.scope !== 'WORLD' ? outlines[card.country ?? VIETNAM_SLUG] ?? null : null;
+  const countryBounds = useMemo(() => (provinces ? boundsOf(provinces) : null), [provinces]);
 
-  // Each new round starts from the whole world (or all of Vietnam); in easy mode, from the three pins.
-  const frameScope = useCallback((scope: ReviewScope, pins: { latitude: number; longitude: number }[]) => {
+  // Each new round starts from the whole world (or the province's country); in easy mode, from the three pins.
+  const frameScope = useCallback((scope: ReviewScope, pins: { latitude: number; longitude: number }[], start: LngLatBoundsLike | null) => {
     if (pins.length > 0) {
       const lats = pins.map((c) => c.latitude);
       const lngs = pins.map((c) => c.longitude);
@@ -203,15 +230,15 @@ export default function MemoryTrip({ open, onClose, onExplore, onProgress }: Pro
       const pad = mapPadding();
       mapRef.current?.fitBounds(
         [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]],
-        { padding: { top: (pad.top ?? 0) + 40, bottom: (pad.bottom ?? 0) + 20, left: (pad.left ?? 0) + 40, right: (pad.right ?? 0) + 40 }, maxZoom: scope === 'VIETNAM' ? 7 : 4, duration: 900 },
+        { padding: { top: (pad.top ?? 0) + 40, bottom: (pad.bottom ?? 0) + 20, left: (pad.left ?? 0) + 40, right: (pad.right ?? 0) + 40 }, maxZoom: scope !== 'WORLD' ? 7 : 4, duration: 900 },
       );
       return;
     }
-    mapRef.current?.fitBounds(SCOPE_BOUNDS[scope], { padding: mapPadding(), duration: 900 });
+    mapRef.current?.fitBounds(scope === 'COUNTRY' && start ? start : SCOPE_BOUNDS[scope], { padding: mapPadding(), duration: 900 });
   }, []);
   useEffect(() => {
-    if (phase === 'guess' && card) frameScope(card.scope, easy ? card.choices : []);
-  }, [phase, card, easy, frameScope]);
+    if (phase === 'guess' && card) frameScope(card.scope, easy ? card.choices : [], countryBounds);
+  }, [phase, card, easy, frameScope, countryBounds]);
 
   // Esc closes the trip.
   useEffect(() => {
@@ -242,7 +269,7 @@ export default function MemoryTrip({ open, onClose, onExplore, onProgress }: Pro
     setHintUsed(true);
     playSfx('whoosh', 0.4);
     // fitBounds (unlike flyTo) doesn't keep its padding on the map, which would break later fits.
-    const span = card.scope === 'VIETNAM' ? 0.3 : 2;
+    const span = card.scope !== 'WORLD' ? 0.3 : 2;
     mapRef.current?.fitBounds(
       [[card.hintLng - span, card.hintLat - span], [card.hintLng + span, card.hintLat + span]],
       { padding: mapPadding(), maxZoom: card.hintZoom, duration: 1400 },
@@ -261,7 +288,7 @@ export default function MemoryTrip({ open, onClose, onExplore, onProgress }: Pro
       playSfx(r.stars >= 2 ? 'correct' : 'pop', 0.5);
       mapRef.current?.fitBounds(
         [[Math.min(pin.lng, r.longitude), Math.min(pin.lat, r.latitude)], [Math.max(pin.lng, r.longitude), Math.max(pin.lat, r.latitude)]],
-        { padding: mapPadding(), maxZoom: card.scope === 'VIETNAM' ? 7.5 : 5, duration: 1200 },
+        { padding: mapPadding(), maxZoom: card.scope !== 'WORLD' ? 7.5 : 5, duration: 1200 },
       );
     } catch {
       playSfx('error', 0.4);
@@ -304,7 +331,7 @@ export default function MemoryTrip({ open, onClose, onExplore, onProgress }: Pro
   const answerLine: FeatureCollection | null = playing && reveal && pin
     ? { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[pin.lng, pin.lat], [reveal.longitude, reveal.latitude]] } }] }
     : null;
-  const showProvinces = !!provinces && card?.scope === 'VIETNAM' && playing;
+  const showProvinces = !!provinces && playing;
   const km = (value: number) => value.toLocaleString(lang, { maximumFractionDigits: value < 10 ? 1 : 0 });
 
   return (

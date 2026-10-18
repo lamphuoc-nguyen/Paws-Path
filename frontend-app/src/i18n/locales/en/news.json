@@ -12,6 +12,18 @@
     "play": "Explore the globe"
   },
   "posts": {
+    "asia": {
+      "title": "All across Asia!",
+      "body": "Twelve more countries are open: China, Japan, South Korea, India, Pakistan, Bangladesh, Sri Lanka, Nepal, Mongolia, Kazakhstan, Iran and Saudi Arabia, with 239 provinces to explore. Meet giant pandas, snow leopards and camels, dig into deserts, steppe and the Himalaya, and see Tokyo, Shanghai and Delhi in the cross-section. A new advancement waits for anyone who explores every Asian country."
+    },
+    "europe": {
+      "title": "Europe is here!",
+      "body": "Fly to 12 countries in Europe, from Norway's fjords to the Greek islands. Dig into 157 regions to find edelweiss in the Alps, reindeer in the far north and olive groves by the Mediterranean, and see London, Paris and Berlin in the cross-section. New Explorer advancements and a Europe filter in your Discovery Book track your trip."
+    },
+    "southeast-asia": {
+      "title": "All of Southeast Asia",
+      "body": "Vietnam's neighbours are on the map: Laos, Cambodia, Thailand, Myanmar, Malaysia, Singapore, Brunei, Indonesia, the Philippines and Timor-Leste. Big cities like Bangkok, Jakarta and Singapore have their own skylines in the cross-section."
+    },
     "grand-opening": {
       "title": "Paws & Path is open!",
       "body": "Welcome, explorers! To celebrate, the Grand Opening event runs until 17 October. Finish six geography missions to win a frame you can't buy in the shop."

@@ -144,7 +144,9 @@ export function useMapInteractions(
           layers: ['countries-hover-fill'],
         });
       }
-    } catch { }
+    } catch {
+      // The style is still loading: no hover this time.
+    }
 
     if (hoveredFeatureId.current !== undefined) {
       map.setFeatureState(
@@ -158,7 +160,7 @@ export function useMapInteractions(
     if (features.length > 0) {
       const feature = features[0];
       const id = feature.id;
-      const iso = (feature.properties?.ISO_A2 as string) ?? '';
+      const iso = (feature.properties?.ISO_A2_EH as string) ?? '';
       const name = (feature.properties?.NAME as string) ?? '';
 
       hoveredFeatureId.current = id;
@@ -225,7 +227,7 @@ export function useMapInteractions(
             }
             return;
           }
-        } catch (err) {
+        } catch {
           // layer might not exist yet
         }
       }
@@ -239,10 +241,12 @@ export function useMapInteractions(
             layers: ['countries-hover-fill'],
           });
         }
-      } catch { }
+      } catch {
+        // The style is still loading: treat it as a click on nothing.
+      }
 
       if (features.length === 0) return;
-      const iso = (features[0].properties?.ISO_A2 as string) ?? '';
+      const iso = (features[0].properties?.ISO_A2_EH as string) ?? '';
       const country = INTERACTIVE_COUNTRIES[iso];
       if (!country) return;
 
@@ -257,7 +261,7 @@ export function useMapInteractions(
 
       map.flyTo({
         center: country.coordinates,
-        zoom: ZOOMED_IN_ZOOM,
+        zoom: country.zoom ?? ZOOMED_IN_ZOOM,
         pitch: 0,
         bearing: 0,
         duration: FLY_DURATION,

@@ -9,7 +9,8 @@ public final class ReviewTripDtos {
 
     /**
      * A place to find on the map. The answer is not included: the guess endpoint reveals it.
-     * {@code scope} is WORLD (landmarks, wonders) or VIETNAM (provinces) and picks the starting map.
+     * {@code scope} is WORLD (landmarks, wonders), VIETNAM (its provinces) or COUNTRY (provinces of the
+     * other countries, whose {@code country} slug says which outlines to load) and picks the starting map.
      * The hint centre is near the place but not on it. {@code lastStars} is null for a place never reviewed.
      * {@code choices} (easy mode only, else empty): three pins in random order, the place and two
      * decoys far enough away that only one of them is right.
@@ -17,7 +18,8 @@ public final class ReviewTripDtos {
     public record Card(String kind, String ref, String scope, String nameEn, String nameVi,
                        String clueEn, String clueVi, String imageUrl, String imagePageUrl,
                        String imageLicense, String imageArtist, Integer finds,
-                       double hintLat, double hintLng, double hintZoom, Integer lastStars, List<Choice> choices) {}
+                       double hintLat, double hintLng, double hintZoom, Integer lastStars, List<Choice> choices,
+                       String country) {}
 
     /** A pin to choose from in easy mode. */
     public record Choice(double latitude, double longitude) {}

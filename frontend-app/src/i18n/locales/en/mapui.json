@@ -9,7 +9,8 @@
       "achievementPopups": "Achievement pop-ups",
       "xpPopups": "XP pop-ups on the map",
       "titleEffects": "Title effects",
-      "note": "These only change what you see. Your XP, rewards and progress stay the same."
+      "note": "These only change what you see. Your XP, rewards and progress stay the same.",
+      "lessonMotion": "Always animate lessons and scenes"
     }
   },
   "graphics": {

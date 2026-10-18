@@ -11,8 +11,9 @@ import { lessonApi } from '../../services/lessonApi';
 import type { LessonCompleteResult, LessonProgress } from '../../services/lessonApi';
 import type { ProgressResponse } from '../../services/progressApi';
 import { playSfx } from '../../utils/uiSound';
-import type { useLearn } from '../../hooks/useLearn';
+import type { MapAsk, useLearn } from '../../hooks/useLearn';
 import LessonView from './LessonView';
+import { LessonGlobeContext } from './LessonGlobeContext';
 import { TermContext, TermSheet } from './RichText';
 
 type Props = {
@@ -22,12 +23,16 @@ type Props = {
   onProgress: (progress: ProgressResponse) => void;
   /** "Explore on the map": close the panel and fly the globe there. */
   onExploreMap: (target: MapTarget) => void;
+  /** Start a lesson's globe tour / ask a question on the globe (the map also moves the camera). */
+  onStartTour?: (lessonId: string) => void;
+  onAskOnMap?: (ask: MapAsk) => void;
 };
 
 /** The Learn panel (Geology Lab): lessons by module, the word bank, and the open lesson. Full screen. */
-export default function LearnPanel({ learn, loggedIn, onProgress, onExploreMap }: Props) {
+export default function LearnPanel({ learn, loggedIn, onProgress, onExploreMap, onStartTour, onAskOnMap }: Props) {
   const { t } = useTranslation('learn');
-  const { open, lessonId, setLessonId, close } = learn;
+  const { open, lessonId, setLessonId, close, away, startTour, askOnMap } = learn;
+  const globe = useMemo(() => ({ startTour: onStartTour ?? startTour, askOnMap: onAskOnMap ?? askOnMap }), [onStartTour, startTour, onAskOnMap, askOnMap]);
   const [tab, setTab] = useState<'lessons' | 'words'>('lessons');
   const [progress, setProgress] = useState<LessonProgress[] | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -50,9 +55,9 @@ export default function LearnPanel({ learn, loggedIn, onProgress, onExploreMap }
     };
   }, [open, loggedIn]);
 
-  // Esc closes the word card first, then the panel.
+  // Esc closes the word card first, then the panel (not while it has stepped aside for the globe).
   useEffect(() => {
-    if (!open) return;
+    if (!open || away) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       if (term) setTerm(null);
@@ -60,7 +65,7 @@ export default function LearnPanel({ learn, loggedIn, onProgress, onExploreMap }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, term, close]);
+  }, [open, away, term, close]);
 
   const byCode = useMemo(() => new Map((progress ?? []).map((p) => [p.code, p])), [progress]);
   const doneCount = LESSONS.filter((l) => byCode.get(l.id)?.completed).length;
@@ -83,8 +88,10 @@ export default function LearnPanel({ learn, loggedIn, onProgress, onExploreMap }
   };
 
   return (
+    <LessonGlobeContext.Provider value={globe}>
     <TermContext.Provider value={setTerm}>
-      <div role="dialog" aria-modal="true" aria-label={t('title')} className="fixed inset-0 z-[68] flex flex-col overflow-y-auto bg-[#0b2545]/80 font-sans text-[#2b2f45] backdrop-blur-sm">
+      {/* While a tour or a map question runs the panel stays mounted (keeping the lesson's place) but hidden. */}
+      <div role="dialog" aria-modal="true" aria-label={t('title')} hidden={away} className={`fixed inset-0 z-[68] flex-col overflow-y-auto bg-[#0b2545]/80 font-sans text-[#2b2f45] backdrop-blur-sm ${away ? 'hidden' : 'flex'}`}>
         <div className="fixed left-2 right-2 top-2 z-10 flex justify-between sm:left-4 sm:right-4 sm:top-4">
           {lesson ? (
             <GameIconButton label={t('reward.home')} sprite="arrowLeft" onClick={() => setLessonId(null)} />
@@ -173,7 +180,9 @@ export default function LearnPanel({ learn, loggedIn, onProgress, onExploreMap }
                       </ul>
                     </section>
                   ))}
-                  <section aria-labelledby="upcoming" className="flex flex-col gap-1.5">
+{/* topics still to come; hidden once every one is built */}
+                  {UPCOMING_TOPICS.length > 0 && (
+                                    <section aria-labelledby="upcoming" className="flex flex-col gap-1.5">
                     <h2 id="upcoming" className="text-xs font-black uppercase tracking-widest text-[#4a4f68]">{t('upcoming.title')}</h2>
                     <ul className="flex flex-wrap gap-1.5">
                       {UPCOMING_TOPICS.map((u) => (
@@ -184,6 +193,7 @@ export default function LearnPanel({ learn, loggedIn, onProgress, onExploreMap }
                       ))}
                     </ul>
                   </section>
+                  )}
                 </div>
               )}
 
@@ -217,5 +227,6 @@ export default function LearnPanel({ learn, loggedIn, onProgress, onExploreMap }
         {term && <TermSheet id={term} onOpen={setTerm} onClose={() => setTerm(null)} />}
       </div>
     </TermContext.Provider>
+    </LessonGlobeContext.Provider>
   );
 }

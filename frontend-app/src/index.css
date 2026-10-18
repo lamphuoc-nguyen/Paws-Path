@@ -125,8 +125,9 @@
   }
 }
 
+/* Lesson drawings are exempt when the player turns on "Always animate lesson drawings" (data-motion). */
 @media (prefers-reduced-motion: reduce) {
-  *,
+  *:not(:root[data-motion="on"] .lesson-motion *),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;

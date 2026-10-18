@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import GameButton from '../HUD/skin/GameButton';
 import GameIcon from '../HUD/skin/GameIcon';
 import GameIconButton from '../HUD/skin/GameIconButton';
 import { GameWell } from '../HUD/skin/GamePanel';
-import type { ChoiceQuestion, MatchQuestion, OrderQuestion, Question } from '../../config/lessons';
+import type { ChoiceQuestion, MapQuestion, MatchQuestion, OrderQuestion, Question } from '../../config/lessons';
 import { playSfx } from '../../utils/uiSound';
+import { LessonGlobeContext } from './LessonGlobeContext';
 import { RichText } from './RichText';
 
 type Status = 'open' | 'wrong' | 'right';
@@ -188,6 +189,27 @@ function Order({ q, base, answer, onResult }: QuestionProps<OrderQuestion>) {
   );
 }
 
+/** Find it on the globe: the lesson steps aside and the player taps the 3D globe (each tap counts). */
+function MapQ({ q, base, answer, onResult, lessonId }: QuestionProps<MapQuestion> & { lessonId: string }) {
+  const { t } = useTranslation('learn');
+  const { askOnMap } = useContext(LessonGlobeContext);
+  const done = answer.status === 'right';
+  return (
+    <div className="flex flex-col gap-1.5">
+      <GameButton
+        color={done ? 'green' : 'blue'}
+        sound={false}
+        className="self-start !normal-case !tracking-normal"
+        icon={<GameIcon name={done ? 'checked' : 'planet'} size={20} />}
+        onClick={() => askOnMap({ lessonId, question: q, base, onAnswer: onResult })}
+      >
+        {done ? t('globe.answered') : t('globe.answerOnGlobe')}
+      </GameButton>
+      {!done && <p className="text-xs font-semibold text-[#4a4f68]">{t('globe.answerHint')}</p>}
+    </div>
+  );
+}
+
 type Props = {
   lessonId: string;
   questions: Question[];
@@ -247,6 +269,7 @@ export default function QuickCheck({ lessonId, questions, challenge, onProgress 
             {q.kind === 'choice' && <Choice q={q} {...props} />}
             {q.kind === 'match' && <Match q={q} {...props} />}
             {q.kind === 'order' && <Order q={q} {...props} />}
+            {q.kind === 'map' && <MapQ q={q} lessonId={lessonId} {...props} />}
             <Feedback base={base} answer={answer} />
           </section>
         );

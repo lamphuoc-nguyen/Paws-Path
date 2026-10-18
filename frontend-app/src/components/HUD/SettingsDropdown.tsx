@@ -224,6 +224,12 @@ const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
                 label={t('settings.game.titleEffects')}
                 icon={<GameIcon name="crown" size={22} />}
               />
+              <GameSwitch
+                checked={gamePrefs.lessonMotion}
+                onChange={(on) => setGamePref('lessonMotion', on)}
+                label={t('settings.game.lessonMotion')}
+                icon={<GameIcon name="storm" size={22} />}
+              />
             </GameWell>
             <p className="mt-1.5 text-xs leading-snug text-[#3d4257]">{t('settings.game.note')}</p>
             {onReplayTutorial && (

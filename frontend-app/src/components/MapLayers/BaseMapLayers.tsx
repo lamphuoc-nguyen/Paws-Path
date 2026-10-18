@@ -28,7 +28,8 @@ export default function BaseMapLayers({ weatherLayer, cityWeatherLabels, weather
         id="natural-earth"
         type="geojson"
         data="/data/ne_50m_admin_0_countries.json"
-        promoteId="ISO_A2"
+        // ISO_A2_EH: Natural Earth leaves ISO_A2 as "-99" for France and Norway (and a few disputed areas).
+        promoteId="ISO_A2_EH"
       >
         <Layer {...countryBorderLayer} />
         <Layer {...({ ...hoverFillLayer, layout: hoverLayout } as LayerProps)} />

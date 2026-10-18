@@ -8,7 +8,7 @@ export const hoverFillLayer: LayerProps = {
   paint: {
     'fill-color': [
       'case',
-      ['in', ['get', 'ISO_A2'], ['literal', Object.keys(INTERACTIVE_COUNTRIES)]],
+      ['in', ['get', 'ISO_A2_EH'], ['literal', Object.keys(INTERACTIVE_COUNTRIES)]],
       'rgba(52, 211, 153, 0.25)',
       'rgba(100, 160, 255, 0.12)',
     ],
@@ -28,13 +28,13 @@ export const hoverBorderLayer: LayerProps = {
   paint: {
     'line-color': [
       'case',
-      ['in', ['get', 'ISO_A2'], ['literal', Object.keys(INTERACTIVE_COUNTRIES)]],
+      ['in', ['get', 'ISO_A2_EH'], ['literal', Object.keys(INTERACTIVE_COUNTRIES)]],
       '#34d399',
       '#60a5fa',
     ],
     'line-width': [
       'case',
-      ['in', ['get', 'ISO_A2'], ['literal', Object.keys(INTERACTIVE_COUNTRIES)]],
+      ['in', ['get', 'ISO_A2_EH'], ['literal', Object.keys(INTERACTIVE_COUNTRIES)]],
       2.5,
       1.5,
     ],

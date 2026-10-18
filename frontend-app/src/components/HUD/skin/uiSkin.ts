@@ -85,7 +85,7 @@ export const UI_SPRITES = {
     star: `${PACK}/Yellow/Double/star.png`,
     starOutline: `${PACK}/Grey/Double/star_outline_depth.png`,
     /** Done/claimed/discovered — Cozy UI Pack checkbox (see gameIcons.ts). */
-    checkGreen: "/icon-assets/Checkboxes/Checkbox2_checked.png",
+    checkGreen: "/icon-assets/Checkboxes/Checkbox2_checked_green.png",
     checkEmpty: "/icon-assets/Checkboxes/Checkbox2_unchecked.png",
     divider: `${PACK}/Extra/Double/divider.png`,
     playLight: `${PACK}/Extra/Double/icon_play_light.png`,

@@ -24,14 +24,39 @@ import java.util.UUID;
 public class LessonService {
 
     /** Lesson code → XP for the first finish. Codes are stored, so keep them stable. */
-    static final Map<String, Integer> LESSONS = Map.of(
-            "what-is-geology", 40,
-            "earth-layers", 40,
-            "rock-types", 40,
-            "rock-cycle", 40,
-            "wind", 40,
-            "rain", 40,
-            "temperature", 40
+    static final Map<String, Integer> LESSONS = Map.ofEntries(
+            Map.entry("what-is-geology", 40),
+            Map.entry("earth-layers", 40),
+            Map.entry("plate-tectonics", 40),
+            Map.entry("volcanoes", 40),
+            Map.entry("earthquakes", 40),
+            Map.entry("rock-types", 40),
+            Map.entry("rock-cycle", 40),
+            Map.entry("wind", 40),
+            Map.entry("rain", 40),
+            Map.entry("temperature", 40),
+            Map.entry("natural-zones", 40),
+            Map.entry("mountain-belts", 40),
+            Map.entry("antarctica", 40),
+            Map.entry("vietnam-landforms", 40),
+            Map.entry("vietnam-minerals", 40),
+            Map.entry("vietnam-climate", 40),
+            Map.entry("delta-climate-change", 40),
+            Map.entry("mekong-delta", 40),
+            Map.entry("sea-islands", 40),
+            Map.entry("maps", 40),
+            Map.entry("earth-motion", 40),
+            Map.entry("seasons", 40),
+            Map.entry("weathering", 40),
+            Map.entry("landforms", 40),
+            Map.entry("fossils", 40),
+            Map.entry("rivers", 40),
+            Map.entry("oceans", 40),
+            Map.entry("soils", 40),
+            Map.entry("rainforests", 40),
+            Map.entry("deserts", 40),
+            Map.entry("vietnam-forests", 40),
+            Map.entry("energy", 40)
     );
 
     private final LessonRepository lessonRepository;

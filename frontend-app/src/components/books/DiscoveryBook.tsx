@@ -3,7 +3,7 @@ import { Lock, MapPin, Mountain, Radar } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { booksApi } from "../../services/booksApi";
-import type { DiscoveryBookData, DiscoveryFind, DiscoveryType } from "../../services/booksApi";
+import type { DiscoveryBookData, DiscoveryFind, DiscoveryPlace, DiscoveryType } from "../../services/booksApi";
 import { localized } from "../../services/landmarkApi";
 import type { Wonder } from "../../services/wondersApi";
 import { playSfx } from "../../utils/uiSound";
@@ -33,12 +33,33 @@ function iconOf(url: string | null): string {
     return url && url.startsWith("/") ? url : "/book-ui-pack/Sprites/UI_TravelBook_IconStar01e.png";
 }
 
+/** Area filter for plants, animals and minerals: Vietnam, Asia's sub-regions and Europe. */
+type Area = "ALL" | "VN" | "SEA" | "EAS" | "SAS" | "CWA" | "EU";
+const AREAS: Area[] = ["ALL", "VN", "SEA", "EAS", "SAS", "CWA", "EU"];
+const AREA_TABS = new Set<Tab>(["FLORA", "FAUNA", "MINERAL"]);
+/** Asian countries outside Southeast Asia, by sub-region (any other Asian country counts as Southeast Asia). */
+const ASIA_AREA: Record<string, Area> = {
+    CN: "EAS", JP: "EAS", KR: "EAS", MN: "EAS",
+    IN: "SAS", PK: "SAS", BD: "SAS", LK: "SAS", NP: "SAS",
+    KZ: "CWA", IR: "CWA", SA: "CWA",
+};
+
+function areaOf(p: DiscoveryPlace): Area {
+    if (p.countryIso2 === "VN") return "VN";
+    if (p.continent === "EU") return "EU";
+    return ASIA_AREA[p.countryIso2 ?? ""] ?? "SEA";
+}
+
+function inArea(item: Item, area: Area): boolean {
+    return area === "ALL" || item.foundIn.some((p) => areaOf(p) === area);
+}
+
 type Item = {
     id: string;
     name: string;
     image: string;
     description: string | null;
-    foundIn: { slug: string; name: string }[];
+    foundIn: DiscoveryPlace[];
     finds: DiscoveryFind[];
     /** Set for the Wonders tab. */
     wonder?: Wonder;
@@ -66,6 +87,7 @@ export default function DiscoveryBook({ open, onClose, wonders, trackedCode, onT
     const [tab, setTab] = useState<Tab>("WONDER");
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [showRight, setShowRight] = useState(false);
+    const [area, setArea] = useState<Area>("ALL");
 
     useEffect(() => {
         if (!open) return;
@@ -121,11 +143,19 @@ export default function DiscoveryBook({ open, onClose, wonders, trackedCode, onT
         return map;
     }, [data, tGeo, wonders, i18n.language]);
 
-    const items = itemsByTab[tab];
+    const hasAreas = AREA_TABS.has(tab);
+    const items = hasAreas ? itemsByTab[tab].filter((x) => inArea(x, area)) : itemsByTab[tab];
     const selected = items.find((x) => x.id === selectedId) ?? items[0] ?? null;
     const total = Object.values(itemsByTab).reduce((n, list) => n + list.length, 0);
     const found = Object.values(itemsByTab).reduce((n, list) => n + list.filter((x) => x.finds.length > 0).length, 0);
     const dateFmt = useMemo(() => new Intl.DateTimeFormat(i18n.language, { day: "numeric", month: "short", year: "numeric" }), [i18n.language]);
+    const countryNames = useMemo(() => {
+        try {
+            return new Intl.DisplayNames([i18n.language], { type: "region" });
+        } catch {
+            return null;
+        }
+    }, [i18n.language]);
 
     const tabs = (["WONDER", "FLORA", "FAUNA", "MINERAL", "LAYER"] as Tab[]).map((key) => ({
         key,
@@ -136,6 +166,12 @@ export default function DiscoveryBook({ open, onClose, wonders, trackedCode, onT
 
     const isFound = !!selected && selected.finds.length > 0;
     const foundSlugs = new Set(selected?.finds.map((f) => f.provinceSlug));
+    // "Found in", one group per country (the catalog lists places sorted by country).
+    const placesByCountry = new Map<string, DiscoveryPlace[]>();
+    for (const p of selected?.foundIn ?? []) {
+        const key = p.countryIso2 ?? "";
+        placesByCountry.set(key, [...(placesByCountry.get(key) ?? []), p]);
+    }
 
     return (
         <BookShell
@@ -168,6 +204,34 @@ export default function DiscoveryBook({ open, onClose, wonders, trackedCode, onT
                 )
             }
             left={
+                <>
+                {hasAreas && (
+                    <div role="group" aria-label={t("discovery.areaFilter")} className="mb-2 flex flex-wrap gap-1">
+                        {AREAS.map((a) => {
+                            const list = itemsByTab[tab].filter((x) => inArea(x, a));
+                            return (
+                                <button
+                                    key={a}
+                                    type="button"
+                                    aria-pressed={area === a}
+                                    onClick={() => {
+                                        playSfx("pageTurn", 0.3);
+                                        setArea(a);
+                                        setSelectedId(null);
+                                    }}
+                                    className={`px-2 py-0.5 text-xs font-black focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#b45309] ${
+                                        area === a ? "bg-[#4a3328] text-[#ffd7a0]" : "bg-[#f5c98a] hover:bg-[#ffd7a0]"
+                                    }`}
+                                >
+                                    {t(`discovery.areas.${a}`)}{" "}
+                                    <span className="tabular-nums opacity-80">
+                                        {list.filter((x) => x.finds.length > 0).length}/{list.length}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                )}
                 <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                     {items.map((item) => {
                         const got = item.finds.length > 0;
@@ -216,6 +280,7 @@ export default function DiscoveryBook({ open, onClose, wonders, trackedCode, onT
                         );
                     })}
                 </ul>
+                </>
             }
             right={
                 selected?.wonder ? (
@@ -265,20 +330,29 @@ export default function DiscoveryBook({ open, onClose, wonders, trackedCode, onT
                         {selected.foundIn.length > 0 && (
                             <>
                                 <h4 className="mt-3 text-xs font-black uppercase tracking-widest">{t("discovery.foundIn")}</h4>
-                                <ul className="mt-1 flex flex-wrap gap-1">
-                                    {selected.foundIn.map((p) => (
-                                        <li
-                                            key={p.slug}
-                                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 text-xs font-bold ${
-                                                foundSlugs.has(p.slug) ? "bg-[#4a3328] text-[#ffd7a0]" : "bg-[#f5c98a]"
-                                            }`}
-                                        >
-                                            <MapPin className="h-3 w-3" aria-hidden="true" />
-                                            {p.name}
-                                            {foundSlugs.has(p.slug) && <span className="sr-only">{t("discovery.youFoundHere")}</span>}
-                                        </li>
+                                <div className="mt-1 space-y-1.5">
+                                    {[...placesByCountry].map(([iso, places]) => (
+                                        <div key={iso}>
+                                            {placesByCountry.size > 1 && iso && (
+                                                <p className="text-[11px] font-black uppercase tracking-wide opacity-70">{countryNames?.of(iso) ?? iso}</p>
+                                            )}
+                                            <ul className="flex flex-wrap gap-1">
+                                                {places.map((p) => (
+                                                    <li
+                                                        key={p.slug}
+                                                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 text-xs font-bold ${
+                                                            foundSlugs.has(p.slug) ? "bg-[#4a3328] text-[#ffd7a0]" : "bg-[#f5c98a]"
+                                                        }`}
+                                                    >
+                                                        <MapPin className="h-3 w-3" aria-hidden="true" />
+                                                        {p.name}
+                                                        {foundSlugs.has(p.slug) && <span className="sr-only">{t("discovery.youFoundHere")}</span>}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
                                     ))}
-                                </ul>
+                                </div>
                             </>
                         )}
 

@@ -2,7 +2,8 @@ import apiClient from "./apiClient";
 import type { ProgressResponse } from "./progressApi";
 
 export type ReviewKind = "LANDMARK" | "WONDER" | "PROVINCE";
-export type ReviewScope = "WORLD" | "VIETNAM";
+/** The starting map: the world, Vietnam, or the rest of Southeast Asia (provinces of its other countries). */
+export type ReviewScope = "WORLD" | "VIETNAM" | "COUNTRY";
 
 /** A place the player already found. The answer isn't included: guessing reveals it. */
 export interface ReviewCard {
@@ -29,6 +30,8 @@ export interface ReviewCard {
     lastStars: number | null;
     /** Easy mode only: three pins (the place and two far decoys) in random order; empty otherwise. */
     choices: { latitude: number; longitude: number }[];
+    /** Province cards: the slug of its country, whose outlines the map shows. */
+    country?: string | null;
 }
 
 export interface ReviewOverview {

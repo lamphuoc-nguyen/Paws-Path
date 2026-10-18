@@ -56,7 +56,7 @@
       },
       "EXP_PROVINCE_1": {
         "name": "Nhà thám hiểm địa phương",
-        "desc": "Thực hiện một khám phá ở một tỉnh thành Việt Nam."
+        "desc": "Thực hiện một khám phá ở một tỉnh thành hoặc vùng bất kỳ."
       },
       "EXP_PROVINCES_10": {
         "name": "Phượt thủ",
@@ -64,7 +64,31 @@
       },
       "EXP_PROVINCES_ALL": {
         "name": "Khắp mọi miền Việt Nam",
-        "desc": "Khám phá ở cả {{target}} tỉnh thành."
+        "desc": "Khám phá ở cả {{target}} tỉnh thành Việt Nam."
+      },
+      "EXP_COUNTRIES_3": {
+        "name": "Vượt biên giới",
+        "desc": "Khám phá ở {{target}} quốc gia khác nhau."
+      },
+      "EXP_COUNTRIES_10": {
+        "name": "Du khách toàn cầu",
+        "desc": "Khám phá ở {{target}} quốc gia khác nhau."
+      },
+      "EXP_COUNTRIES_ALL": {
+        "name": "Tập bản đồ thế giới",
+        "desc": "Khám phá ở mọi quốc gia có thể khám phá: {{target}} quốc gia."
+      },
+      "EXP_EUROPE_1": {
+        "name": "Xin chào châu Âu!",
+        "desc": "Thực hiện một khám phá ở một quốc gia châu Âu."
+      },
+      "EXP_EUROPE_ALL": {
+        "name": "Chuyến du hành lớn",
+        "desc": "Khám phá ở cả {{target}} quốc gia châu Âu."
+      },
+      "EXP_ASIA_ALL": {
+        "name": "Lữ khách Con đường Tơ lụa",
+        "desc": "Khám phá ở cả {{target}} quốc gia châu Á có thể khám phá."
       },
       "NAT_FIRST": {
         "name": "Vào thế giới hoang dã",
@@ -166,6 +190,16 @@
   },
   "discovery": {
     "title": "Sổ khám phá",
+    "areaFilter": "Xem theo khu vực",
+    "areas": {
+      "ALL": "Tất cả",
+      "VN": "Việt Nam",
+      "SEA": "Đông Nam Á",
+      "EAS": "Đông Á",
+      "SAS": "Nam Á",
+      "CWA": "Trung & Tây Á",
+      "EU": "Châu Âu"
+    },
     "loading": "Đang mở sổ khám phá…",
     "error": "Không thể tải sổ khám phá của bạn.",
     "back": "Tất cả mục",

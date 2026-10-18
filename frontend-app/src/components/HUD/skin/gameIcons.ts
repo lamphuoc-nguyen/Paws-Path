@@ -62,9 +62,9 @@ const ICONS = {
     gear: pack("gear"),
     soundOn: pack("soundOn"),
     soundOff: pack("soundOff"),
-    /** Checkbox states. */
-    checked: { 64: `${BASE}/Checkboxes/Checkbox2_checked.png`, 128: `${BASE}/Checkboxes/Checkbox2_checked.png` },
-    crossed: { 64: `${BASE}/Checkboxes/Checkbox2_checked2.png`, 128: `${BASE}/Checkboxes/Checkbox2_checked2.png` },
+    /** Checkbox states. The pack's cream tick and cross are recoloured green and red (the _green / _red files). */
+    checked: { 64: `${BASE}/Checkboxes/Checkbox2_checked_green.png`, 128: `${BASE}/Checkboxes/Checkbox2_checked_green.png` },
+    crossed: { 64: `${BASE}/Checkboxes/Checkbox2_crossed_red.png`, 128: `${BASE}/Checkboxes/Checkbox2_crossed_red.png` },
     unchecked: { 64: `${BASE}/Checkboxes/Checkbox2_unchecked.png`, 128: `${BASE}/Checkboxes/Checkbox2_unchecked.png` },
     /** Cream arrows with brown outline. */
     arrowLeft: { 64: `${BASE}/Arrows/BrownOutline/ArrowBrownOuline22.png`, 128: `${BASE}/Arrows/BrownOutline/ArrowBrownOuline22.png` },

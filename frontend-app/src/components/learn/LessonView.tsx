@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import GamePanel, { GameWell } from '../HUD/skin/GamePanel';
@@ -9,15 +9,41 @@ import type { Lesson, MapTarget } from '../../config/lessons';
 import { lessonApi } from '../../services/lessonApi';
 import type { LessonCompleteResult } from '../../services/lessonApi';
 import { playSfx } from '../../utils/uiSound';
+import { LessonGlobeContext } from './LessonGlobeContext';
 import QuickCheck from './QuickCheck';
 import { RichText } from './RichText';
 import EarthLayers from './visuals/EarthLayers';
 import GeologyAround from './visuals/GeologyAround';
+import PlateBoundaries from './visuals/PlateBoundaries';
+import QuakeLab from './visuals/QuakeLab';
 import RockCycle from './visuals/RockCycle';
 import RockExplorer from './visuals/RockExplorer';
 import TemperatureLab from './visuals/TemperatureLab';
+import VolcanoLab from './visuals/VolcanoLab';
 import WaterCycle from './visuals/WaterCycle';
 import WindLab from './visuals/WindLab';
+import ZoneWalk from './visuals/ZoneWalk';
+import MountainClimb from './visuals/MountainClimb';
+import IceLab from './visuals/IceLab';
+import LandformSteps from './visuals/LandformSteps';
+import MineralLab from './visuals/MineralLab';
+import ClimateChart from './visuals/ClimateChart';
+import DeltaWarming from './visuals/DeltaWarming';
+import MekongSeasons from './visuals/MekongSeasons';
+import SeaZones from './visuals/SeaZones';
+import MapGrid from './visuals/MapGrid';
+import EarthSpin from './visuals/EarthSpin';
+import OrbitSeasons from './visuals/OrbitSeasons';
+import WeatheringLab from './visuals/WeatheringLab';
+import LandformTypes from './visuals/LandformTypes';
+import FossilDig from './visuals/FossilDig';
+import RiverSystem from './visuals/RiverSystem';
+import OceanMotion from './visuals/OceanMotion';
+import SoilProfile from './visuals/SoilProfile';
+import RainforestLayers from './visuals/RainforestLayers';
+import DesertDay from './visuals/DesertDay';
+import ForestKinds from './visuals/ForestKinds';
+import PowerMix from './visuals/PowerMix';
 
 const STEPS = ['start', 'explore', 'see', 'world', 'check', 'reward'] as const;
 type Step = (typeof STEPS)[number];
@@ -25,11 +51,36 @@ type Step = (typeof STEPS)[number];
 const VISUALS = {
   'geology-around': GeologyAround,
   'earth-layers': EarthLayers,
+  'plate-boundaries': PlateBoundaries,
+  'volcano-lab': VolcanoLab,
+  'quake-lab': QuakeLab,
   'rock-types': RockExplorer,
   'rock-cycle': RockCycle,
   'wind-lab': WindLab,
   'water-cycle': WaterCycle,
   'temperature-lab': TemperatureLab,
+  'zone-walk': ZoneWalk,
+  'mountain-climb': MountainClimb,
+  'ice-lab': IceLab,
+  'landform-steps': LandformSteps,
+  'mineral-lab': MineralLab,
+  'climate-chart': ClimateChart,
+  'delta-warming': DeltaWarming,
+  'mekong-seasons': MekongSeasons,
+  'sea-zones': SeaZones,
+  'map-grid': MapGrid,
+  'earth-spin': EarthSpin,
+  'orbit-seasons': OrbitSeasons,
+  'weathering-lab': WeatheringLab,
+  'landform-types': LandformTypes,
+  'fossil-dig': FossilDig,
+  'river-system': RiverSystem,
+  'ocean-motion': OceanMotion,
+  'soil-profile': SoilProfile,
+  'rainforest-layers': RainforestLayers,
+  'desert-day': DesertDay,
+  'forest-kinds': ForestKinds,
+  'power-mix': PowerMix,
 };
 
 type Props = {
@@ -161,7 +212,12 @@ export default function LessonView({ lesson, loggedIn, nextLesson, onSaved, onHo
           </>
         )}
 
-        {step === 'see' && <Visual />}
+        {/* .lesson-motion: where "Always animate lesson drawings" applies (see visuals/motion.ts) */}
+        {step === 'see' && (
+          <div className="lesson-motion">
+            <Visual />
+          </div>
+        )}
 
         {step === 'world' && (
           <>
@@ -180,6 +236,7 @@ export default function LessonView({ lesson, loggedIn, nextLesson, onSaved, onHo
               <p className="mt-1 text-sm leading-relaxed">{t(`${base}.didYouKnow`)}</p>
             </div>
             <MapButton target={lesson.map} onExploreMap={onExploreMap} />
+            {lesson.tour.length > 0 && <TourButton lessonId={lesson.id} stops={lesson.tour.length} />}
           </>
         )}
 
@@ -211,6 +268,7 @@ export default function LessonView({ lesson, loggedIn, nextLesson, onSaved, onHo
               </div>
             )}
             <MapButton target={lesson.map} onExploreMap={onExploreMap} />
+            {lesson.tour.length > 0 && <TourButton lessonId={lesson.id} stops={lesson.tour.length} />}
             <div className="grid grid-cols-2 gap-2">
               <GameButton color="grey" onClick={onHome}>{t('reward.home')}</GameButton>
               {nextLesson ? (
@@ -237,6 +295,28 @@ export default function LessonView({ lesson, loggedIn, nextLesson, onSaved, onHo
   );
 }
 
+/** "Take the tour": fly the 3D globe through the lesson's places, then come back to the lesson. */
+function TourButton({ lessonId, stops }: { lessonId: string; stops: number }) {
+  const { t } = useTranslation('learn');
+  const { startTour } = useContext(LessonGlobeContext);
+  return (
+    <div className="flex flex-col gap-1">
+      <GameButton
+        color="green"
+        icon={<GameIcon name="pin" size={22} />}
+        onClick={() => {
+          playSfx('whoosh', 0.4);
+          startTour(lessonId);
+        }}
+        className="w-full"
+      >
+        {t('globe.takeTour')}
+      </GameButton>
+      <p className="text-center text-xs font-semibold text-[#4a4f68]">{t('globe.tourHint', { count: stops })}</p>
+    </div>
+  );
+}
+
 function MapButton({ target, onExploreMap }: { target: MapTarget; onExploreMap: (t: MapTarget) => void }) {
   const { t } = useTranslation('learn');
   return (
@@ -244,7 +324,9 @@ function MapButton({ target, onExploreMap }: { target: MapTarget; onExploreMap: 
       <GameButton color="blue" icon={<GameIcon name="planet" size={22} />} onClick={() => onExploreMap(target)} className="w-full">
         {t('world.map')}
       </GameButton>
-      <p className="text-center text-xs font-semibold text-[#4a4f68]">{t(target.weather ? 'world.mapHintWeather' : 'world.mapHint')}</p>
+      <p className="text-center text-xs font-semibold text-[#4a4f68]">
+        {t(target.weather ? 'world.mapHintWeather' : target.wonder ? 'world.mapHint' : 'world.mapHintPlace')}
+      </p>
     </div>
   );
 }

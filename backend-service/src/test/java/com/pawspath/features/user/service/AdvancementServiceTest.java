@@ -118,6 +118,30 @@ class AdvancementServiceTest {
     }
 
     @Test
+    void countryGoalsCountVietnamAndEuropeSeparately() {
+        when(provinceRepository.count()).thenReturn(499L);
+        when(provinceRepository.countInCountry("viet-nam")).thenReturn(34L);
+        when(provinceRepository.countExplorableCountries()).thenReturn(23L);
+        when(provinceRepository.countExplorableCountriesIn("EU")).thenReturn(12L);
+        when(provinceRepository.countExplorableCountriesIn("AS")).thenReturn(23L);
+        when(discoveryRepository.countDistinctCountriesInContinentForUser(userId, "AS")).thenReturn(3L);
+        when(discoveryRepository.countDistinctCountriesForUser(userId)).thenReturn(4L);
+        when(discoveryRepository.countDistinctCountriesInContinentForUser(userId, "EU")).thenReturn(2L);
+
+        Map<String, AdvancementDtos.Advancement> byCode = new java.util.HashMap<>();
+        service.getState(userId).advancements().forEach(a -> byCode.put(a.code(), a));
+
+        assertThat(byCode.get("EXP_PROVINCES_ALL").target()).isEqualTo(34);  // Vietnam only, not every region
+        assertThat(byCode.get("EXP_COUNTRIES_ALL").target()).isEqualTo(23);
+        assertThat(byCode.get("EXP_COUNTRIES_3").reached()).isTrue();
+        assertThat(byCode.get("EXP_EUROPE_1").reached()).isTrue();
+        assertThat(byCode.get("EXP_EUROPE_ALL").target()).isEqualTo(12);
+        assertThat(byCode.get("EXP_EUROPE_ALL").value()).isEqualTo(2);
+        assertThat(byCode.get("EXP_ASIA_ALL").target()).isEqualTo(23);
+        assertThat(byCode.get("EXP_ASIA_ALL").value()).isEqualTo(3);
+    }
+
+    @Test
     void claimingAReachedAdvancementGrantsItsXpOnce() {
         when(claimRepository.insertIfAbsent(userId, "EXP_FIRST_STAMP")).thenReturn(1);
 
