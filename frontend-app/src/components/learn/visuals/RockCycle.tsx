@@ -4,17 +4,29 @@ import { useTranslation } from 'react-i18next';
 import GameButton from '../../HUD/skin/GameButton';
 import { GameWell } from '../../HUD/skin/GamePanel';
 import { playSfx } from '../../../utils/uiSound';
+import SvgTextures from './SvgTextures';
+import { motionCss } from './motion';
 
 type Stage = 'magma' | 'igneous' | 'sediment' | 'sedimentary' | 'metamorphic';
 type Process = 'cooling' | 'weathering' | 'compaction' | 'heat' | 'melting';
 
+/** Where each stage sits, and the material it is drawn with. */
 const POS: Record<Stage, { x: number; y: number; fill: string }> = {
-  magma: { x: 170, y: 28, fill: '#f97316' },
-  igneous: { x: 290, y: 118, fill: '#fca5a5' },
-  sediment: { x: 240, y: 232, fill: '#fde68a' },
-  sedimentary: { x: 100, y: 232, fill: '#fcd9a8' },
-  metamorphic: { x: 50, y: 118, fill: '#c4b5fd' },
+  magma: { x: 170, y: 28, fill: 'url(#tex-lava)' },
+  igneous: { x: 290, y: 118, fill: 'url(#tex-basalt)' },
+  sediment: { x: 240, y: 232, fill: 'url(#tex-soil)' },
+  sedimentary: { x: 100, y: 232, fill: 'url(#tex-crust)' },
+  metamorphic: { x: 50, y: 118, fill: 'url(#tex-rock)' },
 };
+
+const STYLE = `
+@media (prefers-reduced-motion: no-preference) {
+  .rc-flow { stroke-dasharray: 7 5; animation: rc-flow 0.7s linear infinite; }
+  .rc-now { animation: rc-now 1.2s ease-in-out infinite alternate; }
+}
+@keyframes rc-flow { to { stroke-dashoffset: -12; } }
+@keyframes rc-now { from { opacity: 0.25; } to { opacity: 0.85; } }
+`;
 
 /** Every way a rock can change: no fixed order, many paths. */
 const PATHS: { from: Stage; to: Stage; process: Process }[] = [
@@ -62,10 +74,15 @@ export default function RockCycle() {
 
   return (
     <div className="flex flex-col gap-2">
+      <style>{motionCss(STYLE)}</style>
       <h3 className="font-display text-base font-extrabold">{t('visuals.cycle.title')}</h3>
       <p className="text-sm leading-snug">{t('visuals.cycle.lead')}</p>
       <svg viewBox="0 0 340 260" className="mx-auto w-full max-w-[420px]" role="img" aria-label={t('visuals.cycle.title')}>
         <defs>
+          <SvgTextures />
+          <filter id="rc-blur" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="5" />
+          </filter>
           <marker id="rc-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
             <path d="M0,0 L10,5 L0,10 z" fill="#2b2f45" />
           </marker>
@@ -84,6 +101,7 @@ export default function RockCycle() {
               strokeOpacity={on ? 1 : 0.35}
               strokeWidth={on ? 3 : 1.5}
               markerEnd={`url(#${on ? 'rc-arrow-on' : 'rc-arrow'})`}
+              className={on ? 'rc-flow' : undefined}
             />
           );
         })}
@@ -92,6 +110,9 @@ export default function RockCycle() {
           const isNow = s === now;
           return (
             <g key={s}>
+              {isNow && (
+                <rect x={x - HALF_W - 6} y={y - HALF_H - 6} width={HALF_W * 2 + 12} height={HALF_H * 2 + 12} rx="12" fill="#22c55e" filter="url(#rc-blur)" className="rc-now" />
+              )}
               <rect
                 x={x - HALF_W}
                 y={y - HALF_H}
@@ -102,7 +123,9 @@ export default function RockCycle() {
                 stroke={isNow ? '#16a34a' : '#2b2f45'}
                 strokeWidth={isNow ? 3.5 : 1.5}
               />
-              <text x={x} y={y + 4} textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#2b2f45">
+              {/* a soft top-light so the material reads as a solid block */}
+              <rect x={x - HALF_W} y={y - HALF_H} width={HALF_W * 2} height={HALF_H} rx="8" fill="#ffffff" opacity="0.12" pointerEvents="none" />
+              <text x={x} y={y + 4} textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#ffffff" stroke="#1f2937" strokeWidth="3" paintOrder="stroke">
                 {stageName(s)}
               </text>
             </g>

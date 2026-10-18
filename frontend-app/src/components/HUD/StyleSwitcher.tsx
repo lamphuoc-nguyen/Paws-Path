@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { REGION_COLOR, REGION_KEYS } from '../../config/crossSectionThemes';
+import type { RegionKey } from '../../config/crossSectionThemes';
 import { playUiSound } from '../../utils/uiSound';
 import SkinFrame, { skinStyle } from './skin/SkinFrame';
 import { buttonPiece, ON_COLOR } from './skin/uiSkin';
@@ -15,7 +16,8 @@ interface StyleSwitcherProps {
   mapVariant: MapVariant;
   onVariantChange: (variant: MapVariant) => void;
   /** The Regions view toggle, for a country that has regions (Vietnam); absent: no toggle. */
-  regions?: { on: boolean; onToggle: () => void };
+  /** `present`: the regions the open country has (the legend lists only those). */
+  regions?: { on: boolean; onToggle: () => void; present?: readonly RegionKey[] };
 }
 
 /** Little patterned swatch hinting at what each basemap looks like. */
@@ -124,7 +126,7 @@ const StyleSwitcher = React.memo(function StyleSwitcher({ mapVariant, onVariantC
           </button>
           {regions.on && (
             <ul aria-label={t('regions.legend')} className="mt-1 flex max-w-[142px] flex-col gap-0.5 px-0.5">
-              {REGION_KEYS.map((key) => (
+              {(regions.present ?? REGION_KEYS).map((key) => (
                 <li key={key} className="flex items-center gap-1.5 text-[11px] font-bold leading-tight text-[#2b2f45]">
                   <span aria-hidden="true" className="block h-3 w-3 shrink-0 rounded-sm ring-1 ring-[#2b2f45]/40" style={{ background: REGION_COLOR[key] }} />
                   {t(`geology:regions.${key}.name`)}

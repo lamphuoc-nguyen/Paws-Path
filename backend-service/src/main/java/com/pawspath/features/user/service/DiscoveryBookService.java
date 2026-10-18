@@ -29,11 +29,13 @@ public class DiscoveryBookService {
 
     private static final String CATALOG_SQL = """
             SELECT s.id, s.name, s.type, s.icon_url, s.description, s.name_vi, s.description_vi,
-                   p.slug, p.name AS province_name
+                   p.slug, p.name AS province_name, c.iso2, ct.code AS continent
             FROM lu_species s
             LEFT JOIN geo_species g ON g.species_id = s.id AND g.target_type = 'PROVINCE'
             LEFT JOIN provinces p ON p.id = g.target_id
-            ORDER BY s.type, s.name, p.name
+            LEFT JOIN countries c ON c.id = p.country_id
+            LEFT JOIN continents ct ON ct.id = c.continent_id
+            ORDER BY s.type, s.name, c.iso2, p.name
             """;
 
     /** The player's species discoveries (by link id, or legacy by name), one row per find. */
@@ -80,7 +82,8 @@ public class DiscoveryBookService {
                 }
             });
             String slug = rs.getString("slug");
-            if (slug != null) row.places().add(new DiscoveryBookDtos.Place(slug, rs.getString("province_name")));
+            if (slug != null) row.places().add(new DiscoveryBookDtos.Place(slug, rs.getString("province_name"),
+                    rs.getString("iso2"), rs.getString("continent")));
         });
 
         Map<UUID, List<DiscoveryBookDtos.Find>> finds = new HashMap<>();

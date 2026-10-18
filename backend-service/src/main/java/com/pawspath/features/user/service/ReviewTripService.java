@@ -22,6 +22,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -68,7 +69,7 @@ public class ReviewTripService {
     /** A place the player found, with everything a card and its answer need. */
     record Place(Kind kind, String ref, String nameEn, String nameVi, double lat, double lng,
                  String clueEn, String clueVi, String factEn, String factVi, String imageUrl,
-                 String imagePageUrl, String imageLicense, String imageArtist, Integer finds) {
+                 String imagePageUrl, String imageLicense, String imageArtist, Integer finds, String country) {
 
         String key() {
             return key(kind, ref);
@@ -106,11 +107,11 @@ public class ReviewTripService {
         int size = Math.max(MIN_PLACES, Math.min(MAX_ROUNDS, rounds));
         List<Place> picked = pick(pool, stats, size, Instant.now(), rnd);
         List<double[]> world = easy ? worldPoints() : List.of();
-        List<double[]> provinces = easy && picked.stream().anyMatch(p -> p.kind() == Kind.PROVINCE)
+        List<ReviewTripRepository.ProvinceCentre> provinces = easy && picked.stream().anyMatch(p -> p.kind() == Kind.PROVINCE)
                 ? reviewRepository.provinceCentres() : List.of();
         List<ReviewTripDtos.Card> cards = picked.stream()
                 .map(p -> card(p, stats.get(p.key()), rnd,
-                        easy ? choices(p, p.kind() == Kind.PROVINCE ? provinces : world, rnd) : List.of()))
+                        !easy ? List.of() : p.kind() == Kind.PROVINCE ? provinceChoices(p, provinces, rnd) : choices(p, world, rnd)))
                 .toList();
         return new ReviewTripDtos.Deck(cards, overview);
     }
@@ -126,6 +127,20 @@ public class ReviewTripService {
     /** Decoy distance (km) from the answer: far enough to score nothing, near enough to need thought. */
     static final double WORLD_DECOY_MIN = 2_500, WORLD_DECOY_MAX = 7_000;
     static final double PROVINCE_DECOY_MIN = 200, PROVINCE_DECOY_MAX = 750;
+
+    /**
+     * Pins for a province card: decoys from its own country, since the map only outlines that country
+     * and a pin outside it would give the answer away. Countries too small to have two provinces far
+     * enough apart (Singapore, Brunei, Timor-Leste) borrow decoys from their neighbours.
+     */
+    static List<ReviewTripDtos.Choice> provinceChoices(Place p, List<ReviewTripRepository.ProvinceCentre> centres,
+                                                       RandomGenerator rnd) {
+        List<double[]> home = centres.stream().filter(c -> Objects.equals(c.country(), p.country()))
+                .map(c -> new double[]{c.lat(), c.lng()}).toList();
+        List<ReviewTripDtos.Choice> pins = choices(p, home, rnd);
+        if (pins.size() == 3) return pins;
+        return choices(p, centres.stream().map(c -> new double[]{c.lat(), c.lng()}).toList(), rnd);
+    }
 
     /** The place plus two decoys from {@code candidates}, shuffled. */
     static List<ReviewTripDtos.Choice> choices(Place p, List<double[]> candidates, RandomGenerator rnd) {
@@ -206,18 +221,18 @@ public class ReviewTripService {
             out.add(new Place(Kind.LANDMARK, l.getId().toString(), l.getNameEn(), l.getNameVi(), l.getLatitude(),
                     l.getLongitude(), l.getCountryNameEn(), l.getCountryNameVi(), shortFact(l.getDescriptionEn()),
                     shortFact(l.getDescriptionVi()), l.getImageUrl(), l.getImagePageUrl(), l.getImageLicense(),
-                    l.getImageArtist(), null));
+                    l.getImageArtist(), null, null));
         }
         List<String> found = wonderRepository.findFinds(userId).stream().map(row -> (String) row[0]).toList();
         for (Wonder w : wonderRepository.findAllById(found)) {
             out.add(new Place(Kind.WONDER, w.getCode(), w.getNameEn(), w.getNameVi(), w.getLatitude(), w.getLongitude(),
                     w.getRiddleEn(), w.getRiddleVi(), w.getFactEn(), w.getFactVi(), w.getImageUrl(),
-                    w.getImagePageUrl(), w.getImageLicense(), w.getImageArtist(), null));
+                    w.getImagePageUrl(), w.getImageLicense(), w.getImageArtist(), null, null));
         }
         for (ReviewTripRepository.ExploredProvince p : reviewRepository.exploredProvinces(userId)) {
-            // Province names are Vietnamese in every language.
+            // Province names are the local ones (Vietnamese for Vietnam) in every language.
             out.add(new Place(Kind.PROVINCE, p.slug(), p.name(), p.name(), p.centerLat(), p.centerLng(), null, null,
-                    shortFact(p.funFact()), shortFact(p.funFactVi()), null, null, null, null, p.finds()));
+                    shortFact(p.funFact()), shortFact(p.funFactVi()), null, null, null, null, p.finds(), p.country()));
         }
         return out;
     }
@@ -293,10 +308,18 @@ public class ReviewTripService {
         boolean province = p.kind() == Kind.PROVINCE;
         // The hint zooms near the place, never centred on it.
         double[] hint = offset(p.lat(), p.lng(), rnd.nextDouble() * (province ? 35 : 350), rnd.nextDouble() * 2 * Math.PI);
-        return new ReviewTripDtos.Card(p.kind().name(), p.ref(), p.kind().scope, p.nameEn(), p.nameVi(), p.clueEn(),
+        return new ReviewTripDtos.Card(p.kind().name(), p.ref(), scope(p), p.nameEn(), p.nameVi(), p.clueEn(),
                 p.clueVi(), p.imageUrl(), p.imagePageUrl(), p.imageLicense(), p.imageArtist(), p.finds(),
-                hint[0], hint[1], province ? 7 : 4, stats == null ? null : stats.lastStars(), choices);
+                hint[0], hint[1], province ? 7 : 4, stats == null ? null : stats.lastStars(), choices, p.country());
     }
+
+    /** The map a card starts on: provinces outside Vietnam open on their own country (COUNTRY). */
+    static String scope(Place p) {
+        boolean abroad = p.kind() == Kind.PROVINCE && p.country() != null && !VIETNAM_SLUG.equals(p.country());
+        return abroad ? "COUNTRY" : p.kind().scope;
+    }
+
+    static final String VIETNAM_SLUG = "viet-nam";
 
     // ── Scoring ────────────────────────────────────────────────────────────────
 

@@ -1,0 +1,156 @@
+import type { MapQuestion } from './types';
+
+/** One "find it on the globe" question per lesson (added after its other questions). */
+export const MAP_QUESTIONS: Record<string, MapQuestion> = {
+  'what-is-geology': { id: 'findCanyon', kind: 'map', view: { lng: -100, lat: 38, zoom: 2.2 }, targets: [{ lng: -112.11, lat: 36.1 }], radiusKm: 350 },
+  'earth-layers': { id: 'thickCrust', kind: 'map', view: { lng: 85, lat: 25, zoom: 1.8 }, targets: [{ lng: 85, lat: 28.5 }], radiusKm: 900 },
+  'plate-tectonics': { id: 'apartIceland', kind: 'map', view: { lng: -25, lat: 55, zoom: 2 }, targets: [{ lng: -18.6, lat: 64.9 }], radiusKm: 400, layer: 'plates' },
+  volcanoes: {
+    id: 'ringOfFire',
+    kind: 'map',
+    view: { lng: 160, lat: 10, zoom: 1.4 },
+    // Countries and coasts around the Pacific's Ring of Fire.
+    targets: [
+      { lng: 138, lat: 36 },
+      { lng: 118, lat: -2 },
+      { lng: 122, lat: 12 },
+      { lng: 174, lat: -41 },
+      { lng: -150, lat: 60 },
+      { lng: -122, lat: 46 },
+      { lng: -99, lat: 19 },
+      { lng: -90, lat: 14 },
+      { lng: -78, lat: -1 },
+      { lng: -76, lat: -10 },
+      { lng: -71, lat: -33 },
+      { lng: 160, lat: 56 },
+      { lng: 147, lat: -6 },
+      { lng: 167, lat: -16 },
+      { lng: 178, lat: -18 },
+    ],
+    radiusKm: 900,
+    layer: 'plates',
+  },
+  earthquakes: { id: 'findJapan', kind: 'map', view: { lng: 125, lat: 30, zoom: 2.2 }, targets: [{ lng: 138, lat: 36.5 }], radiusKm: 650, layer: 'plates' },
+  'rock-types': { id: 'findHaLong', kind: 'map', view: { lng: 106, lat: 16, zoom: 4 }, targets: [{ lng: 107.18, lat: 20.91 }], radiusKm: 150 },
+  'rock-cycle': { id: 'findDelta', kind: 'map', view: { lng: 106, lat: 14, zoom: 4 }, targets: [{ lng: 105.8, lat: 9.9 }], radiusKm: 200 },
+  wind: { id: 'gioLaoPlace', kind: 'map', view: { lng: 106, lat: 16, zoom: 4 }, targets: [{ lng: 105.6, lat: 18.4 }], radiusKm: 220 },
+  rain: { id: 'driest', kind: 'map', view: { lng: -65, lat: -15, zoom: 2.2 }, targets: [{ lng: -69.3, lat: -24 }], radiusKm: 650 },
+  temperature: { id: 'equatorBand', kind: 'map', view: { lng: 20, lat: 0, zoom: 1.4 }, latBand: [-8, 8] },
+  'natural-zones': {
+    id: 'tapSavanna',
+    kind: 'map',
+    view: { lng: 22, lat: 2, zoom: 2 },
+    // East and southern Africa's grasslands, and the savanna belt south of the Sahara.
+    targets: [
+      { lng: 35, lat: -2.5 },
+      { lng: 34, lat: -8 },
+      { lng: 27, lat: -14 },
+      { lng: 18, lat: 10 },
+      { lng: 8, lat: 10 },
+      { lng: -2, lat: 11 },
+    ],
+    radiusKm: 650,
+  },
+  'mountain-belts': {
+    id: 'snowEquator',
+    kind: 'map',
+    view: { lng: -20, lat: 0, zoom: 1.5 },
+    // Kilimanjaro, Mount Kenya, the Rwenzori, Chimborazo and Cotopaxi.
+    targets: [
+      { lng: 37.36, lat: -3.07 },
+      { lng: 37.31, lat: -0.15 },
+      { lng: 29.87, lat: 0.39 },
+      { lng: -78.82, lat: -1.47 },
+      { lng: -78.44, lat: -0.68 },
+    ],
+    radiusKm: 250,
+  },
+  antarctica: { id: 'coldest', kind: 'map', view: { lng: 0, lat: -55, zoom: 1.4 }, latBand: [-90, -63] },
+  'vietnam-landforms': {
+    id: 'hoangLienSon',
+    kind: 'map',
+    view: { lng: 104.3, lat: 21.9, zoom: 6.5 },
+    // Points along the range, from the Chinese border down past Fansipan.
+    targets: [
+      { lng: 103.55, lat: 22.65 },
+      { lng: 103.78, lat: 22.32 },
+      { lng: 104.05, lat: 22.0 },
+      { lng: 104.35, lat: 21.7 },
+    ],
+    radiusKm: 55,
+  },
+  'vietnam-minerals': { id: 'coalBasin', kind: 'map', view: { lng: 106.6, lat: 20.8, zoom: 6.2 }, targets: [{ lng: 107.2, lat: 21.02 }], radiusKm: 65 },
+  'vietnam-climate': {
+    id: 'climateDivide',
+    kind: 'map',
+    view: { lng: 107, lat: 15.8, zoom: 6 },
+    // The Bạch Mã range and the Hải Vân pass, between Huế and Đà Nẵng.
+    targets: [
+      { lng: 107.85, lat: 16.19 },
+      { lng: 108.12, lat: 16.2 },
+      { lng: 107.55, lat: 16.25 },
+    ],
+    radiusKm: 55,
+  },
+  'delta-climate-change': { id: 'caMauTip', kind: 'map', view: { lng: 105.5, lat: 9.6, zoom: 6.3 }, targets: [{ lng: 104.73, lat: 8.6 }], radiusKm: 40 },
+  'mekong-delta': {
+    id: 'plainOfReeds',
+    kind: 'map',
+    view: { lng: 105.6, lat: 10.2, zoom: 6.8 },
+    // Đồng Tháp Mười, the low basin between the Tiền River and the Vàm Cỏ.
+    targets: [
+      { lng: 105.55, lat: 10.72 },
+      { lng: 105.95, lat: 10.68 },
+      { lng: 106.2, lat: 10.6 },
+    ],
+    radiusKm: 40,
+  },
+  'sea-islands': { id: 'phuQuoc', kind: 'map', view: { lng: 105, lat: 10.6, zoom: 5.8 }, targets: [{ lng: 103.96, lat: 10.23 }], radiusKm: 35 },
+  maps: { id: 'zeroZero', kind: 'map', view: { lng: 5, lat: 5, zoom: 2 }, targets: [{ lng: 0, lat: 0 }], radiusKm: 450 },
+  'earth-motion': { id: 'primeMeridian', kind: 'map', view: { lng: 0, lat: 50, zoom: 4.5 }, targets: [{ lng: -0.0015, lat: 51.4779 }], radiusKm: 60 },
+  seasons: { id: 'tropicOfCancer', kind: 'map', view: { lng: 105, lat: 20, zoom: 2.5 }, latBand: [22.4, 24.5] },
+  weathering: { id: 'dunes', kind: 'map', view: { lng: 107.5, lat: 11.8, zoom: 6.5 }, targets: [{ lng: 108.29, lat: 10.95 }], radiusKm: 35 },
+  landforms: {
+    id: 'biggestPlateau',
+    kind: 'map',
+    view: { lng: 90, lat: 30, zoom: 3 },
+    // The Tibetan Plateau.
+    targets: [
+      { lng: 84, lat: 32 },
+      { lng: 88, lat: 33 },
+      { lng: 92, lat: 33 },
+      { lng: 96, lat: 34 },
+    ],
+    radiusKm: 450,
+  },
+  fossils: { id: 'jurassicCoast', kind: 'map', view: { lng: -3, lat: 52, zoom: 4.5 }, targets: [{ lng: -2.9, lat: 50.7 }], radiusKm: 90 },
+  rivers: { id: 'confluence', kind: 'map', view: { lng: 105.3, lat: 21.4, zoom: 7 }, targets: [{ lng: 105.42, lat: 21.3 }], radiusKm: 30 },
+  oceans: { id: 'biggestTides', kind: 'map', view: { lng: -66, lat: 44, zoom: 4 }, targets: [{ lng: -65.5, lat: 45.2 }], radiusKm: 130 },
+  soils: { id: 'basaltSoil', kind: 'map', view: { lng: 107.5, lat: 13, zoom: 6 }, targets: [{ lng: 108.1, lat: 12.7 }, { lng: 108.0, lat: 13.9 }], radiusKm: 70 },
+  rainforests: {
+    id: 'amazon',
+    kind: 'map',
+    view: { lng: -60, lat: -5, zoom: 2.5 },
+    targets: [
+      { lng: -62, lat: -4 },
+      { lng: -55, lat: -5 },
+      { lng: -70, lat: -6 },
+      { lng: -66, lat: 0 },
+    ],
+    radiusKm: 600,
+  },
+  deserts: {
+    id: 'sahara',
+    kind: 'map',
+    view: { lng: 10, lat: 22, zoom: 2.5 },
+    targets: [
+      { lng: -5, lat: 24 },
+      { lng: 5, lat: 23 },
+      { lng: 15, lat: 22 },
+      { lng: 25, lat: 23 },
+    ],
+    radiusKm: 700,
+  },
+  'vietnam-forests': { id: 'sonTra', kind: 'map', view: { lng: 108, lat: 16, zoom: 7 }, targets: [{ lng: 108.27, lat: 16.12 }], radiusKm: 22 },
+  energy: { id: 'sunniest', kind: 'map', view: { lng: 108, lat: 12.5, zoom: 6 }, targets: [{ lng: 108.9, lat: 11.6 }], radiusKm: 50 },
+};

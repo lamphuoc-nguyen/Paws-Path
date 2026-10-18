@@ -67,9 +67,86 @@
       "soil": "Sandy soil close to the sea"
     },
     "mountains": {
-      "name": "Northern mountains",
+      "name": "Mountains",
       "soil": "Yellow-red hill soil over stony slopes"
+    },
+    "rainforest": {
+      "name": "Rainforest",
+      "soil": "Deep red-yellow clay, washed by rain all year round"
+    },
+    "volcanic": {
+      "name": "Volcanic islands",
+      "soil": "Young, dark and very fertile soil made from volcanic ash"
+    },
+    "drylands": {
+      "name": "Dry plains",
+      "soil": "Sandy, sometimes salty soil on plains with a long dry season"
+    },
+    "alpine": {
+      "name": "Alpine mountains",
+      "soil": "Thin, stony mountain soil over hard rock"
+    },
+    "mediterranean": {
+      "name": "Mediterranean",
+      "soil": "Red clay (terra rossa) over limestone, dry in summer"
+    },
+    "temperate": {
+      "name": "Temperate lowlands",
+      "soil": "Fertile brown forest soil and loess left after the Ice Age"
+    },
+    "nordic": {
+      "name": "Fjords and northern forests",
+      "soil": "Thin, acid soil over granite scraped bare by glaciers"
+    },
+    "moorland": {
+      "name": "Moors and uplands",
+      "soil": "Wet, acid peat over old, hard rock"
+    },
+    "desert": {
+      "name": "Deserts",
+      "soil": "Loose sand and gravel with almost no humus, over sandstone"
+    },
+    "steppe": {
+      "name": "Steppe grasslands",
+      "soil": "Deep black chernozem under the grass, over pale loess"
+    },
+    "plateau": {
+      "name": "High plateau and Himalaya",
+      "soil": "Thin, stony, often frozen soil over rock pushed up as India hit Asia"
+    },
+    "plains": {
+      "name": "Great river plains",
+      "soil": "Deep, fine silt and loess laid down by great rivers"
     }
+  },
+  "scenes": {
+    "city": "Industrial city: factories, power lines and skyscrapers"
+  },
+  "cities": {
+    "saigon": "Bitexco Tower · Landmark 81 · tube houses",
+    "hanoi": "Lotte Center · Keangnam Landmark 72 · French-era buildings · tube houses",
+    "haiphong": "Container port with ship-to-shore cranes",
+    "bangkok": "Wat Arun's prangs · temple roofs · MahaNakhon",
+    "singapore": "Marina Bay Sands · Supertrees · HDB flats",
+    "jakarta": "Monas · Istiqlal Mosque · Sudirman towers",
+    "kualalumpur": "Petronas Twin Towers · KL Tower · Sultan Abdul Samad Building",
+    "manila": "Makati towers · Manila Cathedral · jeepneys",
+    "london": "Big Ben · the Shard · the Gherkin · London Eye · red buses",
+    "paris": "Eiffel Tower · Haussmann rooftops · La Défense",
+    "berlin": "TV Tower · Brandenburg Gate · Reichstag dome",
+    "hamburg": "Elbphilharmonie · brick warehouses · container port",
+    "vienna": "St. Stephen's Cathedral · Giant Ferris Wheel · DC Tower",
+    "madrid": "Cuatro Torres · Puerta de Alcalá · apartment balconies",
+    "tokyo": "Tokyo Skytree · Tokyo Tower · office towers",
+    "osaka": "Osaka Castle · Umeda Sky Building · Tsūtenkaku",
+    "seoul": "N Seoul Tower · Lotte World Tower · Gwanghwamun Gate",
+    "shanghai": "Oriental Pearl Tower · Shanghai Tower · Jin Mao Tower",
+    "beijing": "Tiananmen Gate · CCTV Headquarters · Temple of Heaven",
+    "guangdong": "Canton Tower · Ping An Finance Centre · Pearl River",
+    "mumbai": "Gateway of India · Taj Mahal Palace hotel · seafront towers",
+    "delhi": "India Gate · Qutub Minar · Lotus Temple",
+    "tehran": "Milad Tower · Azadi Tower · the snowy Alborz",
+    "riyadh": "Kingdom Centre · Al Faisaliah Tower · date palms"
   },
   "regionNote": "Here: {{soil}}",
   "depth": "{{m}} m",
@@ -89,6 +166,11 @@
     "close": "Hooray!"
   },
   "whyHere": "Why here?",
+  "sections": {
+    "origin": "How it got here",
+    "uses": "What it is good for",
+    "economy": "Economy"
+  },
   "learnLayers": "Lesson: Earth from the inside out",
   "waterTable": "Water table",
   "liveBadge": "Live",

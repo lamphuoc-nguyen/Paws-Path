@@ -26,6 +26,30 @@ public interface UserDiscoveryRepository extends JpaRepository<UserDiscovery, UU
     @Query("SELECT COUNT(DISTINCT u.provinceId) FROM UserDiscovery u WHERE u.user.id = :userId")
     long countDistinctProvincesForUser(@Param("userId") UUID userId);
 
+    @Query(value = """
+            SELECT COUNT(DISTINCT p.id) FROM user_discoveries d
+            JOIN provinces p ON p.slug = d.province_id
+            JOIN countries c ON c.id = p.country_id
+            WHERE d.user_id = :userId AND c.slug = :country
+            """, nativeQuery = true)
+    long countDistinctProvincesInCountryForUser(@Param("userId") UUID userId, @Param("country") String countrySlug);
+
+    @Query(value = """
+            SELECT COUNT(DISTINCT p.country_id) FROM user_discoveries d
+            JOIN provinces p ON p.slug = d.province_id
+            WHERE d.user_id = :userId
+            """, nativeQuery = true)
+    long countDistinctCountriesForUser(@Param("userId") UUID userId);
+
+    @Query(value = """
+            SELECT COUNT(DISTINCT p.country_id) FROM user_discoveries d
+            JOIN provinces p ON p.slug = d.province_id
+            JOIN countries c ON c.id = p.country_id
+            JOIN continents ct ON ct.id = c.continent_id
+            WHERE d.user_id = :userId AND ct.code = :continent
+            """, nativeQuery = true)
+    long countDistinctCountriesInContinentForUser(@Param("userId") UUID userId, @Param("continent") String continentCode);
+
     @Query("SELECT COUNT(DISTINCT u.provinceId) FROM UserDiscovery u WHERE u.user.id = :userId AND u.discoveredAt >= :from AND u.discoveredAt < :to")
     long countDistinctProvincesBetween(@Param("userId") UUID userId,
                                        @Param("from") java.time.LocalDateTime from,

@@ -9,7 +9,8 @@
       "achievementPopups": "Thông báo thành tựu",
       "xpPopups": "Hiện điểm XP trên bản đồ",
       "titleEffects": "Hiệu ứng danh hiệu",
-      "note": "Các tùy chọn này chỉ thay đổi phần hiển thị. XP, phần thưởng và tiến độ của em vẫn giữ nguyên."
+      "note": "Các tùy chọn này chỉ thay đổi phần hiển thị. XP, phần thưởng và tiến độ của em vẫn giữ nguyên.",
+      "lessonMotion": "Luôn chạy hiệu ứng động trong bài học và cảnh vật"
     }
   },
   "graphics": {

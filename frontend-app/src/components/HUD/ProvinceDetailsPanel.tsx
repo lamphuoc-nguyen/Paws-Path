@@ -27,7 +27,14 @@ interface ProvinceDetailsPanelProps {
   densityLoaded?: boolean;
 }
 
-const CITY_SLUGS = ['ha-noi', 'tp-ho-chi-minh', 'hai-phong', 'da-nang', 'can-tho', 'hue', 'dong-nai'];
+const CITY_SLUGS = [
+  'ha-noi', 'tp-ho-chi-minh', 'hai-phong', 'da-nang', 'can-tho', 'hue', 'dong-nai',
+  // City-regions abroad (Southeast Asia, Europe).
+  'bangkok', 'jakarta', 'kuala-lumpur', 'metro-manila', 'london', 'berlin', 'hamburg', 'bremen', 'vienna', 'oslo',
+  // The rest of Asia (V51): municipalities, metropolitan cities and capital territories.
+  'beijing', 'shanghai', 'tianjin', 'chongqing', 'tokyo', 'seoul', 'busan', 'daegu', 'daejeon', 'gwangju', 'incheon',
+  'ulsan', 'sejong', 'delhi', 'chandigarh', 'islamabad', 'almaty', 'astana', 'ulaanbaatar',
+];
 const FUN_FACTS_COLLAPSE_THRESHOLD = 2;
 /** Muted text that still clears 4.5:1 on the grey panel and the white wells. */
 const MUTED = '#4a4f68';

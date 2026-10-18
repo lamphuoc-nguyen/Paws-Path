@@ -87,7 +87,7 @@ class ReviewTripServiceTest {
         when(wonderRepository.findAllById(List.of("HA_LONG_BAY"))).thenReturn(List.of(halong));
 
         when(reviewRepository.exploredProvinces(userId)).thenReturn(List.of(
-                new ReviewTripRepository.ExploredProvince("quang-ninh", "Quảng Ninh", 21.1, 107.3, null, null, 4)));
+                new ReviewTripRepository.ExploredProvince("quang-ninh", "Quảng Ninh", 21.1, 107.3, null, null, 4, "viet-nam")));
         when(reviewRepository.cards(userId)).thenReturn(Map.of());
         when(reviewRepository.insertTrip(eq(userId), eq("MAP"), anyInt(), anyInt(), anyInt())).thenReturn(tripId);
         when(userProgressService.addXp(eq(userId), anyInt())).thenReturn(progress);
@@ -130,7 +130,12 @@ class ReviewTripServiceTest {
         ReflectionTestUtils.setField(london, "longitude", -0.12);
         when(landmarkRepository.findAll()).thenReturn(List.of(tokyo, cairo, london));
         when(wonderRepository.findAll()).thenReturn(List.of());
-        when(reviewRepository.provinceCentres()).thenReturn(List.of(new double[]{21.0, 105.8}, new double[]{10.8, 106.7}, new double[]{16.0, 108.2}));
+        // Hà Nội is too close to Quảng Ninh; Vientiane is far enough but in another country.
+        when(reviewRepository.provinceCentres()).thenReturn(List.of(
+                new ReviewTripRepository.ProvinceCentre(21.0, 105.8, "viet-nam"),
+                new ReviewTripRepository.ProvinceCentre(17.97, 102.6, "laos"),
+                new ReviewTripRepository.ProvinceCentre(10.8, 106.7, "viet-nam"),
+                new ReviewTripRepository.ProvinceCentre(16.0, 108.2, "viet-nam")));
 
         ReviewTripDtos.Deck deck = service.deck(userId, 5, true);
 
@@ -139,7 +144,25 @@ class ReviewTripServiceTest {
         // London (~340 km) is too close to be a fair decoy for Paris; Tokyo and Cairo are used.
         assertThat(eiffel.choices()).doesNotContain(new ReviewTripDtos.Choice(51.5, -0.12));
         ReviewTripDtos.Card province = deck.cards().stream().filter(c -> c.kind().equals("PROVINCE")).findFirst().orElseThrow();
-        assertThat(province.choices()).hasSize(3).contains(new ReviewTripDtos.Choice(21.1, 107.3));
+        assertThat(province.choices()).hasSize(3).contains(new ReviewTripDtos.Choice(21.1, 107.3))
+                .doesNotContain(new ReviewTripDtos.Choice(17.97, 102.6));
+    }
+
+    @Test
+    void smallCountriesBorrowDecoysFromTheirNeighbours() {
+        ReviewTripService.Place singapore = new ReviewTripService.Place(ReviewTripService.Kind.PROVINCE, "central-singapore",
+                "Central Singapore", "Central Singapore", 1.29, 103.85, null, null, null, null, null, null, null, null, 2, "singapore");
+        List<ReviewTripRepository.ProvinceCentre> centres = List.of(
+                new ReviewTripRepository.ProvinceCentre(1.37, 103.9, "singapore"),
+                new ReviewTripRepository.ProvinceCentre(1.35, 103.7, "singapore"),
+                new ReviewTripRepository.ProvinceCentre(4.2, 101.0, "malaysia"),
+                new ReviewTripRepository.ProvinceCentre(-0.5, 101.4, "indonesia"));
+
+        List<ReviewTripDtos.Choice> pins = ReviewTripService.provinceChoices(singapore, centres, new Random(7));
+
+        // Every Singapore region is within 200 km, so the decoys come from Malaysia and Indonesia.
+        assertThat(pins).hasSize(3).contains(new ReviewTripDtos.Choice(1.29, 103.85),
+                new ReviewTripDtos.Choice(4.2, 101.0), new ReviewTripDtos.Choice(-0.5, 101.4));
     }
 
     @Test
@@ -247,7 +270,7 @@ class ReviewTripServiceTest {
         List<ReviewTripService.Place> pool = new java.util.ArrayList<>();
         for (int i = 0; i < 20; i++) {
             pool.add(new ReviewTripService.Place(ReviewTripService.Kind.WONDER, "W" + i, "W" + i, "W" + i, 0, 0,
-                    null, null, null, null, null, null, null, null, null));
+                    null, null, null, null, null, null, null, null, null, null));
         }
         List<ReviewTripService.Place> picked = ReviewTripService.pick(pool, new HashMap<>(), 5, Instant.now(), new Random(7));
 

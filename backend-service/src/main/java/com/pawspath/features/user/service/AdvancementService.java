@@ -34,7 +34,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class AdvancementService {
 
-    public enum Metric { WONDERS, STAMPS, PROVINCES, DISCOVERIES, NATURE, FLORA, FAUNA, MINERALS, LAYERS, LOGIN_DAYS, BEST_STREAK, SHIELDS_USED, LEVEL, MEDALS, LESSONS }
+    public enum Metric { WONDERS, STAMPS, PROVINCES, VIETNAM_PROVINCES, COUNTRIES, EUROPE_COUNTRIES, ASIA_COUNTRIES, DISCOVERIES, NATURE, FLORA, FAUNA, MINERALS, LAYERS, LOGIN_DAYS, BEST_STREAK, SHIELDS_USED, LEVEL, MEDALS, LESSONS }
 
     /** target == null means "all of them" (resolved from the catalog at runtime). */
     record Def(String code, String tab, String parent, String frame, Metric metric, Integer target, int xp) {}
@@ -53,7 +53,14 @@ public class AdvancementService {
             new Def("EXP_WONDERS_ALL", "EXPLORER", "EXP_WONDERS_10", "CHALLENGE", Metric.WONDERS, null, 300),
             new Def("EXP_PROVINCE_1", "EXPLORER", "EXP_FIRST_STAMP", "TASK", Metric.PROVINCES, 1, 20),
             new Def("EXP_PROVINCES_10", "EXPLORER", "EXP_PROVINCE_1", "GOAL", Metric.PROVINCES, 10, 80),
-            new Def("EXP_PROVINCES_ALL", "EXPLORER", "EXP_PROVINCES_10", "CHALLENGE", Metric.PROVINCES, null, 250),
+            new Def("EXP_PROVINCES_ALL", "EXPLORER", "EXP_PROVINCES_10", "CHALLENGE", Metric.VIETNAM_PROVINCES, null, 250),
+            // Explorer: countries (Southeast Asia, V47) and Europe (V49)
+            new Def("EXP_COUNTRIES_3", "EXPLORER", "EXP_PROVINCE_1", "TASK", Metric.COUNTRIES, 3, 60),
+            new Def("EXP_COUNTRIES_10", "EXPLORER", "EXP_COUNTRIES_3", "GOAL", Metric.COUNTRIES, 10, 150),
+            new Def("EXP_COUNTRIES_ALL", "EXPLORER", "EXP_COUNTRIES_10", "CHALLENGE", Metric.COUNTRIES, null, 400),
+            new Def("EXP_EUROPE_1", "EXPLORER", "EXP_PROVINCE_1", "TASK", Metric.EUROPE_COUNTRIES, 1, 40),
+            new Def("EXP_EUROPE_ALL", "EXPLORER", "EXP_EUROPE_1", "GOAL", Metric.EUROPE_COUNTRIES, null, 200),
+            new Def("EXP_ASIA_ALL", "EXPLORER", "EXP_COUNTRIES_10", "CHALLENGE", Metric.ASIA_COUNTRIES, null, 300),
             // Naturalist: plants and animals
             new Def("NAT_FIRST", "NATURALIST", null, "TASK", Metric.NATURE, 1, 20),
             new Def("NAT_FLORA_5", "NATURALIST", "NAT_FIRST", "TASK", Metric.FLORA, 5, 40),
@@ -80,6 +87,10 @@ public class AdvancementService {
             new Def("DED_LEVEL_10", "DEDICATION", "DED_LEVEL_5", "GOAL", Metric.LEVEL, 10, 150),
             new Def("DED_FIRST_MEDAL", "DEDICATION", "DED_LEVEL_5", "TASK", Metric.MEDALS, 1, 40)
     );
+
+    private static final String VIETNAM = "viet-nam";
+    private static final String EUROPE = "EU";
+    private static final String ASIA = "AS";
 
     static final Map<String, Def> BY_CODE = DEFS.stream().collect(Collectors.toMap(Def::code, Function.identity()));
 
@@ -157,6 +168,10 @@ public class AdvancementService {
         t.put(Metric.STAMPS, (int) landmarkRepository.count());
         t.put(Metric.WONDERS, (int) wonderRepository.count());
         t.put(Metric.PROVINCES, (int) provinceRepository.count());
+        t.put(Metric.VIETNAM_PROVINCES, (int) provinceRepository.countInCountry(VIETNAM));
+        t.put(Metric.COUNTRIES, (int) provinceRepository.countExplorableCountries());
+        t.put(Metric.EUROPE_COUNTRIES, (int) provinceRepository.countExplorableCountriesIn(EUROPE));
+        t.put(Metric.ASIA_COUNTRIES, (int) provinceRepository.countExplorableCountriesIn(ASIA));
         t.put(Metric.FLORA, catalog.getOrDefault("FLORA", 0));
         t.put(Metric.FAUNA, catalog.getOrDefault("FAUNA", 0));
         t.put(Metric.MINERALS, catalog.getOrDefault("MINERAL", 0));
@@ -172,6 +187,10 @@ public class AdvancementService {
         m.put(Metric.STAMPS, (int) stampRepository.countByUserId(userId));
         m.put(Metric.WONDERS, (int) wonderRepository.countFinds(userId));
         m.put(Metric.PROVINCES, (int) discoveryRepository.countDistinctProvincesForUser(userId));
+        m.put(Metric.VIETNAM_PROVINCES, (int) discoveryRepository.countDistinctProvincesInCountryForUser(userId, VIETNAM));
+        m.put(Metric.COUNTRIES, (int) discoveryRepository.countDistinctCountriesForUser(userId));
+        m.put(Metric.EUROPE_COUNTRIES, (int) discoveryRepository.countDistinctCountriesInContinentForUser(userId, EUROPE));
+        m.put(Metric.ASIA_COUNTRIES, (int) discoveryRepository.countDistinctCountriesInContinentForUser(userId, ASIA));
         m.put(Metric.DISCOVERIES, (int) discoveryRepository.countAllForUser(userId));
         m.put(Metric.FLORA, found.getOrDefault("FLORA", 0));
         m.put(Metric.FAUNA, found.getOrDefault("FAUNA", 0));

@@ -56,7 +56,7 @@
       },
       "EXP_PROVINCE_1": {
         "name": "Local Explorer",
-        "desc": "Make a discovery in a province of Vietnam."
+        "desc": "Make a discovery in any province or region."
       },
       "EXP_PROVINCES_10": {
         "name": "Road Tripper",
@@ -64,7 +64,31 @@
       },
       "EXP_PROVINCES_ALL": {
         "name": "Every Corner of Vietnam",
-        "desc": "Make discoveries in all {{target}} provinces."
+        "desc": "Make discoveries in all {{target}} provinces of Vietnam."
+      },
+      "EXP_COUNTRIES_3": {
+        "name": "Border Hopper",
+        "desc": "Make discoveries in {{target}} different countries."
+      },
+      "EXP_COUNTRIES_10": {
+        "name": "Globetrotter",
+        "desc": "Make discoveries in {{target}} different countries."
+      },
+      "EXP_COUNTRIES_ALL": {
+        "name": "World Atlas",
+        "desc": "Make discoveries in every country you can explore: {{target}} countries."
+      },
+      "EXP_EUROPE_1": {
+        "name": "Hello, Europe!",
+        "desc": "Make a discovery in a European country."
+      },
+      "EXP_EUROPE_ALL": {
+        "name": "Grand Tour",
+        "desc": "Make discoveries in all {{target}} European countries."
+      },
+      "EXP_ASIA_ALL": {
+        "name": "Silk Road Traveller",
+        "desc": "Make discoveries in all {{target}} Asian countries you can explore."
       },
       "NAT_FIRST": {
         "name": "Into the Wild",
@@ -166,6 +190,16 @@
   },
   "discovery": {
     "title": "Discovery Book",
+    "areaFilter": "Show by area",
+    "areas": {
+      "ALL": "All",
+      "VN": "Vietnam",
+      "SEA": "Southeast Asia",
+      "EAS": "East Asia",
+      "SAS": "South Asia",
+      "CWA": "Central & West Asia",
+      "EU": "Europe"
+    },
     "loading": "Opening your discovery book…",
     "error": "Couldn't load your discovery book.",
     "back": "All entries",

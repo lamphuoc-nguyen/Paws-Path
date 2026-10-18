@@ -43,13 +43,21 @@ export interface DiscoveryFind {
     discoveredAt: string | null;
 }
 
+/** A province where an entry occurs; country and continent let the book group by area. */
+export interface DiscoveryPlace {
+    slug: string;
+    name: string;
+    countryIso2: string | null;
+    continent: string | null;
+}
+
 export interface DiscoveryEntry {
     id: string;
     name: string;
     type: DiscoveryType;
     iconUrl: string | null;
     description: string | null;
-    foundIn: { slug: string; name: string }[];
+    foundIn: DiscoveryPlace[];
     discoveries: DiscoveryFind[];
     /** Vietnamese name/description (null when not translated). */
     nameVi: string | null;

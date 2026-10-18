@@ -22,9 +22,9 @@ public class ReviewTripRepository {
     /** How the player did last time on one place. */
     public record CardStats(int plays, int bestStars, int lastStars, Instant lastPlayedAt) {}
 
-    /** A province the player explored, with how many things they found there. */
+    /** A province the player explored, with how many things they found there, and its country's slug. */
     public record ExploredProvince(String slug, String name, double centerLat, double centerLng,
-                                   String funFact, String funFactVi, int finds) {}
+                                   String funFact, String funFactVi, int finds, String country) {}
 
     /** Where a guess landed relative to a province's outline. */
     public record ProvinceHit(boolean inside, double distanceKm) {}
@@ -48,21 +48,29 @@ public class ReviewTripRepository {
     public List<ExploredProvince> exploredProvinces(UUID userId) {
         return jdbc.query("""
                 SELECT p.slug, p.name, p.center_lat, p.center_lng, p.fun_facts[1] AS fun_fact,
-                       p.fun_facts_vi[1] AS fun_fact_vi, COUNT(*) AS finds
+                       p.fun_facts_vi[1] AS fun_fact_vi, COUNT(*) AS finds, c.slug AS country
                 FROM user_discoveries d
                 JOIN provinces p ON p.slug = d.province_id
+                LEFT JOIN countries c ON c.id = p.country_id
                 WHERE d.user_id = :userId AND p.center_lat IS NOT NULL AND p.center_lng IS NOT NULL
-                GROUP BY p.slug, p.name, p.center_lat, p.center_lng, p.fun_facts, p.fun_facts_vi
+                GROUP BY p.slug, p.name, p.center_lat, p.center_lng, p.fun_facts, p.fun_facts_vi, c.slug
                 ORDER BY p.slug
                 """, Map.of("userId", userId), (rs, i) -> new ExploredProvince(
                 rs.getString("slug"), rs.getString("name"), rs.getDouble("center_lat"), rs.getDouble("center_lng"),
-                rs.getString("fun_fact"), rs.getString("fun_fact_vi"), rs.getInt("finds")));
+                rs.getString("fun_fact"), rs.getString("fun_fact_vi"), rs.getInt("finds"), rs.getString("country")));
     }
 
-    /** Every province centre as [lat, lng] (decoy pins for easy mode). */
-    public List<double[]> provinceCentres() {
-        return jdbc.query("SELECT center_lat, center_lng FROM provinces WHERE center_lat IS NOT NULL AND center_lng IS NOT NULL",
-                (rs, i) -> new double[]{rs.getDouble("center_lat"), rs.getDouble("center_lng")});
+    /** A province centre and its country's slug (decoy pins for easy mode). */
+    public record ProvinceCentre(double lat, double lng, String country) {}
+
+    /** Every province centre, with its country (decoy pins for easy mode). */
+    public List<ProvinceCentre> provinceCentres() {
+        return jdbc.query("""
+                SELECT p.center_lat, p.center_lng, c.slug AS country
+                FROM provinces p
+                LEFT JOIN countries c ON c.id = p.country_id
+                WHERE p.center_lat IS NOT NULL AND p.center_lng IS NOT NULL
+                """, (rs, i) -> new ProvinceCentre(rs.getDouble("center_lat"), rs.getDouble("center_lng"), rs.getString("country")));
     }
 
     /** Whether the point is inside the province, and how far it is from its border (empty without an outline). */

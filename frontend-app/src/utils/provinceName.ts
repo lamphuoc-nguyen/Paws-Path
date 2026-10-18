@@ -1,4 +1,4 @@
-type ProvinceFeature = { properties?: { slug?: string; name?: string; center_lat?: number; center_lng?: number } | null };
+type ProvinceFeature = { properties?: { slug?: string; name?: string; center_lat?: number; center_lng?: number; region?: string | null } | null };
 
 /** "dak-lak" -> "Dak Lak": the fallback when the real name hasn't loaded. */
 export function slugToTitle(slug: string): string {
@@ -23,4 +23,9 @@ export function provinceCenter(slug: string, geoJson: { features?: ProvinceFeatu
   return typeof props?.center_lat === 'number' && typeof props?.center_lng === 'number'
     ? { lat: props.center_lat, lng: props.center_lng }
     : null;
+}
+
+/** The province's natural region ("delta", "rainforest"...) from the provinces GeoJSON, or null. */
+export function provinceRegion(slug: string, geoJson: { features?: ProvinceFeature[] } | null | undefined): string | null {
+  return geoJson?.features?.find((f) => f.properties?.slug === slug)?.properties?.region ?? null;
 }

@@ -33,7 +33,8 @@ public interface ProvinceRepository extends JpaRepository<Province, UUID> {
                             'code', p.code,
                             'slug', p.slug,
                             'center_lat', p.center_lat,
-                            'center_lng', p.center_lng
+                            'center_lng', p.center_lng,
+                            'region', LOWER(p.region_code)
                         )
                     )
                 ), '[]'::jsonb)
@@ -88,4 +89,20 @@ public interface ProvinceRepository extends JpaRepository<Province, UUID> {
                 )
             """, nativeQuery = true)
     String getPopulationDensityGeoJsonBySlug(@Param("slug") String slug);
+
+    @Query(value = "SELECT COUNT(*) FROM provinces p JOIN countries c ON c.id = p.country_id WHERE c.slug = :country",
+            nativeQuery = true)
+    long countInCountry(@Param("country") String countrySlug);
+
+    /** Countries that have provinces to explore. */
+    @Query(value = "SELECT COUNT(DISTINCT country_id) FROM provinces", nativeQuery = true)
+    long countExplorableCountries();
+
+    @Query(value = """
+            SELECT COUNT(DISTINCT p.country_id) FROM provinces p
+            JOIN countries c ON c.id = p.country_id
+            JOIN continents ct ON ct.id = c.continent_id
+            WHERE ct.code = :continent
+            """, nativeQuery = true)
+    long countExplorableCountriesIn(@Param("continent") String continentCode);
 }

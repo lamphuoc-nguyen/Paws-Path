@@ -16,6 +16,9 @@ export interface NewsPost {
 }
 
 export const NEWS: NewsPost[] = [
+    { id: "asia", date: "2026-10-18", icon: "star", action: "play" },
+    { id: "europe", date: "2026-10-17", icon: "planet", action: "play" },
+    { id: "southeast-asia", date: "2026-10-17", icon: "pin", action: "play" },
     { id: "grand-opening", date: "2026-10-04", icon: "gift", action: "event" },
     { id: "why-questions", date: "2026-10-04", icon: "book", action: "quiz" },
     { id: "sticker-album", date: "2026-10-04", icon: "paw", action: "album" },

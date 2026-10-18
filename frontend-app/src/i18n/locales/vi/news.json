@@ -12,6 +12,18 @@
     "play": "Khám phá quả địa cầu"
   },
   "posts": {
+    "asia": {
+      "title": "Khắp châu Á!",
+      "body": "Thêm mười hai quốc gia đã mở: Trung Quốc, Nhật Bản, Hàn Quốc, Ấn Độ, Pakistan, Bangladesh, Sri Lanka, Nepal, Mông Cổ, Kazakhstan, Iran và Ả Rập Xê Út, với 239 tỉnh để khám phá. Gặp gấu trúc lớn, báo tuyết và lạc đà, đào sâu vào sa mạc, thảo nguyên và dãy Himalaya, và ngắm Tokyo, Thượng Hải, Delhi trong mặt cắt. Một thành tựu mới đang chờ ai khám phá hết mọi quốc gia châu Á."
+    },
+    "europe": {
+      "title": "Châu Âu đã mở cửa!",
+      "body": "Bay đến 12 nước châu Âu, từ vịnh hẹp Na Uy đến các hòn đảo Hy Lạp. Đào sâu 157 vùng để tìm hoa nhung tuyết trên dãy Alps, tuần lộc ở miền cực Bắc và rừng ô liu bên Địa Trung Hải, và ngắm London, Paris, Berlin trong mặt cắt. Thành tựu Nhà thám hiểm mới và bộ lọc Châu Âu trong Sổ khám phá sẽ ghi lại hành trình của em."
+    },
+    "southeast-asia": {
+      "title": "Cả Đông Nam Á",
+      "body": "Các nước láng giềng của Việt Nam đã có trên bản đồ: Lào, Campuchia, Thái Lan, Myanmar, Malaysia, Singapore, Brunei, Indonesia, Philippines và Timor-Leste. Các thành phố lớn như Bangkok, Jakarta và Singapore có đường chân trời riêng trong mặt cắt."
+    },
     "grand-opening": {
       "title": "Paws & Path chính thức khai trương!",
       "body": "Chào mừng các nhà thám hiểm! Để ăn mừng, sự kiện Khai trương diễn ra đến hết ngày 17 tháng 10. Hoàn thành sáu nhiệm vụ địa lý để nhận khung ảnh không bán trong cửa hàng."

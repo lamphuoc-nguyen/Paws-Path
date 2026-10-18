@@ -9,7 +9,12 @@ public final class DiscoveryBookDtos {
 
     private DiscoveryBookDtos() {}
 
-    public record Place(String slug, String name) {}
+    /** {@code countryIso2} / {@code continent} (e.g. "VN" / "AS", "FR" / "EU") let the book group places by area. */
+    public record Place(String slug, String name, String countryIso2, String continent) {
+        public Place(String slug, String name) {
+            this(slug, name, null, null);
+        }
+    }
 
     public record Find(String provinceSlug, String provinceName, LocalDateTime discoveredAt) {}
 

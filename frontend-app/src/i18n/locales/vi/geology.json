@@ -67,9 +67,86 @@
       "soil": "Đất cát gần biển"
     },
     "mountains": {
-      "name": "Miền núi phía Bắc",
+      "name": "Miền núi",
       "soil": "Đất feralit vàng đỏ trên sườn đồi nhiều đá"
+    },
+    "rainforest": {
+      "name": "Rừng mưa nhiệt đới",
+      "soil": "Đất sét đỏ vàng dày, bị mưa rửa trôi quanh năm"
+    },
+    "volcanic": {
+      "name": "Đảo núi lửa",
+      "soil": "Đất trẻ, sẫm màu và rất màu mỡ, hình thành từ tro núi lửa"
+    },
+    "drylands": {
+      "name": "Đồng bằng khô hạn",
+      "soil": "Đất cát, đôi khi nhiễm mặn, trên vùng đồng bằng có mùa khô dài"
+    },
+    "alpine": {
+      "name": "Núi cao Alps",
+      "soil": "Đất núi mỏng, nhiều đá trên nền đá cứng"
+    },
+    "mediterranean": {
+      "name": "Địa Trung Hải",
+      "soil": "Đất sét đỏ (terra rossa) trên nền đá vôi, khô hạn vào mùa hè"
+    },
+    "temperate": {
+      "name": "Đồng bằng ôn đới",
+      "soil": "Đất rừng nâu màu mỡ và hoàng thổ để lại sau Kỷ Băng hà"
+    },
+    "nordic": {
+      "name": "Vịnh hẹp và rừng phương Bắc",
+      "soil": "Đất mỏng, chua trên nền đá granit bị sông băng bào mòn"
+    },
+    "moorland": {
+      "name": "Đồng hoang và vùng cao",
+      "soil": "Than bùn ẩm, chua trên nền đá cổ, cứng"
+    },
+    "desert": {
+      "name": "Sa mạc",
+      "soil": "Cát rời và sỏi gần như không có mùn, trên nền sa thạch"
+    },
+    "steppe": {
+      "name": "Thảo nguyên",
+      "soil": "Đất đen chernozem dày dưới lớp cỏ, trên nền hoàng thổ nhạt màu"
+    },
+    "plateau": {
+      "name": "Cao nguyên và dãy Himalaya",
+      "soil": "Đất mỏng, nhiều đá, thường đóng băng, trên nền đá bị đẩy lên khi Ấn Độ va vào châu Á"
+    },
+    "plains": {
+      "name": "Đồng bằng sông lớn",
+      "soil": "Lớp phù sa và hoàng thổ mịn, dày do những con sông lớn bồi đắp"
     }
+  },
+  "scenes": {
+    "city": "Thành phố công nghiệp: nhà máy, đường dây điện và nhà chọc trời"
+  },
+  "cities": {
+    "saigon": "Tháp Bitexco · Landmark 81 · nhà ống",
+    "hanoi": "Lotte Center · Keangnam Landmark 72 · nhà kiểu Pháp · nhà ống",
+    "haiphong": "Cảng container với cần cẩu giàn bờ",
+    "bangkok": "Tháp prang chùa Wat Arun · mái chùa Thái · MahaNakhon",
+    "singapore": "Marina Bay Sands · Supertree · chung cư HDB",
+    "jakarta": "Tượng đài Monas · Thánh đường Istiqlal · cao ốc Sudirman",
+    "kualalumpur": "Tháp đôi Petronas · Tháp KL · Tòa nhà Sultan Abdul Samad",
+    "manila": "Cao ốc Makati · Nhà thờ chính tòa Manila · xe jeepney",
+    "london": "Big Ben · tòa The Shard · tòa Gherkin · vòng quay London Eye · xe buýt đỏ",
+    "paris": "Tháp Eiffel · mái nhà Haussmann · khu La Défense",
+    "berlin": "Tháp truyền hình · Cổng Brandenburg · mái vòm Reichstag",
+    "hamburg": "Elbphilharmonie · nhà kho gạch · cảng container",
+    "vienna": "Nhà thờ St. Stephen · Vòng đu quay khổng lồ · tháp DC",
+    "madrid": "Bốn tòa tháp Cuatro Torres · cổng Puerta de Alcalá · ban công chung cư",
+    "tokyo": "Tháp Tokyo Skytree · Tháp Tokyo · cao ốc văn phòng",
+    "osaka": "Lâu đài Osaka · Tòa nhà Umeda Sky · tháp Tsūtenkaku",
+    "seoul": "Tháp N Seoul · Tháp Lotte World · cổng Gwanghwamun",
+    "shanghai": "Tháp Minh Châu Phương Đông · Tháp Thượng Hải · Tháp Kim Mậu",
+    "beijing": "Thiên An Môn · Trụ sở CCTV · Thiên Đàn",
+    "guangdong": "Tháp Quảng Châu · Trung tâm Tài chính Bình An · sông Châu Giang",
+    "mumbai": "Cổng Ấn Độ · khách sạn Taj Mahal Palace · cao ốc ven biển",
+    "delhi": "Cổng Ấn Độ (India Gate) · tháp Qutub Minar · Đền Hoa Sen",
+    "tehran": "Tháp Milad · Tháp Azadi · dãy Alborz phủ tuyết",
+    "riyadh": "Trung tâm Kingdom · Tháp Al Faisaliah · hàng chà là"
   },
   "regionNote": "Ở đây: {{soil}}",
   "depth": "{{m}} m",
@@ -89,6 +166,11 @@
     "close": "Tuyệt quá!"
   },
   "whyHere": "Vì sao ở đây?",
+  "sections": {
+    "origin": "Nguồn gốc",
+    "uses": "Công dụng",
+    "economy": "Giá trị kinh tế"
+  },
   "learnLayers": "Bài học: Trái Đất từ trong ra ngoài",
   "waterTable": "Mực nước ngầm",
   "liveBadge": "Trực tiếp",
