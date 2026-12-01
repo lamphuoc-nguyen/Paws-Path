@@ -76,6 +76,21 @@
   "lobby": {
     "return": "Về sảnh chờ"
   },
+  "theme": {
+    "heading": "Giao diện",
+    "options": {
+      "classic": {
+        "name": "Thám hiểm Cổ điển",
+        "short": "Cổ điển",
+        "tag": "Đồng & giấy cổ"
+      },
+      "winter": {
+        "name": "Mùa Đông Cực Quang",
+        "short": "Mùa Đông",
+        "tag": "Băng giá & tuyết rơi"
+      }
+    }
+  },
   "intro": {
     "label": "Đang tải quả địa cầu",
     "tagline": "Hành trình Khám phá Địa cầu",
@@ -152,5 +167,34 @@
   "regions": {
     "toggle": "Các vùng",
     "legend": "Các vùng của Việt Nam"
+  },
+  "space": {
+    "moon": "Chạm vào Mặt Trăng để đổi tuần trăng",
+    "saturn": "Chạm vào Sao Thổ để xoay vành đai băng",
+    "wishStar": "Chạm vào Ngôi Sao Ước để gọi sao băng",
+    "pawConstellation": "Chạm vào chòm sao Dấu Chân bí mật",
+    "moonFacts": [
+      "Trăng lưỡi liềm! Mặt Trăng tỏa sáng nhờ phản chiếu ánh nắng Mặt Trời.",
+      "Trăng bán nguyệt! Lực hấp dẫn của Trái Đất giữ Mặt Trăng quay quanh ta.",
+      "Trăng tròn! Lực hút của Mặt Trăng tạo nên thủy triều đại dương đó!",
+      "Siêu Trăng! Khi ở gần Trái Đất nhất, Mặt Trăng sáng rực rỡ hơn hẳn!"
+    ],
+    "saturnFacts": [
+      "Vành đai Sao Thổ được tạo từ hàng tỉ mảnh băng lấp lánh!",
+      "Sao Thổ nhẹ đến mức có thể nổi trên một đại dương khổng lồ!",
+      "Tiệc Vành Đai Cầu Vồng! Sao Thổ có hơn 140 mặt trăng quay quanh!"
+    ],
+    "wishFacts": [
+      "Ước một điều ước nhé! Sao băng là những hạt bụi vũ trụ bốc cháy rực sáng!",
+      "Vút qua! Phần lớn sao băng nhỏ hơn cả một hạt cát đấy!",
+      "Mưa sao băng & Tên lửa Cún Vũ Trụ! Cùng khám phá tiếp nào!"
+    ],
+    "pawFound": "Em đã tìm thấy chòm sao Dấu Chân bí mật!",
+    "critters": {
+      "whale": "Tõm! Cá voi xanh là loài động vật lớn nhất từng sống trên Trái Đất!",
+      "sailboat": "Căng buồm lên! Gió mậu dịch đã giúp các nhà thám hiểm vượt đại dương!",
+      "dolphin": "Vui quá! Cá heo trò chuyện với nhau bằng những tiếng lách cách và huýt sáo!",
+      "balloon": "Bay lên nào! Khí nóng nhẹ hơn không khí lạnh nên nâng khinh khí cầu bay cao!"
+    }
   }
 }

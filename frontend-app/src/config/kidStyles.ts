@@ -250,9 +250,9 @@ export function makeKidStyle(
             layout: { 'line-join': 'round', 'line-cap': 'round' },
             paint: {
               'line-color': c.reefGlow,
-              'line-width': ['interpolate', ['linear'], ['zoom'], 1, 5, 4, 10, 7, 16],
-              'line-blur': mode === 'pixel' ? 0 : ['interpolate', ['linear'], ['zoom'], 1, 3.5, 4, 7, 7, 11],
-              'line-opacity': mode === 'pixel' ? 0.42 : 0.5,
+              'line-width': ['interpolate', ['linear'], ['zoom'], 1, 4.5, 4, 8.5, 7, 13],
+              'line-blur': mode === 'pixel' ? 0 : ['interpolate', ['linear'], ['zoom'], 1, 2.5, 4, 5, 7, 7],
+              'line-opacity': mode === 'pixel' ? 0.42 : 0.48,
             },
           } as LayerSpecification);
           waterLayers.push({

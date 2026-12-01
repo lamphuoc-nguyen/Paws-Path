@@ -8,6 +8,7 @@ import type { GraphicsTier, WeatherLayer, WeatherStatus } from '../../hooks/useW
 import { setGamePref, useGamePrefs } from '../../utils/gamePrefs';
 import { playSfx, playUiSound, useSoundEnabled } from '../../utils/uiSound';
 import { stopMaiVoice, useMaiVoiceEnabled } from '../../utils/maiVoice';
+import { ThemeSelectorCards } from '../theme/ThemeSelector';
 import Modal from '../ui/Modal';
 import {
   AirshipCheckSeal,
@@ -403,6 +404,9 @@ const SettingsDropdown: React.FC<SettingsDropdownProps> = ({
                     {t(`graphics.hint.${graphicsTier}`)}
                   </p>
                 </section>
+
+                {/* UI Theme Selector (Classic Explorer vs. Polar Aurora Winter) */}
+                <ThemeSelectorCards />
 
                 {/* Cabin Switches (Game Preferences) */}
                 <section role="group" aria-labelledby={gameHeadingId} className="air-bay flex-1">

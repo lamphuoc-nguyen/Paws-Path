@@ -1,0 +1,312 @@
+/* ============================================================================
+ * Royal Explorer's Trophy & Medal Cabinet (MasteryPanel)
+ *
+ * Harmonizes with Paws & Path's handcrafted Mahogany & Brass storybook UI and
+ * switches automatically into Polar Aurora Frost under `<html data-ui-theme="winter">`.
+ * ============================================================================ */
+
+.ms-root {
+  --ms-wood-hi: #b56f36;
+  --ms-wood-mid: #7d421a;
+  --ms-wood-lo: #4a2209;
+  --ms-brass-hi: #fef08a;
+  --ms-brass-mid: #d99a2b;
+  --ms-brass-lo: #78460e;
+  --ms-mat-hi: #fffaf0;
+  --ms-mat-lo: #f3e1b8;
+  --ms-mat-trim: #d9b06e;
+  --ms-rule: #b58747;
+  --ms-ink: #301b08;
+  --ms-ink-muted: #6c4620;
+  --ms-card-bg: linear-gradient(180deg, rgba(255, 253, 246, 0.96), rgba(248, 236, 206, 0.94));
+  --ms-card-border: rgba(181, 135, 71, 0.55);
+  --ms-plinth-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(244, 229, 194, 0.65));
+  --ms-plinth-earned: linear-gradient(180deg, rgba(255, 251, 235, 0.96), rgba(254, 243, 199, 0.84));
+  --ms-socket-bg: rgba(146, 98, 34, 0.12);
+  --ms-plate-bg: linear-gradient(180deg, #fce5a2 0%, #da9d32 60%, #a96d14 100%);
+  --ms-plate-ink: #351c04;
+}
+
+/* ── Automatic Winter Aurora Theme Overrides ────────────────────────────── */
+:root[data-ui-theme='winter'] .ms-root {
+  --ms-wood-hi: #35699e;
+  --ms-wood-mid: #1a3f6b;
+  --ms-wood-lo: #0b1f3b;
+  --ms-brass-hi: #f0f9ff;
+  --ms-brass-mid: #7dd3fc;
+  --ms-brass-lo: #0284c7;
+  --ms-mat-hi: #f8fcff;
+  --ms-mat-lo: #dfeffe;
+  --ms-mat-trim: #7dd3fc;
+  --ms-rule: #38bdf8;
+  --ms-ink: #0c2340;
+  --ms-ink-muted: #2b4f78;
+  --ms-card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(224, 242, 254, 0.92));
+  --ms-card-border: rgba(56, 189, 248, 0.52);
+  --ms-plinth-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(219, 234, 254, 0.65));
+  --ms-plinth-earned: linear-gradient(180deg, rgba(240, 249, 255, 0.98), rgba(186, 230, 253, 0.72));
+  --ms-socket-bg: rgba(14, 165, 233, 0.12);
+  --ms-plate-bg: linear-gradient(180deg, #f0f9ff 0%, #7dd3fc 60%, #0284c7 100%);
+  --ms-plate-ink: #062140;
+}
+
+@keyframes ms-claim-glow {
+  0%, 100% { box-shadow: 0 3px 0 #78350f, 0 0 12px rgba(250, 204, 21, 0.45); }
+  50% { box-shadow: 0 3px 0 #78350f, 0 0 22px rgba(250, 204, 21, 0.85); }
+}
+
+@keyframes ms-medal-bob {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-3px) scale(1.04); }
+}
+
+/* ── Cabinet Shell ──────────────────────────────────────────────────────── */
+.ms-cabinet {
+  position: relative;
+  display: flex;
+  max-height: 90dvh;
+  flex-direction: column;
+  border-radius: 24px;
+  padding: 22px 24px 22px;
+  color: var(--ms-ink);
+  filter: drop-shadow(0 22px 44px rgba(4, 12, 32, 0.62));
+}
+
+.ms-frame-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  background: linear-gradient(180deg, var(--ms-wood-hi) 0%, var(--ms-wood-mid) 52%, var(--ms-wood-lo) 100%);
+  border: 3px solid var(--ms-brass-mid);
+  box-shadow:
+    inset 0 1.5px 0 var(--ms-brass-hi),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ms-frame-mat {
+  position: absolute;
+  inset: 10px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--ms-mat-hi) 0%, var(--ms-mat-lo) 100%);
+  border: 2px solid var(--ms-mat-trim);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+
+.ms-frame-mat::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 11px;
+  border: 1.25px dashed var(--ms-rule);
+  opacity: 0.38;
+}
+
+.ms-rivet {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 32% 30%, var(--ms-brass-hi), var(--ms-brass-mid) 56%, var(--ms-brass-lo) 100%);
+  border: 1px solid rgba(25, 14, 4, 0.65);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.ms-rivet-tl { top: 4px; left: 4px; }
+.ms-rivet-tr { top: 4px; right: 4px; }
+.ms-rivet-bl { bottom: 4px; left: 4px; }
+.ms-rivet-br { bottom: 4px; right: 4px; }
+
+.ms-nameplate {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 9999px;
+  padding: 5px 16px 5px 10px;
+  background: var(--ms-plate-bg);
+  color: var(--ms-plate-ink);
+  border: 1.5px solid var(--ms-brass-lo);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 2.5px 0 rgba(48, 24, 4, 0.42),
+    0 5px 12px rgba(0, 0, 0, 0.22);
+}
+
+.ms-close-btn {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 28%, #f87166, #c82333 56%, #7c0e18 100%);
+  border: 2px solid var(--ms-brass-hi);
+  color: #ffffff;
+  box-shadow: 0 2.5px 0 #5c1015, 0 5px 10px rgba(0, 0, 0, 0.36);
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ms-close-btn:hover {
+  transform: scale(1.08) rotate(8deg);
+}
+
+.ms-close-btn:active {
+  transform: scale(0.94);
+}
+
+/* ── Top Summary Strip ──────────────────────────────────────────────────── */
+.ms-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 14px;
+  padding: 9px 14px;
+  background: var(--ms-card-bg);
+  border: 1.5px solid var(--ms-card-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+/* ── Discipline Track Card ──────────────────────────────────────────────── */
+.ms-track-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: 18px;
+  padding: 14px 16px;
+  background: var(--ms-card-bg);
+  border: 1.5px solid var(--ms-card-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 4px 12px rgba(48, 27, 8, 0.08);
+}
+
+.ms-progress-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 9999px;
+  padding: 4px 11px;
+  font-size: 13px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--ms-ink);
+  border: 1.5px solid var(--ms-card-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.ms-bar-track {
+  position: relative;
+  height: 12px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(15, 28, 56, 0.85), rgba(28, 46, 84, 0.78));
+  border: 1.5px solid var(--ms-brass-mid);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.ms-bar-fill {
+  height: 100%;
+  border-radius: 9999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  transition: width 650ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── 3-Column Medal Pedestal Slots ──────────────────────────────────────── */
+.ms-plinth {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border-radius: 14px;
+  padding: 10px 8px 9px;
+  text-align: center;
+  background: var(--ms-plinth-bg);
+  border: 1.5px solid var(--ms-card-border);
+  transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ms-plinth[data-earned='true'] {
+  background: var(--ms-plinth-earned);
+  border-color: var(--ms-brass-mid);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 3px 10px rgba(180, 120, 24, 0.14);
+}
+
+.ms-plinth[data-claimable='true'] {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.45), 0 6px 18px rgba(245, 158, 11, 0.25);
+}
+
+.ms-medal-earned {
+  filter: drop-shadow(0 4px 6px rgba(48, 24, 4, 0.28));
+}
+
+.ms-medal-ready {
+  filter: drop-shadow(0 4px 10px rgba(245, 158, 11, 0.52));
+  animation: ms-medal-bob 1.8s ease-in-out infinite;
+}
+
+/* ── Pedestal Status Pills & Claim Button ───────────────────────────────── */
+.ms-claimed-pill {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 5px;
+  border-radius: 9999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 900;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1.5px solid rgba(16, 185, 129, 0.45);
+  color: #065f46;
+}
+
+:root[data-ui-theme='winter'] .ms-claimed-pill {
+  background: rgba(14, 165, 233, 0.14);
+  border-color: rgba(14, 165, 233, 0.45);
+  color: #075985;
+}
+
+.ms-locked-pill {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 4px;
+  border-radius: 9999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--ms-socket-bg);
+  color: var(--ms-ink-muted);
+}
+
+.ms-claim-btn {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 9999px;
+  padding: 4px 13px;
+  font-family: 'Baloo 2', 'Nunito', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 900;
+  color: #3c1e04;
+  border: 1.5px solid #78350f;
+  background: linear-gradient(180deg, #fef08a 0%, #facc15 55%, #d97706 100%);
+  animation: ms-claim-glow 2s ease-in-out infinite;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.14s ease;
+}
+
+.ms-claim-btn:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.03);
+  filter: brightness(1.06);
+}
+
+.ms-claim-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}

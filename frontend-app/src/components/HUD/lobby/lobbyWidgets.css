@@ -242,6 +242,86 @@
   animation: cm-compass-spin 4.2s ease-in-out infinite;
 }
 
+/* ── 3. CARTOGRAPHER'S PARCHMENT REVIEW NUDGE SCROLL ────────────────────── */
+.rn-banner {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  max-width: 100%;
+  padding: 7px 11px 7px 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fffef8 0%, #f6e6c1 100%);
+  border: 2.5px solid #c9912c;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+    0 4px 0 #5c3406,
+    0 12px 24px rgba(5, 18, 42, 0.44);
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+}
+
+.rn-banner:hover {
+  transform: translateY(-2px);
+  border-color: #eab308;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    0 6px 0 #5c3406,
+    0 16px 30px rgba(5, 18, 42, 0.5);
+}
+
+.rn-banner:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 2px 0 #5c3406,
+    0 6px 14px rgba(5, 18, 42, 0.36);
+}
+
+.rn-banner:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 3px;
+}
+
+.rn-sheen {
+  position: absolute;
+  inset: 0;
+  width: 34%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 251, 224, 0.72) 50%, transparent 100%);
+  pointer-events: none;
+  transform: translateX(-160%) skewX(-24deg);
+}
+
+@keyframes rn-sheen-sweep {
+  0%, 74% { transform: translateX(-160%) skewX(-24deg); opacity: 0; }
+  80% { opacity: 0.9; }
+  100% { transform: translateX(360%) skewX(-24deg); opacity: 0; }
+}
+
+@keyframes rn-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+
+@keyframes rn-spark {
+  0%, 100% { opacity: 0.25; transform: translateY(2px) scale(0.75); }
+  50% { opacity: 1; transform: translateY(-2.5px) scale(1.2); }
+}
+
+@keyframes rn-wax-beat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.gp-motion .rn-sheen { animation: rn-sheen-sweep 5.4s ease-in-out infinite; }
+.gp-motion .rn-float { animation: rn-float 2.8s ease-in-out infinite; }
+.gp-motion .rn-spark { transform-box: fill-box; transform-origin: center; animation: rn-spark 2.2s ease-in-out infinite; }
+.gp-motion .rn-wax-count { animation: rn-wax-beat 2.6s ease-in-out infinite; }
+
 /* ── Reduced Motion Guarantee ───────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .gp-ticket,
@@ -249,7 +329,9 @@
   .sb-book,
   .sb-book *,
   .cm-whisper,
-  .cm-whisper * {
+  .cm-whisper *,
+  .rn-banner,
+  .rn-banner * {
     animation: none !important;
     transition-duration: 0.01ms !important;
   }

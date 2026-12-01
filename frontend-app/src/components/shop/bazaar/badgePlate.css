@@ -1,0 +1,85 @@
+/*
+ * Bespoke Handcrafted SVG Explorer Title Crests (`BadgePlate.tsx`).
+ *
+ * Replaces off-theme raster title PNGs with scalable, crisp, bilingual (EN/VI)
+ * Storybook Cartographer enamel & brass ribbon crests that adapt cleanly to
+ * PlayerHud (compact), LobbyTopBar (medium), and ShopPanel (showcase).
+ */
+
+@keyframes bp-sheen {
+  0%, 72% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+  78% { opacity: 0.72; }
+  100% { transform: translateX(260%) skewX(-24deg); opacity: 0; }
+}
+
+@keyframes bp-sparkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.75); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+@keyframes bp-orbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bp-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px); }
+}
+
+.bp-crest {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  border-radius: 999px;
+  border-style: solid;
+  user-select: none;
+  overflow: hidden;
+  vertical-align: middle;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.16s ease;
+}
+
+.bp-crest-locked {
+  filter: grayscale(0.88) brightness(0.92);
+  opacity: 0.68;
+}
+
+/* Ornamental metallic sheen gliding across unlocked crests */
+.bp-sheen {
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 252, 232, 0.55) 50%, transparent 100%);
+  pointer-events: none;
+}
+
+.bp-motion .bp-sheen {
+  animation: bp-sheen 4.8s ease-in-out infinite;
+}
+
+.bp-motion .bp-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bp-sparkle 2.4s ease-in-out infinite;
+}
+
+.bp-motion .bp-orbit {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bp-orbit 14s linear infinite;
+}
+
+.bp-motion .bp-float {
+  animation: bp-float 2.8s ease-in-out infinite;
+}
+
+/* Subtle metallic highlight rim along top edge */
+.bp-crest::before {
+  content: '';
+  position: absolute;
+  inset: 1px 4px auto 4px;
+  height: 38%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}

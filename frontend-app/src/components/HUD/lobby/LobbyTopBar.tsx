@@ -10,6 +10,7 @@ import BadgePlate from "../../shop/BadgePlate";
 import TitleBadge from "../../titles/TitleBadge";
 import type { TitleDef } from "../../titles/titleCatalog";
 import { LanternFireflyBurst } from "../daily/LanternDailyArt";
+import { LobbyThemeButton } from "../../theme/ThemeSelector";
 import {
     BrassLevelCoin,
     GoldPawCoinSvg,
@@ -302,8 +303,10 @@ export default function LobbyTopBar({
                 </nav>
             )}
 
-            {/* ── RIGHT: What's New Scroll Lantern + Title + Spacious Explorer Profile ── */}
+            {/* ── RIGHT: Theme Picker + What's New Scroll Lantern + Title + Spacious Explorer Profile ── */}
             <div className="relative z-10 flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+                <LobbyThemeButton />
+
                 {/* What's New Crimson-Gold Scroll Button */}
                 <button
                     type="button"
