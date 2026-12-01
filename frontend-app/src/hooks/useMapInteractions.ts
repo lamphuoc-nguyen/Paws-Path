@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from 'react';
 import type { MapRef, MapLayerMouseEvent, ViewStateChangeEvent } from 'react-map-gl/maplibre';
+import type { MapGeoJSONFeature } from 'maplibre-gl';
 import type { ViewMode } from '../types';
 import { CROSS_SECTION_ZOOM_THRESHOLD, ZOOMED_IN_ZOOM, FLY_DURATION, INTERACTIVE_COUNTRIES } from '../config/mapConfig';
 import { trackFeature } from '../services/featureAnalytics';
@@ -140,7 +141,7 @@ export function useMapInteractions(
       return;
     }
 
-    let features: maplibregl.MapGeoJSONFeature[] = [];
+    let features: MapGeoJSONFeature[] = [];
     try {
       if (map.getLayer('countries-hover-fill')) {
         features = map.queryRenderedFeatures(evt.point, {
@@ -236,7 +237,7 @@ export function useMapInteractions(
       }
     }
 
-    let features: maplibregl.MapGeoJSONFeature[] = [];
+    let features: MapGeoJSONFeature[] = [];
     if (!selectedCountry) {
       try {
         if (map.getLayer('countries-hover-fill')) {

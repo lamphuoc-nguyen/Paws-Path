@@ -136,7 +136,7 @@ export default function LearnPanel({ learn, loggedIn, onProgress, onExploreMap, 
 
   // Available grades in the curriculum (e.g. [6, 7, 8, 9])
   const grades = useMemo(
-    () => Array.from(new Set(LESSONS.map((l) => l.grade))).sort((a, b) => a - b),
+    () => Array.from(new Set(LESSONS.map((l) => Number(l.grade)))).sort((a, b) => a - b),
     []
   );
 
@@ -144,7 +144,7 @@ export default function LearnPanel({ learn, loggedIn, onProgress, onExploreMap, 
   const visibleModules = useMemo(() => {
     if (gradeFilter === 0) return [...LESSON_MODULES];
     return LESSON_MODULES.filter((m) =>
-      LESSONS.some((l) => l.module === m && l.grade === gradeFilter)
+      LESSONS.some((l) => l.module === m && Number(l.grade) === gradeFilter)
     );
   }, [gradeFilter]);
 
@@ -157,7 +157,7 @@ export default function LearnPanel({ learn, loggedIn, onProgress, onExploreMap, 
   const chapterLessons = useMemo(
     () =>
       LESSONS.filter(
-        (l) => l.module === safeModule && (gradeFilter === 0 || l.grade === gradeFilter)
+        (l) => l.module === safeModule && (gradeFilter === 0 || Number(l.grade) === gradeFilter)
       ),
     [safeModule, gradeFilter]
   );
@@ -193,7 +193,7 @@ export default function LearnPanel({ learn, loggedIn, onProgress, onExploreMap, 
     playSfx('pageTurn', 0.34);
     setActiveModule(mod);
     const list = LESSONS.filter(
-      (l) => l.module === mod && (gradeFilter === 0 || l.grade === gradeFilter)
+      (l) => l.module === mod && (gradeFilter === 0 || Number(l.grade) === gradeFilter)
     );
     const nextInMod = list.find((l) => !byCode.get(l.id)?.completed) ?? list[0];
     if (nextInMod) setSelectedStopId(nextInMod.id);
@@ -435,7 +435,7 @@ export default function LearnPanel({ learn, loggedIn, onProgress, onExploreMap, 
                     >
                       {visibleModules.map((mod) => {
                         const modLessons = LESSONS.filter(
-                          (l) => l.module === mod && (gradeFilter === 0 || l.grade === gradeFilter)
+                          (l) => l.module === mod && (gradeFilter === 0 || Number(l.grade) === gradeFilter)
                         );
                         const modDone = modLessons.filter((l) => byCode.get(l.id)?.completed).length;
                         const isMastered = modLessons.length > 0 && modDone === modLessons.length;
