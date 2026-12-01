@@ -1,0 +1,421 @@
+/* ============================================================================
+ * Explorer's Brass & Velvet Quiz Folio (MemoryQuiz)
+ *
+ * Harmonizes with Paws & Path's handcrafted storybook HUD (PlayerHud, StyleSwitcher,
+ * SettingsDropdown, ProvinceDetailsPanel, DailyPanel) AND automatically shifts into
+ * Polar Aurora Frost when `<html data-ui-theme="winter">` is active.
+ * ============================================================================ */
+
+.mq-root {
+  --mq-wood-hi: #b56f36;
+  --mq-wood-mid: #7d421a;
+  --mq-wood-lo: #4a2209;
+  --mq-brass-hi: #fef08a;
+  --mq-brass-mid: #d99a2b;
+  --mq-brass-lo: #78460e;
+  --mq-mat-hi: #fffaf0;
+  --mq-mat-lo: #f4e3bd;
+  --mq-mat-trim: #d9b06e;
+  --mq-rule: #b58747;
+  --mq-ink: #301b08;
+  --mq-ink-muted: #6c4620;
+  --mq-card-bg: linear-gradient(180deg, rgba(255, 253, 246, 0.96), rgba(248, 236, 206, 0.94));
+  --mq-card-border: rgba(181, 135, 71, 0.55);
+  --mq-socket-bg: rgba(146, 98, 34, 0.14);
+  --mq-paw-hi: #fb923c;
+  --mq-paw-mid: #ea580c;
+  --mq-paw-lo: #9a3412;
+  --mq-plate-bg: linear-gradient(180deg, #fce5a2 0%, #da9d32 60%, #a96d14 100%);
+  --mq-plate-ink: #351c04;
+  --mq-cta-hi: #34d399;
+  --mq-cta-mid: #10b981;
+  --mq-cta-lo: #047857;
+  --mq-cta-rim: #064e3b;
+  --mq-cta-ink: #ffffff;
+}
+
+/* ── Automatic Winter Aurora Theme Overrides ────────────────────────────── */
+:root[data-ui-theme='winter'] .mq-root {
+  --mq-wood-hi: #35699e;
+  --mq-wood-mid: #1a3f6b;
+  --mq-wood-lo: #0b1f3b;
+  --mq-brass-hi: #f0f9ff;
+  --mq-brass-mid: #7dd3fc;
+  --mq-brass-lo: #0284c7;
+  --mq-mat-hi: #f8fcff;
+  --mq-mat-lo: #e1f1ff;
+  --mq-mat-trim: #7dd3fc;
+  --mq-rule: #38bdf8;
+  --mq-ink: #0c2340;
+  --mq-ink-muted: #2b4f78;
+  --mq-card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(224, 242, 254, 0.94));
+  --mq-card-border: rgba(56, 189, 248, 0.52);
+  --mq-socket-bg: rgba(14, 165, 233, 0.14);
+  --mq-paw-hi: #7dd3fc;
+  --mq-paw-mid: #0ea5e9;
+  --mq-paw-lo: #0369a1;
+  --mq-plate-bg: linear-gradient(180deg, #f0f9ff 0%, #7dd3fc 60%, #0284c7 100%);
+  --mq-plate-ink: #062140;
+  --mq-cta-hi: #38bdf8;
+  --mq-cta-mid: #0284c7;
+  --mq-cta-lo: #075985;
+  --mq-cta-rim: #082f49;
+  --mq-cta-ink: #ffffff;
+}
+
+@keyframes mq-card-enter {
+  0% { opacity: 0; transform: translateY(16px) scale(0.95); }
+  70% { opacity: 1; transform: translateY(-2px) scale(1.01); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes mq-cta-gleam {
+  0%, 76% { transform: translateX(-140%) skewX(-22deg); }
+  100% { transform: translateX(280%) skewX(-22deg); }
+}
+
+/* ── Main Folio Container ───────────────────────────────────────────────── */
+.mq-folio {
+  position: relative;
+  border-radius: 24px;
+  padding: 20px 22px 22px;
+  color: var(--mq-ink);
+  filter: drop-shadow(0 22px 44px rgba(4, 12, 32, 0.62));
+  animation: mq-card-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mq-frame-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.mq-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.mq-nameplate {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 9999px;
+  padding: 5px 15px 5px 10px;
+  background: var(--mq-plate-bg);
+  color: var(--mq-plate-ink);
+  border: 1.5px solid var(--mq-brass-lo);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 2.5px 0 rgba(48, 24, 4, 0.45),
+    0 5px 12px rgba(0, 0, 0, 0.25);
+}
+
+.mq-close-btn {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 28%, #f87166, #c82333 56%, #7c0e18 100%);
+  border: 2px solid var(--mq-brass-hi);
+  color: #ffffff;
+  box-shadow: 0 2.5px 0 #5c1015, 0 5px 10px rgba(0, 0, 0, 0.38);
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mq-close-btn:hover {
+  transform: scale(1.08) rotate(8deg);
+}
+
+.mq-close-btn:active {
+  transform: scale(0.94);
+}
+
+/* ── Intro Mai Locket & Lead Banner ─────────────────────────────────────── */
+.mq-hero-lead {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 16px;
+  padding: 12px 14px;
+  background: var(--mq-card-bg);
+  border: 1.5px solid var(--mq-card-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 4px 12px rgba(48, 27, 8, 0.08);
+}
+
+.mq-mai-locket {
+  position: relative;
+  display: flex;
+  height: 62px;
+  width: 62px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #fef3c7, #f59e0b 85%);
+  border: 3px solid var(--mq-brass-mid);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.18), 0 4px 10px rgba(48, 27, 8, 0.25);
+}
+
+:root[data-ui-theme='winter'] .mq-mai-locket {
+  background: radial-gradient(circle at 35% 30%, #e0f7ff, #38bdf8 88%);
+}
+
+/* ── Parchment Info Cards & 3 Discovery Stat Tiles ──────────────────────── */
+.mq-well {
+  border-radius: 14px;
+  padding: 11px 13px;
+  background: var(--mq-card-bg);
+  border: 1.5px solid var(--mq-card-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 2px 8px rgba(48, 27, 8, 0.06);
+}
+
+.mq-stat-tile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--mq-card-border);
+}
+
+/* ── Calibrated Brass Mastery Gauge ─────────────────────────────────────── */
+.mq-gauge-wrap {
+  border-radius: 14px;
+  padding: 10px 13px;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1.5px solid var(--mq-card-border);
+}
+
+.mq-pct-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  background: var(--mq-plate-bg);
+  color: var(--mq-plate-ink);
+  border: 1px solid var(--mq-brass-lo);
+}
+
+.mq-gauge-track {
+  position: relative;
+  height: 16px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(15, 28, 56, 0.85), rgba(30, 48, 86, 0.8));
+  border: 2px solid var(--mq-brass-mid);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55);
+}
+
+.mq-gauge-tick {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 1.5px;
+  background: rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.mq-gauge-fill {
+  position: relative;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #fbbf24 0%, #34d399 58%, #10b981 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 0 10px rgba(52, 211, 153, 0.5);
+  transition: width 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-ui-theme='winter'] .mq-gauge-fill {
+  background: linear-gradient(90deg, #2dd4bf 0%, #38bdf8 58%, #0284c7 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 0 10px rgba(56, 189, 248, 0.55);
+}
+
+/* ── Daily Reward Tickets Banner ────────────────────────────────────────── */
+.mq-reward-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 12px;
+  padding: 8px 12px;
+  background: linear-gradient(90deg, rgba(251, 191, 36, 0.18), rgba(245, 158, 11, 0.08));
+  border: 1.5px dashed var(--mq-brass-mid);
+}
+
+:root[data-ui-theme='winter'] .mq-reward-strip {
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(45, 212, 191, 0.1));
+}
+
+/* ── Primary Sculpted CTA Button ────────────────────────────────────────── */
+.mq-cta-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  min-height: 52px;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 16px;
+  border: 2px solid var(--mq-cta-rim);
+  background: linear-gradient(180deg, var(--mq-cta-hi) 0%, var(--mq-cta-mid) 56%, var(--mq-cta-lo) 100%);
+  color: var(--mq-cta-ink);
+  font-family: 'Baloo 2', 'Nunito', system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.52),
+    0 4px 0 var(--mq-cta-rim),
+    0 10px 20px rgba(4, 30, 22, 0.32);
+  transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 150ms ease, box-shadow 150ms ease;
+}
+
+.mq-cta-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    0 6px 0 var(--mq-cta-rim),
+    0 14px 26px rgba(4, 30, 22, 0.38);
+}
+
+.mq-cta-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1.5px 0 var(--mq-cta-rim);
+}
+
+.mq-cta-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  animation: mq-cta-gleam 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.mq-secondary-btn {
+  display: inline-flex;
+  min-height: 48px;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 14px;
+  border: 2px solid var(--mq-card-border);
+  background: var(--mq-card-bg);
+  color: var(--mq-ink);
+  font-family: 'Baloo 2', 'Nunito', system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 3px 0 rgba(48, 27, 8, 0.22);
+  transition: transform 140ms ease, filter 140ms ease;
+}
+
+.mq-secondary-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+}
+
+/* ── Active Question Answer Plaques (A / B / C / D) ─────────────────────── */
+.mq-option-btn {
+  position: relative;
+  display: flex;
+  min-height: 54px;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  border-radius: 14px;
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.35;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--mq-ink);
+  border: 2px solid var(--mq-card-border);
+  box-shadow: 0 3px 0 rgba(48, 27, 8, 0.18), 0 4px 10px rgba(0, 0, 0, 0.06);
+  transition: transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 150ms ease, background 150ms ease;
+}
+
+.mq-option-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--mq-brass-mid);
+  background: #ffffff;
+}
+
+.mq-option-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.mq-option-btn[data-state='correct'] {
+  background: linear-gradient(180deg, #ecfdf5, #d1fae5);
+  border-color: #10b981;
+  color: #064e3b;
+  box-shadow: 0 3px 0 #047857, 0 0 16px rgba(16, 185, 129, 0.35);
+}
+
+.mq-option-btn[data-state='wrong'] {
+  background: linear-gradient(180deg, #fff1f2, #ffe4e6);
+  border-color: #e11d48;
+  color: #881337;
+  box-shadow: 0 3px 0 #9f1239;
+}
+
+.mq-option-btn[data-state='dim'] {
+  opacity: 0.52;
+}
+
+.mq-option-letter {
+  display: inline-flex;
+  height: 28px;
+  width: 28px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--mq-plate-bg);
+  color: var(--mq-plate-ink);
+  border: 1.5px solid var(--mq-brass-lo);
+  font-family: 'Baloo 2', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.mq-photo-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 2.5px solid var(--mq-brass-mid);
+  background: #0c1b36;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45), 0 6px 14px rgba(0, 0, 0, 0.18);
+}
+
+.mq-paw-lit {
+  filter: drop-shadow(0 2px 4px rgba(180, 83, 9, 0.35));
+}
+
+:root[data-ui-theme='winter'] .mq-paw-lit {
+  filter: drop-shadow(0 2px 5px rgba(14, 165, 233, 0.45));
+}

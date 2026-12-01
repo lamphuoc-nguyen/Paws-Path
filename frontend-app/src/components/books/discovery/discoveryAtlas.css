@@ -1,0 +1,436 @@
+/* ============================================================================
+ * Naturalist's Illustrated Field Atlas & Specimen Compendium (DiscoveryBook)
+ *
+ * Handcrafted Mahogany & Riveted Brass leather folio in Classic Explorer theme,
+ * shifting seamlessly into Polar Expedition Frost under `<html data-ui-theme="winter">`.
+ * ============================================================================ */
+
+.db-root {
+  --db-wood-hi: #b56f36;
+  --db-wood-mid: #7d421a;
+  --db-wood-lo: #4a2209;
+  --db-brass-hi: #fef08a;
+  --db-brass-mid: #d99a2b;
+  --db-brass-lo: #78460e;
+  --db-page-hi: #fffcf4;
+  --db-page-lo: #f4e3bd;
+  --db-page-edge: #d8b272;
+  --db-spine-shadow: rgba(74, 34, 9, 0.22);
+  --db-rule: #b0803f;
+  --db-ink: #2e1906;
+  --db-ink-muted: #6c4620;
+  --db-plate-bg: linear-gradient(180deg, #fce5a2 0%, #da9d32 60%, #a96d14 100%);
+  --db-plate-ink: #351c04;
+  --db-tab-bg: linear-gradient(180deg, rgba(246, 224, 178, 0.92), rgba(226, 191, 128, 0.94));
+  --db-tab-active: linear-gradient(180deg, #fffdf6 0%, #fce8b2 100%);
+  --db-slot-bg: linear-gradient(180deg, rgba(255, 253, 247, 0.92), rgba(244, 226, 184, 0.85));
+  --db-slot-locked: linear-gradient(180deg, rgba(238, 219, 178, 0.72), rgba(223, 198, 150, 0.65));
+  --db-socket-fill: rgba(176, 128, 63, 0.11);
+  --db-card-bg: linear-gradient(180deg, rgba(255, 253, 246, 0.94), rgba(248, 235, 204, 0.9));
+  --db-card-border: rgba(176, 128, 63, 0.45);
+  --db-chip-bg: rgba(245, 201, 138, 0.55);
+  --db-chip-active-bg: #4a2810;
+  --db-chip-active-ink: #fef08a;
+  --db-mystery-hi: #422c20;
+  --db-mystery-mid: #2a1a14;
+  --db-mystery-lo: #170d0a;
+  --db-scroll-track: rgba(176, 128, 63, 0.16);
+  --db-scroll-thumb: linear-gradient(180deg, #d99a2b, #9a6214);
+  --db-accent-ink: #b45309;
+  --db-progress-fill: linear-gradient(90deg, #d97706, #fbbf24);
+}
+
+/* ── Automatic Winter Aurora Expedition Journal Overrides ───────────────── */
+:root[data-ui-theme='winter'] .db-root {
+  --db-wood-hi: #35699e;
+  --db-wood-mid: #1a3f6b;
+  --db-wood-lo: #0b1f3b;
+  --db-brass-hi: #f0f9ff;
+  --db-brass-mid: #7dd3fc;
+  --db-brass-lo: #0284c7;
+  --db-page-hi: #f9fdff;
+  --db-page-lo: #e1f1fe;
+  --db-page-edge: #7dd3fc;
+  --db-spine-shadow: rgba(11, 31, 59, 0.22);
+  --db-rule: #38bdf8;
+  --db-ink: #0c2340;
+  --db-ink-muted: #2b4f78;
+  --db-plate-bg: linear-gradient(180deg, #f0f9ff 0%, #7dd3fc 60%, #0284c7 100%);
+  --db-plate-ink: #062140;
+  --db-tab-bg: linear-gradient(180deg, rgba(219, 239, 255, 0.88), rgba(186, 226, 253, 0.9));
+  --db-tab-active: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+  --db-slot-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(224, 242, 254, 0.86));
+  --db-slot-locked: linear-gradient(180deg, rgba(219, 237, 254, 0.65), rgba(191, 224, 252, 0.62));
+  --db-socket-fill: rgba(14, 165, 233, 0.1);
+  --db-card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(224, 242, 254, 0.88));
+  --db-card-border: rgba(56, 189, 248, 0.45);
+  --db-chip-bg: rgba(186, 230, 253, 0.55);
+  --db-chip-active-bg: #0c3158;
+  --db-chip-active-ink: #e0f2fe;
+  --db-mystery-hi: #1b426d;
+  --db-mystery-mid: #102848;
+  --db-mystery-lo: #071429;
+  --db-scroll-track: rgba(56, 189, 248, 0.16);
+  --db-scroll-thumb: linear-gradient(180deg, #7dd3fc, #0284c7);
+  --db-accent-ink: #0284c7;
+  --db-progress-fill: linear-gradient(90deg, #0284c7, #38bdf8);
+}
+
+@keyframes db-radar-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes db-radar-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7); }
+  50% { box-shadow: 0 0 0 6px rgba(250, 204, 21, 0); }
+}
+
+.db-radar-spin {
+  animation: db-radar-spin 16s linear infinite;
+}
+
+.db-radar-badge {
+  animation: db-radar-pulse 1.6s ease-in-out infinite;
+}
+
+/* ── Outer Leather & Brass Folio Cover ──────────────────────────────────── */
+.db-folio {
+  position: relative;
+  display: flex;
+  max-height: 92dvh;
+  flex-direction: column;
+  border-radius: 24px;
+  padding: 18px 20px 18px;
+  color: var(--db-ink);
+  filter: drop-shadow(0 24px 48px rgba(4, 12, 32, 0.65));
+}
+
+.db-frame-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  background: linear-gradient(180deg, var(--db-wood-hi) 0%, var(--db-wood-mid) 52%, var(--db-wood-lo) 100%);
+  border: 3px solid var(--db-brass-mid);
+  box-shadow:
+    inset 0 1.5px 0 var(--db-brass-hi),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.38);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.db-corner-clasp {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-color: var(--db-brass-hi);
+  opacity: 0.55;
+}
+.db-clasp-tl { top: 6px; left: 6px; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 14px; }
+.db-clasp-tr { top: 6px; right: 6px; border-top: 2px solid; border-right: 2px solid; border-top-right-radius: 14px; }
+.db-clasp-bl { bottom: 6px; left: 6px; border-bottom: 2px solid; border-left: 2px solid; border-bottom-left-radius: 14px; }
+.db-clasp-br { bottom: 6px; right: 6px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 14px; }
+
+.db-rivet {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 32% 30%, var(--db-brass-hi), var(--db-brass-mid) 58%, var(--db-brass-lo) 100%);
+  border: 1px solid rgba(25, 14, 4, 0.65);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.db-rivet-tl { top: 5px; left: 5px; }
+.db-rivet-tr { top: 5px; right: 5px; }
+.db-rivet-bl { bottom: 5px; left: 5px; }
+.db-rivet-br { bottom: 5px; right: 5px; }
+
+/* ── Header Nameplate & Close Stud ──────────────────────────────────────── */
+.db-nameplate {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 9999px;
+  padding: 5px 16px 5px 9px;
+  background: var(--db-plate-bg);
+  color: var(--db-plate-ink);
+  border: 1.5px solid var(--db-brass-lo);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 2.5px 0 rgba(48, 24, 4, 0.42),
+    0 5px 12px rgba(0, 0, 0, 0.22);
+}
+
+.db-counter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 9999px;
+  padding: 4px 12px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--db-ink);
+  border: 1.5px solid var(--db-brass-mid);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.db-close-btn {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 28%, #f87166, #c82333 56%, #7c0e18 100%);
+  border: 2px solid var(--db-brass-hi);
+  color: #ffffff;
+  box-shadow: 0 2.5px 0 #5c1015, 0 5px 10px rgba(0, 0, 0, 0.36);
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.db-close-btn:hover { transform: scale(1.08) rotate(8deg); }
+.db-close-btn:active { transform: scale(0.94); }
+
+/* ── Bookmark Ribbon Tabs ───────────────────────────────────────────────── */
+.db-tab {
+  position: relative;
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 12px 12px 8px 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--db-ink);
+  background: var(--db-tab-bg);
+  border: 1.5px solid var(--db-brass-lo);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 4px rgba(0, 0, 0, 0.22);
+  opacity: 0.86;
+  transition: transform 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease;
+}
+.db-tab:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+.db-tab[data-active='true'] {
+  opacity: 1;
+  background: var(--db-tab-active);
+  border-color: var(--db-brass-hi);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 3px 0 var(--db-brass-lo),
+    0 6px 14px rgba(0, 0, 0, 0.25);
+}
+
+.db-tab-count {
+  border-radius: 9999px;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: rgba(0, 0, 0, 0.08);
+}
+
+/* ── Open Two-Page Book Spread ──────────────────────────────────────────── */
+.db-spread {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--db-page-hi) 0%, var(--db-page-lo) 100%);
+  border: 2px solid var(--db-page-edge);
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.12),
+    0 5px 0 rgba(0, 0, 0, 0.22);
+}
+
+/* Center spine shadow & thread stitch seam on desktop spread */
+@media (min-width: 640px) {
+  .db-page-left {
+    border-right: 1px solid var(--db-card-border);
+    box-shadow: inset -14px 0 18px -12px var(--db-spine-shadow);
+  }
+  .db-page-right {
+    box-shadow: inset 14px 0 18px -12px var(--db-spine-shadow);
+  }
+}
+
+/* Matching custom parchment / frost scrollbar (replaces bright cyan bar) */
+.db-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.db-scroll::-webkit-scrollbar-track {
+  background: var(--db-scroll-track);
+  border-radius: 9999px;
+  margin: 6px 0;
+}
+.db-scroll::-webkit-scrollbar-thumb {
+  background: var(--db-scroll-thumb);
+  border-radius: 9999px;
+  border: 1.5px solid transparent;
+  background-clip: padding-box;
+}
+
+/* ── Specimen Grid Slots ────────────────────────────────────────────────── */
+.db-slot {
+  position: relative;
+  display: flex;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 13px;
+  background: var(--db-slot-bg);
+  border: 1.5px solid var(--db-card-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 5px rgba(48, 27, 8, 0.08);
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.db-slot[data-found='false'] {
+  background: var(--db-slot-locked);
+  border-style: dashed;
+}
+
+.db-slot:hover {
+  transform: translateY(-2px);
+  border-color: var(--db-brass-mid);
+}
+
+.db-slot[data-selected='true'] {
+  border-style: solid;
+  border-color: #d97706;
+  box-shadow:
+    0 0 0 2.5px rgba(250, 204, 21, 0.72),
+    0 6px 14px rgba(180, 110, 12, 0.25);
+  transform: translateY(-1px);
+}
+
+:root[data-ui-theme='winter'] .db-slot[data-selected='true'] {
+  border-color: #0284c7;
+  box-shadow:
+    0 0 0 2.5px rgba(56, 189, 248, 0.72),
+    0 6px 14px rgba(2, 132, 199, 0.25);
+}
+
+/* Corner viewfinder brackets on the active slot */
+.db-bracket {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  border-color: #b45309;
+  z-index: 5;
+}
+:root[data-ui-theme='winter'] .db-bracket { border-color: #0369a1; }
+.db-bracket-tl { top: 3px; left: 3px; border-top: 2.5px solid; border-left: 2.5px solid; border-top-left-radius: 4px; }
+.db-bracket-tr { top: 3px; right: 3px; border-top: 2.5px solid; border-right: 2.5px solid; border-top-right-radius: 4px; }
+.db-bracket-bl { bottom: 3px; left: 3px; border-bottom: 2.5px solid; border-left: 2.5px solid; border-bottom-left-radius: 4px; }
+.db-bracket-br { bottom: 3px; right: 3px; border-bottom: 2.5px solid; border-right: 2.5px solid; border-bottom-right-radius: 4px; }
+
+/* ── Right Page Dossier Elements ────────────────────────────────────────── */
+.db-hero-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 15px;
+  border: 2px solid var(--db-brass-mid);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 6px 16px rgba(48, 24, 4, 0.18);
+}
+
+.db-riddle-card {
+  position: relative;
+  border-radius: 14px;
+  padding: 12px 14px 12px 16px;
+  background: var(--db-card-bg);
+  border: 1.5px solid var(--db-card-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.db-riddle-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, var(--db-brass-hi), var(--db-brass-mid));
+}
+
+.db-kind-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 9999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--db-chip-bg);
+  color: var(--db-ink);
+  border: 1px solid var(--db-card-border);
+}
+
+.db-cta-btn {
+  display: inline-flex;
+  min-height: 44px;
+  min-width: 184px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 9999px;
+  padding: 8px 20px;
+  font-family: 'Baloo 2', 'Nunito', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #3c1e04;
+  border: 1.5px solid #78350f;
+  background: linear-gradient(180deg, #fef08a 0%, #facc15 55%, #d97706 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 3px 0 #78350f, 0 6px 14px rgba(180, 110, 12, 0.28);
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.14s ease;
+}
+.db-cta-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+}
+.db-cta-btn:active {
+  transform: translateY(1px);
+}
+
+.db-cta-btn[data-active='true'] {
+  color: #ecfeff;
+  border-color: #0e7490;
+  background: linear-gradient(180deg, #22d3ee 0%, #0284c7 62%, #0369a1 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 3px 0 #0c4a6e, 0 6px 16px rgba(2, 132, 199, 0.36);
+}
+
+.db-area-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 9999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--db-ink);
+  background: var(--db-chip-bg);
+  border: 1px solid var(--db-card-border);
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+.db-area-pill:hover {
+  transform: translateY(-1px);
+}
+.db-area-pill[aria-pressed='true'] {
+  background: var(--db-chip-active-bg);
+  color: var(--db-chip-active-ink);
+  border-color: var(--db-brass-mid);
+}

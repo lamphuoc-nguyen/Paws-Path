@@ -76,6 +76,21 @@
   "lobby": {
     "return": "Back to lobby"
   },
+  "theme": {
+    "heading": "UI Theme",
+    "options": {
+      "classic": {
+        "name": "Classic Explorer",
+        "short": "Classic",
+        "tag": "Brass & parchment"
+      },
+      "winter": {
+        "name": "Winter Aurora",
+        "short": "Winter",
+        "tag": "Frost & snowfall"
+      }
+    }
+  },
   "intro": {
     "label": "Loading the globe",
     "tagline": "Lantern Sky Expedition",
@@ -153,5 +168,34 @@
   "regions": {
     "toggle": "Regions",
     "legend": "Vietnam's regions"
+  },
+  "space": {
+    "moon": "Tap the Moon to change its phase",
+    "saturn": "Tap Saturn to spin its icy rings",
+    "wishStar": "Tap the Wishing Star for a shooting star",
+    "pawConstellation": "Tap the secret Paw-Print Constellation",
+    "moonFacts": [
+      "Crescent Moon! The Moon shines by reflecting sunlight.",
+      "Half Moon! Earth's pull keeps the Moon orbiting us.",
+      "Full Moon! Its gravity lifts Earth's ocean tides!",
+      "Supermoon! When closest to Earth, it looks extra bright!"
+    ],
+    "saturnFacts": [
+      "Saturn's rings are made of billions of sparkling ice chunks!",
+      "Saturn is so light it could float in a giant ocean!",
+      "Rainbow Ring Party! Saturn has over 140 known moons!"
+    ],
+    "wishFacts": [
+      "Make a wish! Shooting stars are tiny space pebbles glowing bright!",
+      "Whoosh! Most meteors are smaller than a grain of sand!",
+      "Meteor Shower & Space Puppy! Keep exploring the galaxy!"
+    ],
+    "pawFound": "You found the secret Paws Constellation!",
+    "critters": {
+      "whale": "Splash! Blue whales are the largest animals ever to live on Earth!",
+      "sailboat": "Ahoy! Steady trade winds helped sailors cross entire oceans!",
+      "dolphin": "Wheee! Dolphins chat with each other using clicks and whistles!",
+      "balloon": "Up, up & away! Warm air is lighter, lifting hot-air balloons sky-high!"
+    }
   }
 }

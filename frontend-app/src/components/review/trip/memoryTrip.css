@@ -1,0 +1,365 @@
+/*
+ * Memory Trip ("Hành trình ghi nhớ") — Cartographer's Vintage Explorer Dispatch Case.
+ *
+ * Unified with Paws & Path's Storybook Cartographer aesthetic:
+ *   - Bevelled Mahogany & Riveted Brass cabinet with aged parchment map mat
+ *   - Animated Airship & Golden Flight-Path Intro Panorama
+ *   - Mechanical Brass Lever Switch for Easy Mode
+ *   - Sculpted Brass Map Push-Pin with ripple + Orbiting Star Reveal Beacon
+ *   - Expressive Brass-Locket Mai reactions & Slamming Wax Expedition Seal
+ *
+ * All ambient motion obeys `.mt-motion` (`lessonMotion || !prefers-reduced-motion`).
+ */
+
+.mt-root {
+  --mt-wood-hi: #b56f36;
+  --mt-wood-mid: #824419;
+  --mt-wood-lo: #4d2208;
+  --mt-mat: #f9eccb;
+  --mt-rule: #b58747;
+  --mt-ink: #2c1706;
+  --mt-ink-muted: #653e14;
+  --mt-paper: #fffdf5;
+}
+
+/* ─── Keyframes ───────────────────────────────────────────────────────────── */
+@keyframes mt-enter {
+  0% { opacity: 0; transform: translateY(16px) scale(0.95); }
+  70% { opacity: 1; transform: translateY(-2px) scale(1.01); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes mt-mat-shine {
+  0%, 82% { transform: translateX(-120px) skewX(-22deg); }
+  100% { transform: translateX(620px) skewX(-22deg); }
+}
+
+@keyframes mt-orbit-cw { to { transform: rotate(360deg); } }
+@keyframes mt-orbit-ccw { to { transform: rotate(-360deg); } }
+@keyframes mt-dash-flow { to { stroke-dashoffset: -24; } }
+
+@keyframes mt-float-mid {
+  0%, 100% { transform: translate(210px, 46px) translateY(0); }
+  50% { transform: translate(210px, 46px) translateY(-5px); }
+}
+
+@keyframes mt-float-slow {
+  0%, 100% { transform: translate(352px, 74px) translateY(0); }
+  50% { transform: translate(352px, 74px) translateY(-4px); }
+}
+
+@keyframes mt-cloud-drift {
+  0%, 100% { transform: translateX(-6px); }
+  50% { transform: translateX(8px); }
+}
+
+@keyframes mt-aura-pulse {
+  0%, 100% { opacity: 0.65; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes mt-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.3); }
+}
+
+@keyframes mt-bubble {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  25% { opacity: 0.9; }
+  100% { transform: translateY(-14px) scale(1.1); opacity: 0; }
+}
+
+@keyframes mt-pin-drop {
+  0% { transform: translateY(-26px) scale(0.75); opacity: 0; }
+  65% { transform: translateY(2px) scale(1.08); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes mt-pin-ripple {
+  0% { transform: scale(0.5); opacity: 0.9; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+@keyframes mt-star-pop {
+  0% { transform: scale(0.25) rotate(-28deg); opacity: 0; }
+  62% { transform: scale(1.22) rotate(8deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes mt-mai-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  45% { transform: translateY(-3.5px) rotate(-2deg); }
+  75% { transform: translateY(-1px) rotate(2deg); }
+}
+
+@keyframes mt-mai-hop {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-9px) scale(1.1, 0.92); }
+  65% { transform: translateY(0) scale(0.93, 1.07); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes mt-wax-slam {
+  0% { opacity: 0; transform: scale(2.1) rotate(-24deg); }
+  62% { opacity: 1; transform: scale(0.9) rotate(-5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-8deg); }
+}
+
+@keyframes mt-splash {
+  from { transform: translate(0, 0) scale(1); opacity: 0.95; }
+  to { transform: translate(var(--dx), var(--dy)) scale(0.18); opacity: 0; }
+}
+
+/* ─── Cabinet & Top HUD ───────────────────────────────────────────────────── */
+.mt-cabinet {
+  position: relative;
+  border-radius: 22px;
+  padding: 14px;
+  color: var(--mt-ink);
+  filter: drop-shadow(0 20px 38px rgba(0, 0, 0, 0.45));
+}
+
+.mt-motion .mt-cabinet-enter {
+  animation: mt-enter 0.4s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+.mt-frame-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.mt-motion .mt-mat-shine { animation: mt-mat-shine 12s ease-in-out infinite; }
+.mt-motion .mt-orbit-cw { transform-box: fill-box; transform-origin: center; animation: mt-orbit-cw 22s linear infinite; }
+.mt-motion .mt-orbit-ccw { transform-box: fill-box; transform-origin: center; animation: mt-orbit-ccw 16s linear infinite; }
+.mt-motion .mt-dash-flow { animation: mt-dash-flow 1.8s linear infinite; }
+.mt-motion .mt-float-mid { animation: mt-float-mid 3.6s ease-in-out infinite; }
+.mt-motion .mt-float-slow { animation: mt-float-slow 3.1s ease-in-out infinite; }
+.mt-motion .mt-cloud-drift { animation: mt-cloud-drift 8s ease-in-out infinite; }
+.mt-motion .mt-aura-pulse { transform-box: fill-box; transform-origin: center; animation: mt-aura-pulse 3s ease-in-out infinite; }
+.mt-motion .mt-twinkle { transform-box: fill-box; transform-origin: center; animation: mt-twinkle 2.6s ease-in-out infinite; }
+.mt-motion .mt-bubble { animation: mt-bubble 2.4s ease-in infinite; }
+.mt-motion .mt-pin-drop { animation: mt-pin-drop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.mt-motion .mt-pin-ripple { animation: mt-pin-ripple 1.6s ease-out infinite; }
+.mt-motion .mt-star-pop { animation: mt-star-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.mt-motion .mt-mai-bob { animation: mt-mai-bob 3.1s ease-in-out infinite; }
+.mt-motion .mt-mai-hop { animation: mt-mai-hop 0.44s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.mt-motion .mt-wax-slam { animation: mt-wax-slam 0.5s cubic-bezier(0.22, 1.35, 0.36, 1) both; }
+
+.mt-splash-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 30;
+  animation: mt-splash 0.56s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+}
+
+/* Top-Left Mahogany & Brass Expedition Badge */
+.mt-topbar-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 7px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #9a5524 0%, #6b3410 55%, #461e07 100%);
+  border: 2px solid #e2a838;
+  box-shadow: inset 0 1px 0 rgba(255, 244, 200, 0.45), 0 6px 16px rgba(0, 0, 0, 0.35);
+  color: #fef3c7;
+}
+
+.mt-stud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  cursor: pointer;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.38));
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.16s ease;
+}
+.mt-stud-btn:hover { transform: translateY(-1px) scale(1.07); filter: brightness(1.08) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.44)); }
+.mt-stud-btn:active { transform: translateY(1px) scale(0.94); }
+.mt-stud-btn:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
+
+/* Brass Title Nameplate inside Cabinets */
+.mt-nameplate {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px 4px 7px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fce5a2 0%, #dca036 60%, #b07318 100%);
+  border: 1.5px solid #5c3406;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 2px 4px rgba(0, 0, 0, 0.24);
+  color: #341b04;
+}
+
+/* Ruled Parchment Mai Dialogue & Specimen Bay */
+.mt-parchment {
+  position: relative;
+  border-radius: 14px;
+  padding: 10px 12px;
+  background-color: var(--mt-paper);
+  background-image: repeating-linear-gradient(180deg, transparent 0 21px, rgba(181, 135, 71, 0.14) 21px 22px);
+  border: 2px solid rgba(154, 102, 36, 0.54);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 3px 0 rgba(92, 52, 6, 0.22);
+}
+
+.mt-mai-locket {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2.5px solid #7c4a0d;
+  background: linear-gradient(180deg, #fef3c7 0%, #bae6fd 100%);
+  box-shadow: inset 0 0 0 2px #fff6cc, 0 3px 8px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.mt-mai-locket:hover { transform: scale(1.06); }
+.mt-mai-locket:active { transform: scale(0.95); }
+.mt-mai-locket:focus-visible { outline: 2.5px solid #fde047; outline-offset: 2px; }
+
+/* Mechanical Brass Easy-Mode Lever Row */
+.mt-switch-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 2px solid #b48332;
+  background: linear-gradient(180deg, #fffdf6 0%, #f3e2be 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2.5px 0 rgba(92, 52, 6, 0.28);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease;
+}
+.mt-switch-card:hover { border-color: #9a5b13; }
+.mt-switch-card[aria-pressed='true'] {
+  border-color: #047857;
+  background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+}
+.mt-switch-card:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
+
+.mt-switch-track {
+  position: relative;
+  width: 48px;
+  height: 26px;
+  border-radius: 999px;
+  border: 2px solid #4e2c06;
+  background: #475569;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
+  transition: background 0.2s ease;
+  flex-shrink: 0;
+}
+.mt-switch-card[aria-pressed='true'] .mt-switch-track {
+  background: #16a34a;
+}
+.mt-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fff9d6 0%, #e5a938 60%, #9a6112 100%);
+  border: 1.5px solid #451a03;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.mt-switch-card[aria-pressed='true'] .mt-switch-knob {
+  transform: translateX(22px);
+}
+
+/* Tactile Brass Map Buttons */
+.mt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 13px;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
+}
+.mt-btn:disabled { opacity: 0.48; cursor: not-allowed; transform: none !important; }
+.mt-btn:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
+
+.mt-btn-emerald {
+  background: linear-gradient(180deg, #4ade80 0%, #22c55e 52%, #15803d 100%);
+  border: 2px solid #052e16;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.55), 0 3.5px 0 #052e16;
+  color: #052e16;
+}
+.mt-btn-emerald:hover:not(:disabled) { transform: translateY(-1.5px); filter: brightness(1.05); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.65), 0 5px 0 #052e16; }
+.mt-btn-emerald:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #052e16; }
+
+.mt-btn-amber {
+  background: linear-gradient(180deg, #fef08a 0%, #f59e0b 58%, #b45309 100%);
+  border: 2px solid #451a03;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.72), 0 3.5px 0 #451a03;
+  color: #341b04;
+}
+.mt-btn-amber:hover:not(:disabled) { transform: translateY(-1.5px); filter: brightness(1.05); }
+.mt-btn-amber:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #451a03; }
+
+.mt-btn-cobalt {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 55%, #075985 100%);
+  border: 2px solid #082f49;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.45), 0 3.5px 0 #082f49;
+  color: #ffffff;
+}
+.mt-btn-cobalt:hover:not(:disabled) { transform: translateY(-1.5px); filter: brightness(1.06); }
+.mt-btn-cobalt:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #082f49; }
+
+.mt-btn-parchment {
+  background: linear-gradient(180deg, #fffdf6 0%, #edd9b0 100%);
+  border: 2px solid #8a5c1d;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 3px 0 #5c3406;
+  color: #3c2108;
+}
+.mt-btn-parchment:hover:not(:disabled) { transform: translateY(-1.5px); }
+.mt-btn-parchment:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #5c3406; }
+
+/* Numbered Brass Map Choice Medallion (Easy Mode) */
+.mt-choice-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid #7c4a0d;
+  background: linear-gradient(180deg, #fffdf5 0%, #fde68a 100%);
+  color: #451a03;
+  font-weight: 900;
+  font-size: 18px;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.85), 0 4px 10px rgba(0, 0, 0, 0.42);
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.16s ease, border-color 0.16s ease;
+}
+.mt-choice-pin:hover { transform: scale(1.1); }
+.mt-choice-pin[aria-pressed='true'] {
+  transform: scale(1.16);
+  border-color: #fef08a;
+  background: linear-gradient(180deg, #f87171 0%, #dc2626 60%, #991b1b 100%);
+  color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.55), 0 5px 14px rgba(0, 0, 0, 0.48);
+}
+.mt-choice-pin:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }

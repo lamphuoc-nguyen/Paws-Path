@@ -1,0 +1,587 @@
+/* ============================================================================
+ * Paws & Path — Polar Aurora & Glacial Frost Winter UI Theme
+ * Activated globally via `<html data-ui-theme="winter">`.
+ *
+ * Reskins every game surface coherently into a crisp Nordic-Alpine Crystal
+ * Observatory aesthetic:
+ *   - Glacial midnight-spruce & brushed frost-silver cabinets
+ *   - Snow-vellum light mats (#eef7ff) with deep polar-navy ink (#0c2340, >13:1 AAA)
+ *   - Northern Lights Aurora accents (#38bdf8, #2dd4bf, #a5f3fc, #c4b5fd)
+ *   - Subtle icy frost-rim specular highlights, ambient snowfall & aurora veil
+ * ============================================================================ */
+
+/* ─── Global Winter Scrollbars & Frost Selection ─────────────────────────── */
+:root[data-ui-theme='winter'] {
+  --scroll-rail: rgba(14, 42, 84, 0.24);
+  --scroll-outline: #0c2340;
+  --scroll-thumb: linear-gradient(90deg, #e0f7ff 0%, #38bdf8 48%, #0284c7 100%);
+  --scroll-thumb-hover: linear-gradient(90deg, #ffffff 0%, #7dd3fc 48%, #0ea5e9 100%);
+  --scroll-thumb-active: linear-gradient(90deg, #ccfbf1 0%, #2dd4bf 50%, #0d9488 100%);
+  --scroll-thumb-flat: #38bdf8;
+}
+
+/* ─── 1. LOBBY TOP BAR (.ltb-root) ───────────────────────────────────────── */
+:root[data-ui-theme='winter'] .ltb-root {
+  --ltb-lacquer-hi: #1d4474;
+  --ltb-lacquer-mid: #0e2444;
+  --ltb-lacquer-lo: #061329;
+  --ltb-gold-hi: #f0f9ff;
+  --ltb-gold-mid: #7dd3fc;
+  --ltb-gold-lo: #1d4ed8;
+}
+
+:root[data-ui-theme='winter'] .ltb-bar {
+  box-shadow:
+    inset 0 1.5px 0 rgba(224, 247, 255, 0.55),
+    0 12px 28px rgba(4, 18, 44, 0.62);
+}
+
+:root[data-ui-theme='winter'] .ltb-frame-bg {
+  filter: hue-rotate(155deg) saturate(0.85) brightness(1.06);
+}
+
+:root[data-ui-theme='winter'] .ltb-mode-pill {
+  background: linear-gradient(180deg, #f0f9ff 0%, #7dd3fc 54%, #0284c7 100%);
+  border-color: #0c2d5c;
+  color: #062140;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+    0 3px 0 #0a2448,
+    0 6px 16px rgba(56, 189, 248, 0.36);
+}
+
+:root[data-ui-theme='winter'] .ltb-bay {
+  background: linear-gradient(180deg, rgba(10, 29, 58, 0.92), rgba(6, 18, 38, 0.95));
+  border-color: rgba(125, 211, 252, 0.45);
+}
+
+:root[data-ui-theme='winter'] .ltb-nav-btn {
+  color: #e0f2fe;
+}
+
+:root[data-ui-theme='winter'] .ltb-nav-btn:hover {
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.28), rgba(45, 212, 191, 0.16));
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(224, 247, 255, 0.45), 0 0 14px rgba(56, 189, 248, 0.3);
+}
+
+:root[data-ui-theme='winter'] .ltb-news-btn {
+  background: linear-gradient(180deg, #164e63 0%, #0e3a59 55%, #08243f 100%);
+  border-color: #7dd3fc;
+  color: #f0f9ff;
+  box-shadow:
+    inset 0 1px 0 rgba(224, 247, 255, 0.45),
+    0 2.5px 0 #071930,
+    0 6px 14px rgba(14, 165, 233, 0.3);
+}
+
+/* ─── 2. DAILY ALMANAC (.dl-root) ────────────────────────────────────────── */
+:root[data-ui-theme='winter'] .dl-root {
+  --dl-lacquer-hi: #1c4272;
+  --dl-lacquer-mid: #0e2547;
+  --dl-lacquer-lo: #061329;
+  --dl-paper: #eef7ff;
+  --dl-paper-hi: #f8fcff;
+  --dl-paper-rule: #7dd3fc;
+  --dl-ink: #0c2340;
+  --dl-ink-muted: #2b4f78;
+  --dl-gold-hi: #f0f9ff;
+  --dl-gold-mid: #7dd3fc;
+  --dl-gold-lo: #1d4ed8;
+}
+
+:root[data-ui-theme='winter'] .dl-frame-bg {
+  filter: hue-rotate(155deg) saturate(0.86) brightness(1.06);
+}
+
+:root[data-ui-theme='winter'] .dl-cabinet {
+  filter: drop-shadow(0 18px 34px rgba(4, 22, 52, 0.62));
+}
+
+/* ─── 3. LOBBY WIDGETS (Crystal Aurora Pass, Frost Scrapbook, Whisper) ───── */
+:root[data-ui-theme='winter'] .gp-ticket-card {
+  background: linear-gradient(180deg, #f8fcff 0%, #e1f1ff 100%);
+  border-color: #38bdf8;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+    0 1px 0 rgba(186, 230, 253, 0.75);
+}
+
+:root[data-ui-theme='winter'] .gp-velvet-crown {
+  background: linear-gradient(135deg, #0c4a6e 0%, #0f766e 52%, #1e3a8a 100%);
+  border-bottom-color: #7dd3fc;
+  box-shadow: 0 3px 0 -1px rgba(125, 211, 252, 0.45);
+}
+
+:root[data-ui-theme='winter'] .gp-notch {
+  background: #071936;
+  border-color: #38bdf8;
+}
+
+:root[data-ui-theme='winter'] .gp-cta-btn {
+  background: linear-gradient(180deg, #e0f7ff 0%, #38bdf8 54%, #0284c7 100%);
+  border-color: #082f49;
+  color: #041d36;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+    0 3.5px 0 #072642,
+    0 6px 18px rgba(56, 189, 248, 0.42);
+}
+
+:root[data-ui-theme='winter'] .sb-book {
+  background: linear-gradient(180deg, #f8fcff 0%, #e0f2fe 100%);
+  border-color: #0284c7;
+  color: #0c2340;
+  box-shadow:
+    4px 0 0 -1px #f0f9ff,
+    5px 0 0 0px #38bdf8,
+    8px 0 0 -2px #e0f2fe,
+    9px 0 0 -1px #0284c7,
+    0 5px 0 #0c4a6e,
+    0 12px 22px rgba(4, 20, 48, 0.42);
+}
+
+:root[data-ui-theme='winter'] .sb-book::before {
+  background: linear-gradient(180deg, #0ea5e9 0%, #1d4ed8 100%);
+  border-right-color: #e0f7ff;
+}
+
+:root[data-ui-theme='winter'] .cm-whisper {
+  background: linear-gradient(90deg, rgba(8, 30, 62, 0.82) 0%, rgba(14, 52, 92, 0.9) 50%, rgba(8, 30, 62, 0.82) 100%);
+  border-color: rgba(125, 211, 252, 0.62);
+  color: #f0f9ff;
+}
+
+/* ─── 4. PLAYER BOARDING PASS (.tkt-hud) ─────────────────────────────────── */
+:root[data-ui-theme='winter'] .tkt-hud {
+  --tkt-band-a: #0c4a6e;
+  --tkt-band-b: #1d4ed8;
+  --tkt-band-line: #bae6fd;
+  --tkt-band-ink: #f0f9ff;
+  --tkt-paper: #eef7ff;
+  --tkt-ink: #0c2340;
+  --tkt-ink2: #2b4f78;
+  --tkt-rule: #38bdf8;
+  --tkt-edge: #60a5fa;
+  --tkt-grain: 0.1;
+  --tkt-age: 0.14;
+  filter: drop-shadow(0 8px 16px rgba(4, 24, 58, 0.52));
+}
+
+:root[data-ui-theme='winter'] .tkt-hud.tkt-night {
+  --tkt-paper: #0c2142;
+  --tkt-ink: #f0f9ff;
+  --tkt-ink2: #bae6fd;
+  --tkt-rule: #38bdf8;
+  --tkt-edge: #7dd3fc;
+}
+
+:root[data-ui-theme='winter'] .tkt-lv {
+  color: #062244;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #bae6fd 48%, #0ea5e9 100%);
+  box-shadow: 0 0 0 2px #0284c7, 0 2px 0 2px #0c4a6e;
+}
+
+:root[data-ui-theme='winter'] .tkt-route-done {
+  background: repeating-linear-gradient(90deg, #0284c7 0 7px, transparent 7px 11px);
+}
+
+:root[data-ui-theme='winter'] .tkt-tape {
+  background: rgba(186, 230, 253, 0.78);
+}
+
+/* ─── 5. STYLE SWITCHER DIORAMA (.dm-root) ───────────────────────────────── */
+:root[data-ui-theme='winter'] .dm-root {
+  --dm-wood-hi: #3b6ea5;
+  --dm-wood-mid: #1e4370;
+  --dm-wood-lo: #0c2240;
+  --dm-mat: #eef7ff;
+  --dm-mat-trim: #7dd3fc;
+  --dm-rule: #38bdf8;
+  --dm-ink: #0c2340;
+  --dm-ink2: #2b4f78;
+  --dm-grain: 0.1;
+  --dm-age: 0.14;
+  --dm-plate-bg: linear-gradient(180deg, #e0f7ff, #7dd3fc 62%, #0284c7);
+  --dm-plate-ink: #062140;
+  --dm-card-footer: linear-gradient(180deg, #f8fcff, #dbeafe);
+  --dm-card-ink: #0c2340;
+  --dm-socket-bg: radial-gradient(ellipse at center, rgba(12, 42, 86, 0.45) 0%, rgba(12, 42, 86, 0.1) 72%, transparent 100%);
+}
+
+:root[data-ui-theme='winter'] .dm-root.dm-night {
+  --dm-wood-hi: #254d7d;
+  --dm-wood-mid: #132c4f;
+  --dm-wood-lo: #071429;
+  --dm-mat: #0c2040;
+  --dm-mat-trim: #7dd3fc;
+  --dm-rule: #38bdf8;
+  --dm-ink: #f0f9ff;
+  --dm-ink2: #bae6fd;
+  --dm-card-footer: linear-gradient(180deg, #122b54, #0a1b38);
+  --dm-card-ink: #f0f9ff;
+}
+
+/* ─── 6. AIRSHIP SETTINGS CONSOLE (.air-*) ───────────────────────────────── */
+:root[data-ui-theme='winter'] .air-frame-bg {
+  filter: hue-rotate(158deg) saturate(0.82) brightness(1.08);
+}
+
+:root[data-ui-theme='winter'] .air-console {
+  color: #f0f9ff;
+  filter: drop-shadow(0 18px 36px rgba(4, 22, 54, 0.72));
+}
+
+:root[data-ui-theme='winter'] .air-nameplate {
+  background: linear-gradient(180deg, #f0f9ff, #7dd3fc 60%, #0284c7);
+  color: #062140;
+  border-color: #0c4a6e;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2.5px 0 #082f49, 0 5px 12px rgba(56, 189, 248, 0.35);
+}
+
+:root[data-ui-theme='winter'] .air-bay {
+  background: linear-gradient(180deg, rgba(12, 34, 68, 0.94), rgba(6, 19, 42, 0.97));
+  border-color: rgba(125, 211, 252, 0.56);
+  box-shadow:
+    inset 0 3px 12px rgba(2, 12, 32, 0.62),
+    0 1px 0 rgba(224, 247, 255, 0.25);
+}
+
+:root[data-ui-theme='winter'] .air-trigger-btn {
+  filter: drop-shadow(0 0 10px rgba(125, 211, 252, 0.42)) drop-shadow(0 5px 10px rgba(0, 0, 0, 0.5));
+}
+
+:root[data-ui-theme='winter'] .air-trigger-btn svg {
+  filter: hue-rotate(158deg) saturate(0.88) brightness(1.1);
+}
+
+/* ─── 7. NAVIGATOR OVERLAYS (.nav-root) ──────────────────────────────────── */
+:root[data-ui-theme='winter'] .nav-root {
+  --nav-paper: #eef7ff;
+  --nav-ink: #0c2340;
+  --nav-ink2: #2b4f78;
+  --nav-rule: #38bdf8;
+  --nav-age: 0.12;
+  --nav-grain: 0.08;
+  --nav-sheen: 0.48;
+  --nav-iso-bg: rgba(56, 189, 248, 0.18);
+  --nav-iso-border: rgba(2, 132, 199, 0.45);
+}
+
+:root[data-ui-theme='winter'] .nav-root.nav-night {
+  --nav-paper: #0c2242;
+  --nav-ink: #f0f9ff;
+  --nav-ink2: #bae6fd;
+  --nav-rule: #7dd3fc;
+}
+
+:root[data-ui-theme='winter'] .nav-idle-bar {
+  background: linear-gradient(180deg, rgba(16, 44, 84, 0.94), rgba(8, 22, 48, 0.97)) !important;
+  border-color: rgba(125, 211, 252, 0.72) !important;
+  color: #f0f9ff !important;
+  box-shadow: 0 8px 22px rgba(4, 20, 48, 0.55), inset 0 1px 0 rgba(224, 247, 255, 0.45) !important;
+}
+
+/* ─── 8. MAI'S CULTURAL POSTCARD (.pc-root) ──────────────────────────────── */
+:root[data-ui-theme='winter'] .pc-root {
+  --pc-paper: #f0f8ff;
+  --pc-ink: #0c2340;
+  --pc-ink2: #2b4f78;
+  --pc-rule: #38bdf8;
+  --pc-grain: 0.08;
+  --pc-age: 0.14;
+  --pc-input-bg: #ffffff;
+  --pc-choice-bg: #f4faff;
+  --pc-accent: #0284c7;
+  --pc-accent-dark: #0c4a6e;
+  --pc-gold: #38bdf8;
+}
+
+:root[data-ui-theme='winter'] .pc-root.pc-night {
+  --pc-paper: #0c2242;
+  --pc-ink: #f0f9ff;
+  --pc-ink2: #bae6fd;
+  --pc-rule: #7dd3fc;
+  --pc-input-bg: rgba(7, 20, 44, 0.92);
+  --pc-choice-bg: rgba(14, 38, 74, 0.94);
+}
+
+:root[data-ui-theme='winter'] .pc-round-btn {
+  background: linear-gradient(180deg, #1b4374, #0d2446);
+  border-color: #7dd3fc;
+  color: #f0f9ff;
+}
+
+/* ─── 9. PROVINCE FOLIO, LANDMARK STEREOSCOPE & WONDER RELIQUARY ─────────── */
+:root[data-ui-theme='winter'] .pv-root {
+  --pv-wood-hi: #3a6ea5;
+  --pv-wood-mid: #1d426f;
+  --pv-wood-lo: #0b203d;
+  --pv-mat: #eef7ff;
+  --pv-mat-trim: #7dd3fc;
+  --pv-rule: #38bdf8;
+  --pv-grain: 0.09;
+  --pv-age: 0.14;
+  --pv-ink: #0c2340;
+  --pv-ink-muted: #2b4f78;
+  --pv-bay-bg: linear-gradient(180deg, rgba(248, 252, 255, 0.96), rgba(224, 242, 254, 0.96));
+  --pv-bay-border: rgba(56, 189, 248, 0.55);
+  --pv-note-bg: #f8fcff;
+  --pv-note-line: rgba(56, 189, 248, 0.22);
+}
+
+:root[data-ui-theme='winter'] .pv-root.pv-night {
+  --pv-mat: #0c2142;
+  --pv-ink: #f0f9ff;
+  --pv-ink-muted: #bae6fd;
+  --pv-bay-bg: linear-gradient(180deg, rgba(16, 40, 78, 0.95), rgba(9, 24, 52, 0.97));
+  --pv-note-bg: #112a52;
+}
+
+:root[data-ui-theme='winter'] .lm-root {
+  --lm-wood-hi: #3a6ea5;
+  --lm-wood-mid: #1d426f;
+  --lm-wood-lo: #0b203d;
+  --lm-mat: #eef7ff;
+  --lm-mat-trim: #7dd3fc;
+  --lm-rule: #38bdf8;
+  --lm-grain: 0.09;
+  --lm-age: 0.14;
+  --lm-ink: #0c2340;
+  --lm-ink-muted: #2b4f78;
+  --lm-paper: #f8fcff;
+  --lm-note-line: rgba(56, 189, 248, 0.22);
+  --lm-bay-border: rgba(56, 189, 248, 0.55);
+  --lm-accent: #0369a1;
+}
+
+:root[data-ui-theme='winter'] .lm-root.lm-night {
+  --lm-mat: #0c2142;
+  --lm-ink: #f0f9ff;
+  --lm-ink-muted: #bae6fd;
+  --lm-paper: #112a52;
+}
+
+:root[data-ui-theme='winter'] .wd-root {
+  --wd-wood-hi: #32649a;
+  --wd-wood-mid: #193b66;
+  --wd-wood-lo: #0a1d38;
+  --wd-mat: #eef7ff;
+  --wd-mat-trim: #7dd3fc;
+  --wd-rule: #38bdf8;
+  --wd-grain: 0.09;
+  --wd-age: 0.14;
+  --wd-ink: #0c2340;
+  --wd-ink-muted: #2b4f78;
+  --wd-paper: #f8fcff;
+  --wd-note-line: rgba(56, 189, 248, 0.22);
+  --wd-bay-border: rgba(56, 189, 248, 0.55);
+}
+
+:root[data-ui-theme='winter'] .wd-root.wd-night {
+  --wd-mat: #0c2142;
+  --wd-ink: #f0f9ff;
+  --wd-ink-muted: #bae6fd;
+  --wd-paper: #112a52;
+}
+
+/* ─── 10. GEOLOGICAL DRILL-POD COCKPIT (.dp-*) ───────────────────────────── */
+:root[data-ui-theme='winter'] .dp-hud-bar {
+  border-bottom: 2px solid rgba(125, 211, 252, 0.55);
+}
+
+:root[data-ui-theme='winter'] .dp-bar-bg {
+  filter: hue-rotate(155deg) saturate(0.88) brightness(1.06);
+}
+
+:root[data-ui-theme='winter'] .dp-layer-pill,
+:root[data-ui-theme='winter'] .dp-corner-plaque,
+:root[data-ui-theme='winter'] .dp-modal-card {
+  border-color: rgba(125, 211, 252, 0.68);
+  background: linear-gradient(180deg, rgba(12, 36, 72, 0.94), rgba(6, 20, 44, 0.97));
+  color: #f0f9ff;
+}
+
+:root[data-ui-theme='winter'] .dp-parchment-well {
+  background: linear-gradient(180deg, #f4faff, #e0f2fe);
+  border-color: #7dd3fc;
+  color: #0c2340;
+}
+
+/* ─── 11. AMBIENT WINTER SNOWFALL, NORTHERN LIGHTS & THEME SWITCH SHIMMER ── */
+@keyframes win-snow-fall {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--win-op, 0.78);
+  }
+  50% {
+    transform: translate3d(var(--win-sway, 24px), 52vh, 0) rotate(180deg);
+  }
+  88% {
+    opacity: var(--win-op, 0.78);
+  }
+  100% {
+    transform: translate3d(calc(var(--win-sway, 24px) * -0.6), 108vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes win-aurora-wave {
+  0%, 100% {
+    transform: translateX(-4%) scaleY(1);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translateX(4%) scaleY(1.16);
+    opacity: 0.68;
+  }
+}
+
+@keyframes win-theme-flash {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  28% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+.win-atmo-root {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+}
+
+.win-aurora-ribbon {
+  position: absolute;
+  top: -30px;
+  left: -10%;
+  right: -10%;
+  height: 150px;
+  background:
+    radial-gradient(ellipse 46% 85% at 24% 18%, rgba(45, 212, 191, 0.34), transparent 72%),
+    radial-gradient(ellipse 52% 95% at 56% 12%, rgba(56, 189, 248, 0.38), transparent 74%),
+    radial-gradient(ellipse 42% 80% at 84% 20%, rgba(167, 139, 250, 0.28), transparent 70%);
+  filter: blur(18px);
+  animation: win-aurora-wave 11s ease-in-out infinite;
+}
+
+.win-frost-vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 0 58px rgba(186, 230, 253, 0.22),
+    inset 0 2px 0 rgba(224, 247, 255, 0.38);
+}
+
+.win-flake {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #ffffff 0%, #e0f2fe 58%, rgba(186, 230, 253, 0) 100%);
+  box-shadow: 0 0 6px rgba(224, 247, 255, 0.72);
+  will-change: transform, opacity;
+  animation: win-snow-fall var(--win-dur, 10s) linear var(--win-delay, 0s) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='on']) .win-flake {
+    top: var(--win-static-y, 12vh);
+    opacity: 0.48;
+  }
+}
+
+.win-theme-shimmer {
+  position: fixed;
+  inset: 0;
+  z-index: 138;
+  pointer-events: none;
+  animation: win-theme-flash 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.win-theme-shimmer-winter {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(224, 247, 255, 0.55) 0%, rgba(56, 189, 248, 0.28) 45%, transparent 78%);
+}
+
+.win-theme-shimmer-classic {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(254, 240, 138, 0.48) 0%, rgba(245, 158, 11, 0.22) 45%, transparent 78%);
+}
+
+/* ─── 12. THEME SELECTOR CARDS & LOBBY PILL ──────────────────────────────── */
+.thm-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 13px;
+  border: 2px solid rgba(226, 174, 78, 0.4);
+  background: rgba(8, 16, 36, 0.88);
+  text-align: left;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.thm-card:hover {
+  transform: translateY(-2px);
+  border-color: #fde047;
+}
+
+.thm-card[aria-pressed='true'] {
+  border-color: #34d399;
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.5), 0 0 18px rgba(52, 211, 153, 0.28);
+}
+
+:root[data-ui-theme='winter'] .thm-card[aria-pressed='true'] {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.6), 0 0 20px rgba(56, 189, 248, 0.38);
+}
+
+.thm-lobby-btn {
+  position: relative;
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 6px;
+  border-radius: 12px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+  border: 1.5px solid rgba(253, 224, 71, 0.65);
+  background: linear-gradient(180deg, rgba(44, 34, 86, 0.92), rgba(20, 24, 58, 0.96));
+  color: #fef3c7;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2.5px 0 rgba(7, 10, 28, 0.85);
+  transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.2s ease;
+}
+
+.thm-lobby-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+
+.thm-lobby-btn:active {
+  transform: translateY(1px);
+}
+
+:root[data-ui-theme='winter'] .thm-lobby-btn {
+  border-color: rgba(125, 211, 252, 0.85);
+  background: linear-gradient(180deg, rgba(14, 116, 144, 0.92), rgba(12, 42, 84, 0.96));
+  color: #f0f9ff;
+  box-shadow:
+    inset 0 1px 0 rgba(224, 247, 255, 0.45),
+    0 2.5px 0 #071930,
+    0 0 14px rgba(56, 189, 248, 0.38);
+}

@@ -1,0 +1,316 @@
+/*
+ * Explorer's Illuminated Chronicle (`AdvancementBook.tsx`).
+ *
+ * Crafted in Paws & Path's Mahogany, Riveted Brass & Aged Parchment aesthetic:
+ *   - Two-page open storybook leather-and-brass folio on desktop, clean page flip on mobile
+ *   - Sculpted brass medallions for TASK (square-bevel), GOAL (amber octagon), CHALLENGE (royal amethyst crest)
+ *   - High-contrast warm ivory icon wells so EVERY unlocked icon is crystal clear
+ *   - Animated golden ink tree connectors, pulsing claim beacons, and Mai cheer reactions
+ */
+
+.ac-root {
+  --ac-wood-hi: #b56f36;
+  --ac-wood-mid: #824419;
+  --ac-wood-lo: #4d2208;
+  --ac-mat: #f9eccb;
+  --ac-rule: #b58747;
+  --ac-ink: #2c1706;
+  --ac-ink-muted: #653e14;
+  --ac-paper: #fffdf5;
+}
+
+@keyframes ac-enter {
+  0% { opacity: 0; transform: translateY(16px) scale(0.95); }
+  70% { opacity: 1; transform: translateY(-2px) scale(1.008); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes ac-mat-shine {
+  0%, 82% { transform: translateX(-140px) skewX(-22deg); }
+  100% { transform: translateX(1040px) skewX(-22deg); }
+}
+
+@keyframes ac-orbit-cw { to { transform: rotate(360deg); } }
+@keyframes ac-dash-flow { to { stroke-dashoffset: -24; } }
+
+@keyframes ac-beacon {
+  0% { transform: scale(0.88); opacity: 0.9; }
+  100% { transform: scale(1.38); opacity: 0; }
+}
+
+@keyframes ac-mai-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  45% { transform: translateY(-3.5px) rotate(-2deg); }
+  75% { transform: translateY(-1px) rotate(2deg); }
+}
+
+@keyframes ac-mai-hop {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-9px) scale(1.1, 0.92); }
+  65% { transform: translateY(0) scale(0.93, 1.07); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes ac-wax-slam {
+  0% { opacity: 0; transform: scale(2.1) rotate(-24deg); }
+  62% { opacity: 1; transform: scale(0.9) rotate(-5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-8deg); }
+}
+
+@keyframes ac-card-in {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes ac-bubble {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  25% { opacity: 0.9; }
+  100% { transform: translateY(-12px) scale(1.1); opacity: 0; }
+}
+
+.ac-cabinet {
+  position: relative;
+  border-radius: 22px;
+  padding: 14px;
+  color: var(--ac-ink);
+  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.56));
+}
+
+.ac-motion .ac-cabinet-enter {
+  animation: ac-enter 0.38s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+.ac-frame-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ac-motion .ac-mat-shine { animation: ac-mat-shine 12s ease-in-out infinite; }
+.ac-motion .ac-orbit-cw { transform-box: fill-box; transform-origin: center; animation: ac-orbit-cw 18s linear infinite; }
+.ac-motion .ac-dash-flow { animation: ac-dash-flow 1.8s linear infinite; }
+.ac-motion .ac-beacon { animation: ac-beacon 1.7s cubic-bezier(0, 0, 0.2, 1) infinite; }
+.ac-motion .ac-mai-bob { animation: ac-mai-bob 3.1s ease-in-out infinite; }
+.ac-motion .ac-mai-hop { animation: ac-mai-hop 0.44s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.ac-motion .ac-wax-slam { animation: ac-wax-slam 0.5s cubic-bezier(0.22, 1.35, 0.36, 1) both; }
+.ac-motion .ac-card-in { animation: ac-card-in 0.24s ease-out both; }
+.ac-motion .ac-bubble { animation: ac-bubble 2.4s ease-in infinite; }
+
+/* Header Brass Nameplate & Close Stud */
+.ac-nameplate {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 7px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fce5a2 0%, #dca036 60%, #b07318 100%);
+  border: 1.5px solid #5c3406;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 2px 5px rgba(0, 0, 0, 0.28);
+  color: #341b04;
+}
+
+.ac-stud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.16s ease;
+}
+.ac-stud-btn:hover { transform: translateY(-1px) scale(1.07); filter: brightness(1.08); }
+.ac-stud-btn:active { transform: translateY(1px) scale(0.94); }
+.ac-stud-btn:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
+
+/* 4 Brass Bookmark Tabs */
+.ac-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 5px;
+  border-radius: 14px;
+  background: rgba(92, 52, 6, 0.15);
+  border: 1.5px solid rgba(154, 102, 36, 0.48);
+}
+@media (min-width: 640px) {
+  .ac-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ac-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1.5px solid transparent;
+  font-size: 13px;
+  font-weight: 800;
+  color: #5c3914;
+  cursor: pointer;
+  transition: transform 0.13s ease, background 0.15s ease, color 0.15s ease;
+}
+.ac-tab:hover:not([aria-selected='true']) {
+  background: rgba(255, 252, 240, 0.68);
+  color: #2c1706;
+}
+.ac-tab[aria-selected='true'] {
+  background: linear-gradient(180deg, #fff5c4 0%, #e5ad3c 60%, #bd801b 100%);
+  border-color: #5c3406;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.74), 0 2px 0 #5c3406;
+  color: #341b04;
+}
+.ac-tab:focus-visible { outline: 2.5px solid #fde047; outline-offset: 1px; }
+
+/* Open-Book Two-Page Spread */
+.ac-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-height: 0;
+}
+@media (min-width: 820px) {
+  .ac-spread {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.88fr);
+    gap: 12px;
+  }
+}
+
+/* Left Constellation Tree Parchment Canvas */
+.ac-tree-page {
+  position: relative;
+  overflow: auto;
+  border-radius: 16px;
+  padding: 14px;
+  background-color: #fffaf0;
+  background-image:
+    radial-gradient(rgba(165, 120, 56, 0.13) 1px, transparent 0),
+    linear-gradient(180deg, #fffef8 0%, #f6e7c4 100%);
+  background-size: 16px 16px, 100% 100%;
+  border: 2px solid #b48332;
+  box-shadow: inset 0 2px 10px rgba(74, 38, 6, 0.12);
+}
+
+/* Right Detail Showcase Parchment Page */
+.ac-detail-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  border-radius: 16px;
+  padding: 14px;
+  background-color: var(--ac-paper);
+  background-image: repeating-linear-gradient(180deg, transparent 0 23px, rgba(181, 135, 71, 0.13) 23px 24px);
+  border: 2px solid #b48332;
+  box-shadow: inset 0 2px 10px rgba(74, 38, 6, 0.1);
+}
+
+/* Tree Node Medallions (TASK / GOAL / CHALLENGE) */
+.ac-node-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 7px;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.ac-node-btn:hover { transform: translateY(-2.5px) scale(1.05); }
+.ac-node-btn:focus-visible { outline: 3px solid #fde047; outline-offset: 3px; }
+
+/* Frame shapes */
+.ac-node-btn[data-frame='TASK'] { border-radius: 14px; }
+.ac-node-btn[data-frame='GOAL'] { border-radius: 50%; }
+.ac-node-btn[data-frame='CHALLENGE'] { border-radius: 16px; }
+
+/* States — bright ivory icon wells so EVERY icon is crystal clear! */
+.ac-node-btn[data-state='locked'] {
+  background: linear-gradient(180deg, #efe1c4 0%, #dcc395 100%);
+  border: 2.5px dashed #9a743b;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 0 rgba(92, 52, 6, 0.25);
+}
+.ac-node-btn[data-state='progress'] {
+  background: linear-gradient(180deg, #fffdf8 0%, #f5e6c8 100%);
+  border: 2.5px solid #9a6b28;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.85), 0 3px 0 #5c3406;
+}
+.ac-node-btn[data-state='ready'] {
+  background: linear-gradient(180deg, #fffbeb 0%, #fde68a 100%);
+  border: 3px solid #d97706;
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.5), 0 3.5px 0 #78350f;
+}
+.ac-node-btn[data-state='claimed'] {
+  background: linear-gradient(180deg, #ecfdf5 0%, #bbf7d0 100%);
+  border: 3px solid #047857;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.9), 0 3px 0 #064e3b;
+}
+
+/* Challenge royal violet accent ring */
+.ac-node-btn[data-frame='CHALLENGE']:not([data-state='locked']) {
+  border-color: #7c3aed;
+  box-shadow: 0 0 12px rgba(124, 58, 237, 0.35), 0 3.5px 0 #4c1d95;
+}
+.ac-node-btn[data-frame='GOAL']:not([data-state='locked']):not([data-state='claimed']) {
+  border-color: #b45309;
+}
+
+/* Selected reticle halo */
+.ac-node-btn[aria-pressed='true'] {
+  transform: scale(1.09);
+  box-shadow: 0 0 0 4px #f59e0b, 0 5px 14px rgba(0, 0, 0, 0.28) !important;
+  z-index: 5;
+}
+
+/* Mai Brass Locket */
+.ac-mai-locket {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 2.5px solid #7c4a0d;
+  background: linear-gradient(180deg, #fef3c7 0%, #bae6fd 100%);
+  box-shadow: inset 0 0 0 2px #fff6cc, 0 3px 8px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.ac-mai-locket:hover { transform: scale(1.06); }
+.ac-mai-locket:active { transform: scale(0.95); }
+.ac-mai-locket:focus-visible { outline: 2.5px solid #fde047; outline-offset: 2px; }
+
+/* Hero Golden-Emerald Claim CTA */
+.ac-claim-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 9px 22px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fef08a 0%, #f59e0b 52%, #d97706 100%);
+  border: 2.5px solid #451a03;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.78), 0 4px 0 #451a03, 0 8px 18px rgba(217, 119, 6, 0.35);
+  color: #341b04;
+  font-weight: 900;
+  font-size: 15px;
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.14s ease, box-shadow 0.14s ease;
+}
+.ac-claim-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.85), 0 6px 0 #451a03, 0 10px 20px rgba(217, 119, 6, 0.42); }
+.ac-claim-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1.5px 0 #451a03; }
+.ac-claim-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.ac-claim-btn:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }

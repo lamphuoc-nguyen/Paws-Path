@@ -10,9 +10,8 @@ import DailyLoginModal from './daily/DailyLoginModal';
 import LobbyTopBar from './lobby/LobbyTopBar';
 import GoldenExplorerPass from './lobby/GoldenExplorerPass';
 import { CompanionMeadowDock, CompassWhisperHint } from './lobby/CompanionMeadowDock';
+import ReviewNudgeBanner from './lobby/ReviewNudgeBanner';
 import GameButton from './skin/GameButton';
-import { GameWell } from './skin/GamePanel';
-import GameIcon from './skin/GameIcon';
 import type { TitleDef } from '../titles/titleCatalog';
 import type { BadgeCode, FrameCode, HatCode, PetCode } from '../../services/shopApi';
 import { reviewProgressApi, type ReviewSummary } from '../../services/reviewProgressApi';
@@ -290,19 +289,16 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
           )}
           {(placesDue > 0 || thingsDue > 0) && (
             // Spaced repetition nudge: open the game with the most to review.
-            <button
-              type="button"
-              onClick={placesDue >= thingsDue ? onOpenReview : onOpenQuiz}
-              data-track="lobby.review_nudge"
-              className="pointer-events-auto rounded-xl transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300 max-md:hidden"
-            >
-              <GameWell className="flex items-center gap-2 px-3 py-2 text-left text-sm font-bold motion-safe:animate-pop-in">
-                <GameIcon name="book" size={26} />
-                {placesDue >= thingsDue
+            <ReviewNudgeBanner
+              kind={placesDue >= thingsDue ? 'places' : 'things'}
+              count={placesDue >= thingsDue ? placesDue : thingsDue}
+              text={
+                placesDue >= thingsDue
                   ? t('lobby.reviewNudge.places', { count: placesDue })
-                  : t('lobby.reviewNudge.things', { count: thingsDue })}
-              </GameWell>
-            </button>
+                  : t('lobby.reviewNudge.things', { count: thingsDue })
+              }
+              onClick={placesDue >= thingsDue ? onOpenReview : onOpenQuiz}
+            />
           )}
           {/* Phones: the badges on Memory Trip / Quiz carry the review nudge, and Play needs no hint. */}
           <CompassWhisperHint text={t('lobby.hint')} />

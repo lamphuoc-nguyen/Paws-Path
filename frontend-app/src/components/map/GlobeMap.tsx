@@ -27,8 +27,9 @@ import { skinStyle } from '../HUD/skin/SkinFrame';
 import { buttonPiece, ON_COLOR } from '../HUD/skin/uiSkin';
 import GameIcon from '../HUD/skin/GameIcon';
 import BaseMapLayers from '../MapLayers/BaseMapLayers';
-import LivingGlobeLayer from '../MapLayers/LivingGlobeLayer';
+import LivingGlobeLayer, { LIVING_ROVERS_LAYER_ID, type LivingCritterKind } from '../MapLayers/LivingGlobeLayer';
 import ProvincesLayer from '../MapLayers/ProvincesLayer';
+import { useTranslation } from 'react-i18next';
 import LandmarksLayer, { LANDMARK_LAYER_ID } from '../MapLayers/LandmarksLayer';
 import FogOfWarLayer from '../MapLayers/FogOfWarLayer';
 import WondersLayer, { WONDER_LAYER_ID } from '../MapLayers/WondersLayer';
@@ -99,6 +100,7 @@ type Props = {
   askState: AskState;
 
   xpPopups: XpPopup[];
+  critterPopup?: { id: number; lng: number; lat: number; kind: LivingCritterKind } | null;
 };
 
 /** The MapLibre globe with its sources and layers: provinces, landmarks, wonders, lesson pins and "+XP" chips. */
@@ -111,8 +113,9 @@ export default function GlobeMap({
   landmarks, stampedLandmarkIds, selectedLandmarkId, selectedLandmark, landmarkModelShown, onLandmarkSparkle,
   wonders, onWonderDiscover, ambient = true,
   learnOpen, onOpenLesson, onStartTour, lessonPinClickRef, lessonGlobeLayer, mapAsk, askState,
-  xpPopups,
+  xpPopups, critterPopup,
 }: Props) {
+  const { t: tMap } = useTranslation('mapui');
   // Free fallback basemaps need their credit shown (MapTiler's is off by design).
   const mapTilerDown = useMapTilerHealth() === 'down';
   const { user } = useAuth();
@@ -140,7 +143,7 @@ export default function GlobeMap({
   const hasWonders = wonders.length > 0;
 
   const interactiveLayerIds = useMemo(() => [
-    ...(!selectedCountry ? ['countries-hover-fill'] : []),
+    ...(!selectedCountry ? ['countries-hover-fill', LIVING_ROVERS_LAYER_ID] : []),
     ...(provincesInteractive ? ['provinces-fill'] : []),
     ...(!learnOpen ? [LESSON_PIN_LAYER_ID, LESSON_CLUSTER_LAYER_ID] : []),
     ...(hasLandmarks ? [LANDMARK_LAYER_ID] : []),
@@ -199,6 +202,7 @@ export default function GlobeMap({
             weatherLayer={weatherLayer}
             currentZoom={currentZoom}
             selectedCountry={selectedCountry}
+            exploredIsos={exploredIsos}
             ambient={ambient}
           />
 
@@ -277,6 +281,31 @@ export default function GlobeMap({
 
           {viewMode === 'GLOBE' && weatherLayer !== 'none' && weatherProbePoint && (
             <WeatherProbePin lng={weatherProbePoint.lng} lat={weatherProbePoint.lat} />
+          )}
+
+          {critterPopup && (
+            <Popup
+              key={critterPopup.id}
+              longitude={critterPopup.lng}
+              latitude={critterPopup.lat}
+              closeButton={false}
+              closeOnClick={false}
+              anchor="bottom"
+              offset={18}
+              className="pointer-events-none [&_.maplibregl-popup-content]:!bg-transparent [&_.maplibregl-popup-content]:!p-0 [&_.maplibregl-popup-content]:!shadow-none [&_.maplibregl-popup-tip]:!hidden"
+            >
+              <div
+                role="status"
+                aria-live="polite"
+                className="pft-essential relative max-w-[240px] rounded-2xl border-2 border-amber-300/80 bg-slate-950/90 px-3.5 py-2 text-center text-sm font-bold leading-snug text-amber-50 shadow-[0_8px_24px_rgba(0,0,0,0.55)]"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pft-essential space-ripple-ring pointer-events-none absolute left-1/2 top-full h-10 w-10 rounded-full border-2 border-cyan-300/80"
+                />
+                {tMap(`space.critters.${critterPopup.kind}`)}
+              </div>
+            </Popup>
           )}
 
           {xpPopups.map(popup => (

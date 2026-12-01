@@ -13,6 +13,13 @@
   },
   "advancements": {
     "title": "Thành tựu",
+    "close": "Đóng sổ thành tựu",
+    "readyCount": "{{count}} phần thưởng chờ nhận",
+    "jumpReady": "Xem thưởng sẵn sàng",
+    "maiClaimed": "Đã đóng dấu hoàn thành! Em thật xuất sắc!",
+    "maiReady": "Tuyệt vời! Bấm nút bên dưới để nhận thưởng XP nhé!",
+    "maiProgress": "Cố lên nhé — em đang tiến rất gần rồi đó!",
+    "maiLocked": "Hoàn thành mốc trước trên cây để mở khóa bí mật này nhé!",
     "loading": "Đang mở sổ thành tựu…",
     "error": "Không thể tải thành tựu của bạn.",
     "back": "Quay lại cây thành tựu",

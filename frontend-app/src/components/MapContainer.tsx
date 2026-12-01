@@ -9,7 +9,7 @@ import { useWeather, type WeatherLayer } from '../hooks/useWeather';
 import { useWeatherTimeline } from '../hooks/useWeatherTimeline';
 import { useWeatherMarks } from '../hooks/useWeatherMarks';
 import { useMapInteractions } from '../hooks/useMapInteractions';
-import { useGlobeAutoRotate } from '../hooks/useGlobeAutoRotate';
+import { useGlobeAutoRotate, useGlobeIdle } from '../hooks/useGlobeAutoRotate';
 import { useGlobeMapSetup } from '../hooks/useGlobeMapSetup';
 import { useGlobeBackground } from '../hooks/useGlobeBackground';
 import { GLOBE_VIEW, INTERACTIVE_COUNTRIES } from '../config/mapConfig';
@@ -29,6 +29,7 @@ import { usePresentationPublisher } from '../hooks/usePresentationPublisher';
 import { useFollowTeacherMap } from '../hooks/useFollowTeacherMap';
 import { LANDMARK_LAYER_ID } from './MapLayers/LandmarksLayer';
 import { WONDER_LAYER_ID } from './MapLayers/WondersLayer';
+import { LIVING_ROVERS_LAYER_ID, type LivingCritterKind } from './MapLayers/LivingGlobeLayer';
 import {
   LESSON_CLUSTER_LAYER_ID,
   LESSON_PIN_LAYER_ID,
@@ -67,12 +68,15 @@ import { useWonderHunt } from '../hooks/useWonderHunt';
 import { useAuth } from '../context/AuthContext';
 import GlobeMap from './map/GlobeMap';
 import SpaceBackdrop from './map/SpaceBackdrop';
+import OrbitalExplorer from './map/OrbitalExplorer';
+import SpaceCelestials from './map/SpaceCelestials';
 import GlobeCards from './map/GlobeCards';
 import LessonOverlays from './map/LessonOverlays';
 import MapPlayerHud from './map/MapPlayerHud';
 import ProgressBooks from './map/ProgressBooks';
 import GlobeIntro from './map/GlobeIntro';
 import PlayFlightTransition, { type FlightPhase } from './map/PlayFlightTransition';
+import { WinterAtmosphereOverlay } from './theme/ThemeSelector';
 import {
   AtlasBookUnfoldTransition,
   CompassIrisTransition,
@@ -403,6 +407,20 @@ export default function MapContainer() {
     useLessonGlobe(learn, mapRef, showGlobeForLesson);
 
   const lessonPinClickRef = useRef<LessonPinClickHandler | null>(null);
+  const [critterPopup, setCritterPopup] = useState<{ id: number; lng: number; lat: number; kind: LivingCritterKind } | null>(null);
+  const critterTimerRef = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (critterTimerRef.current !== null) window.clearTimeout(critterTimerRef.current);
+  }, []);
+
+  const showCritterFact = useCallback((lng: number, lat: number, kind: LivingCritterKind) => {
+    if (critterTimerRef.current !== null) window.clearTimeout(critterTimerRef.current);
+    setCritterPopup({ id: Date.now(), lng, lat, kind });
+    critterTimerRef.current = window.setTimeout(() => {
+      critterTimerRef.current = null;
+      setCritterPopup(null);
+    }, 3600);
+  }, []);
 
   const onGlobalMapClick = useCallback((evt: MapLayerMouseEvent) => {
     // Answering a lesson question: a tap is the answer, nothing else opens.
@@ -440,9 +458,20 @@ export default function MapContainer() {
       probeWeather(evt.lngLat.lng, evt.lngLat.lat);
       return;
     }
+    // Playful click Easter egg on roaming ocean whales, sailboats, dolphins & hot-air balloons.
+    const critterFeat = evt.features?.find(
+      (f) => f.layer?.id === LIVING_ROVERS_LAYER_ID && Boolean(f.properties?.kind),
+    );
+    if (critterFeat && viewMode === 'GLOBE' && !selectedCountry) {
+      const kind = critterFeat.properties?.kind as LivingCritterKind;
+      const [lng, lat] = (critterFeat.geometry as GeoJSON.Point).coordinates;
+      playSfx(kind === 'whale' || kind === 'dolphin' ? 'pop' : 'reward', 0.4);
+      showCritterFact(lng, lat, kind);
+      return;
+    }
     handleMapClick(evt);
     handleLayerClick(evt);
-  }, [answerTap, handleMapClick, handleLayerClick, openLandmarkAt, openWonder, closeWonder, showWonder, wonders.wonders, weatherLayer, viewMode, landmarkState.selectedId, closeLandmark, probeWeather]);
+  }, [answerTap, handleMapClick, handleLayerClick, openLandmarkAt, openWonder, closeWonder, showWonder, wonders.wonders, weatherLayer, viewMode, landmarkState.selectedId, closeLandmark, probeWeather, selectedCountry, showCritterFact]);
 
   const onGlobalMouseMove = useCallback((evt: MapLayerMouseEvent) => {
     handleMouseMove(evt);
@@ -454,7 +483,8 @@ export default function MapContainer() {
           f.layer?.id === WONDER_LAYER_ID ||
           f.layer?.id === LANDMARK_LAYER_ID ||
           f.layer?.id === LESSON_CLUSTER_LAYER_ID ||
-          f.layer?.id === LESSON_PIN_LAYER_ID,
+          f.layer?.id === LESSON_PIN_LAYER_ID ||
+          (f.layer?.id === LIVING_ROVERS_LAYER_ID && Boolean(f.properties?.kind)),
       )
     ) {
       canvas.style.cursor = 'pointer';
@@ -530,8 +560,23 @@ export default function MapContainer() {
     }
   }, [viewMode, setSelectedCountry, setIsTransitioning]);
 
-  // ── Auto-rotate the globe in LOBBY mode (paused while taking off or when Memory Trip / Quiz / Lesson cover it) ──
-  useGlobeAutoRotate(mapRef, viewMode === 'LOBBY' && flightPhase === 'idle' && !reviewGames.anyOpen && !learn.open);
+  // ── Auto-rotate the globe in LOBBY mode, or gently after 10s of idling on the zoomed-out globe ──
+  const lobbySpin = viewMode === 'LOBBY' && flightPhase === 'idle' && !reviewGames.anyOpen && !learn.open;
+  const canIdleSpin =
+    viewMode === 'GLOBE' &&
+    graphicsTier !== 'low' &&
+    currentZoom < 3.4 &&
+    !selectedCountry &&
+    !hoveredCountry &&
+    !isTransitioning &&
+    !landmarkState.selectedId &&
+    !openWonder &&
+    !learn.open &&
+    !reviewGames.anyOpen &&
+    !shopOpen &&
+    weatherLayer === 'none';
+  const globeIdleSpin = useGlobeIdle(canIdleSpin, 10_000);
+  useGlobeAutoRotate(mapRef, lobbySpin || globeIdleSpin, lobbySpin ? 2 : 0.85);
 
   // ── Play Now from Lobby (Explorer Biplane fly-across → staggered Globe HUD reveal) ──
   // Intentionally runs as an essential one-shot transition on explicit click (matching MapLibre's
@@ -735,6 +780,13 @@ export default function MapContainer() {
         hidden={viewMode === 'PROVINCE_STRATIGRAPHY'}
       />
 
+      {/* ── True 3D Orbiting Explorer Airship & Satellite (back arc behind Earth) ── */}
+      <OrbitalExplorer
+        layer="back"
+        visible={(viewMode === 'GLOBE' || viewMode === 'LOBBY') && currentZoom < 3.4 && !selectedCountry && mapVariant !== 'dark'}
+        ambient={graphicsTier !== 'low'}
+      />
+
       {/* ── MapLibre Globe ── */}
       <GlobeMap
         mapRef={mapRef}
@@ -779,6 +831,22 @@ export default function MapContainer() {
         mapAsk={learn.mapAsk}
         askState={askState}
         xpPopups={gamePrefs.xpPopups ? xpPopups : []}
+        critterPopup={critterPopup}
+      />
+
+      {/* ── True 3D Orbiting Explorer Airship & Satellite (front arc in front of Earth) ── */}
+      <OrbitalExplorer
+        layer="front"
+        visible={(viewMode === 'GLOBE' || viewMode === 'LOBBY') && currentZoom < 3.4 && !selectedCountry && mapVariant !== 'dark'}
+        ambient={graphicsTier !== 'low'}
+      />
+
+      {/* ── Clickable Cosmic Friends (Crescent Moon, Ringed Saturn, Golden Wishing Star) ── */}
+      <SpaceCelestials
+        mapVariant={mapVariant}
+        equippedBackground={shop.state?.equippedBackground}
+        visible={viewMode === 'GLOBE' && currentZoom < 3.4 && !selectedCountry && !learn.open && !reviewGames.anyOpen && !shopOpen}
+        ambient={graphicsTier !== 'low'}
       />
 
       {/* Render the details panel conditionally (side-slide field folio entrance) */}
@@ -1081,6 +1149,8 @@ export default function MapContainer() {
         showToasts={!classId}
         toastsMuted={!gamePrefs.achievementPopups}
       />
+
+      <WinterAtmosphereOverlay lowGraphics={graphicsTier === 'low'} />
 
       <LensShutterTransition
         variant={lensRipple?.variant ?? null}

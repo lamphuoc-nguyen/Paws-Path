@@ -309,8 +309,8 @@
 
 /* ── Living cosmic SpaceBackdrop animations (automatically stopped by reduced-motion above) ── */
 @keyframes space-twinkle {
-  0%, 100% { opacity: 0.38; transform: scale(0.86); }
-  50% { opacity: 1; transform: scale(1.16); }
+  0%, 100% { opacity: 0.36; }
+  50% { opacity: 1; }
 }
 @keyframes space-aurora-drift {
   0%, 100% { transform: translate3d(-2.5%, 0, 0) scaleY(1); opacity: 0.72; }
@@ -354,3 +354,57 @@
 .space-calm .space-shoot-b {
   animation: none !important;
 }
+
+/* Interactive Space Easter Eggs (Moon wink, Saturn ring spin, stardust burst, on-demand wish comet) */
+@keyframes space-moon-wink {
+  0% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+  30% { transform: scale(1.28) rotate(-14deg); filter: brightness(1.45) drop-shadow(0 0 18px #fef08a); }
+  65% { transform: scale(0.95) rotate(8deg); filter: brightness(1.2); }
+  100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+}
+@keyframes space-saturn-spin {
+  0% { transform: scale(1) rotate(0deg); }
+  35% { transform: scale(1.24) rotate(190deg); }
+  75% { transform: scale(0.96) rotate(350deg); }
+  100% { transform: scale(1) rotate(360deg); }
+}
+@keyframes space-burst-spark {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+  70% { opacity: 0.95; }
+  100% { transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(0); opacity: 0; }
+}
+@keyframes space-wish-streak {
+  0% { transform: translate3d(0, 0, 0) scaleX(0.4); opacity: 0; }
+  14% { opacity: 1; transform: translate3d(-45px, 22px, 0) scaleX(1.1); }
+  100% { transform: translate3d(-340px, 165px, 0) scaleX(0.7); opacity: 0; }
+}
+.space-moon-wink { animation: space-moon-wink 700ms cubic-bezier(0.22, 1, 0.36, 1); }
+.space-saturn-spin { animation: space-saturn-spin 820ms cubic-bezier(0.22, 1, 0.36, 1); }
+.space-burst-spark { animation: space-burst-spark 760ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.space-wish-streak { animation: space-wish-streak 1150ms cubic-bezier(0.15, 0.85, 0.3, 1) forwards; }
+
+@keyframes space-rocket-zip {
+  0% { transform: translate3d(-12vw, 10vh, 0) rotate(-14deg) scale(0.8); opacity: 0; }
+  12% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate3d(112vw, -16vh, 0) rotate(-10deg) scale(1.05); opacity: 0; }
+}
+@keyframes space-ripple-ring {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.9; }
+  100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+}
+@keyframes space-pill-pop {
+  0% { transform: translate(-50%, 8px) scale(0.92); opacity: 0; }
+  14% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+  84% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -6px) scale(0.96); opacity: 0; }
+}
+@keyframes space-paw-glow {
+  0% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(254, 240, 138, 0)); }
+  35% { transform: scale(1.18); filter: drop-shadow(0 0 14px rgba(254, 240, 138, 0.95)); }
+  100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(254, 240, 138, 0.45)); }
+}
+.space-rocket-zip { animation: space-rocket-zip 3.4s cubic-bezier(0.25, 0.45, 0.45, 0.95) forwards; }
+.space-ripple-ring { animation: space-ripple-ring 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.space-pill-pop { animation: space-pill-pop 3.6s ease-out forwards; }
+.space-paw-glow { animation: space-paw-glow 1.1s ease-out; }

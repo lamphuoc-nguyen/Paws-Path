@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MapRef } from 'react-map-gl/maplibre';
 
+import { getGamePrefs } from '../utils/gamePrefs';
+
 /**
  * Slow camera orbit (~6°/s) around the current map centre. Stops as soon as the user drags,
- * zooms or touches the map; never starts when the user prefers reduced motion.
+ * zooms or touches the map; respects prefers-reduced-motion unless overridden in Settings.
  */
 export function useMapOrbit(mapRef: React.RefObject<MapRef | null>) {
     const [orbiting, setOrbiting] = useState(false);
@@ -22,7 +24,7 @@ export function useMapOrbit(mapRef: React.RefObject<MapRef | null>) {
         const map = mapRef.current?.getMap();
         if (!map) return;
         stopOrbit();
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches && !getGamePrefs().lessonMotion) return;
         setOrbiting(true);
         let last = performance.now();
         const tick = (now: number) => {

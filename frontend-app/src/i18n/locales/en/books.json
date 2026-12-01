@@ -13,6 +13,13 @@
   },
   "advancements": {
     "title": "Advancements",
+    "close": "Close advancements",
+    "readyCount": "{{count}} ready to claim",
+    "jumpReady": "Next ready reward",
+    "maiClaimed": "Stamp collected! You're a true explorer!",
+    "maiReady": "You did it! Tap below to claim your XP reward!",
+    "maiProgress": "Keep exploring — you're getting closer every step!",
+    "maiLocked": "Finish the previous milestone on the tree to unlock this secret!",
     "loading": "Opening your advancements…",
     "error": "Couldn't load your advancements.",
     "back": "Back to the tree",

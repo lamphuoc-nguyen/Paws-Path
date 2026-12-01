@@ -1,4 +1,5 @@
 import type { Map as MapLibreMap } from 'maplibre-gl';
+import type { MapVariant } from '../components/HUD/StyleSwitcher';
 
 /**
  * Asset catalog & MapLibre image loader for custom illustrated Earth globe textures and living sprites.
@@ -34,6 +35,7 @@ export const GLOBE_SPRITE_IDS = {
   penguin: 'globe-sprite-penguin',
   camel: 'globe-sprite-camel',
   sparkle: 'globe-sprite-sparkle',
+  plane: 'globe-sprite-plane',
 } as const;
 
 interface ImageAsset {
@@ -42,24 +44,20 @@ interface ImageAsset {
 }
 
 const IMAGE_CATALOG: Record<string, ImageAsset> = {
-  // Seamless Storybook Cartoon biome patterns (2x retina painted tiles)
   [GLOBE_PATTERN_IDS.cartoon.ocean]: { src: '/images/globe-textures/ocean-cartoon.png', pixelRatio: 2 },
   [GLOBE_PATTERN_IDS.cartoon.land]: { src: '/images/globe-textures/land-cartoon.png', pixelRatio: 2 },
   [GLOBE_PATTERN_IDS.cartoon.forest]: { src: '/images/globe-textures/forest-cartoon.png', pixelRatio: 2 },
   [GLOBE_PATTERN_IDS.cartoon.sand]: { src: '/images/globe-textures/sand-cartoon.png', pixelRatio: 2 },
   [GLOBE_PATTERN_IDS.cartoon.ice]: { src: '/images/globe-textures/ice-cartoon.png', pixelRatio: 2 },
 
-  // Seamless 16-bit Pixel Overworld biome patterns (1x crisp pixel tiles)
   [GLOBE_PATTERN_IDS.pixel.ocean]: { src: '/images/globe-textures/ocean-pixel.png', pixelRatio: 1 },
   [GLOBE_PATTERN_IDS.pixel.land]: { src: '/images/globe-textures/land-pixel.png', pixelRatio: 1 },
   [GLOBE_PATTERN_IDS.pixel.forest]: { src: '/images/globe-textures/forest-pixel.png', pixelRatio: 1 },
   [GLOBE_PATTERN_IDS.pixel.sand]: { src: '/images/globe-textures/sand-pixel.png', pixelRatio: 1 },
   [GLOBE_PATTERN_IDS.pixel.ice]: { src: '/images/globe-textures/ice-pixel.png', pixelRatio: 1 },
 
-  // Dreamy fluffy cloud-blanket fog of war pattern
   [GLOBE_PATTERN_IDS.cloudFog]: { src: '/images/globe-textures/cloud-fog.png', pixelRatio: 2 },
 
-  // Illustrated living-globe sprites (2x retina transparent PNGs)
   [GLOBE_SPRITE_IDS.cloud1]: { src: '/images/globe-textures/sprite-cloud-1.png', pixelRatio: 2 },
   [GLOBE_SPRITE_IDS.cloud2]: { src: '/images/globe-textures/sprite-cloud-2.png', pixelRatio: 2 },
   [GLOBE_SPRITE_IDS.whale]: { src: '/images/globe-textures/sprite-whale.png', pixelRatio: 2 },
@@ -70,9 +68,22 @@ const IMAGE_CATALOG: Record<string, ImageAsset> = {
   [GLOBE_SPRITE_IDS.penguin]: { src: '/images/globe-textures/sprite-penguin.png', pixelRatio: 2 },
   [GLOBE_SPRITE_IDS.camel]: { src: '/images/globe-textures/sprite-camel.png', pixelRatio: 2 },
   [GLOBE_SPRITE_IDS.sparkle]: { src: '/images/globe-textures/sprite-sparkle.png', pixelRatio: 2 },
+  [GLOBE_SPRITE_IDS.plane]: { src: '/images/globe-textures/sprite-plane.png', pixelRatio: 2 },
 };
 
-const ALL_IDS = Object.keys(IMAGE_CATALOG);
+const SPRITE_ID_LIST = Object.values(GLOBE_SPRITE_IDS);
+
+/** Returns only the image IDs needed for the currently active globe variant (lazy-loads the rest on switch). */
+function idsForVariant(variant?: MapVariant): string[] {
+  if (variant === 'dark') return [];
+  const ids: string[] = [...SPRITE_ID_LIST];
+  if (variant === 'cartoon') {
+    ids.push(...Object.values(GLOBE_PATTERN_IDS.cartoon), GLOBE_PATTERN_IDS.cloudFog);
+  } else if (variant === 'pixel') {
+    ids.push(...Object.values(GLOBE_PATTERN_IDS.pixel), GLOBE_PATTERN_IDS.cloudFog);
+  }
+  return ids;
+}
 
 /** Decoded HTMLImageElement cache shared across style switches so patterns attach instantaneously. */
 const decodedCache = new Map<string, Promise<HTMLImageElement>>();
@@ -95,8 +106,8 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   return promise;
 }
 
-/** Preloads a subset (or all) globe textures into browser memory ahead of style switches. */
-export function preloadGlobeImages(ids: readonly string[] = ALL_IDS): void {
+/** Preloads a specific list of globe texture IDs into browser memory ahead of style switches. */
+export function preloadGlobeImages(ids: readonly string[]): void {
   for (const id of ids) {
     const asset = IMAGE_CATALOG[id];
     if (asset) void loadImage(asset.src).catch(() => undefined);
@@ -104,11 +115,13 @@ export function preloadGlobeImages(ids: readonly string[] = ALL_IDS): void {
 }
 
 /**
- * Registers all custom globe textures & living sprites onto a MapLibre map instance.
- * Returns a `handleMissing(id)` callback for MapLibre's `styleimagemissing` event so style switches
- * immediately re-attach cached textures without missing-image warnings.
+ * Registers only the custom globe textures & living sprites needed for `variant`, while still
+ * handling any other catalog ID lazily via MapLibre's `styleimagemissing` event.
  */
-export function registerGlobeImages(map: MapLibreMap): {
+export function registerGlobeImages(
+  map: MapLibreMap,
+  variant?: MapVariant,
+): {
   handleMissing: (id: string) => void;
   cancel: () => void;
 } {
@@ -131,7 +144,7 @@ export function registerGlobeImages(map: MapLibreMap): {
       });
   };
 
-  for (const id of ALL_IDS) {
+  for (const id of idsForVariant(variant)) {
     ensureOne(id);
   }
 

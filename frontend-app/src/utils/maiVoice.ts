@@ -158,9 +158,10 @@ let activeAudioEl: HTMLAudioElement | null = null;
 let activeAbort: AbortController | null = null;
 let pendingTimers: number[] = [];
 
-// Backend Gemini TTS cache & availability circuit-breaker
+// Backend Gemini TTS cache & availability cooldown
 const ttsBlobCache = new Map<string, string>();
-let backendTtsState: 'unknown' | 'ok' | 'unavailable' = 'unknown';
+let backendTtsState: 'unknown' | 'ok' | 'missing' = 'unknown';
+let backendRetryAfter = 0;
 
 function refreshVoices(): SpeechSynthesisVoice[] {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
@@ -198,9 +199,26 @@ function waitForVoices(timeoutMs = 350): Promise<SpeechSynthesisVoice[]> {
   });
 }
 
+/**
+ * Detects whether a line is genuinely Vietnamese or English.
+ * English lines often start with "Xin chào!" or mention Vietnamese words like "Áo Dài" / "Hà Nội",
+ * so a single diacritic must NOT force an entire English sentence into a `vi-VN` voice.
+ */
 function detectLang(text: string, langHint?: string): 'vi' | 'en' {
-  if (VI_DIACRITICS.test(text)) return 'vi';
-  if (langHint?.toLowerCase().startsWith('vi')) return 'vi';
+  const words = text
+    .replace(/[^a-zA-ZÀ-ỹ\s'-]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+  const viWords = words.filter((w) => VI_DIACRITICS.test(w)).length;
+  const viRatio = words.length > 0 ? viWords / words.length : 0;
+
+  // Strongly Vietnamese text (e.g., 2+ diacritic words making up >=22% of the message) -> always 'vi'.
+  if (viWords >= 2 && viRatio >= 0.22) return 'vi';
+  // Short 1-3 word Vietnamese utterance like "Xin chào!" or "Đúng rồi!"
+  if (words.length <= 3 && viWords >= 1) return 'vi';
+  // Respect UI language hint when text has no strong counter-signal.
+  if (langHint?.toLowerCase().startsWith('vi') && viWords >= 1) return 'vi';
+  if (langHint?.toLowerCase().startsWith('vi') && words.length <= 4) return 'vi';
   return 'en';
 }
 
@@ -478,8 +496,10 @@ async function tryBackendGeminiTts(
   emotion: string,
   runId: number,
   sourceId: string | null,
-): Promise<boolean> {
-  if (backendTtsState === 'unavailable') return false;
+  force = false,
+): Promise<'played' | 'blocked' | 'unavailable'> {
+  if (!force && backendTtsState === 'missing') return 'unavailable';
+  if (!force && Date.now() < backendRetryAfter) return 'unavailable';
 
   const cacheKey = `${lang}|${emotion}|${clean}`;
   let blobUrl = ttsBlobCache.get(cacheKey);
@@ -491,11 +511,14 @@ async function tryBackendGeminiTts(
       const response = await apiClient.post<Blob>(
         '/ai/tts',
         { text: clean.slice(0, 580), lang, emotion },
-        { responseType: 'blob', timeout: 7000, signal: controller.signal },
+        { responseType: 'blob', timeout: 12000, signal: controller.signal },
       );
-      if (runId !== activeRunId) return true;
+      if (runId !== activeRunId) return 'played';
       const blob = response.data;
-      if (!blob || blob.size < 100) return false;
+      if (!blob || blob.size < 100) {
+        console.warn('[MaiVoice] /api/ai/tts returned empty/tiny blob:', blob?.size, blob?.type);
+        return 'unavailable';
+      }
       blobUrl = URL.createObjectURL(blob);
       if (ttsBlobCache.size >= 40) {
         const oldest = ttsBlobCache.keys().next().value;
@@ -507,19 +530,26 @@ async function tryBackendGeminiTts(
       }
       ttsBlobCache.set(cacheKey, blobUrl);
       backendTtsState = 'ok';
-    } catch {
-      if (controller.signal.aborted || runId !== activeRunId) return true;
-      // Backend hasn't restarted yet or Gemini TTS unavailable: skip backend for this session.
-      backendTtsState = 'unavailable';
-      return false;
+    } catch (err: unknown) {
+      if (controller.signal.aborted || runId !== activeRunId) return 'played';
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      if (status === 404 || status === 405) {
+        backendTtsState = 'missing';
+        console.warn('[MaiVoice] Backend /api/ai/tts endpoint not found (404). Rebuild/restart backend-service to enable neural voice.');
+      } else {
+        // Transient failure (timeout, 429, 503 missing GEMINI_API_KEY, network): retry after 45s instead of permanent lockout.
+        backendRetryAfter = Date.now() + 45_000;
+        console.warn(`[MaiVoice] Backend /api/ai/tts unavailable (status=${status ?? 'network/timeout'}); falling back to browser voice.`);
+      }
+      return 'unavailable';
     } finally {
       if (activeAbort === controller) activeAbort = null;
     }
   }
 
-  if (runId !== activeRunId) return true;
+  if (runId !== activeRunId) return 'played';
 
-  return new Promise<boolean>((resolve) => {
+  return new Promise<'played' | 'blocked' | 'unavailable'>((resolve) => {
     const audio = new Audio(blobUrl);
     audio.volume = 0.95;
     activeAudioEl = audio;
@@ -530,16 +560,25 @@ async function tryBackendGeminiTts(
     audio.onended = () => {
       if (activeAudioEl === audio) activeAudioEl = null;
       if (runId === activeRunId) setSpeakingState(false, null);
-      resolve(true);
+      resolve('played');
     };
     audio.onerror = () => {
+      console.warn('[MaiVoice] HTMLAudioElement failed to decode /api/ai/tts WAV:', audio.error?.code, audio.error?.message);
       if (activeAudioEl === audio) activeAudioEl = null;
-      resolve(false);
+      resolve('unavailable');
     };
 
-    void audio.play().catch(() => {
+    void audio.play().catch((playErr: unknown) => {
       if (activeAudioEl === audio) activeAudioEl = null;
-      resolve(false);
+      const name = (playErr as { name?: string })?.name;
+      if (name === 'NotAllowedError') {
+        console.warn('[MaiVoice] Autoplay blocked until user click; click Mai\'s Listen button to hear her.');
+        if (runId === activeRunId) setSpeakingState(false, null);
+        resolve('blocked');
+      } else {
+        console.warn('[MaiVoice] audio.play() failed:', playErr);
+        resolve('unavailable');
+      }
     });
   });
 }
@@ -604,8 +643,8 @@ export function speakAsMai(rawText: string, options: SpeakOptions = {}): boolean
 
   void (async () => {
     // Tier 1: Try Gemini Studio Neural Voice via backend `/api/ai/tts`
-    const playedStudio = await tryBackendGeminiTts(clean, lang, emotion, runId, sourceId);
-    if (playedStudio || runId !== activeRunId) return;
+    const studioResult = await tryBackendGeminiTts(clean, lang, emotion, runId, sourceId, Boolean(options.force));
+    if (studioResult === 'played' || studioResult === 'blocked' || runId !== activeRunId) return;
 
     // Tier 2: Browser Web Speech API (if a matching language voice exists on this device)
     const hasSpeechApi = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
@@ -616,6 +655,9 @@ export function speakAsMai(rawText: string, options: SpeakOptions = {}): boolean
       if (voice) {
         speakWithBrowserTts(clean, lang, emotion, voice, runId, sourceId);
         return;
+      }
+      if (lang === 'vi') {
+        console.warn('[MaiVoice] No vi-VN browser voice found (Chrome on Windows does not bundle Vietnamese voices by default). Using Edge or configuring backend GEMINI_API_KEY enables natural Vietnamese speech.');
       }
     }
 

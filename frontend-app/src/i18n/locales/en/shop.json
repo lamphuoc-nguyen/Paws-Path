@@ -1,5 +1,6 @@
 {
   "title": "Paw Coins Shop",
+  "close": "Close Paw Coins Shop",
   "balance": "Your Paw Coins",
   "loading": "Opening the shop…",
   "howToEarn": "Earn Paw Coins by playing: daily rewards and quests, passport stamps, hidden wonders, discoveries, medals and advancements.",
@@ -108,28 +109,28 @@
       "name": "Galaxy"
     },
     "BADGE_FUN_CANDY": {
-      "name": "Candy Fan"
+      "name": "Sky Airship Captain"
     },
     "BADGE_FUN_CHEF": {
-      "name": "Head Chef"
+      "name": "Golden Compass Master"
     },
     "BADGE_FUN_BAKER": {
-      "name": "Pastry Master"
+      "name": "Emerald Jungle Scout"
     },
     "BADGE_FUN_SWEET_CAT": {
-      "name": "Sweet Ambassador"
+      "name": "Paws Best Friend"
     },
     "BADGE_FUN_PRIDE_STAR": {
-      "name": "Pride Star"
+      "name": "Aurora Star Chaser"
     },
     "BADGE_FUN_PRIDE_MONTH": {
-      "name": "Pride Month"
+      "name": "Rainbow Horizon"
     },
     "BADGE_FUN_THUNDER": {
-      "name": "Thunder Knight"
+      "name": "Storm & Thunder Knight"
     },
     "BADGE_FUN_RACER": {
-      "name": "Speed Racer"
+      "name": "Jetstream Voyager"
     },
     "BADGE_GEO_EXPLORER": {
       "name": "Geology Explorer"

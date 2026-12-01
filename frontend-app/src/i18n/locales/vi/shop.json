@@ -1,5 +1,6 @@
 {
   "title": "Cửa hàng Paw Coins",
+  "close": "Đóng Cửa hàng Paw Coins",
   "balance": "Paw Coins của em",
   "loading": "Đang mở cửa hàng…",
   "howToEarn": "Kiếm Paw Coins khi chơi: quà hằng ngày và nhiệm vụ, tem hộ chiếu, kỳ quan ẩn, khám phá, huy chương và thành tựu.",
@@ -108,28 +109,28 @@
       "name": "Thiên hà"
     },
     "BADGE_FUN_CANDY": {
-      "name": "Tín Đồ Kẹo Ngọt"
+      "name": "Thuyền Trưởng Khinh Khí Cầu"
     },
     "BADGE_FUN_CHEF": {
-      "name": "Vua Đầu Bếp"
+      "name": "Bậc Thầy La Bàn Vàng"
     },
     "BADGE_FUN_BAKER": {
-      "name": "Bậc Thầy Bánh Ngọt"
+      "name": "Trinh Sát Rừng Xanh"
     },
     "BADGE_FUN_SWEET_CAT": {
-      "name": "Đại Sứ Ngọt Ngào"
+      "name": "Bạn Thân Của Paws"
     },
     "BADGE_FUN_PRIDE_STAR": {
-      "name": "Pride Star"
+      "name": "Người Săn Cực Quang"
     },
     "BADGE_FUN_PRIDE_MONTH": {
-      "name": "Tháng Tự Hào"
+      "name": "Chân Trời Cầu Vồng"
     },
     "BADGE_FUN_THUNDER": {
       "name": "Kỵ Sĩ Sấm Sét"
     },
     "BADGE_FUN_RACER": {
-      "name": "Tay Đua Tình Như"
+      "name": "Phi Công Xuyên Mây"
     },
     "BADGE_GEO_EXPLORER": {
       "name": "Thám Hiểm Địa Chất"
