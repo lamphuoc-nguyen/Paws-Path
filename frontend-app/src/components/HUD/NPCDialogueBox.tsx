@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AudioLines, BookOpen, FastForward, Minus, SendHorizontal, Volume2, VolumeX } from 'lucide-react';
+import { AudioLines, BookOpen, Compass, FastForward, Hand, Minus, SendHorizontal, Volume2, VolumeX } from 'lucide-react';
 
 import GameIcon from './skin/GameIcon';
 import apiClient from '../../services/apiClient';
@@ -12,8 +12,19 @@ import { UI_SPRITES } from './skin/uiSkin';
 import { useGamePrefs } from '../../utils/gamePrefs';
 import { playSfx, playUiSound } from '../../utils/uiSound';
 import { speakAsMai, stopMaiVoice, useMaiSpeaking, useMaiVoiceEnabled } from '../../utils/maiVoice';
+import { setMaiCountryGameActive, subscribeMaiEvents } from '../../utils/maiReactions';
+import type { MaiEvent } from '../../utils/maiReactions';
 import { resolveCultureTheme } from './npc/maiWardrobe';
 import type { MaiOutfitId } from './npc/maiWardrobe';
+import {
+  COUNTRY_RIDDLES,
+  MAI_OUTFIT_ORDER,
+  evaluateCountryGuess,
+  getCountryGreeting,
+  resolveThemeByOutfit,
+} from './npc/maiCompanionData';
+import MaiReactionBubble, { MaiConfettiBurst } from './npc/MaiReactionBubble';
+import type { CountryGameState, LiveReaction } from './npc/MaiReactionBubble';
 import MaiPuppet, { PoseReactionCharm } from './npc/MaiPuppet';
 import type { MaiFaceEmote, MaiPose } from './npc/MaiPuppet';
 import {
@@ -59,6 +70,8 @@ interface NPCDialogueBoxProps {
   onQuizAnswered?: (result: { correct: boolean; streak: number }) => void;
   /** A right quiz answer the server paid for (XP is saved there, capped per day). */
   onReward?: (progress: ProgressResponse, xp: number) => void;
+  /** Called when the player solves a riddle in Mai's "Find This Country!" globe mini-game. */
+  onCountryGameWin?: (iso: string) => void;
 }
 
 type Mode = 'chat' | 'quiz';
@@ -133,34 +146,83 @@ export default function NPCDialogueBox({
   ambient = true,
   onQuizAnswered,
   onReward,
+  onCountryGameWin,
 }: NPCDialogueBoxProps) {
   const { t, i18n } = useTranslation('npc');
   const inputId = useId();
   const { lessonMotion } = useGamePrefs();
   const motion = lessonMotion || !reducedMotion();
 
-  const culture = resolveCultureTheme(selectedCountry);
+  // Optional manual wardrobe try-on (auto-clears whenever the player opens a different country).
+  const [wardrobeOverride, setWardrobeOverride] = useState<{
+    outfitId: MaiOutfitId;
+    anchorCountry: string | null | undefined;
+  } | null>(null);
+  const activeManualOutfit =
+    wardrobeOverride && wardrobeOverride.anchorCountry === selectedCountry
+      ? wardrobeOverride.outfitId
+      : null;
+
+  const culture = activeManualOutfit
+    ? resolveThemeByOutfit(activeManualOutfit)
+    : resolveCultureTheme(selectedCountry);
   const outfitName = t(`outfits.${culture.outfitKey}`);
 
   // Wardrobe transformation burst + brief celebratory wave whenever Mai changes outfits or greets.
   const prevOutfitRef = useRef<MaiOutfitId>(culture.outfitId);
   const [poofBurstId, setPoofBurstId] = useState(0);
+  const [confettiBurstId, setConfettiBurstId] = useState(0);
   const [isPoofing, setIsPoofing] = useState(false);
   const [isWaving, setIsWaving] = useState(false);
   const waveTimerRef = useRef<number | null>(null);
 
-  const triggerWave = (durationMs = 1500) => {
+  // Live corner reaction bubble + "Find This Country!" mini-game + poke combo state.
+  const [liveReaction, setLiveReaction] = useState<LiveReaction | null>(null);
+  const reactionTimerRef = useRef<number | null>(null);
+  const [countryGame, setCountryGame] = useState<CountryGameState | null>(null);
+  const countryGameRef = useRef<CountryGameState | null>(null);
+  useEffect(() => {
+    countryGameRef.current = countryGame;
+    setMaiCountryGameActive(Boolean(countryGame && !countryGame.solved));
+  }, [countryGame]);
+  useEffect(() => () => {
+    setMaiCountryGameActive(false);
+    if (reactionTimerRef.current !== null) window.clearTimeout(reactionTimerRef.current);
+  }, []);
+
+  const pokeComboRef = useRef(0);
+  const pokeResetRef = useRef<number | null>(null);
+  const idleHintIdxRef = useRef(0);
+
+  const showLiveReaction = useCallback((next: Omit<LiveReaction, 'id'>, durationMs = 6200) => {
+    if (reactionTimerRef.current !== null) window.clearTimeout(reactionTimerRef.current);
+    setLiveReaction({ ...next, id: Date.now() });
+    if (next.confetti) setConfettiBurstId((n) => n + 1);
+    reactionTimerRef.current = window.setTimeout(() => {
+      reactionTimerRef.current = null;
+      setLiveReaction(null);
+    }, durationMs);
+  }, []);
+
+  const dismissLiveReaction = useCallback(() => {
+    if (reactionTimerRef.current !== null) window.clearTimeout(reactionTimerRef.current);
+    reactionTimerRef.current = null;
+    setLiveReaction(null);
+  }, []);
+
+  const triggerWave = useCallback((durationMs = 1500) => {
     if (waveTimerRef.current !== null) window.clearTimeout(waveTimerRef.current);
     setIsWaving(true);
     waveTimerRef.current = window.setTimeout(() => {
       waveTimerRef.current = null;
       setIsWaving(false);
     }, durationMs);
-  };
+  }, []);
 
   useEffect(() => {
     return () => {
       if (waveTimerRef.current !== null) window.clearTimeout(waveTimerRef.current);
+      if (pokeResetRef.current !== null) window.clearTimeout(pokeResetRef.current);
     };
   }, []);
 
@@ -169,12 +231,17 @@ export default function NPCDialogueBox({
     prevOutfitRef.current = culture.outfitId;
     if (!motion) return;
     playSfx('pop', 0.4);
-    setPoofBurstId((n) => n + 1);
-    setIsPoofing(true);
-    triggerWave(1700);
-    const timer = window.setTimeout(() => setIsPoofing(false), 520);
-    return () => window.clearTimeout(timer);
-  }, [culture.outfitId, motion]);
+    const startTimer = window.setTimeout(() => {
+      setPoofBurstId((n) => n + 1);
+      setIsPoofing(true);
+      triggerWave(1700);
+    }, 0);
+    const endTimer = window.setTimeout(() => setIsPoofing(false), 540);
+    return () => {
+      window.clearTimeout(startTimer);
+      window.clearTimeout(endTimer);
+    };
+  }, [culture.outfitId, motion, triggerWave]);
 
   const [messages, setMessages] = useState<Message[]>(() => [
     { role: 'system', content: SYSTEM_PROMPT },
@@ -216,6 +283,7 @@ export default function NPCDialogueBox({
   const [voiceOn, setVoiceOn] = useMaiVoiceEnabled();
   const speaking = useMaiSpeaking();
   const isMaiTalkingAloud = speaking.speaking && speaking.sourceId === 'npc-chat';
+  const isBubbleTalking = speaking.speaking && speaking.sourceId === 'npc-bubble';
 
   useEffect(() => () => {
     stopMaiVoice();
@@ -225,9 +293,10 @@ export default function NPCDialogueBox({
   const isTyping = typingKey !== null && !(isCurrentRun && typed.done);
   const displayedText = parsedLatest ? (parsedLatest.text || '').slice(0, isCurrentRun ? typed.chars : 0) : '';
 
-  // 1. Mouth Flapping Animation Loop (synced to BOTH typewriter AND spoken voice!)
+  // 1. Mouth Flapping Animation Loop (synced to typewriter, chat voice, AND live bubble voice!)
   useEffect(() => {
-    if (!((isTyping || isMaiTalkingAloud) && isExpanded)) return;
+    const mouthActive = ((isTyping || isMaiTalkingAloud) && isExpanded) || (isBubbleTalking && !isExpanded);
+    if (!mouthActive) return;
     const interval = setInterval(() => {
       setTalkFrame((prev) => (prev === 3 ? 1 : prev + 1));
     }, 150);
@@ -235,7 +304,7 @@ export default function NPCDialogueBox({
       clearInterval(interval);
       setTalkFrame(1);
     };
-  }, [isTyping, isMaiTalkingAloud, isExpanded]);
+  }, [isTyping, isMaiTalkingAloud, isBubbleTalking, isExpanded]);
 
   // 2. Typewriter Effect + Spoken Voice Narration
   useEffect(() => {
@@ -460,6 +529,375 @@ export default function NPCDialogueBox({
     '--pc-gold': culture.gold,
   } as CSSProperties;
 
+  // ── Live World & Companion Interactions (all 10 interactive behaviors) ───────
+  const speakBubble = useCallback(
+    (text: string, emotion = 'happy') => {
+      speakAsMai(text, {
+        emotion,
+        langHint: i18n.language,
+        sourceId: 'npc-bubble',
+        force: true,
+      });
+    },
+    [i18n.language],
+  );
+
+  const pickNextRiddleIso = useCallback((excludeIso?: string): string => {
+    const pool = COUNTRY_RIDDLES.filter((r) => r.iso !== excludeIso);
+    const chosen = pool[Math.floor(Math.random() * pool.length)] ?? COUNTRY_RIDDLES[0];
+    return chosen.iso;
+  }, []);
+
+  const handleToggleCountryGame = useCallback(() => {
+    if (countryGameRef.current) {
+      playSfx('popupClose', 0.35);
+      setCountryGame(null);
+      return;
+    }
+    playSfx('select', 0.45);
+    dismissLiveReaction();
+    setCountryGame({
+      targetIso: pickNextRiddleIso(selectedCountry ?? undefined),
+      streak: 0,
+      hintShown: false,
+      solved: false,
+      feedbackText: null,
+      feedbackTone: 'neutral',
+    });
+    triggerWave(1200);
+  }, [dismissLiveReaction, pickNextRiddleIso, selectedCountry, triggerWave]);
+
+  const handleGameNext = useCallback(() => {
+    playSfx('select', 0.4);
+    setCountryGame((prev) => ({
+      targetIso: pickNextRiddleIso(prev?.targetIso),
+      streak: prev?.streak ?? 0,
+      hintShown: false,
+      solved: false,
+      feedbackText: null,
+      feedbackTone: 'neutral',
+    }));
+  }, [pickNextRiddleIso]);
+
+  const handleGameSkip = useCallback(() => {
+    playSfx('pop', 0.3);
+    setCountryGame((prev) =>
+      prev
+        ? {
+            targetIso: pickNextRiddleIso(prev.targetIso),
+            streak: 0,
+            hintShown: false,
+            solved: false,
+            feedbackText: null,
+            feedbackTone: 'neutral',
+          }
+        : null,
+    );
+  }, [pickNextRiddleIso]);
+
+  const handleGameHint = useCallback(() => {
+    playSfx('pop', 0.35);
+    setCountryGame((prev) => (prev ? { ...prev, hintShown: true } : null));
+  }, []);
+
+  const handleGameStop = useCallback(() => {
+    playSfx('popupClose', 0.35);
+    setCountryGame(null);
+  }, []);
+
+  const handleSayHello = useCallback(
+    (iso: string, countryName: string) => {
+      const g = getCountryGreeting(iso);
+      const line = t('helloWorld.spoken', {
+        flag: g.flag,
+        country: countryName,
+        hello: g.hello,
+        thanks: g.thanks,
+      });
+      playSfx('select', 0.35);
+      showLiveReaction(
+        {
+          text: line,
+          pose: 'wave',
+          emote: 'happy',
+          countryIso: iso,
+          countryName,
+          showQuizChip: true,
+        },
+        7200,
+      );
+      speakBubble(line, 'happy');
+    },
+    [showLiveReaction, speakBubble, t],
+  );
+
+  const handleCycleOutfit = useCallback(() => {
+    const idx = MAI_OUTFIT_ORDER.indexOf(culture.outfitId);
+    const nextOutfit = MAI_OUTFIT_ORDER[(idx + 1) % MAI_OUTFIT_ORDER.length];
+    setWardrobeOverride({ outfitId: nextOutfit, anchorCountry: selectedCountry });
+    showLiveReaction(
+      {
+        text: t(`wardrobe.facts.${nextOutfit}`),
+        pose: 'proud',
+        emote: 'wink',
+      },
+      6200,
+    );
+  }, [culture.outfitId, selectedCountry, showLiveReaction, t]);
+
+  const handlePokeMai = useCallback(() => {
+    const step = pokeComboRef.current % 5;
+    pokeComboRef.current = step + 1;
+    if (pokeResetRef.current !== null) window.clearTimeout(pokeResetRef.current);
+    pokeResetRef.current = window.setTimeout(() => {
+      pokeComboRef.current = 0;
+      pokeResetRef.current = null;
+    }, 4800);
+
+    const poses: MaiPose[] = ['wave', 'surprised', 'proud', 'celebrate', 'celebrate'];
+    const emotes: MaiFaceEmote[] = ['wink', 'surprised', 'happy', 'celebrate', 'starry'];
+    const isBigCombo = step >= 3;
+
+    playSfx(isBigCombo ? 'reward' : step === 1 ? 'select' : 'pop', isBigCombo ? 0.5 : 0.4);
+    triggerWave(1400);
+    if (isBigCombo) setConfettiBurstId((n) => n + 1);
+
+    showLiveReaction(
+      {
+        text: t(`reactions.poke.${step}`),
+        pose: poses[step],
+        emote: emotes[step],
+        confetti: isBigCombo,
+      },
+      4800,
+    );
+  }, [showLiveReaction, t, triggerWave]);
+
+  useEffect(() => {
+    return subscribeMaiEvents((evt: MaiEvent) => {
+      // Feature #8: Country click during "Find This Country!" mini-game.
+      if (evt.type === 'guessCountry') {
+        const current = countryGameRef.current;
+        if (!current || current.solved) return;
+        const clickedIso = evt.iso.toUpperCase();
+        if (clickedIso === current.targetIso) {
+          playSfx('reward', 0.55);
+          setConfettiBurstId((n) => n + 1);
+          setCountryGame({
+            ...current,
+            streak: current.streak + 1,
+            solved: true,
+            feedbackTone: 'correct',
+            feedbackText: t('findGame.correct', { country: evt.name }),
+          });
+          onCountryGameWin?.(clickedIso);
+        } else {
+          const hint = evaluateCountryGuess(evt.lng, evt.lat, current.targetIso);
+          playSfx('pop', 0.35);
+          const dirLabel = t(`findGame.dir.${hint.direction}`);
+          setCountryGame({
+            ...current,
+            feedbackTone: hint.warmth,
+            feedbackText: t(`findGame.${hint.warmth}`, { country: evt.name, dir: dirLabel }),
+          });
+        }
+        return;
+      }
+
+      // Keep the active mini-game card undisturbed by background idle hints or map style chatter.
+      if (countryGameRef.current && evt.type === 'globeIdle') return;
+
+      switch (evt.type) {
+        case 'country': {
+          const theme = resolveCultureTheme(evt.iso);
+          const g = getCountryGreeting(evt.iso);
+          const localizedOutfit = t(`outfits.${theme.outfitKey}`);
+          showLiveReaction(
+            {
+              text: t('reactions.country', {
+                flag: g.flag,
+                hello: g.hello,
+                country: evt.name,
+                outfit: localizedOutfit,
+              }),
+              pose: 'wave',
+              emote: 'happy',
+              countryIso: evt.iso,
+              countryName: evt.name,
+              showQuizChip: true,
+            },
+            7200,
+          );
+          break;
+        }
+        case 'province': {
+          showLiveReaction(
+            {
+              text: t('reactions.province', { name: evt.name }),
+              pose: 'listening',
+              emote: 'curious',
+              showQuizChip: true,
+            },
+            5600,
+          );
+          break;
+        }
+        case 'landmark': {
+          showLiveReaction(
+            {
+              text: t('reactions.landmark', { name: evt.name }),
+              pose: 'surprised',
+              emote: 'starry',
+              showQuizChip: true,
+            },
+            6400,
+          );
+          break;
+        }
+        case 'wonder': {
+          showLiveReaction(
+            {
+              text: evt.newlyFound
+                ? t('reactions.wonderNew', { name: evt.name })
+                : t('reactions.wonderOpen', { name: evt.name }),
+              pose: evt.newlyFound ? 'celebrate' : 'surprised',
+              emote: evt.newlyFound ? 'celebrate' : 'starry',
+              confetti: Boolean(evt.newlyFound),
+              showQuizChip: true,
+            },
+            6800,
+          );
+          break;
+        }
+        case 'critter': {
+          showLiveReaction(
+            {
+              text: t(`reactions.critter.${evt.kind}`),
+              pose: evt.kind === 'whale' || evt.kind === 'dolphin' ? 'surprised' : 'wave',
+              emote: evt.kind === 'whale' ? 'starry' : 'happy',
+            },
+            5800,
+          );
+          break;
+        }
+        case 'space': {
+          const bigParty = evt.target === 'saturnParty' || evt.target === 'rocket' || evt.target === 'paw';
+          showLiveReaction(
+            {
+              text: t(`reactions.space.${evt.target}`),
+              pose: bigParty ? 'celebrate' : 'surprised',
+              emote: bigParty ? 'starry' : 'happy',
+              confetti: bigParty,
+            },
+            6200,
+          );
+          break;
+        }
+        case 'weatherLayer': {
+          showLiveReaction(
+            {
+              text: t(`reactions.weatherLayer.${evt.layer}`),
+              pose: evt.layer === 'wind' ? 'surprised' : 'thinking',
+              emote: evt.layer === 'none' ? 'happy' : 'curious',
+            },
+            5200,
+          );
+          break;
+        }
+        case 'weatherProbe': {
+          const place = evt.place || t('speakerName');
+          const temp = typeof evt.tempC === 'number' ? Math.round(evt.tempC) : null;
+          const wind = typeof evt.windKmh === 'number' ? Math.round(evt.windKmh) : null;
+          const rain = typeof evt.rainMm === 'number' ? evt.rainMm : 0;
+          let text: string;
+          let pose: MaiPose;
+          let emote: MaiFaceEmote = 'curious';
+          if (rain >= 0.8) {
+            text = t('reactions.weatherProbe.rainy', { place });
+            pose = 'surprised';
+          } else if (wind !== null && wind >= 35) {
+            text = t('reactions.weatherProbe.windy', { wind, place });
+            pose = 'surprised';
+            emote = 'surprised';
+          } else if (temp !== null && temp >= 31) {
+            text = t('reactions.weatherProbe.hot', { temp, place });
+            pose = 'wave';
+            emote = 'surprised';
+          } else if (temp !== null && temp <= 8) {
+            text = t('reactions.weatherProbe.cold', { temp, place });
+            pose = 'surprised';
+          } else {
+            text = t('reactions.weatherProbe.mild', { temp: temp ?? 22, place });
+            pose = 'idle';
+            emote = 'happy';
+          }
+          showLiveReaction({ text, pose, emote }, 6000);
+          break;
+        }
+        case 'mapStyle': {
+          showLiveReaction(
+            {
+              text: t(`reactions.mapStyle.${evt.variant}`),
+              pose: evt.variant === 'pixel' ? 'celebrate' : 'surprised',
+              emote: evt.variant === 'dark' ? 'starry' : 'happy',
+            },
+            5200,
+          );
+          break;
+        }
+        case 'stamp': {
+          showLiveReaction(
+            {
+              text: t('reactions.stamp', { name: evt.name }),
+              pose: 'proud',
+              emote: 'proud',
+              confetti: true,
+            },
+            6400,
+          );
+          break;
+        }
+        case 'shopBuy': {
+          showLiveReaction(
+            {
+              text: t('reactions.shopBuy'),
+              pose: 'celebrate',
+              emote: 'starry',
+              confetti: true,
+            },
+            5400,
+          );
+          break;
+        }
+        case 'levelUp': {
+          showLiveReaction(
+            {
+              text: t('reactions.levelUp', { level: evt.level }),
+              pose: 'celebrate',
+              emote: 'celebrate',
+              confetti: true,
+            },
+            7200,
+          );
+          break;
+        }
+        case 'globeIdle': {
+          const idx = idleHintIdxRef.current % 6;
+          idleHintIdxRef.current = idx + 1;
+          showLiveReaction(
+            {
+              text: t(`reactions.idle.${idx}`),
+              pose: 'thinking',
+              emote: 'wink',
+            },
+            6800,
+          );
+          break;
+        }
+      }
+    });
+  }, [onCountryGameWin, showLiveReaction, t]);
+
   const rootClasses = [
     'pc-root',
     motion ? 'pc-motion lesson-motion' : '',
@@ -467,36 +905,107 @@ export default function NPCDialogueBox({
     ambient ? '' : 'pc-calm',
   ].join(' ');
 
+  const resolveMiniPerformance = (): { pose: MaiPose; emote: MaiFaceEmote } => {
+    if (isBubbleTalking) return { pose: 'talking', emote: 'happy' };
+    if (countryGame) {
+      if (countryGame.solved) return { pose: 'celebrate', emote: 'celebrate' };
+      if (countryGame.feedbackText) return { pose: 'encourage', emote: 'encourage' };
+      return { pose: 'quizmaster', emote: 'wink' };
+    }
+    if (liveReaction) return { pose: liveReaction.pose, emote: liveReaction.emote };
+    if (isWaving || isPoofing) return { pose: 'wave', emote: 'wink' };
+    return { pose: 'idle', emote: 'neutral' };
+  };
+  const { pose: miniPose, emote: miniEmote } = resolveMiniPerformance();
+
   if (!isExpanded) {
     return (
       <div className={rootClasses} style={themeVars}>
-        <button
-          type="button"
-          onClick={expand}
-          aria-label={t('openChat')}
-          title={t('openChat')}
-          className="pc-mini-btn group"
-        >
-          <span className="relative block w-20 sm:w-24">
-            <WardrobePoofBurst motif={culture.motif} burstId={poofBurstId} />
-            <MaiPuppet
-              outfitId={culture.outfitId}
-              pose={isWaving || isPoofing ? 'wave' : 'idle'}
-              emote={isWaving || isPoofing ? 'wink' : 'neutral'}
-              talking={false}
-              talkFrame={1}
-              poofing={isPoofing}
-              ambient={ambient}
-            />
-          </span>
-          <span
-            className="-mt-2 inline-flex max-w-[132px] items-center gap-1 truncate rounded-full border border-amber-200/70 px-2.5 py-0.5 text-xs font-black leading-normal text-white shadow-md"
-            style={{ background: `linear-gradient(180deg, ${culture.accent}, ${culture.accentDark})` }}
-          >
-            <MotifGlyph motif={culture.motif} size={13} />
-            <span className="truncate">{outfitName}</span>
-          </span>
-        </button>
+        <div className="pc-mini-dock">
+          {/* Live Companion Reaction Bubble / "Find This Country!" Mini-Game Card */}
+          <MaiReactionBubble
+            reaction={liveReaction}
+            countryGame={countryGame}
+            onDismissReaction={dismissLiveReaction}
+            onSpeakText={(txt) => speakBubble(txt, 'happy')}
+            onSayHello={handleSayHello}
+            onQuickQuiz={() => {
+              dismissLiveReaction();
+              playSfx('select', 0.4);
+              void handleStartQuiz();
+            }}
+            onOpenChat={() => {
+              dismissLiveReaction();
+              expand();
+            }}
+            onGameHint={handleGameHint}
+            onGameSkip={handleGameSkip}
+            onGameNext={handleGameNext}
+            onGameStop={handleGameStop}
+          />
+
+          <div className="flex items-end gap-1.5">
+            {/* Compact Quick Action Pills: Poke/High-Five & Find This Country! */}
+            <div className="mb-3 flex flex-col gap-1.5">
+              <button
+                type="button"
+                onClick={handlePokeMai}
+                aria-label={t('actions.poke')}
+                title={t('actions.poke')}
+                className="pc-quick-btn"
+              >
+                <Hand className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={handleToggleCountryGame}
+                aria-pressed={Boolean(countryGame)}
+                aria-label={t('actions.findGame')}
+                title={t('actions.findGame')}
+                className="pc-quick-btn"
+              >
+                <Compass className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
+              </button>
+            </div>
+
+            {/* Minimized Mai Avatar + Tappable Cultural Outfit Switcher */}
+            <div className="flex flex-col items-center">
+              <button
+                type="button"
+                onClick={expand}
+                aria-label={t('openChat')}
+                title={t('openChat')}
+                className="pc-mini-btn group"
+              >
+                <span className="relative block w-20 sm:w-24">
+                  <PoseReactionCharm pose={miniPose} />
+                  <MaiConfettiBurst burstId={confettiBurstId} />
+                  <WardrobePoofBurst motif={culture.motif} burstId={poofBurstId} />
+                  <MaiPuppet
+                    outfitId={culture.outfitId}
+                    pose={miniPose}
+                    emote={miniEmote}
+                    talking={isBubbleTalking}
+                    talkFrame={talkFrame}
+                    poofing={isPoofing}
+                    ambient={ambient}
+                  />
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={handleCycleOutfit}
+                aria-label={t('wardrobe.switchHint')}
+                title={t('wardrobe.switchHint')}
+                className="pointer-events-auto -mt-2 inline-flex max-w-[144px] items-center gap-1 truncate rounded-full border border-amber-200/70 px-2.5 py-0.5 text-xs font-black leading-normal text-white shadow-md transition hover:scale-105 hover:brightness-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                style={{ background: `linear-gradient(180deg, ${culture.accent}, ${culture.accentDark})` }}
+              >
+                <MotifGlyph motif={culture.motif} size={13} />
+                <span className="truncate">{outfitName}</span>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
@@ -736,14 +1245,13 @@ export default function NPCDialogueBox({
       {/* Character Portrait Stage: articulated cultural chibi Mai + situational poses & emotes */}
       <button
         type="button"
-        onClick={() => {
-          playSfx('pop', 0.35);
-          triggerWave(1400);
-        }}
-        aria-label={t('portraitAlt')}
+        onClick={handlePokeMai}
+        aria-label={t('actions.poke')}
+        title={t('actions.poke')}
         className="pointer-events-auto absolute bottom-full right-2 z-10 w-24 shrink-0 cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/80 sm:relative sm:bottom-auto sm:right-auto sm:mb-[-1rem] sm:w-44 md:w-56"
       >
         <PoseReactionCharm pose={activePose} />
+        <MaiConfettiBurst burstId={confettiBurstId} />
         {activePose === 'idle' || activePose === 'wave' || activePose === 'talking' || activePose === 'quizmaster' ? (
           <span className="pc-emotion-badge" aria-hidden="true">
             <MotifGlyph motif={culture.motif} size={18} />

@@ -184,13 +184,35 @@ export function CompassIrisTransition({
   );
 }
 
-// ─── 3. 3D Hardcover Explorer Atlas Unfold (Learn, Memory Trip, Memory Quiz) ──
+// ─── 3. Bespoke Mode Transitions (Learn, Memory Quiz, Memory Trip) ────────────
 
 export type AtlasBookMode = 'learn' | 'review' | 'quiz';
 
+const LEARN_SPARKLES = [
+  { dx: '-130px', dy: '-75px', rot: '-65deg', color: '#fef08a', size: 14, delay: '0.08s' },
+  { dx: '125px', dy: '-90px', rot: '80deg', color: '#7dd3fc', size: 12, delay: '0.12s' },
+  { dx: '-150px', dy: '45px', rot: '-120deg', color: '#bae6fd', size: 11, delay: '0.15s' },
+  { dx: '145px', dy: '55px', rot: '110deg', color: '#fde047', size: 15, delay: '0.10s' },
+  { dx: '-40px', dy: '-125px', rot: '45deg', color: '#ffffff', size: 10, delay: '0.18s' },
+  { dx: '55px', dy: '115px', rot: '-40deg', color: '#38bdf8', size: 12, delay: '0.14s' },
+] as const;
+
+const QUIZ_BURST_ITEMS = [
+  { glyph: '?', dx: '-148px', dy: '-92px', rot: '-24deg', bg: '#f59e0b', fg: '#fffbeb', delay: '0.06s' },
+  { glyph: '★', dx: '148px', dy: '-86px', rot: '22deg', bg: '#ec4899', fg: '#fff1f2', delay: '0.08s' },
+  { glyph: '!', dx: '-162px', dy: '42px', rot: '-18deg', bg: '#0ea5e9', fg: '#f0f9ff', delay: '0.11s' },
+  { glyph: '?', dx: '158px', dy: '48px', rot: '26deg', bg: '#10b981', fg: '#ecfdf5', delay: '0.09s' },
+  { glyph: '★', dx: '-64px', dy: '-132px', rot: '-30deg', bg: '#a855f7', fg: '#faf5ff', delay: '0.13s' },
+  { glyph: '!', dx: '72px', dy: '-128px', rot: '28deg', bg: '#ef4444', fg: '#fef2f2', delay: '0.07s' },
+  { glyph: '★', dx: '-82px', dy: '112px', rot: '16deg', bg: '#eab308', fg: '#422006', delay: '0.12s' },
+  { glyph: '?', dx: '86px', dy: '108px', rot: '-14deg', bg: '#f97316', fg: '#fff7ed', delay: '0.10s' },
+] as const;
+
 /**
- * 3D book-page unfold sweeping open from the center spine whenever the player opens
- * Learn, Memory Trip, or Memory Quiz.
+ * Three distinct, playful transitions for the explorer activities:
+ *  - `learn`:  Sky-portal star ring + soaring origami paper plane with sparkles
+ *  - `quiz`:   Game-show spotlights + bouncing golden Quiz Medallion & `? / ★ / !` burst
+ *  - `review`: Fanning illustrated Polaroid travel snapshots + emerald Airmail stamp
  */
 export function AtlasBookUnfoldTransition({
   mode,
@@ -211,44 +233,189 @@ export function AtlasBookUnfoldTransition({
         ? t('transitions.openReview')
         : t('transitions.openQuiz');
 
-  const accent =
-    mode === 'learn' ? '#0284c7' : mode === 'review' ? '#059669' : '#d97706';
-
   return (
-    <div key={runId} className="tr-atlas-root pft-essential">
+    <div key={runId} className="tr-mode-root pft-essential">
       <p className="sr-only" role="status" aria-live="polite">
         {badge}
       </p>
 
       <div aria-hidden="true" className="absolute inset-0">
-        {!lowGraphics && <div className="tr-atlas-dim" />}
+        {mode === 'learn' && (
+          <>
+            <div className="tr-learn-aura" />
 
-        {/* Left hardcover parchment page */}
-        <div className="tr-atlas-leaf tr-atlas-leaf-l">
-          <div className="flex flex-col items-end gap-2 text-right">
-            <span
-              className="rounded-full border-2 px-3 py-1 font-display text-xs font-black uppercase tracking-wider text-white shadow"
-              style={{ background: accent, borderColor: '#fef08a' }}
-            >
-              Paws &amp; Path
-            </span>
-            <p className="max-w-[220px] font-display text-xl font-extrabold leading-tight text-[#4a2811] sm:text-2xl">
-              {badge}
-            </p>
-          </div>
-        </div>
+            {/* Expanding celestial orbit ring */}
+            <svg className="tr-learn-orbit" viewBox="0 0 240 240" fill="none">
+              <circle cx="120" cy="120" r="96" stroke="#38bdf8" strokeWidth="3" strokeDasharray="10 8" opacity="0.85" />
+              <circle cx="120" cy="120" r="72" stroke="#fef08a" strokeWidth="2" strokeDasharray="4 10" opacity="0.8" />
+              <circle cx="120" cy="24" r="6" fill="#fef08a" />
+              <circle cx="216" cy="120" r="5" fill="#7dd3fc" />
+              <circle cx="120" cy="216" r="6" fill="#fde047" />
+              <circle cx="24" cy="120" r="5" fill="#bae6fd" />
+            </svg>
 
-        {/* Right hardcover parchment page */}
-        <div className="tr-atlas-leaf tr-atlas-leaf-r">
-          <svg width="88" height="88" viewBox="0 0 88 88" fill="none" opacity="0.72">
-            <circle cx="44" cy="44" r="38" stroke="#8b5a2b" strokeWidth="2.5" strokeDasharray="5 5" />
-            <circle cx="44" cy="44" r="26" stroke={accent} strokeWidth="2" opacity="0.65" />
-            <path d="M44 10 L50 38 L78 44 L50 50 L44 78 L38 50 L10 44 L38 38 Z" fill="#c99335" opacity="0.78" />
-          </svg>
-        </div>
+            {/* Soaring origami paper plane + golden flight arc */}
+            <div className="tr-learn-plane">
+              <svg width="112" height="112" viewBox="0 0 112 112" fill="none">
+                <path
+                  d="M14 58 L98 20 L66 94 L50 64 Z"
+                  fill="#fffbeb"
+                  stroke="#0284c7"
+                  strokeWidth="3.5"
+                  strokeLinejoin="round"
+                />
+                <path d="M98 20 L50 64 L48 82 L60 70" fill="#bae6fd" stroke="#0284c7" strokeWidth="3" strokeLinejoin="round" />
+                <path d="M14 58 L98 20 L50 64" fill="#fef3c7" opacity="0.65" />
+              </svg>
+            </div>
 
-        <div className="tr-atlas-spine" />
-        <div className="tr-atlas-ribbon" />
+            {/* Scattering 4-point sparkles */}
+            {!lowGraphics &&
+              LEARN_SPARKLES.map((s, idx) => (
+                <svg
+                  key={idx}
+                  className="tr-mode-spark"
+                  width={s.size}
+                  height={s.size}
+                  viewBox="0 0 20 20"
+                  style={cssVars({
+                    '--tr-dx': s.dx,
+                    '--tr-dy': s.dy,
+                    '--tr-rot': s.rot,
+                    '--tr-delay': s.delay,
+                  })}
+                >
+                  <path d="M10 0 L12.6 7.4 L20 10 L12.6 12.6 L10 20 L7.4 12.6 L0 10 L7.4 7.4 Z" fill={s.color} />
+                </svg>
+              ))}
+
+            <div className="tr-mode-pill tr-mode-pill-learn">
+              <span className="font-display text-base font-extrabold tracking-wide leading-normal sm:text-lg">
+                {badge}
+              </span>
+            </div>
+          </>
+        )}
+
+        {mode === 'quiz' && (
+          <>
+            <div className="tr-quiz-aura" />
+
+            {/* Crossed game-show stage spotlight cones */}
+            {!lowGraphics && (
+              <>
+                <div className="tr-quiz-beam tr-quiz-beam-l" />
+                <div className="tr-quiz-beam tr-quiz-beam-r" />
+              </>
+            )}
+
+            {/* Expanding sunburst shockwave ring */}
+            <div className="tr-quiz-ring" />
+
+            {/* Bouncing golden Quiz Medallion */}
+            <div className="tr-quiz-medallion">
+              <svg width="118" height="118" viewBox="0 0 118 118" fill="none">
+                <circle cx="59" cy="59" r="52" fill="#f59e0b" stroke="#fffbeb" strokeWidth="5" />
+                <circle cx="59" cy="59" r="42" fill="#fef08a" stroke="#d97706" strokeWidth="2.5" strokeDasharray="6 5" />
+                <text
+                  x="59"
+                  y="74"
+                  textAnchor="middle"
+                  fill="#92400e"
+                  fontSize="52"
+                  fontWeight="900"
+                  fontFamily="'Baloo 2', 'Nunito', sans-serif"
+                >
+                  ?
+                </text>
+              </svg>
+            </div>
+
+            {/* Popping ? / ★ / ! confetti badges */}
+            {!lowGraphics &&
+              QUIZ_BURST_ITEMS.map((item, idx) => (
+                <span
+                  key={idx}
+                  className="tr-quiz-glyph"
+                  style={{
+                    background: item.bg,
+                    color: item.fg,
+                    ...cssVars({
+                      '--tr-dx': item.dx,
+                      '--tr-dy': item.dy,
+                      '--tr-rot': item.rot,
+                      '--tr-delay': item.delay,
+                    }),
+                  }}
+                >
+                  {item.glyph}
+                </span>
+              ))}
+
+            <div className="tr-mode-pill tr-mode-pill-quiz">
+              <span className="font-display text-base font-extrabold tracking-wide leading-normal sm:text-lg">
+                {badge}
+              </span>
+            </div>
+          </>
+        )}
+
+        {mode === 'review' && (
+          <>
+            <div className="tr-trip-aura" />
+
+            {/* 3 fanned illustrated Polaroid travel snapshots */}
+            <div className="tr-trip-fan">
+              {/* Left snapshot: Sunny Ocean & Sail */}
+              <div className="tr-trip-card tr-trip-card-l">
+                <svg viewBox="0 0 100 84" className="h-full w-full rounded-sm">
+                  <rect width="100" height="84" fill="#38bdf8" />
+                  <circle cx="76" cy="22" r="11" fill="#fde047" />
+                  <path d="M0 54 Q25 46 50 54 T100 54 V84 H0 Z" fill="#0284c7" />
+                  <path d="M36 52 L48 24 L52 52 Z" fill="#fffbeb" />
+                  <path d="M30 52 H58 L52 60 H36 Z" fill="#f97316" />
+                </svg>
+              </div>
+
+              {/* Right snapshot: Balloon over Hills */}
+              <div className="tr-trip-card tr-trip-card-r">
+                <svg viewBox="0 0 100 84" className="h-full w-full rounded-sm">
+                  <rect width="100" height="84" fill="#bae6fd" />
+                  <path d="M0 62 Q35 40 70 60 T100 56 V84 H0 Z" fill="#10b981" />
+                  <circle cx="52" cy="30" r="15" fill="#f43f5e" />
+                  <path d="M52 15 A15 15 0 0 1 52 45" fill="#fbbf24" />
+                  <rect x="48" y="48" width="8" height="6" rx="1.5" fill="#92400e" />
+                </svg>
+              </div>
+
+              {/* Center hero snapshot: Sunrise Peaks */}
+              <div className="tr-trip-card tr-trip-card-c">
+                <svg viewBox="0 0 100 84" className="h-full w-full rounded-sm">
+                  <rect width="100" height="84" fill="#fde68a" />
+                  <circle cx="50" cy="34" r="14" fill="#fb923c" />
+                  <polygon points="4,84 36,30 68,84" fill="#059669" />
+                  <polygon points="44,84 74,36 102,84" fill="#047857" />
+                  <polygon points="36,30 28,44 44,44" fill="#ffffff" />
+                </svg>
+              </div>
+
+              {/* Emerald Airmail Wax Stamp slamming onto the fan */}
+              <div className="tr-trip-stamp">
+                <svg width="70" height="70" viewBox="0 0 70 70" fill="none">
+                  <circle cx="35" cy="35" r="30" fill="#059669" stroke="#fef08a" strokeWidth="3.5" strokeDasharray="5 3" />
+                  <circle cx="35" cy="35" r="22" stroke="#ecfdf5" strokeWidth="1.8" />
+                  <path d="M35 18 L39 31 L52 35 L39 39 L35 52 L31 39 L18 35 L31 31 Z" fill="#fef08a" />
+                </svg>
+              </div>
+            </div>
+
+            <div className="tr-mode-pill tr-mode-pill-trip">
+              <span className="font-display text-base font-extrabold tracking-wide leading-normal sm:text-lg">
+                {badge}
+              </span>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

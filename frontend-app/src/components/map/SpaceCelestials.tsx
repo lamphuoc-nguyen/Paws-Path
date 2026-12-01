@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useGamePrefs } from '../../utils/gamePrefs';
+import { emitMaiEvent } from '../../utils/maiReactions';
 import { subscribeSpaceParallax } from '../../utils/spaceParallax';
 import { playSfx } from '../../utils/uiSound';
 import type { BackgroundCode } from '../../services/shopApi';
@@ -124,6 +125,7 @@ const SpaceCelestials = React.memo(function SpaceCelestials({
     const phaseIdx = next % 4;
     playSfx(phaseIdx === 3 ? 'reward' : 'select', 0.38);
     showFact(t(`space.moonFacts.${phaseIdx}`), 'moon');
+    emitMaiEvent({ type: 'space', target: phaseIdx === 3 ? 'moonSuper' : 'moon' });
   };
 
   const handleSaturnClick = () => {
@@ -132,6 +134,7 @@ const SpaceCelestials = React.memo(function SpaceCelestials({
     const factIdx = (next - 1) % 3;
     playSfx(next % 3 === 0 ? 'reward' : 'pop', 0.42);
     showFact(t(`space.saturnFacts.${factIdx}`), 'saturn');
+    emitMaiEvent({ type: 'space', target: next % 3 === 0 ? 'saturnParty' : 'saturn' });
   };
 
   const handleWishClick = () => {
@@ -145,6 +148,7 @@ const SpaceCelestials = React.memo(function SpaceCelestials({
       playSfx('reward', 0.34);
     }
     showFact(t(`space.wishFacts.${(next - 1) % 3}`), 'wish');
+    emitMaiEvent({ type: 'space', target: shower ? 'rocket' : 'wish' });
   };
 
   const handlePawClick = () => {
@@ -152,6 +156,7 @@ const SpaceCelestials = React.memo(function SpaceCelestials({
     setPawPulse((n) => n + 1);
     playSfx('reward', 0.44);
     showFact(t('space.pawFound'), 'paw');
+    emitMaiEvent({ type: 'space', target: 'paw' });
   };
 
   const toastPositionClass: Record<SpaceToast['anchor'], string> = {
