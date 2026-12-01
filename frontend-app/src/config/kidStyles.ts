@@ -1,6 +1,8 @@
-import type { DataDrivenPropertyValueSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl';
+import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
 
 import { GLOBE_PATTERN_IDS, preloadGlobeImages } from './globeTextures';
+
+type FillPaint = NonNullable<Extract<LayerSpecification, { type: 'fill' }>['paint']>;
 
 /**
  * Kid-friendly globe styles built from MapTiler "basic-v2" or OpenFreeMap "bright" vector tiles:
@@ -289,7 +291,7 @@ export function makeKidStyle(
         }
 
         const color = isIce ? c.ice : isSand ? c.sand : isWood ? c.wood : c.grass;
-        const baseOpacity: DataDrivenPropertyValueSpecification<number> =
+        const baseOpacity: FillPaint['fill-opacity'] =
           src === 'globallandcover'
             ? ['interpolate', ['linear'], ['zoom'], 8.2, isIce ? 1 : 0.9, 9.6, 0]
             : isIce || isSand

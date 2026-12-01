@@ -2,18 +2,6 @@
 
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced';
 
-export type LessonModule =
-  | 'earth-basics'
-  | 'map-earth'
-  | 'restless-earth'
-  | 'shaping-land'
-  | 'rocks-minerals'
-  | 'weather-climate'
-  | 'water-life'
-  | 'world-nature'
-  | 'vietnam-nature'
-  | 'deltas-sea';
-
 export type LessonVisual =
   | 'geology-around'
   | 'earth-layers'
@@ -117,6 +105,22 @@ export interface MapTarget {
   /** A globe weather layer to switch on there (the player can then tap the map for a weather card). */
   weather?: 'wind' | 'precipitation' | 'temp';
 }
+
+/** The Learn panel's chapters, in order. */
+export const LESSON_MODULES = [
+  'earth-basics',
+  'map-earth',
+  'restless-earth',
+  'shaping-land',
+  'rocks-minerals',
+  'weather-climate',
+  'water-life',
+  'world-nature',
+  'vietnam-nature',
+  'deltas-sea',
+] as const;
+
+export type LessonModule = (typeof LESSON_MODULES)[number];
 
 export interface Lesson {
   id: string;
