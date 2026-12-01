@@ -42,18 +42,6 @@ export const LESSONS: Lesson[] = LESSON_CONTENT.map((l) => ({
 /** Every tour stop on the globe, with its lesson (the lesson pins). */
 export const LESSON_PINS = LESSONS.flatMap((l) => l.tour.map((stop, index) => ({ lesson: l, stop, index })));
 
-export const LESSON_MODULES = [
-  'earth-basics',
-  'map-earth',
-  'restless-earth',
-  'shaping-land',
-  'rocks-minerals',
-  'weather-climate',
-  'water-life',
-  'world-nature',
-  'vietnam-nature',
-  'deltas-sea',
-] as const;
 
 /** Topics on the way (shown as "coming soon" so players see where the curriculum goes). Every one is built for now. */
 export const UPCOMING_TOPICS: readonly string[] = [];

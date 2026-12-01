@@ -106,9 +106,25 @@ export interface MapTarget {
   weather?: 'wind' | 'precipitation' | 'temp';
 }
 
+/** The Learn panel's chapters, in order. */
+export const LESSON_MODULES = [
+  'earth-basics',
+  'map-earth',
+  'restless-earth',
+  'shaping-land',
+  'rocks-minerals',
+  'weather-climate',
+  'water-life',
+  'world-nature',
+  'vietnam-nature',
+  'deltas-sea',
+] as const;
+
+export type LessonModule = (typeof LESSON_MODULES)[number];
+
 export interface Lesson {
   id: string;
-  module: string;
+  module: LessonModule;
   icon: string;
   grade: string;
   difficulty: Difficulty;
