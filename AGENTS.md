@@ -42,3 +42,7 @@ This project is indexed by GitNexus as **Paws-Path** (5557 symbols, 9349 relatio
 | Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus-cli/SKILL.md` |
 
 <!-- gitnexus:end -->
+
+## UI rules
+
+Before changing anything visible in `frontend-app/`, read [docs/ui-rules.md](docs/ui-rules.md) and follow it: pick the right surface (game or app), reuse the component kits, keep every string in both `en` and `vi`, and run its pre-merge checklist.

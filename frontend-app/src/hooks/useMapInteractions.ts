@@ -45,7 +45,10 @@ export function useMapInteractions(
     if (!map) return;
     const zoom = map.getZoom();
     zoomRef.current = zoom;
-    setCurrentZoom(zoom);
+    // Quantize React zoom state to 0.2 steps (matches all layer thresholds: 2.6, 3, 4, 5, 6)
+    // so wheel zooming and flyTo animations don't trigger 60fps full-tree React re-renders.
+    const bucket = Math.floor(zoom * 5) / 5;
+    setCurrentZoom((prev) => (prev === bucket ? prev : bucket));
 
     if (zoom >= CROSS_SECTION_ZOOM_THRESHOLD - 2 && hoveredFeatureId.current !== undefined) {
       clearCountryHover();

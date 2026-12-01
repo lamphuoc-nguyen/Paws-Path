@@ -30,14 +30,21 @@ export default {
         'title-shine': 'titleShine 3.2s ease-in-out infinite',
         'title-flow': 'titleFlow 6s linear infinite',
         twinkle: 'twinkle 1.8s ease-in-out infinite',
+        float: 'float 3s ease-in-out infinite',
         zap: 'zap 2.6s steps(1) infinite',
         'petal-fall': 'petalFall 3.6s ease-in forwards',
         'pop-in': 'popIn 0.45s cubic-bezier(0.34,1.56,0.64,1) both',
         'drill-btn-in': 'drillBtnIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both',
         'stamp-slam': 'stampSlam 0.55s cubic-bezier(0.22,1.4,0.36,1) both',
         'coin-gain': 'coinGain 1.8s ease-out forwards',
+        'deal-card': 'dealCard 0.4s cubic-bezier(0.34,1.4,0.64,1) both',
       },
       keyframes: {
+        // Postcard slides out of the map-style stack; --deal-x is its distance from the stack.
+        dealCard: {
+          '0%': { transform: 'translateX(var(--deal-x, 0)) rotate(-6deg)', opacity: '0' },
+          '100%': { transform: 'none', opacity: '1' },
+        },
         titleShine: {
           '0%, 55%': { transform: 'translateX(-150%) skewX(-12deg)' },
           '100%': { transform: 'translateX(400%) skewX(-12deg)' },
@@ -51,6 +58,10 @@ export default {
           '86%': { filter: 'brightness(1.7) drop-shadow(0 0 6px #c4b5fd) drop-shadow(0 0 12px #8b5cf6)' },
           '88%': { filter: 'brightness(1.1)' },
           '92%': { filter: 'brightness(1.5) drop-shadow(0 0 8px #ddd6fe)' },
+        },
+        float: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-10px)' },
         },
         twinkle: {
           '0%, 100%': { opacity: '0.2', transform: 'scale(0.6) rotate(0deg)' },

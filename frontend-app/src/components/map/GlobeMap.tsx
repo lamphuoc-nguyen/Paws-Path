@@ -1,4 +1,4 @@
-import { useMemo, type ComponentProps, type RefObject } from 'react';
+import { useEffect, useMemo, useState, type ComponentProps, type MutableRefObject, type RefObject } from 'react';
 import Map, {
   AttributionControl,
   type MapRef,
@@ -17,6 +17,8 @@ import type { AskState, useLessonGlobe } from '../../hooks/useLessonGlobe';
 import type { XpPopup } from '../../hooks/useXpPopups';
 import type { LandmarkSummary } from '../../services/landmarkApi';
 import type { Wonder } from '../../services/wondersApi';
+import { useAuth } from '../../context/AuthContext';
+import { fetchAllProvincesProgress, type ProvinceProgress } from '../../services/progressApi';
 import type { MapVariant } from '../HUD/StyleSwitcher';
 import { GLOBE_VIEW, CROSS_SECTION_ZOOM_THRESHOLD } from '../../config/mapConfig';
 import { reportMapError, useMapTilerHealth } from '../../utils/mapTilerHealth';
@@ -25,14 +27,19 @@ import { skinStyle } from '../HUD/skin/SkinFrame';
 import { buttonPiece, ON_COLOR } from '../HUD/skin/uiSkin';
 import GameIcon from '../HUD/skin/GameIcon';
 import BaseMapLayers from '../MapLayers/BaseMapLayers';
+import LivingGlobeLayer from '../MapLayers/LivingGlobeLayer';
 import ProvincesLayer from '../MapLayers/ProvincesLayer';
 import LandmarksLayer, { LANDMARK_LAYER_ID } from '../MapLayers/LandmarksLayer';
 import FogOfWarLayer from '../MapLayers/FogOfWarLayer';
-import WondersLayer from '../MapLayers/WondersLayer';
+import WondersLayer, { WONDER_LAYER_ID } from '../MapLayers/WondersLayer';
 import WeatherProbePin from '../MapLayers/WeatherProbePin';
 import DensityHeatmapLayer from '../MapLayers/DensityHeatmapLayer';
 import ProvinceMarkers from '../MapLayers/ProvinceMarkers';
-import LessonPinsLayer from '../learn/globe/LessonPinsLayer';
+import LessonPinsLayer, {
+  LESSON_CLUSTER_LAYER_ID,
+  LESSON_PIN_LAYER_ID,
+  type LessonPinClickHandler,
+} from '../learn/globe/LessonPinsLayer';
 import MapAskMarkers from '../learn/globe/MapAskMarkers';
 import PlateBoundariesLayer from '../learn/globe/PlateBoundariesLayer';
 
@@ -80,11 +87,13 @@ type Props = {
 
   wonders: Wonder[];
   onWonderDiscover: (w: Wonder) => void;
-  onWonderOpen: (w: Wonder) => void;
+  /** Ambient marker animations (off on `low` graphics tier). */
+  ambient?: boolean;
 
   learnOpen: boolean;
   onOpenLesson: (lessonId: string) => void;
   onStartTour: (lessonId: string, index: number) => void;
+  lessonPinClickRef?: MutableRefObject<LessonPinClickHandler | null>;
   lessonGlobeLayer: ReturnType<typeof useLessonGlobe>['globeLayer'];
   mapAsk: MapAsk | null;
   askState: AskState;
@@ -100,19 +109,43 @@ export default function GlobeMap({
   selectedCountry, selectedProvince, setSelectedProvince, provincesGeoJson, showRegions, densityGeoJson,
   passportLoaded, exploredIsos, fogEnabled,
   landmarks, stampedLandmarkIds, selectedLandmarkId, selectedLandmark, landmarkModelShown, onLandmarkSparkle,
-  wonders, onWonderDiscover, onWonderOpen,
-  learnOpen, onOpenLesson, onStartTour, lessonGlobeLayer, mapAsk, askState,
+  wonders, onWonderDiscover, ambient = true,
+  learnOpen, onOpenLesson, onStartTour, lessonPinClickRef, lessonGlobeLayer, mapAsk, askState,
   xpPopups,
 }: Props) {
   // Free fallback basemaps need their credit shown (MapTiler's is off by design).
   const mapTilerDown = useMapTilerHealth() === 'down';
+  const { user } = useAuth();
+  const [provincesProgress, setProvincesProgress] = useState<ProvinceProgress[]>([]);
+
+  // Single shared fetch for both province polygon borders (ProvincesLayer) and labels (ProvinceMarkers).
+  useEffect(() => {
+    if (!user?.id || !selectedCountry) {
+      setProvincesProgress([]);
+      return;
+    }
+    const loadProgress = () => {
+      fetchAllProvincesProgress(user.id)
+        .then((data) => setProvincesProgress([...data]))
+        .catch((err) => console.error('Failed to load province progress for map layers', err));
+    };
+    loadProgress();
+    window.addEventListener('map-discovery', loadProgress);
+    return () => window.removeEventListener('map-discovery', loadProgress);
+  }, [user?.id, selectedCountry]);
+
   const landmarkIsos = useMemo(() => landmarks.map((l) => l.countryIso2), [landmarks]);
+  const provincesInteractive = Boolean(selectedCountry && currentZoom >= CROSS_SECTION_ZOOM_THRESHOLD - 2);
+  const hasLandmarks = landmarks.length > 0;
+  const hasWonders = wonders.length > 0;
 
   const interactiveLayerIds = useMemo(() => [
     ...(!selectedCountry ? ['countries-hover-fill'] : []),
-    ...(selectedCountry && currentZoom >= CROSS_SECTION_ZOOM_THRESHOLD - 2 ? ['provinces-fill'] : []),
-    ...(landmarks.length > 0 ? [LANDMARK_LAYER_ID] : [])
-  ], [selectedCountry, currentZoom, landmarks.length]);
+    ...(provincesInteractive ? ['provinces-fill'] : []),
+    ...(!learnOpen ? [LESSON_PIN_LAYER_ID, LESSON_CLUSTER_LAYER_ID] : []),
+    ...(hasLandmarks ? [LANDMARK_LAYER_ID] : []),
+    ...(hasWonders ? [WONDER_LAYER_ID] : []),
+  ], [selectedCountry, provincesInteractive, learnOpen, hasLandmarks, hasWonders]);
 
   return (
     <div
@@ -161,12 +194,26 @@ export default function GlobeMap({
           {mapTilerDown && <AttributionControl compact position="bottom-right" />}
           <BaseMapLayers weatherLayer={weatherLayer} cityWeatherLabels={cityWeatherLabels} weatherMarks={weatherMarks} hideCountryHover={!!selectedCountry} />
 
+          <LivingGlobeLayer
+            mapVariant={mapVariant}
+            weatherLayer={weatherLayer}
+            currentZoom={currentZoom}
+            selectedCountry={selectedCountry}
+            ambient={ambient}
+          />
+
           {passportLoaded && landmarkIsos.length > 0 && (
             <FogOfWarLayer
               landmarkIsos={landmarkIsos}
               exploredIsos={exploredIsos}
               visible={viewMode === 'GLOBE' && fogEnabled && !selectedCountry}
-              tone={mapVariant === 'satellite' || mapVariant === 'dark' ? 'dark' : 'mist'}
+              tone={
+                mapVariant === 'dark'
+                  ? 'dark'
+                  : mapVariant === 'cartoon' || mapVariant === 'pixel'
+                    ? 'cloud'
+                    : 'mist'
+              }
             />
           )}
 
@@ -176,9 +223,22 @@ export default function GlobeMap({
             provincesGeoJson={provincesGeoJson}
             selectedProvince={selectedProvince}
             showRegions={showRegions}
+            provincesProgress={provincesProgress}
           />
 
           <DensityHeatmapLayer densityGeoJson={densityGeoJson} />
+
+          {/* WebGL symbol layers in collision-priority order (topmost layer wins collisions):
+              Lesson pins (Supercluster) -> Landmarks -> Discovered Wonders (highest priority). */}
+          {viewMode === 'GLOBE' && !learnOpen && (
+            <LessonPinsLayer
+              onOpenLesson={onOpenLesson}
+              onStartTour={onStartTour}
+              wonders={wonders}
+              showNames={mapVariant !== 'pixel'}
+              clickHandlerRef={lessonPinClickRef}
+            />
+          )}
 
           {viewMode === 'GLOBE' && landmarks.length > 0 && (
             <LandmarksLayer
@@ -198,14 +258,11 @@ export default function GlobeMap({
               wonders={wonders}
               zoom={currentZoom}
               onDiscover={onWonderDiscover}
-              onOpen={onWonderOpen}
+              showNames={mapVariant !== 'pixel'}
+              ambient={ambient}
             />
           )}
 
-          {/* Lesson pins: every place on the lessons' globe tours (hidden while a lesson is open). */}
-          {viewMode === 'GLOBE' && !learnOpen && (
-            <LessonPinsLayer zoom={currentZoom} onOpenLesson={onOpenLesson} onStartTour={onStartTour} wonders={wonders} />
-          )}
           {lessonGlobeLayer === 'plates' && <PlateBoundariesLayer />}
           {mapAsk && <MapAskMarkers question={mapAsk.question} tap={askState.tap} reveal={askState.solved} />}
 
@@ -215,6 +272,7 @@ export default function GlobeMap({
             provincesGeoJson={provincesGeoJson}
             setSelectedProvince={setSelectedProvince}
             mapRef={mapRef}
+            provincesProgress={provincesProgress}
           />
 
           {viewMode === 'GLOBE' && weatherLayer !== 'none' && weatherProbePoint && (

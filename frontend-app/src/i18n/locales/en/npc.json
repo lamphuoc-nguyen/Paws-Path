@@ -19,5 +19,24 @@
   "skip": "Show the whole message",
   "history": "Show earlier messages",
   "historyLabel": "Conversation with Mai",
-  "you": "You"
+  "you": "You",
+  "outfitTapHint": "Tap to ask Mai about her {{outfit}}",
+  "askAboutOutfit": "Mai, tell me a fun fact about the {{outfit}} you're wearing!",
+  "replayVoice": "Listen to Mai",
+  "stopVoice": "Stop Mai's voice",
+  "voiceMute": "Turn off Mai's voice",
+  "voiceUnmute": "Turn on Mai's voice",
+  "listenFact": "Ask Mai to read this aloud",
+  "outfits": {
+    "aodai": "Áo Dài",
+    "kimono": "Sakura Kimono",
+    "hanbok": "Hanbok",
+    "hanfu": "Hanfu",
+    "chutthai": "Chut Thai",
+    "kebaya": "Kebaya & Batik",
+    "sari": "Silk Sari",
+    "silkroad": "Silk Road Robe",
+    "paris": "Parisian Beret",
+    "nordic": "Folk Dress"
+  }
 }

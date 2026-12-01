@@ -18,7 +18,26 @@
     "textCredit": "Text: Wikipedia (CC BY-SA 4.0)",
     "loading": "Loading landmark…",
     "error": "Couldn't load this landmark.",
-    "orbit": "Rotate around the landmark"
+    "orbit": "Rotate around the landmark",
+    "orbitingShort": "Orbiting 360°",
+    "storyTab": "Did you know?",
+    "creditsTab": "Sources",
+    "expandCard": "Expand card",
+    "collapseToDock": "Mini bar",
+    "maiTapHint": "Tap Mai for a sparkle!",
+    "nextPage": "Next",
+    "allRead": "Done!",
+    "coordsCopied": "Copied!",
+    "compassTapHint": "Tap to spin compass & copy coordinates",
+    "stampTapHint": "Tap to stamp again!",
+    "windGearHint": "Tap to wind up the clockwork!",
+    "photoTapHint": "Tap the monument for sparkles!",
+    "lensLabel": "Switch stereoscope lighting",
+    "lens": {
+      "day": "Daylight",
+      "sunset": "Golden Sunset",
+      "mystic": "Starlit"
+    }
   },
   "sparkle": "Something sparkles here! Open the hidden landmark"
 }

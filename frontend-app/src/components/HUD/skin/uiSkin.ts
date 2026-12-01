@@ -97,3 +97,33 @@ export const UI_SOUNDS = {
     tap: "/ui-pack/Sounds/tap-a.ogg",
     switch: "/ui-pack/Sounds/switch-a.ogg",
 } as const;
+
+/** Mai chibi expressions used by the interactive Province Field Guide. */
+export const MAI_CHIBI = {
+    amazed: "/images/AI/CHIBI_1.png",
+    cheer: "/images/AI/CHIBI_2.png",
+    smile: "/images/AI/CHIBI_3.png",
+    starry: "/images/AI/CHIBI_4.png",
+    cozy: "/images/AI/CHIBI_5.png",
+} as const;
+
+export type MaiExpression = keyof typeof MAI_CHIBI;
+
+/** Underground soil & rock layer textures for the Strata Peek cutaway. */
+export const STRATA_TEXTURES = {
+    organic: "/images/geology/organic.png",
+    topsoil: "/images/geology/topsoil.png",
+    subsoil: "/images/geology/subsoil.png",
+    bedrock: "/images/geology/bedrock.png",
+} as const;
+
+export type StrataLayerKey = keyof typeof STRATA_TEXTURES;
+
+/** Collectible badge emblems used on biome headers and explore CTAs. */
+export const BIOME_BADGES = {
+    coastal: "/badges/BADGE_GEO_COAST.webp",
+    mountain: "/badges/BADGE_GEO_MOUNTAINS.webp",
+    delta: "/badges/BADGE_GEO_TERRAIN.webp",
+    heritage: "/badges/BADGE_GEO_EXPLORER.webp",
+    explorer: "/badges/BADGE_GEO_EXPLORER.webp",
+} as const;

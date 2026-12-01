@@ -2,31 +2,36 @@ import type { CSSProperties } from 'react';
 
 import type { BackgroundCode } from '../services/shopApi';
 
-/** Tiny star field (two layers of dots) reused by the night skies. */
-const STARS =
-    'radial-gradient(1.5px 1.5px at 12% 22%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 68% 14%, #fff 50%, transparent 51%), ' +
-    'radial-gradient(1.5px 1.5px at 82% 64%, #fde68a 50%, transparent 51%), radial-gradient(1px 1px at 32% 78%, #fff 50%, transparent 51%), ' +
-    'radial-gradient(1px 1px at 48% 40%, #c7d2fe 50%, transparent 51%), radial-gradient(1.5px 1.5px at 90% 30%, #fff 50%, transparent 51%)';
-
-/** Sky drawn behind the globe for each background bought in the shop (overrides the map style's own sky). */
+/**
+ * Rich non-repeating cosmic base gradients for shop skies (also rendered inside ShopPanel's
+ * preview swatches). Fine twinkling stars, animated aurora ribbons, constellations, and
+ * distant celestial bodies layer on top via `SpaceBackdrop`.
+ */
 export const GLOBE_BACKGROUNDS: Record<BackgroundCode, CSSProperties> = {
-    BG_CANDY: {
-        background: 'radial-gradient(circle at 30% 20%, #fff1f9 0%, transparent 40%), linear-gradient(160deg, #fbcfe8 0%, #c4b5fd 50%, #a5f3fc 100%)',
-    },
-    BG_AURORA: {
-        background:
-            `${STARS}, radial-gradient(ellipse 60% 30% at 25% 12%, rgba(52,211,153,0.55), transparent 70%), ` +
-            'radial-gradient(ellipse 50% 28% at 75% 8%, rgba(167,139,250,0.5), transparent 70%), ' +
-            'radial-gradient(ellipse 70% 25% at 50% 22%, rgba(34,211,238,0.35), transparent 70%), linear-gradient(180deg, #020617 0%, #0b1d3a 60%, #0f2a4a 100%)',
-        backgroundSize: '220px 220px, 100% 100%, 100% 100%, 100% 100%, 100% 100%',
-    },
-    BG_SUNSET: {
-        background: 'radial-gradient(circle at 50% 100%, rgba(253,224,71,0.85), transparent 45%), linear-gradient(180deg, #1e1b4b 0%, #6d28d9 30%, #db2777 58%, #f97316 82%, #fde047 100%)',
-    },
-    BG_GALAXY: {
-        background:
-            `${STARS}, radial-gradient(ellipse 45% 35% at 30% 35%, rgba(236,72,153,0.45), transparent 70%), ` +
-            'radial-gradient(ellipse 40% 30% at 72% 62%, rgba(99,102,241,0.5), transparent 70%), radial-gradient(circle at 50% 50%, #1e1b4b 0%, #0b0720 70%)',
-        backgroundSize: '180px 180px, 100% 100%, 100% 100%, 100% 100%',
-    },
+  BG_CANDY: {
+    background:
+      'radial-gradient(ellipse 55% 40% at 22% 18%, rgba(255, 241, 249, 0.85), transparent 65%), ' +
+      'radial-gradient(ellipse 50% 45% at 78% 76%, rgba(165, 243, 252, 0.72), transparent 68%), ' +
+      'linear-gradient(155deg, #fbcfe8 0%, #ddd6fe 44%, #bae6fd 82%, #a5f3fc 100%)',
+  },
+  BG_AURORA: {
+    background:
+      'radial-gradient(ellipse 68% 36% at 24% 12%, rgba(52, 211, 153, 0.42), transparent 70%), ' +
+      'radial-gradient(ellipse 58% 34% at 74% 10%, rgba(167, 139, 250, 0.36), transparent 72%), ' +
+      'radial-gradient(ellipse 75% 32% at 50% 24%, rgba(34, 211, 238, 0.24), transparent 70%), ' +
+      'radial-gradient(circle at 50% 52%, #0c234d 0%, #06122e 55%, #020718 100%)',
+  },
+  BG_SUNSET: {
+    background:
+      'radial-gradient(ellipse 65% 42% at 50% 98%, rgba(254, 240, 138, 0.88), transparent 62%), ' +
+      'radial-gradient(ellipse 55% 35% at 24% 76%, rgba(251, 146, 60, 0.5), transparent 70%), ' +
+      'linear-gradient(180deg, #0f1035 0%, #3b1d78 28%, #9d2775 56%, #ea580c 82%, #fde047 100%)',
+  },
+  BG_GALAXY: {
+    background:
+      'radial-gradient(ellipse 52% 38% at 26% 32%, rgba(236, 72, 153, 0.38), transparent 70%), ' +
+      'radial-gradient(ellipse 48% 36% at 74% 64%, rgba(99, 102, 241, 0.42), transparent 70%), ' +
+      'radial-gradient(ellipse 44% 30% at 58% 24%, rgba(56, 189, 248, 0.25), transparent 72%), ' +
+      'radial-gradient(circle at 50% 50%, #191345 0%, #090720 62%, #030310 100%)',
+  },
 };

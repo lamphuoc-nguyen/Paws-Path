@@ -1,0 +1,530 @@
+/*
+ * Enchanted Brass & Crystal Wonder Reliquary (WonderCard).
+ *
+ * Sibling centerpiece to PlayerHud (HUD/ticket), SettingsDropdown (HUD/airship),
+ * StyleSwitcher (HUD/diorama), ProvinceDetailsPanel (HUD/province), and LandmarkCard (HUD/landmark):
+ *   - Chamfered octagonal mahogany & riveted brass treasure-reliquary frame with glowing crystal clasps
+ *   - Dual Kind themes: NATURAL (bioluminescent emerald-jade) & ANCIENT (celestial sapphire-gold)
+ *   - Interactive Explorer's Lantern Spotlight mode that turns cursor/touch into a warm expedition beam
+ *   - Tap-anywhere crystal sparkle bursts + clickable pulsing Wonder Crystal emblem
+ *   - Bite-sized paginated Discovery Journal + Solved Riddle tab with slamming Wax Seal
+ *   - Morphing Brass & Crystal 3D Camera Mini-Dock when flying around the wonder in 3D
+ *
+ * Motion obeys `.wd-motion` (`lessonMotion || !prefers-reduced-motion`) and continuous
+ * ambient loops pause on `.wd-calm` (`graphicsTier === 'low'`).
+ */
+
+/* ─── Dual Wonder Kind & Day/Night Palettes ───────────────────────────────── */
+.wd-root {
+  --wd-wood-hi: #9e602e;
+  --wd-wood-mid: #6b3816;
+  --wd-wood-lo: #3e1d08;
+  --wd-mat: #f9efd2;
+  --wd-mat-trim: #d9b06e;
+  --wd-rule: #a87f42;
+  --wd-grain: 0.2;
+  --wd-age: 0.28;
+  --wd-ink: #2b1a09;
+  --wd-ink-muted: #5f3e19;
+  --wd-paper: #fffcf2;
+  --wd-note-line: rgba(168, 127, 66, 0.22);
+  --wd-bay-border: rgba(146, 98, 34, 0.52);
+  /* Default NATURAL wonder: bioluminescent emerald */
+  --wd-gem-hi: #86efac;
+  --wd-gem-mid: #10b981;
+  --wd-gem-lo: #065f46;
+  --wd-accent: #047857;
+  --wd-glow: rgba(16, 185, 129, 0.55);
+  --wd-spark: #34d399;
+}
+
+.wd-root[data-kind='ANCIENT'] {
+  --wd-gem-hi: #93c5fd;
+  --wd-gem-mid: #3b82f6;
+  --wd-gem-lo: #1e3a8a;
+  --wd-accent: #1d4ed8;
+  --wd-glow: rgba(59, 130, 246, 0.55);
+  --wd-spark: #60a5fa;
+}
+
+.wd-root.wd-night {
+  --wd-wood-hi: #4e4266;
+  --wd-wood-mid: #322847;
+  --wd-wood-lo: #1b142e;
+  --wd-mat: #14203f;
+  --wd-mat-trim: #cfa968;
+  --wd-rule: #b8975a;
+  --wd-grain: 0.1;
+  --wd-age: 0.45;
+  --wd-ink: #fbf2da;
+  --wd-ink-muted: #dfca9b;
+  --wd-paper: #1b2a52;
+  --wd-note-line: rgba(217, 174, 96, 0.16);
+  --wd-bay-border: rgba(217, 174, 96, 0.46);
+  --wd-accent: #6ee7b7;
+}
+.wd-root.wd-night[data-kind='ANCIENT'] {
+  --wd-accent: #93c5fd;
+}
+
+/* ─── Keyframes ───────────────────────────────────────────────────────────── */
+@keyframes wd-relic-in {
+  0% { opacity: 0; transform: translateY(18px) scale(0.92); }
+  68% { opacity: 1; transform: translateY(-2px) scale(1.015); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes wd-dock-in {
+  0% { opacity: 0; transform: translateY(10px) scale(0.88); }
+  70% { opacity: 1; transform: translateY(-1px) scale(1.02); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes wd-mat-shine {
+  0%, 82% { transform: translateX(-110px) skewX(-22deg); }
+  100% { transform: translateX(480px) skewX(-22deg); }
+}
+
+@keyframes wd-gem-breathe {
+  0%, 100% { filter: drop-shadow(0 0 3px var(--wd-glow)); transform: scale(1); }
+  50% { filter: drop-shadow(0 0 9px var(--wd-glow)); transform: scale(1.06); }
+}
+
+@keyframes wd-gem-charge {
+  0% { transform: scale(1) rotate(0deg); }
+  35% { transform: scale(1.26) rotate(-14deg); filter: brightness(1.4) drop-shadow(0 0 12px var(--wd-spark)); }
+  70% { transform: scale(0.92) rotate(10deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes wd-firefly {
+  0%, 100% { opacity: 0.22; transform: translate(0, 0) scale(0.75); }
+  50% { opacity: 1; transform: translate(6px, -11px) scale(1.3); }
+}
+
+@keyframes wd-splash {
+  from { transform: translate(0, 0) scale(1); opacity: 0.96; }
+  to { transform: translate(var(--dx), var(--dy)) scale(0.18); opacity: 0; }
+}
+
+@keyframes wd-burst-glyph {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.45) rotate(-12deg); }
+  30% { opacity: 1; transform: translate(-50%, -95%) scale(1.2) rotate(8deg); }
+  100% { opacity: 0; transform: translate(-50%, -155%) scale(0.95) rotate(-6deg); }
+}
+
+@keyframes wd-gear-cw {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes wd-gear-ccw {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes wd-wax-slam {
+  0% { opacity: 0; transform: scale(2.3) rotate(-26deg); }
+  60% { opacity: 1; transform: scale(0.9) rotate(-6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-9deg); }
+}
+
+@keyframes wd-banner-pop {
+  0% { opacity: 0; transform: scale(0.82) translateY(-6px); }
+  65% { opacity: 1; transform: scale(1.03) translateY(0); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes wd-mai-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  45% { transform: translateY(-4px) rotate(-2deg); }
+  75% { transform: translateY(-1.5px) rotate(2deg); }
+}
+
+@keyframes wd-mai-hop {
+  0% { transform: translateY(0) scale(1); }
+  32% { transform: translateY(-9px) scale(1.1, 0.92); }
+  62% { transform: translateY(0) scale(0.93, 1.07); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes wd-tab-fade {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes wd-orbit-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.72); }
+  50% { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
+}
+
+@keyframes wd-book-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-2.5px) rotate(2deg); }
+}
+
+/* ─── Chamfered Octagonal Reliquary Shell ─────────────────────────────────── */
+.wd-shell {
+  position: relative;
+  padding: 13px 13px 12px;
+  color: var(--wd-ink);
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.56));
+}
+
+.wd-motion .wd-relic-enter {
+  animation: wd-relic-in 0.44s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+
+.wd-motion .wd-dock-enter {
+  animation: wd-dock-in 0.34s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+
+.wd-frame-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wd-motion:not(.wd-calm) .wd-mat-shine {
+  animation: wd-mat-shine 11s ease-in-out infinite;
+}
+
+/* ─── Header Brass Nameplate & Embedded Mechanical Studs ──────────────────── */
+.wd-nameplate {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 3px 11px 3px 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fce5a2 0%, #dca036 60%, #b07318 100%);
+  border: 1.5px solid #5c3406;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 2px 5px rgba(0, 0, 0, 0.32);
+  color: #341b04;
+}
+
+.wd-gem-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.wd-gem-btn:focus-visible { outline: 2.5px solid #fde047; outline-offset: 2px; }
+
+.wd-motion:not(.wd-calm) .wd-gem-idle {
+  animation: wd-gem-breathe 3.2s ease-in-out infinite;
+}
+.wd-motion .wd-gem-charge {
+  animation: wd-gem-charge 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+}
+
+.wd-stud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.16s ease;
+}
+.wd-stud-btn:hover { transform: translateY(-1px) scale(1.08); filter: brightness(1.08); }
+.wd-stud-btn:active { transform: translateY(1px) scale(0.94); }
+.wd-stud-btn:focus-visible { outline: 2.5px solid #fde047; outline-offset: 2px; }
+
+/* ─── Wonder Discovery Banner ─────────────────────────────────────────────── */
+.wd-found-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #fde047 0%, #fef9c3 50%, #f59e0b 100%);
+  border: 2px solid #5c2a04;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 3px 8px rgba(0, 0, 0, 0.25);
+  color: #3b1903;
+}
+.wd-motion .wd-banner-pop {
+  animation: wd-banner-pop 0.45s cubic-bezier(0.22, 1.3, 0.36, 1) both;
+}
+
+/* ─── 3D Tilt Viewport + Explorer's Lantern Spotlight Mode ────────────────── */
+.wd-stage {
+  perspective: 720px;
+}
+
+.wd-viewport {
+  position: relative;
+  height: 162px;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2.5px solid #c9912c;
+  background: #0c1724;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 240, 195, 0.55),
+    0 4px 0 #4d260a,
+    0 8px 18px rgba(0, 0, 0, 0.38);
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.16s ease-out;
+}
+
+.wd-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+  background: radial-gradient(
+    circle at var(--gx, 32%) var(--gy, 22%),
+    rgba(255, 252, 232, 0.26) 0%,
+    rgba(255, 252, 232, 0.05) 36%,
+    transparent 64%
+  );
+  mix-blend-mode: screen;
+}
+
+/* Explorer's Lantern Spotlight overlay (warm torch beam following cursor/touch!) */
+.wd-lantern-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 13;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 72px at var(--gx, 50%) var(--gy, 50%),
+    rgba(254, 240, 138, 0.18) 0%,
+    rgba(251, 191, 36, 0.06) 45%,
+    rgba(7, 12, 22, 0.84) 100%
+  );
+  transition: opacity 0.25s ease;
+}
+
+.wd-lantern-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff5d4 0%, #e5b24a 65%, #bd821c 100%);
+  border: 1.5px solid #593207;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 2px 6px rgba(0, 0, 0, 0.42);
+  color: #361b04;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.14s ease;
+}
+.wd-lantern-btn[aria-pressed='true'] {
+  background: linear-gradient(180deg, #fef08a 0%, #f59e0b 65%, #b45309 100%);
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.wd-lantern-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.wd-lantern-btn:active { transform: translateY(1px) scale(0.95); }
+.wd-lantern-btn:focus-visible { outline: 2.5px solid #fde047; outline-offset: 2px; }
+
+.wd-motion:not(.wd-calm) .wd-firefly {
+  animation: wd-firefly 3s ease-in-out infinite;
+}
+
+.wd-splash-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 30;
+  animation: wd-splash 0.56s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+}
+
+.wd-burst-glyph {
+  position: absolute;
+  pointer-events: none;
+  z-index: 31;
+  font-size: 18px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+  animation: wd-burst-glyph 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ─── Brass Ledger Tabs (Discovery · Riddle · Info) ───────────────────────── */
+.wd-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(92, 52, 6, 0.16);
+  border: 1.5px solid var(--wd-bay-border);
+}
+.wd-root.wd-night .wd-tabs {
+  background: rgba(8, 13, 30, 0.55);
+}
+
+.wd-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  border: 1.5px solid transparent;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--wd-ink-muted);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.wd-tab:hover:not([aria-selected='true']) {
+  background: rgba(255, 250, 236, 0.55);
+  color: var(--wd-ink);
+}
+.wd-root.wd-night .wd-tab:hover:not([aria-selected='true']) {
+  background: rgba(255, 240, 200, 0.1);
+}
+.wd-tab[aria-selected='true'] {
+  background: linear-gradient(180deg, #fff4c4 0%, #e5ad3c 62%, #bd801b 100%);
+  border-color: #5c3406;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 2px 0 #5c3406;
+  color: #341b04;
+}
+.wd-tab:focus-visible { outline: 2.5px solid #fde047; outline-offset: 1px; }
+
+/* ─── Ruled Parchment Note Card & Mai Crystal Locket ──────────────────────── */
+.wd-note-card {
+  position: relative;
+  border-radius: 13px;
+  padding: 10px 10px 9px;
+  background-color: var(--wd-paper);
+  background-image: repeating-linear-gradient(180deg, transparent 0 21px, var(--wd-note-line) 21px 22px);
+  border: 1.5px solid var(--wd-bay-border);
+  box-shadow: 0 2px 6px rgba(45, 22, 5, 0.14);
+}
+.wd-motion .wd-tab-fade {
+  animation: wd-tab-fade 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wd-mai-locket {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 3px solid var(--wd-gem-lo);
+  background: linear-gradient(180deg, #fef9c3 0%, var(--wd-gem-hi) 100%);
+  box-shadow: inset 0 0 0 2px #fff8dc, 0 3px 8px rgba(0, 0, 0, 0.24);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.wd-mai-locket:hover { transform: scale(1.06); }
+.wd-mai-locket:active { transform: scale(0.95); }
+.wd-mai-locket:focus-visible { outline: 2.5px solid #fde047; outline-offset: 2px; }
+
+.wd-motion:not(.wd-calm) .wd-mai-bob { animation: wd-mai-bob 3.1s ease-in-out infinite; }
+.wd-motion .wd-mai-hop { animation: wd-mai-hop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.wd-motion .wd-wax-slam { animation: wd-wax-slam 0.52s cubic-bezier(0.22, 1.35, 0.36, 1) both; }
+
+/* ─── Action Buttons (3D Emerald Hatch + Golden Lesson Tome + Mini-Dock) ──── */
+.wd-cta-emerald {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 7px 12px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #4ade80 0%, #22c55e 52%, #15803d 100%);
+  border: 2px solid #052e16;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.55), 0 4px 0 #052e16, 0 8px 14px rgba(0, 0, 0, 0.26);
+  color: #052e16;
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
+}
+.wd-cta-emerald:hover { transform: translateY(-1.5px); filter: brightness(1.05); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.65), 0 5.5px 0 #052e16; }
+.wd-cta-emerald:active { transform: translateY(2.5px); box-shadow: 0 1px 0 #052e16; }
+.wd-cta-emerald:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
+
+.wd-cta-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #fef08a 0%, #eab308 58%, #b45309 100%);
+  border: 2px solid #592b05;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.72), 0 3.5px 0 #592b05;
+  color: #361904;
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
+}
+.wd-cta-gold:hover { transform: translateY(-1.5px); filter: brightness(1.05); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8), 0 5px 0 #592b05; }
+.wd-cta-gold:active { transform: translateY(2px); box-shadow: 0 1px 0 #592b05; }
+.wd-cta-gold:focus-visible { outline: 2.5px solid #fde047; outline-offset: 2px; }
+
+.wd-cta-crimson {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fb7185 0%, #e11d48 58%, #9f1239 100%);
+  border: 2px solid #5c0a1d;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.42), 0 3px 0 #5c0a1d;
+  color: #fff5f7;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+}
+.wd-cta-crimson:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.wd-cta-crimson:active { transform: translateY(2px); box-shadow: 0 1px 0 #5c0a1d; }
+.wd-cta-crimson:focus-visible { outline: 2.5px solid #fde047; outline-offset: 2px; }
+
+.wd-motion:not(.wd-calm) .wd-gimbal-outer {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wd-gear-cw 9s linear infinite;
+}
+.wd-motion:not(.wd-calm) .wd-gimbal-outer.is-fast { animation-duration: 2.2s; }
+.wd-motion:not(.wd-calm) .wd-gimbal-inner {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wd-gear-ccw 6s linear infinite;
+}
+.wd-motion:not(.wd-calm) .wd-gimbal-inner.is-fast { animation-duration: 1.6s; }
+
+.wd-motion:not(.wd-calm) .wd-book-float {
+  animation: wd-book-float 2.8s ease-in-out infinite;
+}
+
+/* Floating Brass & Crystal 3D Camera Mini-Dock */
+.wd-mini-dock {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px 8px 9px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--wd-wood-hi) 0%, var(--wd-wood-mid) 54%, var(--wd-wood-lo) 100%);
+  border: 2.5px solid var(--wd-gem-hi);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 240, 195, 0.45),
+    0 12px 26px rgba(0, 0, 0, 0.56);
+  color: #fff8dc;
+}
+
+.wd-motion:not(.wd-calm) .wd-orbit-dot {
+  animation: wd-orbit-pulse 1.8s ease-in-out infinite;
+}

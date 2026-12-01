@@ -59,6 +59,13 @@ export function setSoundEnabled(on: boolean): void {
     } catch {
         // preference only
     }
+    if (!on && typeof window !== "undefined" && "speechSynthesis" in window) {
+        try {
+            window.speechSynthesis.cancel();
+        } catch {
+            // ignore
+        }
+    }
     listeners.forEach((l) => l());
 }
 

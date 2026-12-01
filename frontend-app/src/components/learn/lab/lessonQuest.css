@@ -1,0 +1,445 @@
+/*
+ * RPG Dialogue Quest & Star Treasure Chest stylesheet (`LessonView.tsx` & `QuickCheck.tsx`).
+ *
+ * Unified with Paws & Path's Storybook Cartographer aesthetic:
+ *   - Mahogany & Riveted Brass RPG Stage Cabinet
+ *   - Animated Module Cutscene Vignettes + Clickable Wonder Sparkle Bursts
+ *   - Nintendo / Studio Ghibli style RPG Mai Dialogue Scroll
+ *   - Collectible Mission Badges, Flip-Deck Concept Cards & Illuminated Brass Observation Bay
+ *   - 1-Question-Per-Stage Star Treasure Chest Quick Check + Overflowing Reward Chest
+ *
+ * Every continuous/decorative loop is gated by `.lq-motion` (`lessonMotion || !prefers-reduced-motion`).
+ */
+
+.lq-root {
+  --lq-wood-hi: #b56f36;
+  --lq-wood-mid: #824419;
+  --lq-wood-lo: #4d2208;
+  --lq-mat: #f9eccb;
+  --lq-rule: #b58747;
+  --lq-ink: #2c1706;
+  --lq-ink-muted: #653e14;
+  --lq-paper: #fffdf5;
+  --lq-brass-border: rgba(154, 102, 36, 0.56);
+}
+
+/* ─── Keyframes ───────────────────────────────────────────────────────────── */
+@keyframes lq-enter {
+  0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+  70% { opacity: 1; transform: translateY(-2px) scale(1.008); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes lq-card-in {
+  0% { opacity: 0; transform: translateY(8px) scale(0.985); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes lq-mat-shine {
+  0%, 82% { transform: translateX(-140px) skewX(-22deg); }
+  100% { transform: translateX(840px) skewX(-22deg); }
+}
+
+@keyframes lq-orbit-cw { to { transform: rotate(360deg); } }
+@keyframes lq-orbit-ccw { to { transform: rotate(-360deg); } }
+
+@keyframes lq-float-slow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes lq-float-mid {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(1.5deg); }
+}
+
+@keyframes lq-aura-pulse {
+  0%, 100% { opacity: 0.72; transform: scale(0.98); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+@keyframes lq-core-beat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.14); }
+}
+
+@keyframes lq-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.3); }
+}
+
+@keyframes lq-flow-dash {
+  to { stroke-dashoffset: -24; }
+}
+
+@keyframes lq-spark-rise {
+  0% { transform: translateY(8px) scale(0.6); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translateY(-24px) scale(1.15); opacity: 0; }
+}
+
+@keyframes lq-nudge-right {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(5px); }
+}
+@keyframes lq-nudge-left {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-5px); }
+}
+
+@keyframes lq-mai-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  45% { transform: translateY(-4px) rotate(-2deg); }
+  75% { transform: translateY(-1.5px) rotate(2deg); }
+}
+
+@keyframes lq-mai-hop {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-10px) scale(1.1, 0.92); }
+  65% { transform: translateY(0) scale(0.93, 1.07); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes lq-pip-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+
+@keyframes lq-chest-bounce {
+  0% { transform: scale(1) rotate(0deg); }
+  30% { transform: scale(1.18, 0.88) rotate(-5deg); }
+  60% { transform: scale(0.94, 1.12) rotate(4deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes lq-star-pop {
+  0% { transform: scale(0.25) rotate(-30deg); opacity: 0; }
+  60% { transform: scale(1.24) rotate(8deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes lq-wrong-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+@keyframes lq-splash {
+  from { transform: translate(0, 0) scale(1); opacity: 0.96; }
+  to { transform: translate(var(--dx), var(--dy)) scale(0.18); opacity: 0; }
+}
+
+@keyframes lq-wax-slam {
+  0% { opacity: 0; transform: scale(2.1) rotate(-24deg); }
+  62% { opacity: 1; transform: scale(0.9) rotate(-5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-8deg); }
+}
+
+@keyframes lq-beacon-ring {
+  0% { transform: scale(0.85); opacity: 0.9; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+
+/* ─── Cabinet Shell ───────────────────────────────────────────────────────── */
+.lq-cabinet {
+  position: relative;
+  border-radius: 22px;
+  padding: 14px;
+  color: var(--lq-ink);
+  filter: drop-shadow(0 22px 44px rgba(0, 0, 0, 0.56));
+}
+
+.lq-motion .lq-cabinet-enter {
+  animation: lq-enter 0.42s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+.lq-frame-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.lq-motion .lq-mat-shine { animation: lq-mat-shine 12s ease-in-out infinite; }
+.lq-motion .lq-orbit-cw { transform-box: fill-box; transform-origin: center; animation: lq-orbit-cw 28s linear infinite; }
+.lq-motion .lq-orbit-ccw { transform-box: fill-box; transform-origin: center; animation: lq-orbit-ccw 20s linear infinite; }
+.lq-motion .lq-float-slow { animation: lq-float-slow 4.2s ease-in-out infinite; }
+.lq-motion .lq-float-mid { animation: lq-float-mid 3.4s ease-in-out infinite; }
+.lq-motion .lq-aura-pulse { transform-box: fill-box; transform-origin: center; animation: lq-aura-pulse 3s ease-in-out infinite; }
+.lq-motion .lq-core-beat { transform-box: fill-box; transform-origin: center; animation: lq-core-beat 2.2s ease-in-out infinite; }
+.lq-motion .lq-twinkle { transform-box: fill-box; transform-origin: center; animation: lq-twinkle 2.6s ease-in-out infinite; }
+.lq-motion .lq-flow-dash { animation: lq-flow-dash 1.8s linear infinite; }
+.lq-motion .lq-spark-rise { animation: lq-spark-rise 1.9s ease-out infinite; }
+.lq-motion .lq-nudge-right { animation: lq-nudge-right 1.6s ease-in-out infinite; }
+.lq-motion .lq-nudge-left { animation: lq-nudge-left 1.6s ease-in-out infinite; }
+.lq-motion .lq-card-in { animation: lq-card-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.lq-motion .lq-chest-bounce { transform-box: fill-box; transform-origin: center; animation: lq-chest-bounce 0.52s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.lq-motion .lq-star-pop { animation: lq-star-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.lq-motion .lq-wrong-shake { animation: lq-wrong-shake 0.34s ease-in-out; }
+.lq-motion .lq-wax-slam { animation: lq-wax-slam 0.52s cubic-bezier(0.22, 1.35, 0.36, 1) both; }
+.lq-motion .lq-pip-bounce { animation: lq-pip-bounce 1.2s ease-in-out infinite; }
+.lq-motion .lq-beacon { animation: lq-beacon-ring 1.9s cubic-bezier(0, 0, 0.2, 1) infinite; }
+
+.lq-splash-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 30;
+  animation: lq-splash 0.56s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+}
+
+/* ─── RPG Header Nameplate & 5-Stop Brass Compass Journey Bar ─────────────── */
+.lq-title-plate {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 13px 5px 7px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fce5a2 0%, #dca036 60%, #b07318 100%);
+  border: 1.5px solid #5c3406;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 2px 5px rgba(0, 0, 0, 0.28);
+  color: #341b04;
+}
+
+.lq-step-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #9a6c2e;
+  background: linear-gradient(180deg, #fffdf6 0%, #f1dfb8 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 0 #5c3406;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.16s ease;
+}
+.lq-step-pill[data-state='done'] {
+  border-color: #047857;
+  background: linear-gradient(180deg, #dcfce7 0%, #86efac 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 0 #064e3b;
+}
+.lq-step-pill[data-state='active'] {
+  border-color: #b45309;
+  background: linear-gradient(180deg, #fef9c3 0%, #f59e0b 100%);
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.45), 0 2px 0 #5c3406;
+  transform: scale(1.1);
+}
+
+/* ─── Upper Thematic RPG Stage Vignette Container ─────────────────────────── */
+.lq-vignette-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 2.5px solid #c9912c;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 195, 0.35), 0 6px 16px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+}
+.lq-vignette-stage:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 2px;
+}
+
+/* ─── RPG Mai Dialogue Scroll ─────────────────────────────────────────────── */
+.lq-dialogue-box {
+  position: relative;
+  border-radius: 16px;
+  padding: 12px 14px;
+  background-color: var(--lq-paper);
+  background-image: repeating-linear-gradient(180deg, transparent 0 23px, rgba(181, 135, 71, 0.14) 23px 24px);
+  border: 2.5px solid #8c5a18;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 0 rgba(92, 52, 6, 0.35), 0 8px 18px rgba(45, 22, 5, 0.16);
+}
+
+.lq-mai-locket {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 3px solid #7c4a0d;
+  background: linear-gradient(180deg, #fef3c7 0%, #bae6fd 100%);
+  box-shadow: inset 0 0 0 2px #fff6cc, 0 3px 8px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.lq-mai-locket:hover { transform: scale(1.06); }
+.lq-mai-locket:active { transform: scale(0.95); }
+.lq-mai-locket:focus-visible { outline: 2.5px solid #fde047; outline-offset: 2px; }
+
+.lq-motion .lq-mai-bob { animation: lq-mai-bob 3.1s ease-in-out infinite; }
+.lq-motion .lq-mai-hop { animation: lq-mai-hop 0.44s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+/* ─── Collectible Mission Badges & Parchment Cards ────────────────────────── */
+.lq-mission-badge {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 13px;
+  border: 2px solid rgba(154, 102, 36, 0.42);
+  background: linear-gradient(180deg, #fffdf7 0%, #f6e8ca 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 0 rgba(92, 52, 6, 0.24);
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.16s ease, background 0.16s ease;
+}
+.lq-mission-badge:hover { transform: translateY(-1.5px); border-color: #b45309; }
+.lq-mission-badge[aria-pressed='true'] {
+  border-color: #059669;
+  background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 0 #065f46;
+}
+.lq-mission-badge:focus-visible { outline: 2.5px solid #fde047; outline-offset: 2px; }
+
+.lq-parchment-card {
+  position: relative;
+  border-radius: 15px;
+  padding: 13px 14px;
+  background: linear-gradient(180deg, #fffef9 0%, #f9eed4 100%);
+  border: 2px solid var(--lq-brass-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.84), 0 3px 0 rgba(92, 52, 6, 0.26);
+}
+
+/* Illuminated Brass Observation Bay (wraps ALL 32 interactive <Visual /> scenes) */
+.lq-visual-bay {
+  position: relative;
+  border-radius: 16px;
+  padding: 12px;
+  background: linear-gradient(180deg, #fffef9 0%, #f7ebd0 100%);
+  border: 2.5px solid #a8742a;
+  box-shadow: inset 0 2px 8px rgba(74, 38, 6, 0.1), 0 4px 12px rgba(45, 22, 5, 0.14);
+}
+
+/* Air-Mail Explorer Postcard (Real World step) */
+.lq-postcard {
+  position: relative;
+  border-radius: 16px;
+  padding: 14px;
+  background: linear-gradient(180deg, #fffdf7 0%, #f8ebd0 100%);
+  border: 2.5px solid #9c6a24;
+  box-shadow: inset 0 0 0 3px rgba(255, 253, 245, 0.8), 0 4px 12px rgba(45, 22, 5, 0.16);
+}
+
+/* ─── Star Treasure Chest HUD & RPG Quiz Choices ──────────────────────────── */
+.lq-chest-hud {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #1b132b 0%, #2d1b42 55%, #1d2c44 100%);
+  border: 2px solid #d9a036;
+  box-shadow: inset 0 1px 0 rgba(255, 245, 195, 0.25), 0 4px 12px rgba(0, 0, 0, 0.26);
+  color: #fffbeb;
+}
+
+.lq-choice-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #2c1706;
+  background: linear-gradient(180deg, #fffdf8 0%, #f5e5c2 100%);
+  border: 2px solid #a6742b;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 3px 0 #6e4612;
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.15s ease, background 0.15s ease;
+}
+.lq-choice-btn:hover:not([aria-disabled='true']) {
+  transform: translateY(-2px);
+  border-color: #d97706;
+  background: linear-gradient(180deg, #fffef6 0%, #fde8b4 100%);
+}
+.lq-choice-btn:active:not([aria-disabled='true']) {
+  transform: translateY(1.5px);
+  box-shadow: 0 1px 0 #6e4612;
+}
+.lq-choice-btn[data-state='right'] {
+  background: linear-gradient(180deg, #dcfce7 0%, #86efac 100%);
+  border-color: #047857;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 3px 0 #064e3b;
+  color: #052e16;
+  cursor: default;
+}
+.lq-choice-btn[data-state='wrong'] {
+  background: linear-gradient(180deg, #fee2e2 0%, #fca5a5 100%);
+  border-color: #b91c1c;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 2px 0 #7f1d1d;
+  color: #450a0a;
+  opacity: 0.78;
+  cursor: default;
+}
+.lq-choice-btn:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
+
+/* ─── Tactile Brass RPG Buttons ───────────────────────────────────────────── */
+.lq-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 13px;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
+}
+.lq-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none !important;
+}
+.lq-btn:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
+
+.lq-btn-emerald {
+  background: linear-gradient(180deg, #4ade80 0%, #22c55e 54%, #15803d 100%);
+  border: 2px solid #052e16;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.55), 0 3.5px 0 #052e16;
+  color: #052e16;
+}
+.lq-btn-emerald:hover:not(:disabled) { transform: translateY(-1.5px); filter: brightness(1.05); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.65), 0 5px 0 #052e16; }
+.lq-btn-emerald:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #052e16; }
+
+.lq-btn-amber {
+  background: linear-gradient(180deg, #fef08a 0%, #f59e0b 58%, #b45309 100%);
+  border: 2px solid #451a03;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.72), 0 3.5px 0 #451a03;
+  color: #341b04;
+}
+.lq-btn-amber:hover:not(:disabled) { transform: translateY(-1.5px); filter: brightness(1.05); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8), 0 5px 0 #451a03; }
+.lq-btn-amber:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #451a03; }
+
+.lq-btn-cobalt {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 55%, #075985 100%);
+  border: 2px solid #082f49;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.45), 0 3.5px 0 #082f49;
+  color: #ffffff;
+}
+.lq-btn-cobalt:hover:not(:disabled) { transform: translateY(-1.5px); filter: brightness(1.06); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.55), 0 5px 0 #082f49; }
+.lq-btn-cobalt:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #082f49; }
+
+.lq-btn-parchment {
+  background: linear-gradient(180deg, #fffdf6 0%, #edd9b0 100%);
+  border: 2px solid #8a5c1d;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 3px 0 #5c3406;
+  color: #3c2108;
+}
+.lq-btn-parchment:hover:not(:disabled) { transform: translateY(-1.5px); background: linear-gradient(180deg, #fffef9 0%, #f5e2ba 100%); }
+.lq-btn-parchment:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #5c3406; }

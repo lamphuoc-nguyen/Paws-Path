@@ -1,0 +1,746 @@
+/*
+ * Cartographer's Mahogany & Brass 3D Diorama map-style picker (StyleSwitcher).
+ *
+ * Crafted to match PlayerHud's storybook boarding-pass aesthetic (HUD/ticket/ticket.css):
+ *   - Warm mahogany wood grain, brass rivets, aged parchment cartographic mat (day)
+ *   - Midnight-velvet starry atlas mat (night / weather-locked dark map)
+ *   - Custom illustrated diorama thumbnails with live atmospheric SVG overlays
+ *   - Geological 2-layer 3D terrain walls, carved wooden tile sockets, pointer 3D tilt,
+ *     wax check-seal slam, ink/gold splash droplets, and 2.5D pop-out explorer charms.
+ *
+ * Motion obeys `.dm-motion` (PlayerHud convention: respects prefers-reduced-motion AND
+ * Settings -> "Always animate lessons and scenes"); ambient loops pause on `.dm-calm` (Low graphics).
+ */
+
+/* ─── Day / Night Storybook Palette ───────────────────────────────────────── */
+.dm-root {
+  --dm-wood-hi: #b56f36;
+  --dm-wood-mid: #8c4d1f;
+  --dm-wood-lo: #5f2f0e;
+  --dm-mat: #f9ebc9;
+  --dm-mat-trim: #d9b06e;
+  --dm-rule: #b58747;
+  --dm-ink: #3b230a;
+  --dm-ink2: #724717;
+  --dm-grain: 0.22;
+  --dm-age: 0.28;
+  --dm-plate-bg: linear-gradient(180deg, #fae29b, #d89b32 62%, #b07419);
+  --dm-plate-ink: #3c2105;
+  --dm-card-footer: linear-gradient(180deg, #fffaf0, #efe0be);
+  --dm-card-ink: #341e09;
+  --dm-socket-bg: radial-gradient(ellipse at center, rgba(64, 30, 6, 0.56) 0%, rgba(64, 30, 6, 0.14) 72%, transparent 100%);
+}
+
+.dm-root.dm-night {
+  --dm-wood-hi: #56456b;
+  --dm-wood-mid: #382c4d;
+  --dm-wood-lo: #211833;
+  --dm-mat: #172348;
+  --dm-mat-trim: #cfa968;
+  --dm-rule: #b8975a;
+  --dm-ink: #f6ecd3;
+  --dm-ink2: #e2c58e;
+  --dm-grain: 0.1;
+  --dm-age: 0.44;
+  --dm-plate-bg: linear-gradient(180deg, #f3d586, #c68d2c 62%, #926012);
+  --dm-plate-ink: #2c1704;
+  --dm-card-footer: linear-gradient(180deg, #1d2b57, #131d3d);
+  --dm-card-ink: #fbf2da;
+  --dm-socket-bg: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.18) 72%, transparent 100%);
+}
+
+/* ─── Keyframes ───────────────────────────────────────────────────────────── */
+@keyframes dm-case-in {
+  0% { opacity: 0; transform: translateY(14px) scale(0.86) rotate(-1.5deg); }
+  68% { opacity: 1; transform: translateY(-2px) scale(1.02) rotate(0.4deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes dm-tile-deal {
+  0% { opacity: 0; transform: translateY(-14px) scale(1.1); }
+  70% { opacity: 1; transform: translateY(2px) scale(0.97); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes dm-tile-float {
+  0%, 100% { transform: rotateX(var(--rx, 8deg)) rotateY(var(--ry, 0deg)) translateY(-5px); }
+  50% { transform: rotateX(var(--rx, 8deg)) rotateY(var(--ry, 0deg)) translateY(-8px); }
+}
+
+@keyframes dm-thud {
+  30% { transform: scale(1.1, 0.85) translateY(4px); }
+  65% { transform: scale(0.96, 1.05) translateY(-2px); }
+  100% { transform: none; }
+}
+
+@keyframes dm-wax-slam {
+  0% { opacity: 0; transform: scale(2.3) rotate(-26deg); }
+  62% { opacity: 1; transform: scale(0.9) rotate(-6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-10deg); }
+}
+
+@keyframes dm-splash {
+  from { transform: translate(0, 0) scale(1); opacity: 0.95; }
+  to { transform: translate(var(--dx), var(--dy)) scale(0.25); opacity: 0; }
+}
+
+@keyframes dm-mat-shine {
+  0%, 80% { transform: translateX(-80px) skewX(-22deg); }
+  100% { transform: translateX(520px) skewX(-22deg); }
+}
+
+@keyframes dm-foil-sweep {
+  0%, 72% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+  82% { opacity: 0.55; }
+  100% { transform: translateX(250%) skewX(-24deg); opacity: 0; }
+}
+
+@keyframes dm-compass-tick {
+  0%, 100% { transform: rotate(-14deg); }
+  45% { transform: rotate(18deg); }
+  70% { transform: rotate(8deg); }
+}
+
+@keyframes dm-cloud-drift {
+  0% { transform: translateX(-22px); opacity: 0.65; }
+  50% { opacity: 0.92; }
+  100% { transform: translateX(110px); opacity: 0.65; }
+}
+
+@keyframes dm-sat-arc {
+  0% { transform: translate(-8px, 12px); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translate(84px, -16px); opacity: 0; }
+}
+
+@keyframes dm-dash-flow {
+  to { stroke-dashoffset: -16; }
+}
+
+@keyframes dm-ring-pulse {
+  0% { transform: scale(0.5); opacity: 0.9; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+@keyframes dm-sun-glow {
+  0%, 100% { transform: scale(1); opacity: 0.22; }
+  50% { transform: scale(1.3); opacity: 0.4; }
+}
+
+@keyframes dm-px-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.2; }
+}
+
+@keyframes dm-rain-fall {
+  0% { background-position: 0 0; }
+  100% { background-position: -24px 72px; }
+}
+
+/* ─── Collapsed 3D Heirloom Stack Trigger ─────────────────────────────────── */
+.dm-stack-btn {
+  position: relative;
+  display: block;
+  width: 108px;
+  height: 106px;
+  border-radius: 16px;
+  perspective: 540px;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+}
+
+.dm-stack-btn:focus-visible {
+  outline: 3px solid #fcd34d;
+  outline-offset: 4px;
+}
+
+/* Tiny mahogany & brass plinth ring anchoring the floating slabs */
+.dm-stack-plinth {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  width: 76px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 42%, rgba(255, 224, 150, 0.45), rgba(110, 56, 16, 0.85) 68%, rgba(45, 18, 4, 0.92));
+  border: 1.5px solid rgba(250, 212, 120, 0.65);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.48);
+  transition: transform 0.28s ease;
+}
+
+.dm-iso-slab {
+  position: absolute;
+  left: 20px;
+  width: 68px;
+  height: 68px;
+  border-radius: 14px;
+  transform: rotateX(48deg) rotateZ(-36deg);
+  transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+}
+
+.dm-layer-bot { bottom: 20px; }
+.dm-layer-mid { bottom: 29px; }
+.dm-layer-top { bottom: 38px; overflow: hidden; }
+
+.dm-stack-btn:hover .dm-layer-top,
+.dm-stack-btn:focus-visible .dm-layer-top {
+  transform: translateY(-15px) rotateX(42deg) rotateZ(-32deg);
+}
+.dm-stack-btn:hover .dm-layer-mid,
+.dm-stack-btn:focus-visible .dm-layer-mid {
+  transform: translateY(-5px) rotateX(48deg) rotateZ(-36deg);
+}
+.dm-stack-btn:hover .dm-layer-bot,
+.dm-stack-btn:focus-visible .dm-layer-bot {
+  transform: translateY(3px) rotateX(48deg) rotateZ(-36deg);
+}
+.dm-stack-btn:hover .dm-stack-plinth {
+  transform: scale(0.92);
+}
+.dm-stack-btn:active .dm-layer-top {
+  transform: translateY(-2px) rotateX(50deg) rotateZ(-36deg) scale(0.97);
+}
+
+/* Brass luggage-tag style nameplate pill on the collapsed stack */
+.dm-stack-tag {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 112px;
+  padding: 2px 11px 2px 16px;
+  border-radius: 6px 14px 14px 6px;
+  background: var(--dm-plate-bg);
+  color: var(--dm-plate-ink);
+  border: 1.5px solid #6b3f0a;
+  box-shadow: 0 2px 0 #573007, 0 5px 10px rgba(0, 0, 0, 0.42);
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Little riveted brass eyelet hole echoing PlayerHud's .tkt-tag */
+.dm-stack-tag::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: #3d1d06;
+  box-shadow: 0 0 0 1.2px #fff2be;
+}
+
+/* ─── Expanded Cartographer's Mahogany & Brass Case ───────────────────────── */
+.dm-case {
+  position: relative;
+  border-radius: 15px;
+  padding: 15px 16px 16px;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.5));
+  transform-origin: bottom left;
+}
+
+.dm-motion .dm-case {
+  animation: dm-case-in 0.34s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+
+.dm-case-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Stamped brass header nameplate with rivets */
+.dm-nameplate {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 14px 3px 6px;
+  border-radius: 999px;
+  background: var(--dm-plate-bg);
+  color: var(--dm-plate-ink);
+  border: 1.5px solid #6b3f0a;
+  box-shadow: inset 0 1px 0 rgba(255, 250, 210, 0.7), 0 2px 0 #5b3207, 0 4px 8px rgba(45, 20, 4, 0.35);
+}
+
+/* Wax-red brass-rimmed close stud */
+.dm-close-btn {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  margin: -6px -6px -6px 0;
+  border-radius: 50%;
+}
+
+.dm-close-btn:focus-visible {
+  outline: 3px solid #fcd34d;
+  outline-offset: 2px;
+}
+
+.dm-close-stud {
+  display: flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #f87166, #c82333 56%, #7c0e18 100%);
+  border: 2px solid #f2cb73;
+  box-shadow: 0 2px 0 #5c1015, 0 4px 8px rgba(0, 0, 0, 0.4);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dm-close-btn:hover .dm-close-stud {
+  transform: scale(1.12) rotate(12deg);
+}
+
+.dm-close-btn:active .dm-close-stud {
+  transform: scale(0.95);
+}
+
+/* ─── 3D Diorama Specimen Tiles & Sockets ─────────────────────────────────── */
+.dm-tile-slot {
+  position: relative;
+  padding-bottom: 11px;
+  perspective: 540px;
+}
+
+.dm-motion .dm-tile-slot {
+  animation: dm-tile-deal 0.36s cubic-bezier(0.2, 1.55, 0.4, 1) both;
+}
+
+.dm-socket {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 0;
+  height: 12px;
+  border-radius: 9999px;
+  background: var(--dm-socket-bg);
+  transition: transform 0.22s ease, opacity 0.22s ease;
+  pointer-events: none;
+}
+
+.dm-tile-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.dm-tile-btn:focus-visible {
+  outline: 3px solid #fcd34d;
+  outline-offset: 4px;
+}
+
+.dm-tile-body {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2.5px solid var(--tile-border, #e1a934);
+  background: #1b140d;
+  transform: rotateX(var(--rx, 10deg)) rotateY(var(--ry, 0deg)) translateY(0);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 3px 0 var(--tile-edge-top, #7c4d1b),
+    0 7px 0 var(--tile-edge-bot, #3d2108),
+    0 11px 16px rgba(32, 14, 2, 0.42);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.dm-tile-btn:enabled:hover .dm-tile-body,
+.dm-tile-btn:focus-visible .dm-tile-body {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-6px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 3px 0 var(--tile-edge-top, #7c4d1b),
+    0 7px 0 var(--tile-edge-bot, #3d2108),
+    0 15px 22px var(--tile-glow, rgba(245, 158, 11, 0.48));
+}
+
+.dm-tile-btn:enabled:hover + .dm-socket,
+.dm-tile-btn:focus-visible + .dm-socket {
+  transform: scaleX(0.84);
+  opacity: 0.6;
+}
+
+.dm-tile-btn:enabled:active .dm-tile-body {
+  transform: rotateX(5deg) translateY(4px) scale(0.96);
+  box-shadow:
+    0 1px 0 var(--tile-edge-top, #7c4d1b),
+    0 3px 0 var(--tile-edge-bot, #3d2108),
+    0 4px 8px rgba(32, 14, 2, 0.5);
+}
+
+.dm-tile-btn[aria-pressed='true'] .dm-tile-body {
+  border-color: #fde047;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 3px 0 var(--tile-edge-top, #7c4d1b),
+    0 7px 0 var(--tile-edge-bot, #3d2108),
+    0 0 0 2.5px rgba(253, 224, 71, 0.45),
+    0 14px 22px var(--tile-glow, rgba(253, 224, 71, 0.5));
+}
+
+.dm-motion:not(.dm-calm) .dm-tile-btn[aria-pressed='true'] .dm-tile-body {
+  animation: dm-tile-float 2.7s ease-in-out infinite;
+}
+
+.dm-motion .dm-tile-thud .dm-tile-body {
+  animation: dm-thud 0.34s cubic-bezier(0.2, 1.6, 0.4, 1) !important;
+}
+
+.dm-tile-btn:disabled {
+  cursor: not-allowed;
+}
+.dm-tile-btn:disabled .dm-tile-body {
+  filter: saturate(0.42) brightness(0.76);
+}
+
+/* Custom diorama artwork image inside tile */
+.dm-art-wrap {
+  position: relative;
+  display: block;
+  height: 64px;
+  width: 100%;
+  overflow: hidden;
+  background: #13223b;
+}
+
+.dm-art-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dm-tile-btn:enabled:hover .dm-art-img {
+  transform: scale(1.09);
+}
+
+.dm-art-pixel {
+  image-rendering: pixelated;
+}
+
+/* Subtle dark bottom scrim + parchment/night nameplate strip */
+.dm-card-label {
+  display: block;
+  padding: 4px 6px 5px;
+  background: var(--dm-card-footer);
+  color: var(--dm-card-ink);
+  border-top: 1.5px solid rgba(138, 86, 18, 0.38);
+  text-align: center;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Pointer-tracking glass sheen + active golden foil sweep */
+.dm-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle 62px at var(--gx, 50%) var(--gy, 25%),
+    rgba(255, 255, 255, 0.38),
+    transparent 70%
+  );
+  transition: opacity 0.18s ease;
+}
+.dm-tile-btn:enabled:hover .dm-sheen {
+  opacity: 1;
+}
+
+.dm-foil {
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 248, 200, 0.65), transparent);
+  opacity: 0;
+}
+.dm-motion:not(.dm-calm) .dm-tile-btn[aria-pressed='true'] .dm-foil {
+  animation: dm-foil-sweep 3.8s ease-in-out infinite;
+}
+
+/* Atmospheric SVG layer over the custom artwork */
+.dm-atmo-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Wax check seal pinned to top-left corner of chosen tile */
+.dm-wax-seal {
+  position: absolute;
+  left: -6px;
+  top: -7px;
+  z-index: 4;
+  transform: rotate(-10deg);
+  filter: drop-shadow(0 2px 3px rgba(40, 10, 4, 0.55));
+  pointer-events: none;
+}
+.dm-motion .dm-wax-slam {
+  animation: dm-wax-slam 0.38s cubic-bezier(0.2, 1.55, 0.4, 1) both;
+}
+
+/* 2.5D pop-out charm above top-right rim */
+.dm-pop-charm {
+  position: absolute;
+  top: -12px;
+  right: 6px;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(8px) scale(0.6);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
+}
+.dm-tile-btn:enabled:hover .dm-pop-charm,
+.dm-tile-btn:focus-visible .dm-pop-charm,
+.dm-tile-btn[aria-pressed='true'] .dm-pop-charm {
+  opacity: 1;
+  transform: translateY(-2px) scale(1);
+}
+
+/* Radial splash droplets on selection (echoing PlayerHud's tkt-splash) */
+.dm-splash {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+}
+.dm-motion .dm-splash {
+  animation: dm-splash 0.42s ease-out both;
+}
+
+/* Storm-glass weather lock overlay */
+.dm-storm-glass {
+  background:
+    repeating-linear-gradient(
+      110deg,
+      transparent 0 14px,
+      rgba(186, 230, 253, 0.22) 14px 15.5px,
+      transparent 15.5px 30px
+    ),
+    rgba(15, 23, 42, 0.52);
+  background-size: 48px 72px, 100% 100%;
+}
+.dm-motion:not(.dm-calm) .dm-storm-glass {
+  animation: dm-rain-fall 0.85s linear infinite;
+}
+
+/* Cartographer's Brass & Swatch-Tray Regions toggle button */
+.dm-regions-btn {
+  position: relative;
+  display: flex;
+  min-height: 44px;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 11px;
+  border: 2px solid #b57d2c;
+  background:
+    linear-gradient(180deg, rgba(255, 250, 224, 0.72) 0%, rgba(244, 224, 178, 0.94) 55%, rgba(226, 196, 136, 0.98) 100%);
+  padding: 6px 12px;
+  color: #3a2007;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 3px 0 #7a4b16,
+    0 6px 12px rgba(45, 20, 4, 0.28);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease, background 0.2s ease;
+}
+
+.dm-regions-btn:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 4px 0 #7a4b16,
+    0 8px 14px rgba(45, 20, 4, 0.34);
+}
+
+.dm-regions-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 1px 0 #7a4b16,
+    0 2px 6px rgba(45, 20, 4, 0.28);
+}
+
+.dm-regions-btn:focus-visible {
+  outline: 3px solid #fcd34d;
+  outline-offset: 2px;
+}
+
+/* Active ON state: embossed emerald-enamel & brushed gold */
+.dm-regions-btn.dm-regions-on {
+  border-color: #f3ce72;
+  background: linear-gradient(180deg, #1ea853 0%, #15803d 55%, #115e2d 100%);
+  color: #fffef5;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 3px 0 #0b3b1e,
+    0 6px 14px rgba(16, 128, 61, 0.38);
+}
+
+.dm-regions-btn.dm-regions-on:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 4px 0 #0b3b1e,
+    0 8px 16px rgba(16, 128, 61, 0.44);
+}
+
+/* Night mode adaptation */
+.dm-night .dm-regions-btn:not(.dm-regions-on) {
+  border-color: #a8823c;
+  background: linear-gradient(180deg, #24386e 0%, #192852 100%);
+  color: #f8edd2;
+  box-shadow:
+    inset 0 1px 0 rgba(248, 224, 148, 0.22),
+    0 3px 0 #0d1633,
+    0 6px 12px rgba(0, 0, 0, 0.45);
+}
+
+.dm-regions-rivet {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #fef08a, #9e6514);
+  box-shadow: 0 0 0 1px rgba(58, 30, 5, 0.55);
+}
+
+/* Recessed walnut specimen tray holding the geological color chips */
+.dm-swatch-tray {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 6px;
+  background: rgba(58, 30, 8, 0.78);
+  padding: 3px 4px;
+  border: 1px solid rgba(248, 224, 148, 0.45);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.dm-swatch-chip {
+  display: block;
+  width: 6px;
+  height: 13px;
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* Tactile brass slide-toggle indicator */
+.dm-regions-switch {
+  position: relative;
+  margin-left: auto;
+  display: inline-flex;
+  width: 34px;
+  height: 18px;
+  flex-shrink: 0;
+  align-items: center;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(92, 50, 10, 0.65);
+  background: rgba(74, 40, 12, 0.34);
+  padding: 2px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.dm-regions-on .dm-regions-switch {
+  border-color: rgba(254, 240, 138, 0.75);
+  background: rgba(6, 56, 28, 0.62);
+}
+
+.dm-regions-thumb {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #fffbeb, #e5a93c 65%, #9a5d10 100%);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dm-regions-on .dm-regions-thumb {
+  transform: translateX(15px);
+}
+
+/* Parchment / night-atlas Regions field-note card */
+.dm-legend {
+  position: relative;
+  background: var(--dm-mat);
+  color: var(--dm-ink);
+  border: 2px solid var(--dm-wood-mid);
+  border-radius: 10px;
+  padding: 8px 10px;
+  box-shadow:
+    inset 0 0 0 1px var(--dm-mat-trim),
+    0 4px 0 var(--dm-wood-lo),
+    0 8px 16px rgba(0, 0, 0, 0.42);
+}
+
+/* ─── Ambient Loops (gated on .dm-motion:not(.dm-calm), just like PlayerHud) ─ */
+.dm-compass-needle {
+  transform-origin: 14px 14px;
+}
+.dm-motion:not(.dm-calm) .dm-compass-needle {
+  animation: dm-compass-tick 4.8s ease-in-out infinite;
+}
+.dm-motion:not(.dm-calm) .dm-mat-shine {
+  animation: dm-mat-shine 6.5s ease-in-out infinite;
+}
+.dm-motion:not(.dm-calm) .dm-anim-cloud {
+  animation: dm-cloud-drift 10s linear infinite;
+}
+.dm-motion:not(.dm-calm) .dm-anim-cloud-slow {
+  animation: dm-cloud-drift 14s linear infinite;
+}
+.dm-motion:not(.dm-calm) .dm-anim-sat {
+  animation: dm-sat-arc 5.2s ease-in-out infinite;
+}
+.dm-motion:not(.dm-calm) .dm-anim-dash {
+  animation: dm-dash-flow 1.4s linear infinite;
+}
+.dm-motion:not(.dm-calm) .dm-anim-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dm-ring-pulse 2.2s ease-out infinite;
+}
+.dm-motion:not(.dm-calm) .dm-anim-sun {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dm-sun-glow 3s ease-in-out infinite;
+}
+.dm-motion:not(.dm-calm) .dm-anim-px-a {
+  animation: dm-px-blink 1.2s steps(1) infinite;
+}
+.dm-motion:not(.dm-calm) .dm-anim-px-b {
+  animation: dm-px-blink 1.2s steps(1) 0.6s infinite;
+}

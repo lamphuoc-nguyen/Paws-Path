@@ -125,9 +125,12 @@
   }
 }
 
-/* Lesson drawings are exempt when the player turns on "Always animate lesson drawings" (data-motion). */
+/* Lesson drawings are exempt when the player turns on "Always animate lesson drawings" (data-motion).
+   `.pft-essential` exempts explicit, user-triggered one-shot scene/modal/card transitions (Play Now
+   biplane, Drill-Pod dive, Compass iris, Atlas book unfold, Lens ripple, Modal pop), matching MapLibre's
+   `flyTo({ essential: true })` so Windows `MinAnimate=0` users still see them on click. */
 @media (prefers-reduced-motion: reduce) {
-  *:not(:root[data-motion="on"] .lesson-motion *),
+  *:not(:root[data-motion="on"] .lesson-motion *):not(.pft-essential):not(.pft-essential *),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
@@ -302,4 +305,52 @@
   0% { transform: translateY(0) rotate(0); }
   45% { transform: translateY(-40%) rotate(-200deg); }
   100% { transform: translateY(0) rotate(-360deg); }
+}
+
+/* ── Living cosmic SpaceBackdrop animations (automatically stopped by reduced-motion above) ── */
+@keyframes space-twinkle {
+  0%, 100% { opacity: 0.38; transform: scale(0.86); }
+  50% { opacity: 1; transform: scale(1.16); }
+}
+@keyframes space-aurora-drift {
+  0%, 100% { transform: translate3d(-2.5%, 0, 0) scaleY(1); opacity: 0.72; }
+  50% { transform: translate3d(2.5%, 1.8%, 0) scaleY(1.08); opacity: 0.96; }
+}
+@keyframes space-aurora-sway {
+  0%, 100% { transform: translate3d(2%, -1%, 0) skewX(-3deg); opacity: 0.62; }
+  50% { transform: translate3d(-2.5%, 1.5%, 0) skewX(3deg); opacity: 0.9; }
+}
+@keyframes space-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes space-shoot-a {
+  0%, 82% { transform: translate3d(0, 0, 0); opacity: 0; }
+  85% { opacity: 0.95; }
+  94% { transform: translate3d(280px, 0, 0); opacity: 0; }
+  100% { transform: translate3d(280px, 0, 0); opacity: 0; }
+}
+@keyframes space-shoot-b {
+  0%, 74% { transform: translate3d(0, 0, 0); opacity: 0; }
+  77% { opacity: 0.85; }
+  86% { transform: translate3d(240px, 0, 0); opacity: 0; }
+  100% { transform: translate3d(240px, 0, 0); opacity: 0; }
+}
+.space-twinkle-a { transform-box: fill-box; transform-origin: center; animation: space-twinkle 3.4s ease-in-out infinite; }
+.space-twinkle-b { transform-box: fill-box; transform-origin: center; animation: space-twinkle 4.7s ease-in-out infinite -1.6s; }
+.space-twinkle-c { transform-box: fill-box; transform-origin: center; animation: space-twinkle 5.8s ease-in-out infinite -3.1s; }
+.space-aurora-1 { transform-box: fill-box; transform-origin: center; animation: space-aurora-drift 14s ease-in-out infinite; }
+.space-aurora-2 { transform-box: fill-box; transform-origin: center; animation: space-aurora-sway 18s ease-in-out infinite -5s; }
+.space-float-slow { transform-box: fill-box; transform-origin: center; animation: space-float 9s ease-in-out infinite; }
+.space-shoot-a { animation: space-shoot-a 11s linear infinite -2s; }
+.space-shoot-b { animation: space-shoot-b 15s linear infinite -8s; }
+.space-calm .space-twinkle-a,
+.space-calm .space-twinkle-b,
+.space-calm .space-twinkle-c,
+.space-calm .space-aurora-1,
+.space-calm .space-aurora-2,
+.space-calm .space-float-slow,
+.space-calm .space-shoot-a,
+.space-calm .space-shoot-b {
+  animation: none !important;
 }

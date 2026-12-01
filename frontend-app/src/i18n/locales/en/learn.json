@@ -12,7 +12,17 @@
     "guest": "Log in to save your progress and earn XP.",
     "done": "Finished",
     "best": "Best: {{score}}/{{total}}",
-    "loadError": "Couldn't load your progress. You can still do the lessons."
+    "loadError": "Couldn't load your progress. You can still do the lessons.",
+    "nextUp": "Up next in the lab",
+    "startNow": "Start now",
+    "reviewNow": "Review",
+    "allGrades": "All grades",
+    "coreTapHint": "Tap Earth's core for a magma pulse!",
+    "maiTapHint": "Tap Mai to cheer!",
+    "chaptersLabel": "Lab chapters",
+    "trailLabel": "Expedition trail",
+    "allDone": "All lessons mastered!",
+    "totalXp": "{{xp}} XP earned"
   },
   "modules": {
     "earth-basics": "Earth basics",
@@ -116,6 +126,20 @@
     "groupLabel": "{{count}} lesson places close together. Tap to see them.",
     "groupTitle": "{{count}} lesson places here"
   },
+  "quest": {
+    "maiSpeaker": "Mai",
+    "tapStageHint": "Tap the scene for a burst of explorer sparkles!",
+    "goalsCollected": "{{count}}/{{total}} stars",
+    "cardProgress": "Card {{n}} of {{total}}",
+    "discoveryLabel": "Discovery {{n}}",
+    "prevCard": "Previous card",
+    "nextCard": "Next card",
+    "allCardsRead": "All cards read!",
+    "labStageTitle": "Interactive Experiment",
+    "labStageHint": "Tap, drag, and play with the model below to see how Earth works!",
+    "openChest": "Open Star Treasure Chest!",
+    "rewardCheer": "Amazing work! You mastered \"{{title}}\"!"
+  },
   "check": {
     "lead": "Answer every question. If you get one wrong, read the hint and try again.",
     "challenge": "Challenge",
@@ -130,7 +154,12 @@
     "moveUp": "Move \"{{step}}\" up",
     "moveDown": "Move \"{{step}}\" down",
     "remaining": "{{count}} left to answer",
-    "finish": "Finish lesson"
+    "finish": "Finish lesson",
+    "nextQuestion": "Next question",
+    "chestReady": "Star Chest unlocked!",
+    "chestStars": "Star Chest: {{earned}}/{{total}} stars",
+    "streak": "{{count}} streak!",
+    "questionOf": "Quest {{n}}/{{total}}"
   },
   "reward": {
     "title": "Lesson complete!",
@@ -1171,6 +1200,8 @@
     "around": {
       "title": "Geology all around you",
       "lead": "Tap each card to see how it is connected to geology.",
+      "scanned": "{{count}}/{{total}} scanned",
+      "tapReveal": "Tap to scan",
       "items": {
         "phone": {
           "name": "Phone",
@@ -1210,6 +1241,9 @@
       "title": "Peel away Earth's layers",
       "lead": "Dig from the surface to the centre. Tap a layer or use the slider.",
       "dig": "Dig to",
+      "autoDrill": "Auto-drill dive",
+      "stopDrill": "Stop drill",
+      "heatMeter": "Core heat",
       "notToScale": "The crust is drawn thicker than it really is, or you couldn't see it.",
       "depth": "Depth",
       "temp": "Temperature",

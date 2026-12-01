@@ -1,21 +1,37 @@
-import { useEffect, useState } from 'react';
-import type { CSSProperties } from 'react';
-import { Marker, Popup, useMap } from 'react-map-gl/maplibre';
+import { useEffect, useMemo, useState, type CSSProperties, type MutableRefObject } from 'react';
+import { BookOpen, Compass } from 'lucide-react';
+import { Layer, Popup, Source, useMap } from 'react-map-gl/maplibre';
+import type { GeoJSONSource, MapGeoJSONFeature, MapStyleImageMissingEvent } from 'maplibre-gl';
 import { useTranslation } from 'react-i18next';
 
-import GameButton from '../../HUD/skin/GameButton';
 import GameIcon from '../../HUD/skin/GameIcon';
 import { LESSON_PINS } from '../../../config/lessons';
-import { localized } from '../../../services/landmarkApi';
 import type { Wonder } from '../../../services/wondersApi';
-import { SPARKLE_MIN_ZOOM } from '../../MapLayers/WondersLayer';
+import { playSfx } from '../../../utils/uiSound';
 import { textureUrl } from '../visuals/textures';
 import type { TextureId } from '../visuals/textures';
+import {
+  ClusterCompassIcon,
+  DEFAULT_PALETTE,
+  FieldCardPaper,
+  MODULE_PALETTE,
+  ModuleEmblem,
+} from './LessonPinArt';
+import {
+  CLUSTER_SPRITE_PREFIX,
+  PIN_SPRITE_PREFIX,
+  registerLessonPinSprites,
+} from './lessonPinSprites';
+import './lessonPins.css';
 
 /** Pins only appear once the globe is zoomed in a little, so the whole-world view stays clean. */
 export const LESSON_PIN_MIN_ZOOM = 2.6;
 
-/** Each module's pins wear its material. */
+export const LESSON_PIN_SOURCE_ID = 'lesson-pins';
+export const LESSON_PIN_LAYER_ID = 'lesson-pins-unclustered';
+export const LESSON_CLUSTER_LAYER_ID = 'lesson-pins-clusters';
+
+/** Each module's pins wear its geological material texture inside the brass bezel. */
 const MODULE_TEXTURE: Record<string, TextureId> = {
   'earth-basics': 'rock',
   'restless-earth': 'lava',
@@ -30,323 +46,403 @@ const MODULE_TEXTURE: Record<string, TextureId> = {
 };
 
 type Pin = (typeof LESSON_PINS)[number];
-type Placed = { pin: Pin; x: number; y: number; label: string };
-type Box = { x: number; y: number; w: number; h: number };
+type ClusterList = { lng: number; lat: number; pins: Pin[] };
 
-/** Pins closer than this on screen (px) are drawn as one group badge. */
-const CLUSTER_PX = 44;
-/** From this zoom on, a group that still overlaps opens a list instead of zooming further. */
+/** From this zoom on, tapping a cluster opens the stop list instead of zooming further. */
 const LIST_ZOOM = 9;
+/** Supercluster merge radius in px — generously clears the ~46px cluster medallion + wax seal. */
+const CLUSTER_RADIUS_PX = 72;
 
 const pinKey = (p: Pin) => `${p.lesson.id}:${p.stop.id}`;
-const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-const badge = (module: string): CSSProperties => ({ backgroundImage: `url(${textureUrl(MODULE_TEXTURE[module] ?? 'rock')})`, backgroundSize: '48px' });
+const PIN_BY_KEY = new Map<string, Pin>(LESSON_PINS.map((p) => [pinKey(p), p]));
 
-/**
- * The screen space each wonder marker takes (see WondersLayer): a found wonder is a gold badge with
- * its name below, standing on the point; a hidden one is a 56 px sparkle centred on it.
- */
-function wonderBoxes(wonders: Wonder[], project: (lng: number, lat: number) => { x: number; y: number }, zoom: number, lang: string): Box[] {
-  return wonders.flatMap((w) => {
-    const { x, y } = project(w.longitude, w.latitude);
-    if (!w.foundAt) return zoom >= SPARKLE_MIN_ZOOM ? [{ x: x - 28, y: y - 28, w: 56, h: 56 }] : [];
-    const name = zoom >= 3 ? localized(lang, w.nameVi, w.nameEn) : '';
-    const width = Math.max(40, name ? Math.min(140, name.length * 6.2 + 12) : 40);
-    return [{ x: x - width / 2, y: y - (name ? 60 : 40), w: width, h: name ? 60 : 40 }];
-  });
-}
+const badgeTexture = (module: string): CSSProperties => ({
+  backgroundImage: `url(${textureUrl(MODULE_TEXTURE[module] ?? 'rock')})`,
+  backgroundSize: '48px',
+});
+const paletteOf = (module: string) => MODULE_PALETTE[module] ?? DEFAULT_PALETTE;
 
-/** How far to slide a badge at (x, y) sideways so it clears every wonder (0 when it already does). */
-function clearOf(x: number, y: number, blocked: Box[]) {
-  const at = (dx: number) => ({ x: x + dx - 17, y: y - 42, w: 34, h: 42 });
-  const hit = blocked.filter((b) => overlaps(b, at(0)));
-  if (!hit.length) return 0;
-  const right = Math.max(...hit.map((b) => b.x + b.w + 4 - (x - 17)));
-  const left = Math.min(...hit.map((b) => b.x - 4 - (x + 17)));
-  const tries = [right, left].sort((a, b) => Math.abs(a) - Math.abs(b));
-  return tries.find((dx) => !blocked.some((b) => overlaps(b, at(dx)))) ?? tries[0];
-}
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/**
- * Group pins that would overlap on screen, then give labels only to single pins whose label fits
- * without covering another pin, a label or a wonder (the others show their name when tapped). Pins
- * that land on a wonder slide sideways just clear of it.
- */
-function layout(pins: Placed[], wonders: Box[]) {
-  const groups: { members: Placed[]; x: number; y: number }[] = [];
-  for (const p of pins) {
-    const near = groups.find((g) => Math.hypot(g.x - p.x, g.y - p.y) < CLUSTER_PX);
-    if (near) {
-      near.members.push(p);
-      near.x = near.members.reduce((s, m) => s + m.x, 0) / near.members.length;
-      near.y = near.members.reduce((s, m) => s + m.y, 0) / near.members.length;
-    } else groups.push({ members: [p], x: p.x, y: p.y });
-  }
-  // slide any badge that sits on a wonder; then every badge and wonder blocks labels
-  const shifted = groups.map((g) => {
-    const dx = clearOf(g.x, g.y, wonders);
-    // the leader runs from the slid tip back toward the place, but stops at the first wonder in
-    // the way: that wonder's badge already marks the spot, and its name stays uncrossed
-    const tip = g.x + dx;
-    const edges = wonders
-      .filter((b) => g.y >= b.y && g.y <= b.y + b.h + 3)
-      .map((b) => (dx > 0 ? b.x + b.w : b.x))
-      .filter((e) => (dx > 0 ? e > g.x && e < tip : e < g.x && e > tip));
-    const stop = edges.length ? (dx > 0 ? Math.max(...edges) : Math.min(...edges)) : g.x;
-    return { ...g, dx, lead: Math.abs(tip - stop) };
-  });
-  const taken: Box[] = [...wonders, ...shifted.map((g) => ({ x: g.x + g.dx - 17, y: g.y - 42, w: 34, h: 42 }))];
-  const labelled = new Set<string>();
-  for (const g of shifted) {
-    if (g.members.length !== 1) continue;
-    const m = g.members[0];
-    const w = Math.min(140, m.label.length * 6.2 + 12);
-    const box = { x: m.x + g.dx - w / 2, y: m.y + 2, w, h: 18 };
-    if (taken.some((b) => overlaps(b, box))) continue;
-    taken.push(box);
-    labelled.add(pinKey(m.pin));
-  }
-  return { groups: shifted, labelled };
-}
-
-/**
- * A dashed leader from a slid badge's tip back toward its true place, `dx` px away. It is `lead` px
- * long; when that reaches the place (nothing in between) a dot marks the exact spot.
- */
-function Leader({ dx, lead }: { dx: number; lead: number }) {
-  if (!dx || lead < 3) return null;
-  return (
-    <span aria-hidden="true" className="pointer-events-none absolute bottom-0" style={{ left: dx > 0 ? `calc(50% - ${lead}px)` : '50%', width: lead }}>
-      <span className="block border-t-2 border-dashed border-white/90" />
-      {lead >= Math.abs(dx) - 1 && <span className="absolute -top-[3px] block h-2 w-2 rounded-full border border-[#2b2f45] bg-white" style={dx > 0 ? { left: -4 } : { right: -4 }} />}
-    </span>
-  );
-}
-
-const centre = (members: Placed[]) => ({
-  lng: members.reduce((s, m) => s + m.pin.stop.lng, 0) / members.length,
-  lat: members.reduce((s, m) => s + m.pin.stop.lat, 0) / members.length,
+const centre = (pins: Pin[]) => ({
+  lng: pins.reduce((s, p) => s + p.stop.lng, 0) / pins.length,
+  lat: pins.reduce((s, p) => s + p.stop.lat, 0) / pins.length,
 });
 
+export type LessonPinClickHandler = (feature: MapGeoJSONFeature) => void;
+
 type Props = {
-  zoom: number;
   onOpenLesson: (lessonId: string) => void;
   onStartTour: (lessonId: string, index: number) => void;
-  /** The wonders on the globe, so pins and labels stay clear of their markers. */
+  /** The wonders on the globe, so pins sharing a wonder's coordinates step neatly aside. */
   wonders?: Wonder[];
+  /** Pin names under icons (off for the pixel globe, where small text is unreadable). */
+  showNames?: boolean;
+  /** Ref populated with this layer's click handler so MapContainer routes prioritized hits cleanly. */
+  clickHandlerRef?: MutableRefObject<LessonPinClickHandler | null>;
 };
 
 /**
- * Lesson pins: every stop of every lesson's globe tour, as a small book badge on the globe. Tap one
- * to read what the place shows, then open its lesson or take the tour from there. Only pins in
- * view are rendered (like the wonders), so keyboard users aren't sent through the whole world.
- * Pins that would overlap on screen are grouped into one numbered badge (tap to zoom in, or to
- * list them when they share a spot), and a label shows only where it fits.
+ * Lesson pins: every stop of every lesson's globe tour rendered on the GPU via MapLibre's
+ * native Supercluster GeoJSON source and 2x Retina Explorer's Brass Compass Medallion sprites.
+ *
+ * Moving pins and clusters out of DOM <Marker> elements eliminates 60fps layout/project loops,
+ * adds true 3D globe far-side occlusion, and uses unified WebGL collision detection with
+ * Wonders and Landmarks so dense regions (such as Vietnam) stay clean and responsive.
  */
-export default function LessonPinsLayer({ zoom, onOpenLesson, onStartTour, wonders = [] }: Props) {
+export default function LessonPinsLayer({
+  onOpenLesson,
+  onStartTour,
+  wonders = [],
+  showNames = true,
+  clickHandlerRef,
+}: Props) {
   const { t, i18n } = useTranslation('learn');
   const { current: mapRef } = useMap();
-  const [, setViewVersion] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
-  // the group whose list is open, named by its first pin's key
-  const [listFor, setListFor] = useState<string | null>(null);
+  const [list, setList] = useState<ClusterList | null>(null);
 
+  // Register 2x brass module sprites & handle on-demand cluster wax-seal sprites (and style switches).
   useEffect(() => {
     const map = mapRef?.getMap();
     if (!map) return;
-    const onMoveEnd = () => setViewVersion((v) => v + 1);
-    map.on('moveend', onMoveEnd);
+    let cancelled = false;
+    const isCancelled = () => cancelled;
+
+    let handleMissing = registerLessonPinSprites(map, isCancelled);
+    const onMissing = (e: MapStyleImageMissingEvent) => handleMissing(e.id);
+    const onStyleLoad = () => {
+      handleMissing = registerLessonPinSprites(map, isCancelled);
+    };
+
+    map.on('styleimagemissing', onMissing);
+    map.on('style.load', onStyleLoad);
     return () => {
-      map.off('moveend', onMoveEnd);
+      cancelled = true;
+      map.off('styleimagemissing', onMissing);
+      map.off('style.load', onStyleLoad);
     };
   }, [mapRef]);
 
-  if (zoom < LESSON_PIN_MIN_ZOOM) return null;
-  const map = mapRef?.getMap();
-  const bounds = map?.getBounds();
-  const visible = LESSON_PINS.filter(({ stop }) => bounds?.contains([stop.lng, stop.lat]));
-  const open = LESSON_PINS.find((p) => pinKey(p) === selected);
-  const placed = visible.map((pin) => {
-    const pt = map?.project([pin.stop.lng, pin.stop.lat]);
-    return { pin, x: pt?.x ?? 0, y: pt?.y ?? 0, label: t(`lessons.${pin.lesson.id}.tour.${pin.stop.id}.title`) };
-  });
-  const project = (lng: number, lat: number) => map?.project([lng, lat]) ?? { x: -9999, y: -9999 };
-  const { groups, labelled } = layout(placed, wonderBoxes(wonders, project, zoom, i18n.language));
-  const list = groups.find((g) => g.members.length > 1 && g.members.some((m) => pinKey(m.pin) === listFor));
+  // Build GeoJSON once per language / discovered-wonders change; Supercluster runs in a Web Worker.
+  const geojson = useMemo<GeoJSON.FeatureCollection<GeoJSON.Point>>(() => {
+    const foundWonders = wonders.filter((w) => w.foundAt);
+    return {
+      type: 'FeatureCollection',
+      features: LESSON_PINS.map((pin) => {
+        const key = pinKey(pin);
+        // Step unclustered pins slightly to the right if they share coordinates with a discovered wonder.
+        const nearWonder = foundWonders.some(
+          (w) => Math.abs(w.longitude - pin.stop.lng) < 0.15 && Math.abs(w.latitude - pin.stop.lat) < 0.15,
+        );
+        return {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [pin.stop.lng, pin.stop.lat] },
+          properties: {
+            key,
+            module: pin.lesson.module,
+            label: t(`lessons.${pin.lesson.id}.tour.${pin.stop.id}.title`),
+            offsetX: nearWonder ? 28 : 0,
+          },
+        };
+      }),
+    };
+    // i18n.language ensures labels rebuild cleanly on locale switch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wonders, t, i18n.language]);
 
-  /** Zoom in until the group's pins spread apart, or list them if they still sit on top of each other. */
-  const openGroup = (members: Placed[]) => {
-    if (!map) return;
-    const lngs = members.map((m) => m.pin.stop.lng);
-    const lats = members.map((m) => m.pin.stop.lat);
-    const tiny = Math.max(...lngs) - Math.min(...lngs) < 0.02 && Math.max(...lats) - Math.min(...lats) < 0.02;
-    setSelected(null);
-    if (tiny || map.getZoom() >= LIST_ZOOM) {
-      setListFor(pinKey(members[0].pin));
-      // bring the group just below the middle, so the list above it clears the corner panels
-      const at = centre(members);
-      map.easeTo({ center: [at.lng, at.lat], offset: [0, 110], duration: 500 });
-      return;
-    }
-    setListFor(null);
-    map.fitBounds(
-      [
-        [Math.min(...lngs), Math.min(...lats)],
-        [Math.max(...lngs), Math.max(...lats)],
-      ],
-      { padding: 90, maxZoom: Math.min(LIST_ZOOM + 1, map.getZoom() + 4), duration: 900 },
-    );
-  };
+  // Expose click handler to MapContainer's prioritized click router.
+  useEffect(() => {
+    if (!clickHandlerRef) return;
+    clickHandlerRef.current = (feature: MapGeoJSONFeature) => {
+      const map = mapRef?.getMap();
+      if (!map) return;
+
+      if (feature.layer?.id === LESSON_PIN_LAYER_ID) {
+        const key = feature.properties?.key as string | undefined;
+        if (!key) return;
+        playSfx('popupOpen', 0.4);
+        setList(null);
+        setSelected(key);
+        return;
+      }
+
+      if (feature.layer?.id === LESSON_CLUSTER_LAYER_ID) {
+        const clusterId = Number(feature.properties?.cluster_id);
+        const source = map.getSource(LESSON_PIN_SOURCE_ID) as GeoJSONSource | undefined;
+        if (!source || !Number.isFinite(clusterId)) return;
+
+        playSfx('select', 0.4);
+        setSelected(null);
+
+        void source
+          .getClusterLeaves(clusterId, 100, 0)
+          .then(async (leaves) => {
+            const pins = leaves
+              .map((leaf) => PIN_BY_KEY.get(String(leaf.properties?.key ?? '')))
+              .filter((p): p is Pin => Boolean(p));
+            if (pins.length === 0) return;
+
+            const lngs = pins.map((p) => p.stop.lng);
+            const lats = pins.map((p) => p.stop.lat);
+            const tiny =
+              Math.max(...lngs) - Math.min(...lngs) < 0.02 &&
+              Math.max(...lats) - Math.min(...lats) < 0.02;
+            const reduced = prefersReducedMotion();
+
+            if (tiny || map.getZoom() >= LIST_ZOOM) {
+              const at = centre(pins);
+              setList({ lng: at.lng, lat: at.lat, pins });
+              map.easeTo({
+                center: [at.lng, at.lat],
+                offset: [0, 110],
+                duration: reduced ? 0 : 500,
+              });
+              return;
+            }
+
+            setList(null);
+            let expansionZoom = map.getZoom() + 2;
+            try {
+              expansionZoom = await source.getClusterExpansionZoom(clusterId);
+            } catch {
+              // Fall back to fitBounds below if cluster changed mid-flight.
+            }
+
+            const targetMaxZoom = Math.min(LIST_ZOOM + 1, Math.max(expansionZoom + 0.5, map.getZoom() + 3));
+            map.fitBounds(
+              [
+                [Math.min(...lngs), Math.min(...lats)],
+                [Math.max(...lngs), Math.max(...lats)],
+              ],
+              { padding: 96, maxZoom: targetMaxZoom, duration: reduced ? 0 : 850 },
+            );
+          })
+          .catch(() => {
+            // Cluster may have expired during rapid zoom; ignore cleanly.
+          });
+      }
+    };
+    return () => {
+      clickHandlerRef.current = null;
+    };
+  }, [clickHandlerRef, mapRef]);
+
+  const open = selected ? PIN_BY_KEY.get(selected) ?? null : null;
+  const openPalette = open ? paletteOf(open.lesson.module) : DEFAULT_PALETTE;
 
   return (
     <>
-      {groups.map((g) => {
-        if (g.members.length > 1) {
-          const first = g.members[0].pin;
-          const at = centre(g.members);
-          const modules = [...new Set(g.members.map((m) => m.pin.lesson.module))];
-          return (
-            <Marker key={`group:${pinKey(first)}`} longitude={at.lng} latitude={at.lat} anchor="bottom" offset={[g.dx, 0]}>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  openGroup(g.members);
-                }}
-                aria-label={t('globe.groupLabel', { count: g.members.length })}
-                className="group relative flex flex-col items-center focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300/80"
-              >
-                {/* a little stack: badges of up to two other modules peek out behind */}
-                {modules.slice(1, 3).map((m, i) => (
-                  <span key={m} aria-hidden="true" className="absolute top-0 h-8 w-8 rounded-full border-[3px] border-white shadow" style={{ ...badge(m), transform: `translateX(${(i + 1) * 7}px) scale(0.9)` }} />
-                ))}
-                <span className="relative flex h-8 w-8 items-center justify-center rounded-full border-[3px] border-white shadow-[0_2px_8px_rgba(0,0,0,0.55)] transition-transform group-hover:scale-110" style={badge(first.lesson.module)}>
-                  <GameIcon name="book" size={18} />
-                </span>
-                <span aria-hidden="true" className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#dc2626] px-1 text-[10px] font-black text-white">
-                  {g.members.length}
-                </span>
-                <span aria-hidden="true" className="-mt-0.5 h-2 w-2 rotate-45 bg-white" />
-                <Leader dx={g.dx} lead={g.lead} />
-              </button>
-            </Marker>
-          );
-        }
-        const { pin, label } = g.members[0];
-        const key = pinKey(pin);
-        return (
-          <Marker key={key} longitude={pin.stop.lng} latitude={pin.stop.lat} anchor="bottom" offset={[g.dx, 0]}>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setListFor(null);
-                setSelected(key);
-              }}
-              aria-label={t('globe.pinLabel', { place: label, lesson: t(`lessons.${pin.lesson.id}.title`) })}
-              className="group relative flex flex-col items-center focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300/80"
-            >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full border-[3px] border-white shadow-[0_2px_8px_rgba(0,0,0,0.55)] transition-transform group-hover:scale-110" style={badge(pin.lesson.module)}>
-                <GameIcon name="book" size={18} />
-              </span>
-              <span aria-hidden="true" className="-mt-0.5 h-2 w-2 rotate-45 bg-white" />
-              <Leader dx={g.dx} lead={g.lead} />
-              {/* below the point (outside the anchor box, so the tip stays on the place), and only where it fits */}
-              {zoom >= 4 && labelled.has(key) && (
-                <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-full mt-0.5 max-w-[140px] -translate-x-1/2 truncate whitespace-nowrap rounded bg-[#2b2f45]/90 px-1.5 py-0.5 text-[11px] font-extrabold text-white">
-                  {label}
-                </span>
-              )}
-            </button>
-          </Marker>
-        );
-      })}
+      <Source
+        id={LESSON_PIN_SOURCE_ID}
+        type="geojson"
+        data={geojson}
+        cluster={true}
+        clusterRadius={CLUSTER_RADIUS_PX}
+        clusterMaxZoom={14}
+        clusterMinPoints={2}
+      >
+        {/* Unclustered single lesson medallions (yields cleanly to clusters, landmarks & wonders) */}
+        <Layer
+          id={LESSON_PIN_LAYER_ID}
+          type="symbol"
+          minzoom={LESSON_PIN_MIN_ZOOM}
+          filter={['!', ['has', 'point_count']]}
+          layout={{
+            'icon-image': ['concat', PIN_SPRITE_PREFIX, ['get', 'module']],
+            'icon-anchor': 'bottom',
+            'icon-offset': ['case', ['>', ['get', 'offsetX'], 0], ['literal', [28, 0]], ['literal', [0, 0]]],
+            'icon-size': ['interpolate', ['linear'], ['zoom'], 2.6, 0.72, 5, 0.86, 9, 1.0],
+            'icon-allow-overlap': false,
+            'icon-padding': 6,
+            'text-field': showNames ? ['step', ['zoom'], '', 4.5, ['get', 'label']] : '',
+            'text-font': ['Noto Sans Regular', 'Arial Unicode MS Regular'],
+            'text-size': ['interpolate', ['linear'], ['zoom'], 4.5, 11.5, 9, 13],
+            'text-anchor': 'top',
+            'text-offset': [0, 0.3],
+            'text-max-width': 10,
+            'text-optional': true,
+            'text-padding': 4,
+          }}
+          paint={{
+            'text-color': '#fef3c7',
+            'text-halo-color': '#221308',
+            'text-halo-width': 1.8,
+            'icon-opacity': ['interpolate', ['linear'], ['zoom'], 2.6, 0, 3.0, 1],
+            'text-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0, 5.0, 1],
+          }}
+        />
 
+        {/* Supercluster compass medallions with stamped crimson wax count seals */}
+        <Layer
+          id={LESSON_CLUSTER_LAYER_ID}
+          type="symbol"
+          minzoom={LESSON_PIN_MIN_ZOOM}
+          filter={['has', 'point_count']}
+          layout={{
+            'icon-image': ['concat', CLUSTER_SPRITE_PREFIX, ['get', 'point_count_abbreviated']],
+            'icon-anchor': 'bottom',
+            'icon-size': ['interpolate', ['linear'], ['zoom'], 2.6, 0.76, 5, 0.88, 9, 1.0],
+            'icon-allow-overlap': false,
+            'icon-padding': 4,
+            'symbol-sort-key': ['-', ['get', 'point_count']],
+          }}
+          paint={{
+            'icon-opacity': ['interpolate', ['linear'], ['zoom'], 2.6, 0, 3.0, 1],
+          }}
+        />
+      </Source>
+
+      {/* Cluster Stop List Card (Aged Parchment Field Index) */}
       {list && (
         <Popup
-          longitude={centre(list.members).lng}
-          latitude={centre(list.members).lat}
-          // above the badge: the map's bottom corners hold the map-style panel and the guide
+          longitude={list.lng}
+          latitude={list.lat}
           anchor="bottom"
-          offset={46}
+          offset={50}
           closeButton={false}
           closeOnClick={false}
-          onClose={() => setListFor(null)}
-          maxWidth="280px"
-          className="[&_.maplibregl-popup-content]:!rounded-xl [&_.maplibregl-popup-content]:!p-0"
+          onClose={() => setList(null)}
+          maxWidth="310px"
+          className="lp-popup"
         >
-          <div className="flex flex-col gap-1.5 p-3 font-sans text-[#2b2f45]">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-black uppercase tracking-wide text-[#4a4f68]">{t('globe.groupTitle', { count: list.members.length })}</p>
+          <div className="lp-card w-[290px] font-sans">
+            <FieldCardPaper />
+            <div className="lp-card-header" style={{ background: 'linear-gradient(135deg, #5c3112, #8c4d1f 65%, #b56f36)' }}>
+              <span className="lp-medallion !h-9 !w-9 shrink-0">
+                <span className="lp-medallion-inner">
+                  <ClusterCompassIcon />
+                </span>
+              </span>
+              <p className="min-w-0 flex-1 font-display text-sm font-extrabold uppercase tracking-wide leading-snug text-amber-100">
+                {t('globe.groupTitle', { count: list.pins.length })}
+              </p>
               <button
                 type="button"
-                onClick={() => setListFor(null)}
+                onClick={() => {
+                  playSfx('popupClose', 0.35);
+                  setList(null);
+                }}
                 aria-label={t('globe.close')}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-lg font-black text-[#4a4f68] hover:bg-[#2b2f45]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b4f8a]"
+                className="lp-close-btn"
               >
-                ×
+                <span className="lp-close-stud">
+                  <GameIcon name="close" size={14} />
+                </span>
               </button>
             </div>
-            <ul className="flex max-h-56 flex-col gap-1 overflow-y-auto">
-              {list.members.map((m) => (
-                <li key={pinKey(m.pin)}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setListFor(null);
-                      setSelected(pinKey(m.pin));
-                    }}
-                    className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-[#2b2f45]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b4f8a]"
-                  >
-                    <span aria-hidden="true" className="h-6 w-6 shrink-0 rounded-full border-2 border-white shadow" style={badge(m.pin.lesson.module)} />
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-extrabold">{m.label}</span>
-                      <span className="block truncate text-[11px] font-bold text-[#4a4f68]">{t(`lessons.${m.pin.lesson.id}.title`)}</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
+            <ul className="scroll-slim relative z-[1] flex max-h-56 flex-col gap-1 overflow-y-auto p-2.5">
+              {list.pins.map((pin) => {
+                const key = pinKey(pin);
+                const label = t(`lessons.${pin.lesson.id}.tour.${pin.stop.id}.title`);
+                return (
+                  <li key={key}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playSfx('popupOpen', 0.4);
+                        setList(null);
+                        setSelected(key);
+                      }}
+                      className="lp-list-item"
+                    >
+                      <span aria-hidden="true" className="lp-medallion !h-8 !w-8 shrink-0">
+                        <span className="lp-medallion-inner" style={badgeTexture(pin.lesson.module)}>
+                          <ModuleEmblem module={pin.lesson.module} size={17} />
+                        </span>
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-extrabold leading-snug">{label}</span>
+                        <span className="block truncate text-xs font-bold leading-snug text-[#6b4820]">
+                          {t(`lessons.${pin.lesson.id}.title`)}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </Popup>
       )}
 
+      {/* Selected Lesson Stop Field Specimen Card */}
       {open && (
         <Popup
           longitude={open.stop.lng}
           latitude={open.stop.lat}
           anchor="top"
-          offset={8}
+          offset={10}
           closeButton={false}
           closeOnClick={false}
           onClose={() => setSelected(null)}
-          maxWidth="280px"
-          className="[&_.maplibregl-popup-content]:!rounded-xl [&_.maplibregl-popup-content]:!p-0"
+          maxWidth="332px"
+          className="lp-popup"
         >
-          <div className="flex flex-col gap-2 p-3 font-sans text-[#2b2f45]">
-            <div className="flex items-start gap-2">
-              <span aria-hidden="true" className="text-2xl leading-none">{open.lesson.icon}</span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-black uppercase tracking-wide text-[#4a4f68]">{t(`lessons.${open.lesson.id}.title`)}</p>
-                <p className="font-display text-base font-extrabold leading-tight">{t(`lessons.${open.lesson.id}.tour.${open.stop.id}.title`)}</p>
+          <div className="lp-card w-[min(324px,calc(100vw-24px))] font-sans">
+            <FieldCardPaper />
+
+            {/* Module-Textured Header Banner with Brass Medallion Emblem & Wax Close Stud */}
+            <div className="lp-card-header" style={{ background: openPalette.banner }}>
+              <span aria-hidden="true" className="lp-card-header-tex" style={badgeTexture(open.lesson.module)} />
+              <span aria-hidden="true" className="lp-medallion !h-11 !w-11 shrink-0">
+                <span className="lp-medallion-inner" style={badgeTexture(open.lesson.module)}>
+                  <ModuleEmblem module={open.lesson.module} size={24} />
+                </span>
+              </span>
+              <div className="relative z-[1] min-w-0 flex-1">
+                <p className="truncate text-xs font-extrabold uppercase tracking-wider leading-normal text-amber-100/95">
+                  {t(`lessons.${open.lesson.id}.title`)}
+                </p>
+                <p className="font-display text-base font-extrabold leading-snug text-white drop-shadow-sm">
+                  {t(`lessons.${open.lesson.id}.tour.${open.stop.id}.title`)}
+                </p>
               </div>
               <button
                 type="button"
-                onClick={() => setSelected(null)}
+                onClick={() => {
+                  playSfx('popupClose', 0.35);
+                  setSelected(null);
+                }}
                 aria-label={t('globe.close')}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-lg font-black text-[#4a4f68] hover:bg-[#2b2f45]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b4f8a]"
+                className="lp-close-btn"
               >
-                ×
+                <span className="lp-close-stud">
+                  <GameIcon name="close" size={14} />
+                </span>
               </button>
             </div>
-            <p className="text-sm leading-snug">{t(`lessons.${open.lesson.id}.tour.${open.stop.id}.body`)}</p>
-            <div className="grid grid-cols-2 gap-1.5">
-              <GameButton size="sm" color="blue" sound={false} onClick={() => onOpenLesson(open.lesson.id)}>
-                {t('globe.openLesson')}
-              </GameButton>
-              <GameButton size="sm" color="green" sound={false} onClick={() => onStartTour(open.lesson.id, open.index)}>
-                {t('globe.takeTour')}
-              </GameButton>
+
+            {/* Aged Parchment Description + Clean Tactile 3D Action Buttons */}
+            <div className="relative z-[1] flex flex-col gap-3 p-3.5">
+              <p className="text-sm font-semibold leading-relaxed text-[#3a2510]">
+                {t(`lessons.${open.lesson.id}.tour.${open.stop.id}.body`)}
+              </p>
+              <div className="flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx('bookOpen', 0.45);
+                    onOpenLesson(open.lesson.id);
+                  }}
+                  className="lp-btn-lesson w-full"
+                >
+                  <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{t('globe.openLesson')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx('mapOpen', 0.45);
+                    onStartTour(open.lesson.id, open.index);
+                  }}
+                  className="lp-btn-tour w-full"
+                >
+                  <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{t('globe.takeTour')}</span>
+                </button>
+              </div>
             </div>
           </div>
         </Popup>

@@ -34,7 +34,35 @@
     "explore": "Khám phá",
     "lookForward": "Nhìn vào lòng đất",
     "lookForwardHint": "Xem các lớp đất đá bên dưới tỉnh",
-    "layers": "Lớp hữu cơ · Tầng mặt · Tầng dưới · Đá gốc"
+    "layers": "Lớp hữu cơ · Tầng mặt · Tầng dưới · Đá gốc",
+    "viewDiorama": "Tranh động",
+    "viewPhoto": "Ảnh thật",
+    "dioramaTapHint": "Chạm vào tranh để xem điều bất ngờ!",
+    "natureButton": "Thiên nhiên ({{count}})",
+    "tabs": {
+      "label": "Các mục thông tin tỉnh",
+      "profile": "Hồ sơ",
+      "strata": "Địa tầng",
+      "nature": "Thiên nhiên"
+    },
+    "mai": {
+      "greeting": "Mai bật mí nhé!",
+      "tapHint": "Chạm vào Mai để trò chuyện!",
+      "aboutTab": "Giới thiệu",
+      "factProgress": "{{current}}/{{total}}",
+      "nextFact": "Điều tiếp theo",
+      "allRead": "Đã khám phá hết!",
+      "emptyNote": "Cùng Mai khám phá các tầng đất đá và thiên nhiên ở {{name}} nhé!"
+    },
+    "strata": {
+      "chamberTitle": "Mẫu lõi · 4 tầng đất",
+      "peekOpen": "Xem trước 4 tầng đất",
+      "peekClose": "Thu gọn địa tầng",
+      "organic": { "name": "Lớp hữu cơ", "depth": "0–0.5m", "note": "Lá cây, rễ cỏ và mùn giàu dinh dưỡng" },
+      "topsoil": { "name": "Tầng mặt", "depth": "0.5–2m", "note": "Đất tơi xốp nuôi dưỡng cây cối phát triển" },
+      "subsoil": { "name": "Tầng dưới", "depth": "2–12m", "note": "Đất sét, cát và nhiều khoáng sản ẩn giấu" },
+      "bedrock": { "name": "Đá gốc", "depth": "12m+", "note": "Lớp đá cứng cổ xưa nằm sâu dưới tỉnh" }
+    }
   },
   "map": {
     "clickToZoom": "Nhấn để phóng to",

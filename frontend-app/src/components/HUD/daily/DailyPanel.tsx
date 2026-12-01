@@ -146,6 +146,9 @@ export default function DailyPanel({
     onPlayNow,
 }: Props) {
     const { t } = useTranslation("game");
+    // Phones: quests fold away behind a toggle so the globe and Play stay in view.
+    const [expanded, setExpanded] = useState(false);
+    const questsDone = state ? state.quests.filter((q) => q.completed).length : 0;
 
     const streakText = state
         ? state.login.streak > 0
@@ -171,7 +174,7 @@ export default function DailyPanel({
             data-tour="daily"
             title={t("daily.title")}
             headerExtra={streakChip}
-            className="pointer-events-auto order-first col-span-12 self-center lg:order-none lg:col-span-3 lg:max-h-[calc(100dvh-8.5rem)]"
+            className="pointer-events-auto order-first col-span-12 self-center max-md:order-last max-md:self-stretch lg:order-none lg:col-span-3 lg:max-h-[calc(100dvh-8.5rem)]"
             bodyClassName="flex flex-col gap-3 lg:overflow-y-auto"
         >
             {loading && (
@@ -191,6 +194,19 @@ export default function DailyPanel({
 
             {state && !loading && (
                 <>
+                    <GameButton
+                        color={state.login.canClaim ? "yellow" : "blue"}
+                        className="w-full md:hidden"
+                        aria-expanded={expanded}
+                        aria-controls="daily-details"
+                        onClick={() => setExpanded((v) => !v)}
+                        data-track="lobby.daily_toggle"
+                    >
+                        {expanded
+                            ? t("daily.hideQuests")
+                            : t("daily.showQuests", { done: questsDone, total: state.quests.length })}
+                    </GameButton>
+                    <div id="daily-details" className={`flex flex-col gap-3 ${expanded ? "" : "max-md:hidden"}`}>
                     <section aria-label={t("daily.loginTitle")}>
                         <div className="mb-1.5 flex items-center justify-between gap-2">
                             <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#3b3f58]">{t("daily.loginTitle")}</h4>
@@ -262,6 +278,7 @@ export default function DailyPanel({
                     <div className="flex items-center justify-between px-1 text-xs font-semibold text-[#3b3f58]">
                         <span>{t("daily.resetsIn")}</span>
                         <Countdown seconds={state.secondsUntilReset} onZero={onNewDay} />
+                    </div>
                     </div>
                 </>
             )}

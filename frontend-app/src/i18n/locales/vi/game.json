@@ -1,6 +1,8 @@
 {
   "daily": {
     "title": "Nhiệm vụ hằng ngày",
+    "showQuests": "Xem nhiệm vụ (xong {{done}}/{{total}})",
+    "hideQuests": "Ẩn nhiệm vụ",
     "streak_one": "Chuỗi {{count}} ngày",
     "streak_other": "Chuỗi {{count}} ngày",
     "noStreak": "Bắt đầu chuỗi ngày",
@@ -74,8 +76,20 @@
     "aria": "Người chơi {{name}}, cấp {{level}}",
     "lv": "LV",
     "xp": "{{current}} / {{target}} XP",
-    "max": "MAX",
     "xpLabel": "Kinh nghiệm"
+  },
+  "ticket": {
+    "boardingPass": "Thẻ lên máy bay",
+    "pawCoins": "Paw Coins",
+    "explorer": "THÁM HIỂM",
+    "levelUp": "Lên cấp!",
+    "stamps": "Bộ tem",
+    "postmark": "HÀ NỘI",
+    "rank": {
+      "bronze": "Đồng",
+      "silver": "Bạc",
+      "gold": "Vàng"
+    }
   },
   "lobby": {
     "nav": {

@@ -1,0 +1,534 @@
+/*
+ * Paws & Path — Signature Scene, Modal, Card, and Route Transitions.
+ *
+ * Every transition uses its own distinct visual metaphor, direction, and motion mechanic
+ * (none reuse the Lobby→Globe diagonal Explorer Biplane sweep):
+ *   1. DrillDiveTransition      — Vertical Drill-Pod borehole plunge / sky lift + split rock shutters
+ *   2. CompassIrisTransition    — Radial Brass Compass Rose pocket-watch aperture (Globe → Lobby)
+ *   3. AtlasBookUnfoldTransition— 3D Hardcover Explorer's Atlas pages swinging open from spine
+ *   4. LensShutterTransition    — Concentric style-tinted Cartographer's Prism Lens ripple
+ *   5. Modal enter / exit       — Frosted backdrop fade + elastic card pop-in / quick fade-down
+ *   6. Map Card entrances       — Side-slide field folio & upward elevation glide
+ *   7. AppRouteLoader           — Rotating dual-ring Brass Astrolabe for lazy route chunks
+ */
+
+/* ============================================================================
+ * 1. DRILL-POD BOREHOLE DIVE / SKY ASCENT (Globe ↔ GeologicalStratification)
+ * ========================================================================== */
+
+@keyframes tr-drill-shutter-l {
+  0% { transform: translateX(-105%); }
+  36% { transform: translateX(0%); }
+  62% { transform: translateX(0%); }
+  100% { transform: translateX(-108%); }
+}
+
+@keyframes tr-drill-shutter-r {
+  0% { transform: translateX(105%); }
+  36% { transform: translateX(0%); }
+  62% { transform: translateX(0%); }
+  100% { transform: translateX(108%); }
+}
+
+@keyframes tr-drill-pod-dive {
+  0% { transform: translate(-50%, -22vh) scale(0.82); opacity: 0; }
+  14% { opacity: 1; }
+  48% { transform: translate(-50%, 44vh) scale(1.16); opacity: 1; }
+  82% { opacity: 1; }
+  100% { transform: translate(-50%, 118vh) scale(0.95); opacity: 0; }
+}
+
+@keyframes tr-drill-pod-ascend {
+  0% { transform: translate(-50%, 115vh) rotate(180deg) scale(0.86); opacity: 0; }
+  16% { opacity: 1; }
+  50% { transform: translate(-50%, 46vh) rotate(180deg) scale(1.12); opacity: 1; }
+  84% { opacity: 1; }
+  100% { transform: translate(-50%, -24vh) rotate(180deg) scale(0.84); opacity: 0; }
+}
+
+@keyframes tr-drill-vibe {
+  0%, 100% { transform: translateX(-2px) rotate(-1.5deg); }
+  50% { transform: translateX(2px) rotate(1.5deg); }
+}
+
+@keyframes tr-drill-beam {
+  0% { transform: translateX(-50%) scaleY(0); opacity: 0; }
+  22% { opacity: 0.95; }
+  55% { transform: translateX(-50%) scaleY(1); opacity: 0.9; }
+  100% { transform: translateX(-50%) scaleY(1); opacity: 0; }
+}
+
+@keyframes tr-rock-chip {
+  0% { transform: translate(-50%, -50%) scale(0.2) rotate(0deg); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--tr-dx)), calc(-50% + var(--tr-dy))) scale(1.1) rotate(var(--tr-rot)); opacity: 0; }
+}
+
+@keyframes tr-drill-badge {
+  0% { transform: translate(-50%, 16px) scale(0.92); opacity: 0; }
+  22% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+  74% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -12px) scale(0.95); opacity: 0; }
+}
+
+.tr-drill-root {
+  position: fixed;
+  inset: 0;
+  z-index: 135;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+}
+
+.tr-drill-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 55%;
+  will-change: transform;
+  background-size: 100% 100%;
+  box-shadow: 0 0 42px rgba(4, 9, 20, 0.78);
+}
+
+.tr-drill-half-l {
+  left: 0;
+  clip-path: polygon(0 0, 92% 0, 100% 14%, 91% 29%, 99% 46%, 90% 63%, 98% 81%, 91% 100%, 0 100%);
+  animation: tr-drill-shutter-l 1.08s cubic-bezier(0.32, 0.04, 0.22, 1) forwards;
+}
+
+.tr-drill-half-r {
+  right: 0;
+  clip-path: polygon(8% 0, 100% 0, 100% 100%, 9% 100%, 2% 81%, 10% 63%, 1% 46%, 9% 29%, 0 14%);
+  animation: tr-drill-shutter-r 1.08s cubic-bezier(0.32, 0.04, 0.22, 1) forwards;
+}
+
+.tr-drill-strata-dive {
+  background: linear-gradient(
+    180deg,
+    #4c2d18 0%,
+    #6d3b1d 22%,
+    #8c4a1c 25%,
+    #783917 48%,
+    #4a3c35 52%,
+    #312b2f 76%,
+    #182038 80%,
+    #0a1529 100%
+  );
+  border-color: #f2ca6b;
+}
+
+.tr-drill-strata-ascend {
+  background: linear-gradient(
+    180deg,
+    #bae6fd 0%,
+    #38bdf8 26%,
+    #0284c7 52%,
+    #1e3a5f 78%,
+    #0b1936 100%
+  );
+}
+
+.tr-drill-seam-glow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 24px;
+  transform-origin: top center;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(254, 240, 138, 0.9), rgba(245, 158, 11, 0.65) 55%, rgba(234, 88, 12, 0.25) 100%);
+  filter: blur(5px);
+  animation: tr-drill-beam 1.02s ease-out forwards;
+}
+
+.tr-drill-seam-glow-ascend {
+  transform-origin: bottom center;
+  background: linear-gradient(0deg, rgba(254, 249, 195, 0.9), rgba(125, 211, 252, 0.72) 60%, rgba(56, 189, 248, 0.25) 100%);
+}
+
+.tr-drill-pod-carrier {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: clamp(92px, 12vw, 136px);
+  will-change: transform, opacity;
+  filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.65));
+}
+
+.tr-drill-pod-carrier-dive {
+  animation: tr-drill-pod-dive 1.06s cubic-bezier(0.32, 0.04, 0.24, 1) forwards;
+}
+
+.tr-drill-pod-carrier-ascend {
+  animation: tr-drill-pod-ascend 1.02s cubic-bezier(0.28, 0.04, 0.24, 1) forwards;
+}
+
+.tr-drill-pod-vibe {
+  width: 100%;
+  height: auto;
+  display: block;
+  animation: tr-drill-vibe 0.11s linear infinite;
+}
+
+.tr-rock-chip {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 4px;
+  animation: tr-rock-chip 0.68s cubic-bezier(0.18, 0.78, 0.32, 1) var(--tr-delay, 0.12s) both;
+}
+
+.tr-drill-badge {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(28px, 6vh, 60px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 9999px;
+  border: 2px solid #f2ca6b;
+  background: linear-gradient(180deg, rgba(17, 29, 58, 0.95), rgba(8, 16, 36, 0.97));
+  padding: 8px 18px;
+  color: #fef3c7;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.35;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  animation: tr-drill-badge 0.98s ease-out 0.04s both;
+}
+
+/* ============================================================================
+ * 2. BRASS COMPASS ROSE APERTURE (Globe → Return to Lobby)
+ * ========================================================================== */
+
+@keyframes tr-iris-backdrop {
+  0% { opacity: 0; transform: scale(1.22); }
+  38% { opacity: 0.94; transform: scale(1); }
+  58% { opacity: 0.92; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.18); }
+}
+
+@keyframes tr-iris-compass-outer {
+  0% { transform: translate(-50%, -50%) scale(2.1) rotate(-75deg); opacity: 0; }
+  36% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+  58% { transform: translate(-50%, -50%) scale(0.96) rotate(16deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(2.15) rotate(88deg); opacity: 0; }
+}
+
+@keyframes tr-iris-compass-inner {
+  0% { transform: rotate(45deg); }
+  50% { transform: rotate(-18deg); }
+  100% { transform: rotate(-95deg); }
+}
+
+@keyframes tr-lobby-enter {
+  0% { opacity: 0; transform: scale(0.97); }
+  100% { opacity: 1; transform: none; }
+}
+
+.tr-iris-root {
+  position: fixed;
+  inset: 0;
+  z-index: 132;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+}
+
+.tr-iris-veil {
+  position: absolute;
+  inset: -6%;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(254, 240, 138, 0.22) 0%, rgba(16, 36, 82, 0.92) 38%, rgba(7, 15, 38, 0.98) 76%);
+  animation: tr-iris-backdrop 0.92s cubic-bezier(0.32, 0, 0.24, 1) forwards;
+}
+
+.tr-iris-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(230px, 34vmin, 340px);
+  height: clamp(230px, 34vmin, 340px);
+  filter: drop-shadow(0 0 28px rgba(242, 202, 107, 0.45));
+  animation: tr-iris-compass-outer 0.92s cubic-bezier(0.28, 0.08, 0.24, 1) forwards;
+}
+
+.tr-iris-needle-group {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tr-iris-compass-inner 0.92s ease-in-out forwards;
+}
+
+.tr-lobby-enter {
+  animation: tr-lobby-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ============================================================================
+ * 3. 3D EXPLORER ATLAS BOOK UNFOLD (Learn, Memory Trip, Memory Quiz)
+ * ========================================================================== */
+
+@keyframes tr-atlas-backdrop {
+  0% { opacity: 0; }
+  20% { opacity: 0.72; }
+  62% { opacity: 0.48; }
+  100% { opacity: 0; }
+}
+
+@keyframes tr-atlas-page-l {
+  0% { transform: rotateY(0deg); opacity: 1; }
+  18% { transform: rotateY(-6deg); opacity: 1; }
+  88% { transform: rotateY(-102deg); opacity: 0.9; }
+  100% { transform: rotateY(-112deg); opacity: 0; }
+}
+
+@keyframes tr-atlas-page-r {
+  0% { transform: rotateY(0deg); opacity: 1; }
+  18% { transform: rotateY(6deg); opacity: 1; }
+  88% { transform: rotateY(102deg); opacity: 0.9; }
+  100% { transform: rotateY(112deg); opacity: 0; }
+}
+
+@keyframes tr-atlas-spine {
+  0% { opacity: 0; transform: translateX(-50%) scaleY(0.85); }
+  18% { opacity: 1; transform: translateX(-50%) scaleY(1); }
+  75% { opacity: 0.85; transform: translateX(-50%) scaleY(1); }
+  100% { opacity: 0; transform: translateX(-50%) scaleY(1.06); }
+}
+
+.tr-atlas-root {
+  position: fixed;
+  inset: 0;
+  z-index: 134;
+  pointer-events: none;
+  perspective: 1450px;
+  overflow: hidden;
+  user-select: none;
+}
+
+.tr-atlas-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(7, 15, 36, 0.65);
+  animation: tr-atlas-backdrop 0.74s ease-out forwards;
+}
+
+.tr-atlas-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  background:
+    repeating-linear-gradient(0deg, rgba(120, 72, 20, 0.04) 0px, rgba(120, 72, 20, 0.04) 2px, transparent 2px, transparent 28px),
+    linear-gradient(180deg, #fdf6e3 0%, #f3e2bc 54%, #e5cb94 100%);
+  border: 6px solid #4a2811;
+  box-shadow: inset 0 0 42px rgba(92, 52, 15, 0.34);
+}
+
+.tr-atlas-leaf-l {
+  left: 0;
+  justify-content: flex-end;
+  padding-right: clamp(18px, 4vw, 48px);
+  border-right-width: 2px;
+  transform-origin: left center;
+  animation: tr-atlas-page-l 0.72s cubic-bezier(0.36, 0.04, 0.24, 1) forwards;
+}
+
+.tr-atlas-leaf-r {
+  right: 0;
+  justify-content: flex-start;
+  padding-left: clamp(18px, 4vw, 48px);
+  border-left-width: 2px;
+  transform-origin: right center;
+  animation: tr-atlas-page-r 0.72s cubic-bezier(0.36, 0.04, 0.24, 1) forwards;
+}
+
+.tr-atlas-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 14px;
+  background: linear-gradient(90deg, #3b1e0a, #8b5a2b 45%, #f2ca6b 50%, #8b5a2b 55%, #3b1e0a);
+  box-shadow: 0 0 22px rgba(0, 0, 0, 0.55);
+  animation: tr-atlas-spine 0.68s ease-out forwards;
+}
+
+.tr-atlas-ribbon {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 18px;
+  height: 112px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #dc2626, #991b1b);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+  animation: tr-atlas-spine 0.64s ease-out forwards;
+}
+
+/* ============================================================================
+ * 4. CARTOGRAPHER'S PRISM LENS SHUTTER (Map Style Switching)
+ * ========================================================================== */
+
+@keyframes tr-lens-ripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.06);
+    opacity: 0.92;
+  }
+  58% {
+    opacity: 0.52;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes tr-lens-ring {
+  0% {
+    transform: translate(-50%, -50%) scale(0.1) rotate(0deg);
+    opacity: 0.95;
+  }
+  65% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.4) rotate(36deg);
+    opacity: 0;
+  }
+}
+
+.tr-lens-root {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+}
+
+.tr-lens-wash {
+  position: absolute;
+  left: 50%;
+  top: 56px;
+  width: 110vmax;
+  height: 110vmax;
+  border-radius: 9999px;
+  background: radial-gradient(circle, var(--tr-lens-tint) 0%, var(--tr-lens-edge) 52%, transparent 74%);
+  animation: tr-lens-ripple 0.54s cubic-bezier(0.22, 0.85, 0.34, 1) forwards;
+}
+
+.tr-lens-brass-ring {
+  position: absolute;
+  left: 50%;
+  top: 56px;
+  width: 96vmax;
+  height: 96vmax;
+  border-radius: 9999px;
+  border: 3px solid var(--tr-lens-ring);
+  box-shadow: 0 0 24px var(--tr-lens-tint), inset 0 0 18px var(--tr-lens-tint);
+  animation: tr-lens-ring 0.52s cubic-bezier(0.22, 0.82, 0.32, 1) forwards;
+}
+
+/* ============================================================================
+ * 5. GLOBAL MODAL ENTER / EXIT (Passport, Shop, Books, Events, Daily, etc.)
+ * ========================================================================== */
+
+@keyframes tr-modal-bg-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes tr-modal-bg-out {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes tr-modal-card-in {
+  0% { opacity: 0; transform: translateY(16px) scale(0.93); }
+  70% { opacity: 1; transform: translateY(-2px) scale(1.012); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes tr-modal-card-out {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(12px) scale(0.95); }
+}
+
+.tr-modal-bg-in {
+  animation: tr-modal-bg-in 190ms ease-out forwards;
+}
+
+.tr-modal-bg-out {
+  animation: tr-modal-bg-out 165ms ease-in forwards;
+}
+
+.tr-modal-card-in {
+  animation: tr-modal-card-in 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.tr-modal-card-out {
+  animation: tr-modal-card-out 165ms ease-in forwards;
+}
+
+/* ============================================================================
+ * 6. MAP CARD ENTRANCES (Province Field Folio, Landmark / Wonder / Weather)
+ * ========================================================================== */
+
+@keyframes tr-card-folio-in {
+  0% { opacity: 0; translate: -24px 6px; scale: 0.97; }
+  100% { opacity: 1; translate: none; scale: 1; }
+}
+
+@keyframes tr-card-lift-in {
+  0% { opacity: 0; translate: 0 20px; scale: 0.96; }
+  100% { opacity: 1; translate: none; scale: 1; }
+}
+
+.tr-card-folio > * {
+  animation: tr-card-folio-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tr-card-lift > * {
+  animation: tr-card-lift-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ============================================================================
+ * 7. APP ROUTE ASTROLABE LOADER (App.tsx <Suspense> fallback)
+ * ========================================================================== */
+
+@keyframes tr-astro-cw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes tr-astro-ccw {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes tr-astro-pulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.78; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+.tr-astro-ring-outer {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tr-astro-cw 7s linear infinite;
+}
+
+.tr-astro-ring-inner {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tr-astro-ccw 4.5s linear infinite;
+}
+
+.tr-astro-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tr-astro-pulse 1.5s ease-in-out infinite;
+}

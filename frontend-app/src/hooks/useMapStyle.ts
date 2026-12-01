@@ -25,7 +25,7 @@ export function useMapStyle(mapVariant: MapVariant): string | StyleSpecification
   useEffect(() => {
     if (!down || fallback[mapVariant]) return;
     let cancelled = false;
-    loadFallbackStyle(mapVariant)
+    loadFallbackStyle(mapVariant, { textured: true })
       .then((s) => !cancelled && setFallback((f) => ({ ...f, [mapVariant]: s })))
       .catch((err) => console.error(`Failed to load the fallback ${mapVariant} map style`, err));
     return () => {
@@ -36,7 +36,7 @@ export function useMapStyle(mapVariant: MapVariant): string | StyleSpecification
   useEffect(() => {
     let cancelled = false;
     for (const mode of KID_STYLES) {
-      loadKidStyle(mode, urlOf(mode))
+      loadKidStyle(mode, urlOf(mode), { textured: true })
         .then((s) => !cancelled && setKid((k) => ({ ...k, [mode]: s })))
         .catch((err) => console.error(`Failed to build the ${mode} map style`, err));
     }
