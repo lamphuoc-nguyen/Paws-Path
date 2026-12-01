@@ -1,6 +1,9 @@
 {
   "daily": {
     "title": "Nhiệm vụ hằng ngày",
+    "subtitle": "Đêm hội khám phá",
+    "lanternTapHint": "Chạm vào đèn lồng để tung đom đóm may mắn",
+    "lanternOrbs": "{{current}}/{{total}} linh đăng",
     "showQuests": "Xem nhiệm vụ (xong {{done}}/{{total}})",
     "hideQuests": "Ẩn nhiệm vụ",
     "streak_one": "Chuỗi {{count}} ngày",
@@ -31,8 +34,10 @@
     "bonusTitle": "Thưởng thợ săn nhiệm vụ",
     "bonusDesc": "Nhận cả ba nhiệm vụ để mở rương.",
     "bonusShield": "Rương còn tặng thêm một khiên bảo vệ chuỗi.",
+    "bonusShieldPill": "+1 Khiên",
     "shields": {
       "label": "Khiên bảo vệ chuỗi",
+      "shortHint": "Bùa ngọc giữ chuỗi khi lỡ ngày",
       "aria": "Khiên bảo vệ chuỗi: {{count}} trên {{max}}",
       "hint": "Mỗi khiên giữ chuỗi của bạn khi lỡ một ngày. Nhận khiên từ rương thưởng hằng ngày.",
       "willCover_one": "Bạn đã lỡ một ngày, nhưng khiên sẽ giữ chuỗi {{streak}} ngày khi bạn nhận quà!",
@@ -92,6 +97,8 @@
     }
   },
   "lobby": {
+    "brandTagline": "Đêm hội địa lý",
+    "brandTapHint": "Chạm vào huy hiệu đèn lồng để tung đom đóm",
     "nav": {
       "single": "Chơi đơn",
       "multi": "Nhiều người",
@@ -102,8 +109,10 @@
       "community": "Cộng đồng",
       "shop": "Cửa hàng",
       "comingSoon": "Sắp ra mắt",
+      "modesAria": "Chọn chế độ chơi",
       "label": "Chế độ chơi"
     },
+    "promoBadge": "Vé Thám Hiểm",
     "promoTitle": "Chơi không giới hạn!",
     "promo": [
       "Không quảng cáo, chơi thoả thích",
@@ -122,6 +131,7 @@
       "badge_one": "{{count}} cần ôn",
       "badge_other": "{{count}} cần ôn"
     },
+    "albumTitle": "Sổ Sticker",
     "album": "Album sticker {{earned}}/{{total}}"
   }
 }

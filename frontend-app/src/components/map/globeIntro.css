@@ -1,0 +1,162 @@
+/* ============================================================================
+ * GlobeIntro — Lantern Sky Voyage Opening Scene
+ * Harmonizes with the Lantern Pavilion Top Bar, Lantern Sky DailyPanel,
+ * PlayerHud biplane & EarthLab storybook globe. Zero industrial bolts.
+ * ============================================================================ */
+
+.gi-stage {
+  background:
+    radial-gradient(ellipse 70% 52% at 50% 44%, rgba(30, 64, 140, 0.45) 0%, transparent 68%),
+    radial-gradient(ellipse 65% 36% at 50% 102%, rgba(245, 158, 11, 0.22) 0%, transparent 66%),
+    radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.14) 0%, transparent 40%),
+    linear-gradient(180deg, #060a1f 0%, #0d1538 48%, #15204e 84%, #1e2858 100%);
+  transition: opacity 550ms ease, transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gi-stage-exit {
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+/* ── Subtle Starlight & Floating Lantern Animations ─────────────────────── */
+@keyframes gi-twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1.3); }
+}
+
+@keyframes gi-rise-lantern {
+  0% { transform: translateY(36px) translateX(0px) rotate(-3deg); opacity: 0; }
+  15% { opacity: 0.85; }
+  80% { opacity: 0.65; }
+  100% { transform: translateY(-160px) translateX(22px) rotate(4deg); opacity: 0; }
+}
+
+@keyframes gi-globe-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes gi-orbit-cw {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes gi-orbit-ccw {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes gi-clouds-drift {
+  0% { transform: translateX(-28px); }
+  100% { transform: translateX(28px); }
+}
+
+@keyframes gi-continents-spin {
+  0% { transform: translateX(0px); }
+  100% { transform: translateX(-110px); }
+}
+
+@keyframes gi-aura-breathe {
+  0%, 100% { opacity: 0.6; transform: scale(0.98); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+@keyframes gi-shimmer {
+  0% { transform: translateX(-140%) skewX(-22deg); }
+  100% { transform: translateX(280%) skewX(-22deg); }
+}
+
+@keyframes gi-rider-bob {
+  0%, 100% { transform: translateY(0px) rotate(-3deg); }
+  50% { transform: translateY(-3px) rotate(3deg); }
+}
+
+@keyframes gi-spark {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.5); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--gi-dx), var(--gi-dy)) scale(1.2); }
+}
+
+@keyframes gi-node-ignite {
+  0% { transform: scale(0.75); }
+  55% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+.gi-twinkle {
+  animation: gi-twinkle 2.8s ease-in-out infinite;
+}
+
+.gi-rise-lantern {
+  animation: gi-rise-lantern var(--gi-dur, 9s) ease-in-out infinite;
+}
+
+.gi-globe-float {
+  animation: gi-globe-float 4.6s ease-in-out infinite;
+}
+
+.gi-orbit-cw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gi-orbit-cw 18s linear infinite;
+}
+
+.gi-orbit-ccw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gi-orbit-ccw 24s linear infinite;
+}
+
+.gi-clouds-drift {
+  animation: gi-clouds-drift 7.5s ease-in-out infinite alternate;
+}
+
+.gi-continents-spin {
+  animation: gi-continents-spin 16s linear infinite;
+}
+
+.gi-aura-breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gi-aura-breathe 3.8s ease-in-out infinite;
+}
+
+.gi-rider-bob {
+  animation: gi-rider-bob 2s ease-in-out infinite;
+}
+
+.gi-node-lit {
+  animation: gi-node-ignite 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.gi-bar-fill {
+  background: linear-gradient(90deg, #ea580c 0%, #f59e0b 52%, #fef08a 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.gi-bar-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 50%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  animation: gi-shimmer 2s ease-in-out infinite;
+}
+
+.gi-spark-dot {
+  position: absolute;
+  pointer-events: none;
+  z-index: 25;
+  animation: gi-spark 760ms cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+}
+
+/* ── Reduced Motion Guarantee ───────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .gi-stage,
+  .gi-stage *,
+  .gi-stage *::before,
+  .gi-stage *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

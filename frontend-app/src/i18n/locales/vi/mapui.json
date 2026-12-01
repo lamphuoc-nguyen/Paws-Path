@@ -78,6 +78,14 @@
   },
   "intro": {
     "label": "Đang tải quả địa cầu",
+    "tagline": "Hành trình Khám phá Địa cầu",
+    "tapHint": "Chạm vào quả địa cầu để tung ánh sáng đèn lồng",
+    "tipLabel": "Em có biết?",
+    "tips": [
+      "Vịnh Hạ Long có hơn 1.600 hòn đảo đá vôi được thiên nhiên điêu khắc qua hàng triệu năm!",
+      "Lớp vỏ Trái Đất gồm nhiều mảng kiến tạo chuyển động, tạo nên núi cao và núi lửa.",
+      "Đồng bằng sông Cửu Long nhận phù sa màu mỡ chảy từ cao nguyên Tây Tạng ra tận biển Đông."
+    ],
     "style": "Đang mở bản đồ…",
     "globe": "Đang quay quả địa cầu…",
     "art": "Đang chuẩn bị hành trang nhà thám hiểm…",

@@ -78,6 +78,14 @@
   },
   "intro": {
     "label": "Loading the globe",
+    "tagline": "Lantern Sky Expedition",
+    "tapHint": "Tap the spinning globe for a lantern sparkle",
+    "tipLabel": "Did you know?",
+    "tips": [
+      "Ha Long Bay has more than 1,600 limestone islands shaped over millions of years!",
+      "Earth's outer crust is broken into moving tectonic plates that build mountains and volcanoes.",
+      "The Mekong Delta carries rich river silt all the way from the Tibetan Plateau to Vietnam's coast."
+    ],
     "style": "Unrolling the map…",
     "globe": "Spinning up the globe…",
     "art": "Packing your explorer kit…",

@@ -77,7 +77,7 @@ export default function LearnPanel({ learn, loggedIn, onProgress, onExploreMap, 
   const motion = lessonMotion || !reducedMotion();
 
   const [tab, setTab] = useState<'lessons' | 'words'>('lessons');
-  const [gradeFilter, setGradeFilter] = useState<number>(0); // 0 = all grades
+  const [gradeFilter, setGradeFilter] = useState<string>(''); // '' = all grades
   const [activeModule, setActiveModule] = useState<LessonModule>(LESSON_MODULES[0]);
   const [selectedStopId, setSelectedStopId] = useState<string>(LESSONS[0]?.id ?? '');
   const [progress, setProgress] = useState<LessonProgress[] | null>(null);
@@ -134,15 +134,15 @@ export default function LearnPanel({ learn, loggedIn, onProgress, onExploreMap, 
     [byCode]
   );
 
-  // Available grades in the curriculum (e.g. [6, 7, 8, 9])
+  // Available grades in the curriculum (e.g. ['6', '7', '8', '9'])
   const grades = useMemo(
-    () => Array.from(new Set(LESSONS.map((l) => l.grade))).sort((a, b) => a - b),
+    () => Array.from(new Set(LESSONS.map((l) => l.grade))).sort((a, b) => Number(a) - Number(b)),
     []
   );
 
   // Modules visible for the active grade filter
   const visibleModules = useMemo(() => {
-    if (gradeFilter === 0) return [...LESSON_MODULES];
+    if (!gradeFilter) return [...LESSON_MODULES];
     return LESSON_MODULES.filter((m) =>
       LESSONS.some((l) => l.module === m && l.grade === gradeFilter)
     );
@@ -157,7 +157,7 @@ export default function LearnPanel({ learn, loggedIn, onProgress, onExploreMap, 
   const chapterLessons = useMemo(
     () =>
       LESSONS.filter(
-        (l) => l.module === safeModule && (gradeFilter === 0 || l.grade === gradeFilter)
+        (l) => l.module === safeModule && (!gradeFilter || l.grade === gradeFilter)
       ),
     [safeModule, gradeFilter]
   );
@@ -193,7 +193,7 @@ export default function LearnPanel({ learn, loggedIn, onProgress, onExploreMap, 
     playSfx('pageTurn', 0.34);
     setActiveModule(mod);
     const list = LESSONS.filter(
-      (l) => l.module === mod && (gradeFilter === 0 || l.grade === gradeFilter)
+      (l) => l.module === mod && (!gradeFilter || l.grade === gradeFilter)
     );
     const nextInMod = list.find((l) => !byCode.get(l.id)?.completed) ?? list[0];
     if (nextInMod) setSelectedStopId(nextInMod.id);
@@ -397,10 +397,10 @@ export default function LearnPanel({ learn, loggedIn, onProgress, onExploreMap, 
                     <div className="flex flex-wrap items-center gap-1" role="group" aria-label={t('home.allGrades')}>
                       <button
                         type="button"
-                        aria-pressed={gradeFilter === 0}
+                        aria-pressed={!gradeFilter}
                         onClick={() => {
                           playUiSound('tap');
-                          setGradeFilter(0);
+                          setGradeFilter('');
                         }}
                         className="el-grade-pill"
                       >
@@ -435,7 +435,7 @@ export default function LearnPanel({ learn, loggedIn, onProgress, onExploreMap, 
                     >
                       {visibleModules.map((mod) => {
                         const modLessons = LESSONS.filter(
-                          (l) => l.module === mod && (gradeFilter === 0 || l.grade === gradeFilter)
+                          (l) => l.module === mod && (!gradeFilter || l.grade === gradeFilter)
                         );
                         const modDone = modLessons.filter((l) => byCode.get(l.id)?.completed).length;
                         const isMastered = modLessons.length > 0 && modDone === modLessons.length;

@@ -1,4 +1,4 @@
-import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
+import type { DataDrivenPropertyValueSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl';
 
 import { GLOBE_PATTERN_IDS, preloadGlobeImages } from './globeTextures';
 
@@ -289,7 +289,7 @@ export function makeKidStyle(
         }
 
         const color = isIce ? c.ice : isSand ? c.sand : isWood ? c.wood : c.grass;
-        const baseOpacity: unknown =
+        const baseOpacity: DataDrivenPropertyValueSpecification<number> =
           src === 'globallandcover'
             ? ['interpolate', ['linear'], ['zoom'], 8.2, isIce ? 1 : 0.9, 9.6, 0]
             : isIce || isSand

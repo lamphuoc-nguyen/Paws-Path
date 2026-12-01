@@ -2,6 +2,18 @@
 
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced';
 
+export type LessonModule =
+  | 'earth-basics'
+  | 'map-earth'
+  | 'restless-earth'
+  | 'shaping-land'
+  | 'rocks-minerals'
+  | 'weather-climate'
+  | 'water-life'
+  | 'world-nature'
+  | 'vietnam-nature'
+  | 'deltas-sea';
+
 export type LessonVisual =
   | 'geology-around'
   | 'earth-layers'
@@ -108,7 +120,7 @@ export interface MapTarget {
 
 export interface Lesson {
   id: string;
-  module: string;
+  module: LessonModule;
   icon: string;
   grade: string;
   difficulty: Difficulty;

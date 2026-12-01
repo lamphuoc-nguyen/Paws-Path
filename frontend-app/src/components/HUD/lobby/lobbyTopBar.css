@@ -1,0 +1,238 @@
+/* ============================================================================
+ * Lantern Pavilion Canopy Bar ("Dải Đèn Lồng Đêm Hội") — Lobby Top Navigation
+ * Companion to the physical Lantern Sky Almanac DailyPanel & PlayerHud/EarthLab:
+ *   - Sculpted rosewood-indigo lacquer canopy rail with <feTurbulence> wood grain
+ *   - Bolted Vietnamese cloud-scroll brass corners + glowing corner rivets
+ *   - Orbiting celestial brass ring brand crest (tappable for firefly sparks!)
+ *   - Collapsible Play-Mode switcher pill (reclaims ~35% bar width!)
+ *   - Hanging bulbous silk micro-lantern swaying beneath active/hovered tabs
+ *   - Spacious lacquer & brass Explorer profile capsule (no more crushed "U...")
+ * ============================================================================ */
+
+.ltb-root {
+  --ltb-lacquer-hi: #2b2656;
+  --ltb-lacquer-mid: #161b3d;
+  --ltb-lacquer-lo: #0c0f26;
+  --ltb-gold-hi: #fff3bc;
+  --ltb-gold-mid: #e2a736;
+  --ltb-gold-lo: #7a460b;
+}
+
+.ltb-bar {
+  position: relative;
+  border-radius: 18px;
+  padding: 6px 12px;
+  filter: drop-shadow(0 12px 24px rgba(5, 8, 24, 0.56));
+}
+
+.ltb-frame-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+/* ── Mode Switcher Gold-Foil Pill ───────────────────────────────────────── */
+.ltb-mode-pill {
+  position: relative;
+  background: linear-gradient(180deg, #fff3bc 0%, #f5b324 56%, #d2800c 100%);
+  border: 2px solid #633605;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.82),
+    0 3px 0 #4f2a04,
+    0 0 14px rgba(251, 191, 36, 0.36);
+  color: #2b1403;
+  transition:
+    transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 150ms ease,
+    filter 150ms ease;
+}
+
+.ltb-mode-pill:hover {
+  transform: translateY(-1.5px);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+    0 4.5px 0 #4f2a04,
+    0 0 20px rgba(251, 191, 36, 0.65);
+  filter: brightness(1.03);
+}
+
+.ltb-mode-pill:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 1px 0 #4f2a04;
+}
+
+/* ── Textured Lacquer Mode Dropdown Popover ─────────────────────────────── */
+.ltb-dropdown {
+  background-color: #141936;
+  background-image:
+    radial-gradient(circle at 18% 0%, rgba(251, 191, 36, 0.18), transparent 55%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='48' viewBox='0 0 64 48'%3E%3Cg fill='none' stroke='%23fde68a' stroke-opacity='0.09' stroke-width='1'%3E%3Cpath d='M0 24c8-10 24-10 32 0s24 10 32 0'/%3E%3Ccircle cx='16' cy='10' r='1' fill='%23fef3c7' fill-opacity='0.14' stroke='none'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg, #1b2248 0%, #10142e 100%);
+  background-size: auto, 64px 48px, auto;
+  border: 2px solid #dfa338;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 241, 184, 0.35),
+    0 16px 32px rgba(5, 8, 26, 0.72);
+}
+
+/* ── Recessed Indigo Instrument Bay for Core Activity Tabs ──────────────── */
+.ltb-bay {
+  background: linear-gradient(180deg, rgba(8, 11, 29, 0.82) 0%, rgba(18, 24, 54, 0.78) 100%);
+  border: 1.5px solid rgba(226, 168, 56, 0.48);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.45),
+    0 1px 0 rgba(255, 240, 195, 0.14);
+}
+
+.ltb-nav-btn {
+  position: relative;
+  color: #fef3c7;
+  border: 1.5px solid transparent;
+  transition:
+    transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.ltb-nav-btn:hover {
+  transform: translateY(-1.5px);
+  background: linear-gradient(180deg, rgba(251, 191, 36, 0.24) 0%, rgba(217, 119, 6, 0.18) 100%);
+  border-color: rgba(253, 224, 130, 0.6);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+
+.ltb-nav-btn:active {
+  transform: translateY(1px);
+}
+
+/* ── What's New Scroll Lantern Button ───────────────────────────────────── */
+.ltb-news-btn {
+  position: relative;
+  background: linear-gradient(180deg, rgba(185, 28, 28, 0.4) 0%, rgba(127, 29, 29, 0.55) 100%);
+  border: 1.5px solid #e4b04a;
+  box-shadow:
+    inset 0 1px 0 rgba(254, 240, 138, 0.32),
+    0 2.5px 0 #451010;
+  color: #fffbeb;
+  transition:
+    transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 150ms ease,
+    filter 150ms ease;
+}
+
+.ltb-news-btn:hover {
+  transform: translateY(-1.5px);
+  box-shadow:
+    inset 0 1px 0 rgba(254, 240, 138, 0.45),
+    0 4px 0 #451010,
+    0 0 16px rgba(251, 191, 36, 0.42);
+  filter: brightness(1.08);
+}
+
+/* ── Spacious Lacquer & Brass Explorer Profile Capsule ──────────────────── */
+.ltb-profile {
+  background: linear-gradient(180deg, rgba(16, 21, 48, 0.94) 0%, rgba(10, 14, 34, 0.96) 100%);
+  border: 1.5px solid #dfa338;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 195, 0.25),
+    0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+.ltb-coins-btn {
+  background: linear-gradient(180deg, #fff5c4 0%, #fde08a 100%);
+  border: 1.5px solid #b4781e;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 0 #6b3b06;
+  color: #4a2604;
+  transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 140ms ease;
+}
+
+.ltb-coins-btn:hover {
+  transform: translateY(-1px) scale(1.03);
+  filter: brightness(1.04);
+}
+
+/* ── Keyframes ──────────────────────────────────────────────────────────── */
+@keyframes ltb-shine {
+  0%, 84% { transform: translateX(-140px) skewX(-22deg); }
+  100% { transform: translateX(1240px) skewX(-22deg); }
+}
+
+@keyframes ltb-orbit-cw {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ltb-orbit-ccw {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes ltb-sway {
+  0%, 100% { transform: rotate(-5.5deg); }
+  50% { transform: rotate(5.5deg); }
+}
+
+@keyframes ltb-coin-flip {
+  0%, 84%, 100% { transform: rotateY(0deg); }
+  92% { transform: rotateY(180deg); }
+}
+
+@keyframes ltb-crest-pop {
+  0% { transform: scale(1) rotate(0deg); }
+  35% { transform: scale(1.16) rotate(12deg); filter: brightness(1.25); }
+  70% { transform: scale(0.95) rotate(-5deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes ltb-dropdown-in {
+  0% { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes ltb-twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+/* ── Motion-Gated Classes ───────────────────────────────────────────────── */
+.ltb-motion .ltb-rail-shine {
+  animation: ltb-shine 11s ease-in-out infinite;
+}
+.ltb-motion .ltb-orbit-cw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ltb-orbit-cw 22s linear infinite;
+}
+.ltb-motion .ltb-orbit-ccw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ltb-orbit-ccw 15s linear infinite;
+}
+.ltb-motion .ltb-sway {
+  transform-origin: top center;
+  animation: ltb-sway 3.2s ease-in-out infinite;
+}
+.ltb-motion .ltb-coin-flip {
+  animation: ltb-coin-flip 5.2s ease-in-out infinite;
+}
+.ltb-motion .ltb-crest-pop {
+  animation: ltb-crest-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.ltb-motion .ltb-dropdown-in {
+  animation: ltb-dropdown-in 180ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+.ltb-motion .ltb-twinkle {
+  animation: ltb-twinkle 2.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ltb-root *,
+  .ltb-root *::before,
+  .ltb-root *::after {
+    animation: none !important;
+  }
+}

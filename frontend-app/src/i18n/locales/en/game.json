@@ -1,6 +1,9 @@
 {
   "daily": {
     "title": "Daily Quests",
+    "subtitle": "Lantern Sky Almanac",
+    "lanternTapHint": "Tap the spirit lantern for a firefly sparkle",
+    "lanternOrbs": "{{current}}/{{total}} lanterns lit",
     "showQuests": "Show quests ({{done}}/{{total}} done)",
     "hideQuests": "Hide quests",
     "streak_one": "{{count}} day streak",
@@ -31,8 +34,10 @@
     "bonusTitle": "Quest master bonus",
     "bonusDesc": "Claim all three quests to open the chest.",
     "bonusShield": "The chest also gives a streak shield.",
+    "bonusShieldPill": "+1 Shield",
     "shields": {
       "label": "Streak shields",
+      "shortHint": "Jade charm protects a missed day",
       "aria": "Streak shields: {{count}} of {{max}}",
       "hint": "A shield protects your streak for one missed day. Earn one from the daily bonus chest.",
       "willCover_one": "You missed a day, but a shield will protect your {{streak}}-day streak when you claim!",
@@ -92,6 +97,8 @@
     }
   },
   "lobby": {
+    "brandTagline": "Lantern Geography",
+    "brandTapHint": "Tap the lantern crest for a firefly sparkle",
     "nav": {
       "single": "Singleplayer",
       "multi": "Multiplayer",
@@ -102,8 +109,10 @@
       "community": "Community",
       "shop": "Shop",
       "comingSoon": "Coming soon",
+      "modesAria": "Choose play mode",
       "label": "Game modes"
     },
+    "promoBadge": "Explorer Pass",
     "promoTitle": "Play without limits!",
     "promo": [
       "Ad-free, unlimited play",
@@ -122,6 +131,7 @@
       "badge_one": "{{count}} to review",
       "badge_other": "{{count}} to review"
     },
+    "albumTitle": "Sticker Album",
     "album": "Sticker album {{earned}}/{{total}}"
   }
 }
