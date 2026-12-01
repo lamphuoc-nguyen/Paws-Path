@@ -38,5 +38,158 @@
     "silkroad": "Silk Road Robe",
     "paris": "Parisian Beret",
     "nordic": "Folk Dress"
+  },
+  "wardrobe": {
+    "switchHint": "Try on Mai's next cultural outfit",
+    "facts": {
+      "aodai": "Ta-da! My Vietnamese Áo Dài flows like silk in the breeze!",
+      "kimono": "Konnichiwa! Kimono means 'thing to wear' — mine has cherry blossoms!",
+      "hanbok": "Annyeong! Korean Hanbok uses bright colors for joyful celebrations!",
+      "hanfu": "Nǐ hǎo! Flowing Hanfu sleeves swirl like clouds when you dance!",
+      "chutthai": "Sawasdee! Golden Thai silk shimmers like sunlight on temple roofs!",
+      "kebaya": "Halo! Batik patterns are hand-painted with tiny melted-wax dots!",
+      "sari": "Namaste! One long Silk Sari can be up to 6 meters long — no sewing needed!",
+      "silkroad": "Sain bainuu! Warm Silk Road robes kept travelers cozy across windy steppes!",
+      "paris": "Bonjour! A tilted Parisian beret makes every explorer look like an artist!",
+      "nordic": "Hei! Nordic folk patterns stitch tiny stars and snowflakes for winter warmth!"
+    }
+  },
+  "helloWorld": {
+    "chip": "Say Hi!",
+    "aria": "Learn how to say hello in {{country}}",
+    "spoken": "{{flag}} In {{country}}, say \"{{hello}}\" for Hello, and \"{{thanks}}\" for Thank you!"
+  },
+  "actions": {
+    "chat": "Chat",
+    "quizMe": "Quiz me!",
+    "poke": "High-five or tickle Mai",
+    "findGame": "Play Find This Country!",
+    "dismiss": "Close Mai's bubble",
+    "listen": "Hear Mai say this"
+  },
+  "reactions": {
+    "country": "{{flag}} {{hello}} Welcome to {{country}}! Check out my {{outfit}}!",
+    "province": "Ooh, {{name}}! Let's see what cool stories are hiding here!",
+    "landmark": "Whoa, {{name}}! I brought my camera — tap Quiz me when you're ready!",
+    "wonderNew": "NO WAY!! You discovered a Hidden Wonder: {{name}}! High-five!",
+    "wonderOpen": "{{name}} is still so magical! Have you checked it out in 3D?",
+    "critter": {
+      "whale": "WHOA, a breaching whale! Did you know blue whales are louder than jet planes?",
+      "sailboat": "Ahoy! A tiny sailboat riding the ocean winds across the globe!",
+      "dolphin": "Look, playful dolphins! They love surfing bow waves with their friends!",
+      "balloon": "Up, up and away! I wish we could float over the clouds in that hot-air balloon!"
+    },
+    "space": {
+      "moon": "Look at the Moon changing phases! It takes 29.5 days to cycle all the way around!",
+      "moonSuper": "Ooh, a Pink Supermoon!! Make a starry wish, explorer!",
+      "saturn": "Wheee, Saturn spun its icy rings! Those rings are made of billions of ice chunks!",
+      "saturnParty": "RAINBOW RING PARTY!! Saturn is throwing a cosmic disco just for us!",
+      "wish": "A shooting star!! Quick, close your eyes and make an explorer's wish!",
+      "rocket": "BLAST OFF!! Look at the Space-Puppy Rocket zooming across the galaxy!",
+      "paw": "You found the secret Paw-Print Constellation! The stars are cheering for you!"
+    },
+    "weatherLayer": {
+      "clouds": "Fluffy cloud radar ON! Tap anywhere on Earth to check the sky!",
+      "precipitation": "Rain tracker ON! Good thing I brought my nón lá umbrella!",
+      "wind": "Whoosh! Watch those jet-stream winds race across the oceans!",
+      "temp": "Thermal scanner ON! Tap the equator or poles to compare temperatures!",
+      "pressure": "Air-pressure map ON! High pressure brings sunny skies, low pressure brings storms!",
+      "none": "Clear skies again! Back to smooth globe sailing!"
+    },
+    "weatherProbe": {
+      "hot": "Phew, {{temp}}°C in {{place}}! Time for icy coconut water!",
+      "cold": "Brrr, {{temp}}°C in {{place}}! Bundle up with a fuzzy scarf!",
+      "windy": "Whoa, {{wind}} km/h winds in {{place}}! Hold onto your hat!",
+      "rainy": "Splish-splash! It's raining in {{place}} — grab a raincoat!",
+      "mild": "Comfy {{temp}}°C in {{place}} — perfect explorer weather!"
+    },
+    "mapStyle": {
+      "cartoon": "Storybook globe mode! Everything looks like a pop-up adventure book!",
+      "pixel": "Whoa, everything turned into retro 8-bit pixels! Level up!",
+      "satellite": "Satellite eyes ON! We're looking at Earth just like astronauts do!",
+      "streets": "Street map ready! Great for zooming right into busy cities!",
+      "dark": "Ooh, stargazing night mode! Watch the glowing cities shine!"
+    },
+    "stamp": "Passport stamped for {{name}}! Your collection is getting legendary!",
+    "shopBuy": "Ooh, shiny new treasure! Awesome pick, explorer!",
+    "levelUp": "LEVEL {{level}}!! Woohoo, you're becoming a master globe-trotter!",
+    "poke": [
+      "Hehe! Ready for our next adventure?",
+      "Hey, that tickles! Watch my hat!",
+      "Whoa—spin move! Want to see another outfit?",
+      "High-five!! Best explorer team ever!",
+      "Okay, okay, you win the tickle championship! ★"
+    ],
+    "idle": [
+      "Psst… have you tried clicking Saturn three times in a row?",
+      "I spotted the Explorer Airship orbiting Earth! Look up!",
+      "Secret tip: click the Golden Wishing Star 3 times for a cosmic surprise!",
+      "See the little whale swimming in the ocean? Tap it for a fun fact!",
+      "Look closely at the starry sky… there's a hidden Paw-Print Constellation!",
+      "Want a challenge? Tap my compass button for Find This Country!"
+    ]
+  },
+  "findGame": {
+    "title": "Find This Country!",
+    "streak": "Streak: {{count}}",
+    "prompt": "Click the matching country on the globe!",
+    "hintBtn": "Hint",
+    "skipBtn": "Skip",
+    "stopBtn": "Stop",
+    "nextBtn": "Next Riddle!",
+    "correct": "YES!! You found {{country}}! Awesome geography skills!",
+    "hot": "Super warm! {{country}} is close — look {{dir}}!",
+    "warm": "Getting warmer! From {{country}}, head {{dir}}!",
+    "cold": "Brrr, pretty far! From {{country}}, fly {{dir}}!",
+    "dir": {
+      "N": "North",
+      "NE": "North-East",
+      "E": "East",
+      "SE": "South-East",
+      "S": "South",
+      "SW": "South-West",
+      "W": "West",
+      "NW": "North-West"
+    },
+    "riddles": {
+      "VN": "I'm an S-shaped country famous for Ha Long Bay, phở, and the Áo Dài!",
+      "JP": "I'm an island nation of cherry blossoms, Mount Fuji, and bullet trains!",
+      "KR": "Home of K-pop, kimchi, and colorful royal palaces in Seoul!",
+      "CN": "You can walk along my Great Wall and visit giant pandas here!",
+      "TH": "Known as the Land of Smiles, with golden temples and spicy pad thai!",
+      "ID": "I'm made of over 17,000 tropical islands and home to Komodo dragons!",
+      "PH": "A sunny Southeast Asian archipelago of more than 7,000 islands!",
+      "IN": "Home to the sparkling white Taj Mahal and colorful Holi festival!",
+      "NP": "Touch the clouds here — I'm home to Mount Everest, the tallest peak on Earth!",
+      "FR": "Look for the Eiffel Tower, flaky croissants, and sunny cafés in Paris!",
+      "IT": "I'm shaped like a giant boot and gave the world pizza and gelato!",
+      "GB": "Big Ben chimes in London, and red double-decker buses roll through my streets!",
+      "NL": "Famous for colorful tulip fields, spinning windmills, and bikes everywhere!",
+      "GR": "Land of ancient white-and-blue islands, the Parthenon, and the first Olympics!",
+      "NO": "Explore deep blue fjords and glowing Northern Lights up in Scandinavia!",
+      "CH": "Snowy Alps, yodeling valleys, and world-famous chocolate await here!",
+      "ES": "Flamenco dancing, sunny plazas, and Gaudí's colorful architecture!",
+      "DE": "Fairytale castles, dense forests, and speedy Autobahn highways!"
+    },
+    "hints": {
+      "VN": "Look in Southeast Asia along the South China Sea!",
+      "JP": "Look east of China and Korea in the Pacific Ocean!",
+      "KR": "Look on the peninsula between China and Japan!",
+      "CN": "It's the giant country in the middle of East Asia!",
+      "TH": "Right in the heart of mainland Southeast Asia, west of Vietnam!",
+      "ID": "Look along the equator south of Malaysia and Singapore!",
+      "PH": "Look east of Vietnam across the sea!",
+      "IN": "Look for the huge triangle-shaped country in South Asia!",
+      "NP": "Tucked right in the Himalayas between India and China!",
+      "FR": "Western Europe, right between Spain and Germany!",
+      "IT": "Southern Europe — look for the boot kicking into the Mediterranean!",
+      "GB": "An island just northwest of France!",
+      "NL": "A small coastal country in Western Europe, west of Germany!",
+      "GR": "At the sunny southern tip of the Balkans in Southeast Europe!",
+      "NO": "Way up north in Europe, hugging the Atlantic coast!",
+      "CH": "A small mountainous country tucked north of Italy!",
+      "ES": "Southwest Europe, right beside Portugal!",
+      "DE": "Right in the middle of Europe, east of France!"
+    }
   }
 }

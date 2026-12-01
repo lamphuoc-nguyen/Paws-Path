@@ -38,5 +38,158 @@
     "silkroad": "Áo choàng Tơ lụa",
     "paris": "Mũ nồi Beret",
     "nordic": "Váy dân gian"
+  },
+  "wardrobe": {
+    "switchHint": "Thử bộ trang phục văn hóa tiếp theo của Mai",
+    "facts": {
+      "aodai": "Ta-da! Tà Áo dài Việt Nam bay nhẹ trong gió thật duyên dáng!",
+      "kimono": "Konnichiwa! Kimono có nghĩa là 'trang phục để mặc' — bộ của Mai có hoa anh đào đấy!",
+      "hanbok": "Annyeong! Hanbok Hàn Quốc có sắc màu tươi sáng cho những ngày lễ vui tươi!",
+      "hanfu": "Nǐ hǎo! Tay áo Hán phục rộng bay bổng như mây trời mỗi khi xoay người!",
+      "chutthai": "Sawasdee! Lụa vàng Thái Lan lấp lánh như ánh nắng trên mái chùa!",
+      "kebaya": "Halo! Hoa văn Batik được vẽ thủ công bằng từng chấm sáp ong nhỏ xíu đấy!",
+      "sari": "Namaste! Một tấm Sari lụa có thể dài tới 6 mét mà chẳng cần đường may nào!",
+      "silkroad": "Sain bainuu! Áo choàng Con đường Tơ lụa giữ ấm cho nhà thám hiểm trên thảo nguyên lộng gió!",
+      "paris": "Bonjour! Đội chiếc mũ nồi Beret nghiêng nghiêng trông như họa sĩ ở Paris ấy!",
+      "nordic": "Hei! Váy dân gian Bắc Âu thêu những ngôi sao và bông tuyết ấm áp cho mùa đông!"
+    }
+  },
+  "helloWorld": {
+    "chip": "Chào bản địa!",
+    "aria": "Học cách chào hỏi tại {{country}}",
+    "spoken": "{{flag}} Ở {{country}}, người ta nói \"{{hello}}\" để chào, và \"{{thanks}}\" để cảm ơn!"
+  },
+  "actions": {
+    "chat": "Trò chuyện",
+    "quizMe": "Đố em đi!",
+    "poke": "Đập tay hoặc chọc lét Mai",
+    "findGame": "Chơi Tìm Quốc Gia!",
+    "dismiss": "Đóng bong bóng của Mai",
+    "listen": "Nghe Mai đọc câu này"
+  },
+  "reactions": {
+    "country": "{{flag}} {{hello}} Chào mừng tới {{country}}! Xem bộ {{outfit}} của Mai nè!",
+    "province": "Ồ, {{name}}! Cùng xem có bí mật thú vị nào ở đây nhé!",
+    "landmark": "Woa, {{name}}! Mai mang máy ảnh theo rồi — bấm Đố em đi khi sẵn sàng nha!",
+    "wonderNew": "KHÔNG THỂ TIN ĐƯỢC!! Em vừa phát hiện Kỳ quan Ẩn: {{name}}! Đập tay nào!",
+    "wonderOpen": "{{name}} vẫn kỳ diệu quá đi! Em đã thử ngắm ở chế độ 3D chưa?",
+    "critter": {
+      "whale": "WOA, cá voi nhảy khỏi mặt nước kìa! Cá voi xanh kêu còn to hơn cả máy bay phản lực đấy!",
+      "sailboat": "Ahoy! Chiếc thuyền buồm nhỏ đang lướt gió vòng quanh đại dương!",
+      "dolphin": "Nhìn kìa, đàn cá heo tinh nghịch! Chúng rất thích lướt sóng cùng tàu thuyền!",
+      "balloon": "Bay cao lên nào! Mai ước gì tụi mình được lướt qua đám mây trên khinh khí cầu đó!"
+    },
+    "space": {
+      "moon": "Nhìn Mặt Trăng đổi pha kìa! Mặt Trăng mất 29,5 ngày để đi trọn một chu kỳ đấy!",
+      "moonSuper": "Ồ, Siêu Trăng Hồng!! Mau ước một điều ước dưới bầu trời sao nhé!",
+      "saturn": "Hú hú, Sao Thổ xoay vòng băng rồi! Vành đai đó gồm hàng tỷ mảnh băng lấp lánh đấy!",
+      "saturnParty": "TIỆC VÀNH ĐAI CẦU VỒNG!! Sao Thổ đang mở tiệc vũ trụ dành riêng cho tụi mình!",
+      "wish": "Sao băng kìa!! Nhanh nhắm mắt ước một điều ước nhà thám hiểm nhé!",
+      "rocket": "PHÓNG LÊN NÀO!! Tên lửa Cún Phi Hành Gia đang vút qua dải ngân hà kìa!",
+      "paw": "Em tìm ra Chòm sao Dấu Chân bí mật rồi! Các vì sao đang cổ vũ cho em đấy!"
+    },
+    "weatherLayer": {
+      "clouds": "Radar mây đã BẬT! Bấm vào bất cứ nơi đâu trên Trái Đất để xem bầu trời nhé!",
+      "precipitation": "Theo dõi mưa đã BẬT! May quá Mai có mang theo chiếc nón lá!",
+      "wind": "Vù vù! Nhìn những luồng gió mạnh đang chạy đua khắp đại dương kìa!",
+      "temp": "Bản đồ nhiệt đã BẬT! Thử bấm vào xích đạo và hai cực để so sánh nhiệt độ nha!",
+      "pressure": "Bản đồ khí áp đã BẬT! Áp cao trời quang mây tạnh, áp thấp hay có mưa bão đấy!",
+      "none": "Trời lại trong xanh rồi! Tiếp tục chuyến chu du quanh địa cầu thôi!"
+    },
+    "weatherProbe": {
+      "hot": "Úi chà, {{temp}}°C ở {{place}}! Làm một ly nước dừa mát lạnh thôi!",
+      "cold": "Brrr, {{temp}}°C ở {{place}}! Nhớ quàng khăn ấm thật kỹ nhé!",
+      "windy": "Woa, gió {{wind}} km/h ở {{place}}! Giữ chặt chiếc mũ kẻo bay nha!",
+      "rainy": "Lộp bộp! Trời đang mưa ở {{place}} — nhớ mặc áo mưa nhé!",
+      "mild": "Thời tiết {{temp}}°C ở {{place}} thật dễ chịu — quá tuyệt để khám phá!"
+    },
+    "mapStyle": {
+      "cartoon": "Chế độ địa cầu truyện tranh! Mọi thứ trông như quyển sách nổi đầy sắc màu!",
+      "pixel": "Woa, cả thế giới biến thành pixel 8-bit rồi! Tăng cấp thôi!",
+      "satellite": "Góc nhìn vệ tinh đã BẬT! Tụi mình đang ngắm Trái Đất như các phi hành gia!",
+      "streets": "Bản đồ đường phố sẵn sàng! Phóng to vào các thành phố nhộn nhịp nào!",
+      "dark": "Ồ, chế độ ngắm sao ban đêm! Nhìn ánh đèn thành phố lung linh kìa!"
+    },
+    "stamp": "Đã đóng dấu hộ chiếu {{name}}! Bộ sưu tập của em đỉnh quá!",
+    "shopBuy": "Ồ, món đồ mới lấp lánh quá! Lựa chọn tuyệt vời đấy nhà thám hiểm!",
+    "levelUp": "LÊN CẤP {{level}}!! Hoan hô, em sắp thành nhà thám hiểm huyền thoại rồi!",
+    "poke": [
+      "Hihi! Sẵn sàng cho chuyến phiêu lưu tiếp theo chưa?",
+      "Ấy, nhột quá đi! Cẩn thận rơi nón của Mai nha!",
+      "Woa—xoay một vòng nào! Em muốn xem bộ trang phục khác không?",
+      "Đập tay nào!! Cặp đôi thám hiểm ăn ý nhất hệ mặt trời!",
+      "Thôi được rồi, em thắng giải vô địch chọc lét rồi đấy! ★"
+    ],
+    "idle": [
+      "Suỵt… em đã thử bấm vào Sao Thổ 3 lần liên tiếp chưa?",
+      "Mai thấy Khinh khí cầu Thám hiểm đang bay quanh Trái Đất kìa! Nhìn lên đi!",
+      "Bí mật nè: bấm vào Ngôi Sao Ước 3 lần sẽ có bất ngờ ngoài vũ trụ đấy!",
+      "Thấy chú cá voi đang bơi ngoài biển không? Bấm vào để nghe sự thật thú vị nha!",
+      "Nhìn kỹ bầu trời sao nhé… có một Chòm sao Dấu Chân bí mật đang ẩn náu đấy!",
+      "Muốn thử thách không? Bấm nút la bàn cạnh Mai để chơi Tìm Quốc Gia nhé!"
+    ]
+  },
+  "findGame": {
+    "title": "Tìm Quốc Gia Nào!",
+    "streak": "Chuỗi đúng: {{count}}",
+    "prompt": "Bấm vào quốc gia đúng trên quả địa cầu nhé!",
+    "hintBtn": "Gợi ý",
+    "skipBtn": "Đổi câu",
+    "stopBtn": "Dừng",
+    "nextBtn": "Câu tiếp theo!",
+    "correct": "CHUẨN LUÔN!! Đó là {{country}}! Kiến thức địa lý siêu đỉnh!",
+    "hot": "Rất gần rồi! {{country}} ở ngay cạnh — nhìn về hướng {{dir}} nhé!",
+    "warm": "Ấm dần rồi đấy! Từ {{country}}, đi về hướng {{dir}} nha!",
+    "cold": "Lạnh quá, còn hơi xa! Từ {{country}}, bay về hướng {{dir}} nhé!",
+    "dir": {
+      "N": "Bắc",
+      "NE": "Đông Bắc",
+      "E": "Đông",
+      "SE": "Đông Nam",
+      "S": "Nam",
+      "SW": "Tây Nam",
+      "W": "Tây",
+      "NW": "Tây Bắc"
+    },
+    "riddles": {
+      "VN": "Đất nước hình chữ S nổi tiếng với vịnh Hạ Long, phở ngon và tà Áo dài!",
+      "JP": "Quốc đảo của hoa anh đào, núi Phú Sĩ và tàu siêu tốc!",
+      "KR": "Quê hương của K-pop, kimchi và các cung điện rực rỡ ở Seoul!",
+      "CN": "Nơi có Vạn Lý Trường Thành hùng vĩ và những chú gấu trúc đáng yêu!",
+      "TH": "Xứ sở Nụ cười với những ngôi chùa vàng và món pad Thái thơm ngon!",
+      "ID": "Quốc gia có hơn 17.000 hòn đảo nhiệt đới và loài rồng Komodo!",
+      "PH": "Quần đảo đầy nắng ở Đông Nam Á với hơn 7.000 hòn đảo!",
+      "IN": "Nơi có đền Taj Mahal trắng muốt và lễ hội sắc màu Holi rực rỡ!",
+      "NP": "Chạm tay vào mây trời — nơi có đỉnh Everest cao nhất Trái Đất!",
+      "FR": "Tìm tháp Eiffel, bánh sừng bò giòn rụm và những quán cà phê Paris!",
+      "IT": "Đất nước có hình chiếc ủng khổng lồ, quê hương của pizza và kem gelato!",
+      "GB": "Tháp đồng hồ Big Ben vang chuông ở London cùng xe buýt hai tầng màu đỏ!",
+      "NL": "Nổi tiếng với cánh đồng hoa tulip, cối xay gió và xe đạp khắp nơi!",
+      "GR": "Vùng đất của những hòn đảo trắng xanh, đền Parthenon và Thế vận hội đầu tiên!",
+      "NO": "Khám phá vịnh hẹp xanh thẳm và Bắc Cực Quang rực rỡ ở Bắc Âu!",
+      "CH": "Dãy núi Alps tuyết phủ, thung lũng xanh mướt và sô-cô-la trứ danh!",
+      "ES": "Điệu nhảy Flamenco rực lửa, quảng trường đầy nắng và kiến trúc Gaudí!",
+      "DE": "Những tòa lâu đài cổ tích, khu rừng rậm và đại lộ siêu tốc!"
+    },
+    "hints": {
+      "VN": "Tìm ở Đông Nam Á, nằm ven Biển Đông nhé!",
+      "JP": "Nhìn sang phía đông Trung Quốc và Hàn Quốc ngoài Thái Bình Dương!",
+      "KR": "Nằm trên bán đảo giữa Trung Quốc và Nhật Bản!",
+      "CN": "Quốc gia rộng lớn ngay giữa khu vực Đông Á!",
+      "TH": "Ngay trung tâm Đông Nam Á lục địa, phía tây Việt Nam!",
+      "ID": "Nằm dọc đường xích đạo, phía nam Malaysia và Singapore!",
+      "PH": "Nhìn sang phía đông Việt Nam qua biển nhé!",
+      "IN": "Quốc gia hình tam giác lớn ở Nam Á!",
+      "NP": "Nằm gọn trên dãy Himalaya giữa Ấn Độ và Trung Quốc!",
+      "FR": "Ở Tây Âu, nằm giữa Tây Ban Nha và Đức!",
+      "IT": "Ở Nam Âu — tìm hình chiếc ủng hướng ra Địa Trung Hải!",
+      "GB": "Hòn đảo nằm ngay phía tây bắc nước Pháp!",
+      "NL": "Một quốc gia ven biển nhỏ ở Tây Âu, phía tây nước Đức!",
+      "GR": "Nằm ở mũi phía nam đầy nắng của Đông Nam Âu!",
+      "NO": "Tuốt phía bắc châu Âu, ôm lấy bờ Đại Tây Dương!",
+      "CH": "Quốc gia miền núi nhỏ nằm ngay phía bắc nước Ý!",
+      "ES": "Ở Tây Nam Âu, nằm ngay cạnh Bồ Đào Nha!",
+      "DE": "Nằm ngay giữa châu Âu, phía đông nước Pháp!"
+    }
   }
 }

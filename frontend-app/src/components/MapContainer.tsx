@@ -36,8 +36,9 @@ import {
   type LessonPinClickHandler,
 } from './learn/globe/LessonPinsLayer';
 import { useLandmarks, useLandmark3DView } from '../hooks/useLandmarks';
-import type { LandmarkSummary } from '../services/landmarkApi';
+import { localized, type LandmarkSummary } from '../services/landmarkApi';
 import { playSfx } from '../utils/uiSound';
+import { emitMaiEvent, isMaiCountryGameActive } from '../utils/maiReactions';
 import { useProgressBooks } from '../hooks/useProgressBooks';
 import WonderRadar from './HUD/WonderRadar';
 import { useWeatherProbe } from '../hooks/useWeatherProbe';
@@ -146,7 +147,10 @@ export default function MapContainer() {
   useEffect(() => {
     const base = levelBaselineRef.current;
     if (base === null) return;
-    if (level > base) playSfx('levelUp', 0.6);
+    if (level > base) {
+      playSfx('levelUp', 0.6);
+      emitMaiEvent({ type: 'levelUp', level });
+    }
     levelBaselineRef.current = level;
   }, [level]);
   const { xpPopups, showXpPopup } = useXpPopups();
@@ -179,7 +183,10 @@ export default function MapContainer() {
   const weatherProbe = useWeatherProbe(i18n.language);
   const { probe: probeWeather, close: closeWeatherProbe } = weatherProbe;
   const changeWeatherLayer = useCallback((layer: WeatherLayer) => {
-    setWeatherLayer(layer);
+    setWeatherLayer((prev) => {
+      if (prev !== layer) emitMaiEvent({ type: 'weatherLayer', layer });
+      return layer;
+    });
     if (layer === 'none') closeWeatherProbe();
   }, [closeWeatherProbe]);
 
@@ -416,6 +423,7 @@ export default function MapContainer() {
   const showCritterFact = useCallback((lng: number, lat: number, kind: LivingCritterKind) => {
     if (critterTimerRef.current !== null) window.clearTimeout(critterTimerRef.current);
     setCritterPopup({ id: Date.now(), lng, lat, kind });
+    emitMaiEvent({ type: 'critter', kind });
     critterTimerRef.current = window.setTimeout(() => {
       critterTimerRef.current = null;
       setCritterPopup(null);
@@ -468,6 +476,27 @@ export default function MapContainer() {
       playSfx(kind === 'whale' || kind === 'dolphin' ? 'pop' : 'reward', 0.4);
       showCritterFact(lng, lat, kind);
       return;
+    }
+    // Mai's "Find This Country!" globe mini-game: evaluate the clicked country without zooming away.
+    if (isMaiCountryGameActive() && viewMode === 'GLOBE' && !selectedCountry) {
+      const map = mapRef.current;
+      if (map?.getLayer('countries-hover-fill')) {
+        try {
+          const hits = map.queryRenderedFeatures(evt.point, { layers: ['countries-hover-fill'] });
+          if (hits.length > 0) {
+            const iso = String(hits[0].properties?.ISO_A2_EH ?? '').toUpperCase();
+            if (iso && iso !== '-99') {
+              const name =
+                INTERACTIVE_COUNTRIES[iso]?.name ??
+                String(hits[0].properties?.NAME ?? hits[0].properties?.ADMIN ?? iso);
+              emitMaiEvent({ type: 'guessCountry', iso, name, lng: evt.lngLat.lng, lat: evt.lngLat.lat });
+              return;
+            }
+          }
+        } catch {
+          // Style may still be loading; fall through safely.
+        }
+      }
     }
     handleMapClick(evt);
     handleLayerClick(evt);
@@ -577,6 +606,99 @@ export default function MapContainer() {
     weatherLayer === 'none';
   const globeIdleSpin = useGlobeIdle(canIdleSpin, 10_000);
   useGlobeAutoRotate(mapRef, lobbySpin || globeIdleSpin, lobbySpin ? 2 : 0.85);
+
+  // ── Mai Companion Live Event Emitters (country, province, landmark, wonder, stamp, weather, idle) ──
+  const prevCountryRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (selectedCountry && selectedCountry !== prevCountryRef.current && viewMode === 'GLOBE') {
+      const name = INTERACTIVE_COUNTRIES[selectedCountry]?.name ?? selectedCountry;
+      emitMaiEvent({ type: 'country', iso: selectedCountry, name });
+    }
+    prevCountryRef.current = selectedCountry;
+  }, [selectedCountry, viewMode]);
+
+  const prevProvinceRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (selectedProvince && selectedProvince !== prevProvinceRef.current) {
+      const name = provinceDisplayName(selectedProvince, provincesGeoJson);
+      emitMaiEvent({ type: 'province', name });
+    }
+    prevProvinceRef.current = selectedProvince;
+  }, [selectedProvince, provincesGeoJson]);
+
+  const prevLandmarkIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    const d = landmarkState.detail;
+    if (d && d.id !== prevLandmarkIdRef.current) {
+      emitMaiEvent({ type: 'landmark', name: localized(i18n.language, d.nameVi, d.nameEn) });
+    }
+    prevLandmarkIdRef.current = d?.id ?? null;
+  }, [landmarkState.detail, i18n.language]);
+
+  const prevWonderCodeRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (openWonder && openWonder.code !== prevWonderCodeRef.current) {
+      emitMaiEvent({
+        type: 'wonder',
+        name: localized(i18n.language, openWonder.nameVi, openWonder.nameEn),
+        newlyFound: Boolean(wonderJustFoundXp),
+      });
+    }
+    prevWonderCodeRef.current = openWonder?.code ?? null;
+  }, [openWonder, wonderJustFoundXp, i18n.language]);
+
+  const prevStampRef = useRef<unknown>(null);
+  useEffect(() => {
+    if (passport.cardStamp && passport.cardStamp !== prevStampRef.current) {
+      const d = landmarkState.detail;
+      const name = d
+        ? localized(i18n.language, d.nameVi, d.nameEn)
+        : (selectedCountry ? INTERACTIVE_COUNTRIES[selectedCountry]?.name ?? selectedCountry : '');
+      if (name) emitMaiEvent({ type: 'stamp', name });
+    }
+    prevStampRef.current = passport.cardStamp;
+  }, [passport.cardStamp, landmarkState.detail, selectedCountry, i18n.language]);
+
+  const prevProbeRef = useRef<unknown>(null);
+  useEffect(() => {
+    if (weatherProbe.status === 'ok' && weatherProbe.data && weatherProbe.data !== prevProbeRef.current) {
+      prevProbeRef.current = weatherProbe.data;
+      emitMaiEvent({
+        type: 'weatherProbe',
+        tempC: weatherProbe.data.temperature,
+        windKmh: weatherProbe.data.windSpeed,
+        rainMm: weatherProbe.data.rainRate,
+        place: weatherProbe.place ?? undefined,
+      });
+    }
+  }, [weatherProbe.status, weatherProbe.data, weatherProbe.place]);
+
+  useEffect(() => {
+    if (!globeIdleSpin) return;
+    emitMaiEvent({ type: 'globeIdle' });
+    const interval = window.setInterval(() => {
+      if (!document.hidden) emitMaiEvent({ type: 'globeIdle' });
+    }, 26_000);
+    return () => window.clearInterval(interval);
+  }, [globeIdleSpin]);
+
+  const handleCountryGameWin = useCallback((iso: string) => {
+    const country = INTERACTIVE_COUNTRIES[iso];
+    if (!country) return;
+    mapRef.current?.getMap().flyTo({
+      center: country.coordinates,
+      zoom: 3.1,
+      pitch: 15,
+      bearing: 0,
+      duration: 1400,
+      essential: true,
+    });
+  }, []);
+
+  const handleBuyWithCheer = useCallback(async (code: Parameters<typeof handleBuy>[0]) => {
+    await handleBuy(code);
+    emitMaiEvent({ type: 'shopBuy' });
+  }, [handleBuy]);
 
   // ── Play Now from Lobby (Explorer Biplane fly-across → staggered Globe HUD reveal) ──
   // Intentionally runs as an essential one-shot transition on explicit click (matching MapLibre's
@@ -742,7 +864,10 @@ export default function MapContainer() {
   const handleVariantChange = useCallback((variant: MapVariant) => {
     // Lock the manual style switcher while weather layers are active
     if (weatherNeedsDark) return;
-    if (variant !== chosenVariant) triggerLensRipple(variant);
+    if (variant !== chosenVariant) {
+      triggerLensRipple(variant);
+      emitMaiEvent({ type: 'mapStyle', variant });
+    }
     saveMapVariant(variant);
     setChosenVariant(variant);
   }, [weatherNeedsDark, chosenVariant, triggerLensRipple]);
@@ -1063,6 +1188,7 @@ export default function MapContainer() {
                 ambient={graphicsTier !== 'low'}
                 onQuizAnswered={handleQuizAnswered}
                 onReward={handleMaiReward}
+                onCountryGameWin={handleCountryGameWin}
               />
             </div>
           )}
@@ -1117,7 +1243,7 @@ export default function MapContainer() {
         onClose={() => setShopOpen(false)}
         state={shop.state}
         avatarSrc={avatar.src}
-        onBuy={handleBuy}
+        onBuy={handleBuyWithCheer}
         onEquip={shop.equip}
         onUseHelper={viewMode === 'GLOBE'
           ? (code) => void (code === 'SPARKLE_HINT' ? handleSparkleHint() : handleWonderWhisper())

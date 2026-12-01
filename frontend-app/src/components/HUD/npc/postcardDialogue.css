@@ -676,18 +676,28 @@
   animation: mai-wave-head 0.7s ease-in-out infinite !important;
 }
 
-/* Minimized Mai button + floating cultural outfit pill */
-.pc-mini-btn {
+/* Minimized Mai dock: live speech bubble + quick action pills + avatar + tappable outfit badge */
+.pc-mini-dock {
   position: fixed;
   right: 14px;
   bottom: 14px;
   z-index: 50;
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.pc-mini-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   min-width: 64px;
   min-height: 64px;
   border-radius: 18px;
+  pointer-events: auto;
   transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -705,8 +715,138 @@
 }
 
 @media (min-width: 640px) {
-  .pc-mini-btn {
+  .pc-mini-dock {
     right: 28px;
     bottom: 24px;
   }
+}
+
+/* Floating Cultural Postcard live reaction speech bubble above minimized Mai */
+@keyframes pc-bubble-pop {
+  0% { opacity: 0; transform: translateY(10px) scale(0.92); }
+  70% { opacity: 1; transform: translateY(-2px) scale(1.015); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.pc-bubble {
+  position: relative;
+  pointer-events: auto;
+  width: min(300px, calc(100vw - 28px));
+  padding: 10px 12px 10px 13px;
+  border-radius: 16px 16px 4px 16px;
+  background: var(--pc-paper);
+  color: var(--pc-ink);
+  border: 2px solid var(--pc-rule);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  animation: pc-bubble-pop 0.28s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+
+.pc-bubble::after {
+  content: '';
+  position: absolute;
+  right: 22px;
+  bottom: -9px;
+  width: 14px;
+  height: 14px;
+  background: var(--pc-paper);
+  border-right: 2px solid var(--pc-rule);
+  border-bottom: 2px solid var(--pc-rule);
+  transform: rotate(45deg);
+}
+
+/* Action chips inside Mai's live reaction bubble */
+.pc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  border: 1.5px solid var(--pc-rule);
+  background: var(--pc-choice-bg);
+  color: var(--pc-ink);
+  transition: transform 0.14s ease, filter 0.14s ease, background-color 0.14s ease;
+}
+
+.pc-chip:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+.pc-chip:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+.pc-chip:focus-visible {
+  outline: 3px solid #fcd34d;
+  outline-offset: 2px;
+}
+
+.pc-chip-accent {
+  background: linear-gradient(180deg, var(--pc-accent), var(--pc-accent-dark));
+  color: #fffdf7;
+  border-color: rgba(253, 224, 71, 0.72);
+}
+
+/* Compact brass quick-action buttons beside minimized Mai (Poke, Find Country!) */
+.pc-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  pointer-events: auto;
+  background: linear-gradient(180deg, #fffaf0, #ecd8b2);
+  color: var(--pc-accent-dark);
+  border: 2px solid var(--pc-rule);
+  box-shadow: 0 3px 0 rgba(58, 30, 8, 0.35), 0 6px 12px rgba(0, 0, 0, 0.28);
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.14s ease;
+}
+
+.pc-night .pc-quick-btn {
+  background: linear-gradient(180deg, #24366b, #16234a);
+  color: #fde68a;
+  border-color: #c8a258;
+}
+
+.pc-quick-btn:hover {
+  transform: translateY(-2px) scale(1.1);
+  filter: brightness(1.06);
+}
+
+.pc-quick-btn:active {
+  transform: scale(0.93);
+}
+
+.pc-quick-btn[aria-pressed='true'] {
+  background: linear-gradient(180deg, var(--pc-accent), var(--pc-accent-dark));
+  color: #fffdf7;
+  border-color: #fde047;
+}
+
+.pc-quick-btn:focus-visible {
+  outline: 3px solid #fcd34d;
+  outline-offset: 2px;
+}
+
+/* Celebratory confetti burst above Mai on big wins / high-fives */
+@keyframes pc-confetti-pop {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.5) rotate(0deg); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--cx), var(--cy)) scale(1.05) rotate(var(--cr)); }
+}
+
+.pc-confetti-dot {
+  position: absolute;
+  left: 50%;
+  top: 32%;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  pointer-events: none;
+  animation: pc-confetti-pop 0.85s cubic-bezier(0.18, 0.89, 0.32, 1.15) forwards;
 }

@@ -264,109 +264,315 @@
 }
 
 /* ============================================================================
- * 3. 3D EXPLORER ATLAS BOOK UNFOLD (Learn, Memory Trip, Memory Quiz)
+ * 3. BESPOKE MODE TRANSITIONS (Learn, Memory Quiz, Memory Trip)
  * ========================================================================== */
 
-@keyframes tr-atlas-backdrop {
-  0% { opacity: 0; }
-  20% { opacity: 0.72; }
-  62% { opacity: 0.48; }
-  100% { opacity: 0; }
-}
-
-@keyframes tr-atlas-page-l {
-  0% { transform: rotateY(0deg); opacity: 1; }
-  18% { transform: rotateY(-6deg); opacity: 1; }
-  88% { transform: rotateY(-102deg); opacity: 0.9; }
-  100% { transform: rotateY(-112deg); opacity: 0; }
-}
-
-@keyframes tr-atlas-page-r {
-  0% { transform: rotateY(0deg); opacity: 1; }
-  18% { transform: rotateY(6deg); opacity: 1; }
-  88% { transform: rotateY(102deg); opacity: 0.9; }
-  100% { transform: rotateY(112deg); opacity: 0; }
-}
-
-@keyframes tr-atlas-spine {
-  0% { opacity: 0; transform: translateX(-50%) scaleY(0.85); }
-  18% { opacity: 1; transform: translateX(-50%) scaleY(1); }
-  75% { opacity: 0.85; transform: translateX(-50%) scaleY(1); }
-  100% { opacity: 0; transform: translateX(-50%) scaleY(1.06); }
-}
-
-.tr-atlas-root {
+.tr-mode-root {
   position: fixed;
   inset: 0;
   z-index: 134;
   pointer-events: none;
-  perspective: 1450px;
   overflow: hidden;
   user-select: none;
 }
 
-.tr-atlas-dim {
-  position: absolute;
-  inset: 0;
-  background: rgba(7, 15, 36, 0.65);
-  animation: tr-atlas-backdrop 0.74s ease-out forwards;
+@keyframes tr-mode-pill-pop {
+  0% { opacity: 0; transform: translate(-50%, 16px) scale(0.84); }
+  26% { opacity: 1; transform: translate(-50%, 0) scale(1.04); }
+  74% { opacity: 1; transform: translate(-50%, -2px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -18px) scale(0.95); }
 }
 
-.tr-atlas-leaf {
+.tr-mode-pill {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50.5%;
-  backface-visibility: hidden;
-  display: flex;
+  left: 50%;
+  top: calc(50% + 78px);
+  display: inline-flex;
   align-items: center;
-  background:
-    repeating-linear-gradient(0deg, rgba(120, 72, 20, 0.04) 0px, rgba(120, 72, 20, 0.04) 2px, transparent 2px, transparent 28px),
-    linear-gradient(180deg, #fdf6e3 0%, #f3e2bc 54%, #e5cb94 100%);
-  border: 6px solid #4a2811;
-  box-shadow: inset 0 0 42px rgba(92, 52, 15, 0.34);
+  justify-content: center;
+  padding: 7px 20px;
+  border-radius: 999px;
+  color: #ffffff;
+  border: 2.5px solid #fef08a;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.38);
+  animation: tr-mode-pill-pop 0.72s cubic-bezier(0.22, 1.15, 0.36, 1) forwards;
 }
 
-.tr-atlas-leaf-l {
+.tr-mode-pill-learn {
+  background: linear-gradient(135deg, #0284c7, #1d4ed8);
+}
+
+.tr-mode-pill-quiz {
+  background: linear-gradient(135deg, #f59e0b, #dc2626);
+}
+
+.tr-mode-pill-trip {
+  background: linear-gradient(135deg, #10b981, #0f766e);
+}
+
+/* ── 3A. LEARN ("Học"): Sky Portal Orbit + Origami Paper Plane ────────────── */
+
+@keyframes tr-learn-aura-kf {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.25); }
+  30% { opacity: 0.92; transform: translate(-50%, -50%) scale(1.05); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.75); }
+}
+
+@keyframes tr-learn-orbit-kf {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(-55deg); }
+  32% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(12deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.7) rotate(85deg); }
+}
+
+@keyframes tr-learn-plane-kf {
+  0% { opacity: 0; transform: translate(-50%, -50%) translate(-44vw, 24vh) scale(0.65) rotate(-14deg); }
+  22% { opacity: 1; }
+  52% { opacity: 1; transform: translate(-50%, -50%) translate(0, -10px) scale(1.12) rotate(-6deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) translate(46vw, -28vh) scale(0.95) rotate(-2deg); }
+}
+
+@keyframes tr-mode-spark-kf {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(0deg); }
+  28% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--tr-dx)), calc(-50% + var(--tr-dy))) scale(1.15) rotate(var(--tr-rot)); }
+}
+
+.tr-learn-aura {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(76vmin, 540px);
+  height: min(76vmin, 540px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.42) 0%, rgba(37, 99, 235, 0.22) 48%, rgba(14, 165, 233, 0) 74%);
+  animation: tr-learn-aura-kf 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.tr-learn-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(190px, 32vmin, 260px);
+  height: clamp(190px, 32vmin, 260px);
+  filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.6));
+  animation: tr-learn-orbit-kf 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.tr-learn-plane {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  filter: drop-shadow(0 12px 18px rgba(2, 132, 199, 0.48));
+  animation: tr-learn-plane-kf 0.72s cubic-bezier(0.28, 0.08, 0.22, 1) forwards;
+}
+
+.tr-mode-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  filter: drop-shadow(0 0 6px rgba(254, 240, 138, 0.85));
+  animation: tr-mode-spark-kf 0.66s cubic-bezier(0.18, 0.88, 0.32, 1.1) var(--tr-delay, 0s) both;
+}
+
+/* ── 3B. QUIZ ("Đố vui"): Game-Show Spotlights + Golden Medallion Burst ──── */
+
+@keyframes tr-quiz-aura-kf {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+  25% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.08); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.7); }
+}
+
+@keyframes tr-quiz-beam-l-kf {
+  0% { opacity: 0; transform: rotate(-42deg); }
+  28% { opacity: 0.55; transform: rotate(-16deg); }
+  75% { opacity: 0.38; transform: rotate(8deg); }
+  100% { opacity: 0; transform: rotate(22deg); }
+}
+
+@keyframes tr-quiz-beam-r-kf {
+  0% { opacity: 0; transform: rotate(42deg); }
+  28% { opacity: 0.55; transform: rotate(16deg); }
+  75% { opacity: 0.38; transform: rotate(-8deg); }
+  100% { opacity: 0; transform: rotate(-22deg); }
+}
+
+@keyframes tr-quiz-medallion-kf {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.22) rotate(-24deg); }
+  30% { opacity: 1; transform: translate(-50%, -50%) scale(1.14) rotate(8deg); }
+  56% { opacity: 1; transform: translate(-50%, -50%) scale(0.98) rotate(-3deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.38) rotate(12deg); }
+}
+
+@keyframes tr-quiz-ring-kf {
+  0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.25); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.35); }
+}
+
+@keyframes tr-quiz-glyph-kf {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
+  24% { opacity: 1; }
+  76% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--tr-dx)), calc(-50% + var(--tr-dy))) scale(1.08) rotate(var(--tr-rot)); }
+}
+
+.tr-quiz-aura {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(74vmin, 520px);
+  height: min(74vmin, 520px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.48) 0%, rgba(249, 115, 22, 0.24) 46%, rgba(239, 68, 68, 0) 74%);
+  animation: tr-quiz-aura-kf 0.72s ease-out forwards;
+}
+
+.tr-quiz-beam {
+  position: absolute;
+  top: -12vh;
+  width: 24vw;
+  height: 120vh;
+  transform-origin: top center;
+  background: linear-gradient(180deg, rgba(254, 240, 138, 0.45) 0%, rgba(251, 191, 36, 0.14) 55%, rgba(251, 191, 36, 0) 100%);
+  clip-path: polygon(35% 0%, 65% 0%, 100% 100%, 0% 100%);
+}
+
+.tr-quiz-beam-l {
+  left: 12vw;
+  animation: tr-quiz-beam-l-kf 0.72s ease-out forwards;
+}
+
+.tr-quiz-beam-r {
+  right: 12vw;
+  animation: tr-quiz-beam-r-kf 0.72s ease-out forwards;
+}
+
+.tr-quiz-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  border: 5px solid #fde047;
+  box-shadow: 0 0 24px rgba(250, 204, 21, 0.7);
+  animation: tr-quiz-ring-kf 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.tr-quiz-medallion {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  filter: drop-shadow(0 12px 24px rgba(180, 83, 9, 0.55));
+  animation: tr-quiz-medallion-kf 0.72s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
+}
+
+.tr-quiz-glyph {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  font-family: 'Baloo 2', 'Nunito', sans-serif;
+  font-size: 20px;
+  font-weight: 900;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.32);
+  animation: tr-quiz-glyph-kf 0.68s cubic-bezier(0.18, 0.9, 0.32, 1.15) var(--tr-delay, 0s) both;
+}
+
+/* ── 3C. MEMORY TRIP ("Chuyến đi ký ức"): Polaroid Fan + Airmail Stamp ──── */
+
+@keyframes tr-trip-aura-kf {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+  30% { opacity: 0.88; transform: translate(-50%, -50%) scale(1.04); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.65); }
+}
+
+@keyframes tr-trip-card-l-kf {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+  32% { opacity: 1; transform: translate(-50%, -50%) translate(-66px, 6px) scale(1) rotate(-18deg); }
+  72% { opacity: 1; transform: translate(-50%, -50%) translate(-74px, 4px) scale(1.02) rotate(-20deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) translate(-150px, -18px) scale(0.85) rotate(-32deg); }
+}
+
+@keyframes tr-trip-card-r-kf {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+  32% { opacity: 1; transform: translate(-50%, -50%) translate(66px, 6px) scale(1) rotate(18deg); }
+  72% { opacity: 1; transform: translate(-50%, -50%) translate(74px, 4px) scale(1.02) rotate(20deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) translate(150px, -18px) scale(0.85) rotate(32deg); }
+}
+
+@keyframes tr-trip-card-c-kf {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(-6deg); }
+  30% { opacity: 1; transform: translate(-50%, -50%) translate(0, -10px) scale(1.06) rotate(2deg); }
+  72% { opacity: 1; transform: translate(-50%, -50%) translate(0, -12px) scale(1.04) rotate(2deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) translate(0, -48px) scale(1.18) rotate(5deg); }
+}
+
+@keyframes tr-trip-stamp-kf {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(2.2) rotate(-28deg); }
+  26% { opacity: 0; transform: translate(-50%, -50%) scale(2.0) rotate(-24deg); }
+  46% { opacity: 1; transform: translate(-50%, -50%) scale(0.92) rotate(-8deg); }
+  64% { opacity: 1; transform: translate(-50%, -50%) scale(1.04) rotate(-10deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.22) rotate(-6deg); }
+}
+
+.tr-trip-aura {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(72vmin, 500px);
+  height: min(72vmin, 500px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(52, 211, 153, 0.42) 0%, rgba(16, 185, 129, 0.2) 48%, rgba(16, 185, 129, 0) 74%);
+  animation: tr-trip-aura-kf 0.72s ease-out forwards;
+}
+
+.tr-trip-fan {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+
+.tr-trip-card {
+  position: absolute;
   left: 0;
-  justify-content: flex-end;
-  padding-right: clamp(18px, 4vw, 48px);
-  border-right-width: 2px;
-  transform-origin: left center;
-  animation: tr-atlas-page-l 0.72s cubic-bezier(0.36, 0.04, 0.24, 1) forwards;
-}
-
-.tr-atlas-leaf-r {
-  right: 0;
-  justify-content: flex-start;
-  padding-left: clamp(18px, 4vw, 48px);
-  border-left-width: 2px;
-  transform-origin: right center;
-  animation: tr-atlas-page-r 0.72s cubic-bezier(0.36, 0.04, 0.24, 1) forwards;
-}
-
-.tr-atlas-spine {
-  position: absolute;
   top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 14px;
-  background: linear-gradient(90deg, #3b1e0a, #8b5a2b 45%, #f2ca6b 50%, #8b5a2b 55%, #3b1e0a);
-  box-shadow: 0 0 22px rgba(0, 0, 0, 0.55);
-  animation: tr-atlas-spine 0.68s ease-out forwards;
-}
-
-.tr-atlas-ribbon {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 18px;
+  width: 98px;
   height: 112px;
-  transform: translateX(-50%);
-  background: linear-gradient(180deg, #dc2626, #991b1b);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
-  animation: tr-atlas-spine 0.64s ease-out forwards;
+  padding: 6px 6px 22px;
+  border-radius: 6px;
+  background: #fffdf8;
+  border: 2px solid #e7d7b8;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.34);
+}
+
+.tr-trip-card-l {
+  animation: tr-trip-card-l-kf 0.72s cubic-bezier(0.22, 1.15, 0.36, 1) forwards;
+}
+
+.tr-trip-card-r {
+  animation: tr-trip-card-r-kf 0.72s cubic-bezier(0.22, 1.15, 0.36, 1) forwards;
+}
+
+.tr-trip-card-c {
+  z-index: 2;
+  animation: tr-trip-card-c-kf 0.72s cubic-bezier(0.22, 1.15, 0.36, 1) forwards;
+}
+
+.tr-trip-stamp {
+  position: absolute;
+  left: 26px;
+  top: -28px;
+  z-index: 3;
+  filter: drop-shadow(0 6px 12px rgba(6, 78, 59, 0.45));
+  animation: tr-trip-stamp-kf 0.72s cubic-bezier(0.22, 1.2, 0.36, 1) forwards;
 }
 
 /* ============================================================================
