@@ -7,7 +7,7 @@ import type { Map as MaptilerMap } from '@maptiler/sdk';
 
 import { MAPTILER_KEY } from '../config/maptiler';
 import { maptilerSessionId } from '../utils/maptilerWeather';
-import { applyGlobeProjection, hideDisputedNames } from '../utils/mapStyle';
+import { applyGlobeProjection, enhanceMapVariantStyle, hideDisputedNames } from '../utils/mapStyle';
 import { getOptimalGraphicsTier, GRAPHICS_STORAGE_KEY } from '../utils/mapHelpers';
 import { PIXEL_RATIO } from '../config/kidStyles';
 import type { GraphicsTier } from './useWeather';
@@ -23,12 +23,17 @@ export function useGlobeMapSetup(mapRef: RefObject<MapRef | null>, mapVariant: M
   // ── Graphics Tier: lazy init reads localStorage / hardware once ─────────────
   const [graphicsTier, setGraphicsTier] = useState<GraphicsTier>(getOptimalGraphicsTier);
 
-  // Ref mirror so applyGlobe (closed inside handleMapLoad) always reads the
-  // current tier without being part of the closure's capture list.
+  // Ref mirrors so applyGlobe (closed inside handleMapLoad) always read the
+  // current tier and variant without being part of the closure's capture list.
   const graphicsTierRef = useRef<GraphicsTier>(graphicsTier);
   useEffect(() => {
     graphicsTierRef.current = graphicsTier;
   }, [graphicsTier]);
+
+  const mapVariantRef = useRef<MapVariant>(mapVariant);
+  useEffect(() => {
+    mapVariantRef.current = mapVariant;
+  }, [mapVariant]);
 
   const handleGraphicsChange = useCallback((tier: GraphicsTier) => {
     localStorage.setItem(GRAPHICS_STORAGE_KEY, tier);
@@ -83,7 +88,10 @@ export function useGlobeMapSetup(mapRef: RefObject<MapRef | null>, mapVariant: M
     sdkMapRef.current = mlMap as unknown as MaptilerMap;
     setSdkMapForMarks(mlMap as unknown as Parameters<typeof useWeatherMarks>[0]);
 
-    const applyGlobe = () => applyGlobeProjection(map, graphicsTierRef.current);
+    const applyGlobe = () => {
+      applyGlobeProjection(map, graphicsTierRef.current, mapVariantRef.current);
+      enhanceMapVariantStyle(map, mapVariantRef.current);
+    };
     const applyFilters = () => hideDisputedNames(map, originalFiltersRef.current);
 
     applyGlobe(); // first load
@@ -121,8 +129,9 @@ export function useGlobeMapSetup(mapRef: RefObject<MapRef | null>, mapVariant: M
   useEffect(() => {
     const mlMap = sdkMapRef.current as unknown as MaplibreMap | null;
     if (!mlMap || !mlMap.isStyleLoaded()) return;
-    applyGlobeProjection(mlMap, graphicsTier);
-  }, [graphicsTier]);
+    applyGlobeProjection(mlMap, graphicsTier, mapVariant);
+    enhanceMapVariantStyle(mlMap, mapVariant);
+  }, [graphicsTier, mapVariant]);
 
   return { graphicsTier, handleGraphicsChange, sdkMapRef, sdkMapForMarks, handleMapLoad };
 }

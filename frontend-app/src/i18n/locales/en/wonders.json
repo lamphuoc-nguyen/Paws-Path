@@ -15,8 +15,26 @@
     "view3d": "View in 3D",
     "exit3d": "Exit 3D view",
     "orbit": "Fly around the wonder",
+    "orbitingShort": "Flying 360°",
     "photoCredit": "Photo: {{artist}} · {{license}} · Wikimedia Commons",
-    "photoCreditNoArtist": "Photo: {{license}} · Wikimedia Commons"
+    "photoCreditNoArtist": "Photo: {{license}} · Wikimedia Commons",
+    "tabs": {
+      "label": "Wonder details",
+      "discovery": "Discovery",
+      "riddle": "Riddle",
+      "info": "Info"
+    },
+    "lanternOn": "Lantern On",
+    "lanternOff": "Lantern",
+    "lanternHint": "Toggle Explorer's Lantern spotlight to inspect the wonder!",
+    "crystalHint": "Tap the wonder crystal to charge it!",
+    "photoTapHint": "Tap the wonder for crystal sparkles!",
+    "maiTapHint": "Tap Mai for a sparkle!",
+    "nextPage": "Next",
+    "riddleSolved": "Solved!",
+    "expandCard": "Expand card",
+    "collapseToDock": "Mini bar",
+    "coordinates": "Coordinates"
   },
   "radar": {
     "aria": "Wonder radar",

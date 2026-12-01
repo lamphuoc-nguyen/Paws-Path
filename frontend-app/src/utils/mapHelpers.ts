@@ -7,13 +7,13 @@ export const MAP_STYLE_STORAGE_KEY = 'paws_path_map_style';
 /** Styles the player can pick ('dark' is only set automatically by weather layers). */
 const PICKABLE_STYLES: readonly MapVariant[] = ['satellite', 'streets', 'cartoon', 'pixel'];
 
-/** The map style this device last picked, or satellite. */
+/** The map style this device last picked, or our vibrant illustrated storybook ("cartoon") globe. */
 export function getSavedMapVariant(): MapVariant {
   try {
     const saved = localStorage.getItem(MAP_STYLE_STORAGE_KEY) as MapVariant | null;
-    return saved && PICKABLE_STYLES.includes(saved) ? saved : 'satellite';
+    return saved && PICKABLE_STYLES.includes(saved) ? saved : 'cartoon';
   } catch {
-    return 'satellite';
+    return 'cartoon';
   }
 }
 

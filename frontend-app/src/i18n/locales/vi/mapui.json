@@ -9,6 +9,7 @@
       "achievementPopups": "Thông báo thành tựu",
       "xpPopups": "Hiện điểm XP trên bản đồ",
       "titleEffects": "Hiệu ứng danh hiệu",
+      "maiVoice": "Giọng nói của Mai",
       "note": "Các tùy chọn này chỉ thay đổi phần hiển thị. XP, phần thưởng và tiến độ của em vẫn giữ nguyên.",
       "lessonMotion": "Luôn chạy hiệu ứng động trong bài học và cảnh vật"
     }
@@ -40,10 +41,60 @@
       "animating": "Lớp đang chuyển động",
       "loaded": "Đã tải lớp",
       "error": "Không tải được lớp này"
+    },
+    "station": {
+      "title": "Nhật ký bầu trời",
+      "tapHint": "Nhấn áp kế để xem thêm sự thật thú vị",
+      "facts": {
+        "none": [
+          "Trời quang mây tạnh! Chọn một lớp thời tiết để quan sát khí quyển nhé.",
+          "Chiếc áp kế đồng trên khinh khí cầu đo sức nặng của bầu trời phía trên."
+        ],
+        "clouds": [
+          "Mây được tạo từ hàng tỉ giọt nước li ti bay lơ lửng trên bầu trời.",
+          "Những đám mây tích trắng bông thường báo hiệu thời tiết nắng đẹp!"
+        ],
+        "precipitation": [
+          "Gió mùa mang hơi ẩm từ biển vào, tạo mưa nuôi dưỡng rừng xanh Việt Nam.",
+          "Hạt mưa rơi xuống khi các giọt nước trong mây gộp lại đủ nặng."
+        ],
+        "temp": [
+          "Vùng gần xích đạo nhận nhiều ánh nắng trực tiếp nên ấm áp quanh năm.",
+          "Càng lên núi cao không khí càng mát—giảm khoảng 6°C mỗi 1 km!"
+        ],
+        "wind": [
+          "Gió là dòng không khí thổi từ vùng khí áp cao sang vùng khí áp thấp.",
+          "Nhờ gió mậu dịch, các nhà thám hiểm xưa đã vượt qua cả đại dương!"
+        ],
+        "pressure": [
+          "Khí áp giảm đột ngột thường là dấu hiệu sắp có mưa hoặc dông bão.",
+          "Khí áp cao đẩy mây đi xa và mang lại bầu trời trong xanh, êm dịu."
+        ]
+      }
     }
   },
   "lobby": {
     "return": "Về sảnh chờ"
+  },
+  "intro": {
+    "label": "Đang tải quả địa cầu",
+    "style": "Đang mở bản đồ…",
+    "globe": "Đang quay quả địa cầu…",
+    "art": "Đang chuẩn bị hành trang nhà thám hiểm…",
+    "tiles": "Đang tô màu biển và núi…",
+    "ready": "Sẵn sàng khám phá!"
+  },
+  "flight": {
+    "takingOff": "Cất cánh khám phá!"
+  },
+  "transitions": {
+    "drillDive": "Đang khoan xuống lòng đất…",
+    "drillDiveNamed": "Đang khoan xuống lòng đất {{name}}…",
+    "drillAscend": "Đang trở lên mặt đất…",
+    "returnLobby": "Đang quay về sảnh thám hiểm…",
+    "openLearn": "Cẩm nang Địa chất",
+    "openReview": "Hành trình Ký ức",
+    "openQuiz": "Sổ đố vui Thám hiểm"
   },
   "mapStyle": {
     "group": "Kiểu bản đồ",
@@ -51,7 +102,8 @@
     "streets": "Bản đồ",
     "locked": "Đã khóa khi đang bật lớp thời tiết",
     "cartoon": "Hoạt hình",
-    "pixel": "Pixel"
+    "pixel": "Pixel",
+    "weather": "Thời tiết"
   },
   "monitor": {
     "title": "Theo dõi trực tiếp",

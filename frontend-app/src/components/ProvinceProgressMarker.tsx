@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import GameIcon from './HUD/skin/GameIcon';
 
 export interface ProvinceProgressMarkerProps {
   provinceName: string;
@@ -7,15 +8,12 @@ export interface ProvinceProgressMarkerProps {
   onClick: () => void;
 }
 
-/** Progress ring geometry (22px badge). */
-const R = 9;
-const CIRCUMFERENCE = 2 * Math.PI * R;
-
 /**
- * A small progress ring next to the province name, written on the map like a place label: it
- * covers much less of the map than a card, so crowded regions stay readable. The ring fills
- * yellow as things are found and turns into a green tick when the province is complete; the
- * exact count is in the tooltip and the accessible name.
+ * Clean cartographic province label paired with living progress-coloured borders
+ * (ProvincesLayer):
+ *   - Unexplored (0%):  crisp map typography only (zero cluttering white dots)
+ *   - In progress:      warm golden title + sleek brass micro-pip strip underneath
+ *   - Mastered (100%):  luminous emerald-ivory title + tiny Brass & Emerald Check Medallion
  */
 export default function ProvinceProgressMarker({
   provinceName,
@@ -24,16 +22,21 @@ export default function ProvinceProgressMarker({
   onClick,
 }: ProvinceProgressMarkerProps) {
   const { t } = useTranslation('geology');
-  const isComplete = totalCount > 0 && discoveredCount === totalCount;
-
-  // Safe calculation for progress percent
   const safeTotal = Math.max(1, totalCount);
-  const safeDiscovered = Math.max(0, Math.min(discoveredCount, totalCount));
-  const progress = safeDiscovered / safeTotal;
+  const safeDiscovered = Math.max(0, Math.min(discoveredCount, safeTotal));
+  const isComplete = totalCount > 0 && safeDiscovered >= safeTotal;
+  const isInProgress = !isComplete && safeDiscovered > 0;
+  const progressPct = Math.round((safeDiscovered / safeTotal) * 100);
 
   const label = isComplete
     ? t('marker.labelComplete', { name: provinceName, total: safeTotal })
     : t('marker.label', { name: provinceName, found: safeDiscovered, total: safeTotal });
+
+  const nameColor = isComplete
+    ? 'text-[#a7f3d0] group-hover:text-white'
+    : isInProgress
+      ? 'text-[#fef08a] group-hover:text-white'
+      : 'text-[#fffdf5] group-hover:text-[#fde68a]';
 
   return (
     <button
@@ -41,41 +44,51 @@ export default function ProvinceProgressMarker({
       onClick={onClick}
       aria-label={label}
       title={label}
-      // The visible badge is small, but the button keeps a 44px-tall hit area.
-      className="group pointer-events-auto flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full px-1 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300/80"
+      // Keeps a kid-friendly 44px-tall tap target while staying ultra-clean on the map.
+      className="group pointer-events-auto flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-0.5 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/80"
     >
-      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" className="shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
-        {isComplete ? (
-          <>
-            <circle cx="11" cy="11" r="10" fill="#22c55e" stroke="#fff" strokeWidth="1.5" />
-            <path d="M6.5 11.5l3 3 6-6" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-          </>
-        ) : (
-          <>
-            <circle cx="11" cy="11" r={R} fill="#fff" stroke="#c9ccd8" strokeWidth="3" />
-            {progress > 0 && (
-              <circle
-                cx="11"
-                cy="11"
-                r={R}
-                fill="none"
-                stroke="#f2b705"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeDasharray={`${progress * CIRCUMFERENCE} ${CIRCUMFERENCE}`}
-                transform="rotate(-90 11 11)"
-                className="transition-[stroke-dasharray] duration-500 ease-out"
-              />
-            )}
-          </>
+      <span aria-hidden="true" className="inline-flex items-center gap-1">
+        {isComplete && (
+          <GameIcon
+            name="checked"
+            size={16}
+            className="drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]"
+          />
         )}
-      </svg>
-      <span
-        aria-hidden="true"
-        className="max-w-[140px] truncate text-xs font-extrabold leading-tight text-white [text-shadow:0_0_3px_#000,0_0_2px_#000,0_1px_1px_#000] group-hover:text-[#fde68a]"
-      >
-        {provinceName}
+        <span
+          className={`max-w-[144px] truncate font-display text-xs font-extrabold leading-normal tracking-wide [text-shadow:0_0_4px_#000,0_0_2px_#000,0_1px_2px_#000] ${nameColor}`}
+        >
+          {provinceName}
+        </span>
       </span>
+
+      {/* Compact brass micro-pip gauge shown only when a province is in progress */}
+      {isInProgress && (
+        <span
+          aria-hidden="true"
+          className="inline-flex items-center gap-[2px] rounded-full border border-amber-200/55 bg-[#241305]/80 px-1 py-[2px] shadow-[0_1px_4px_rgba(0,0,0,0.65)]"
+        >
+          {safeTotal <= 8 ? (
+            Array.from({ length: safeTotal }).map((_, i) => (
+              <span
+                key={i}
+                className={`block h-[4px] w-[7px] rounded-full transition-colors ${
+                  i < safeDiscovered
+                    ? 'bg-gradient-to-b from-[#fef08a] to-[#f59e0b] shadow-[0_0_4px_rgba(251,191,36,0.85)]'
+                    : 'bg-amber-100/20'
+                }`}
+              />
+            ))
+          ) : (
+            <span className="block h-[4px] w-12 overflow-hidden rounded-full bg-amber-100/20">
+              <span
+                className="block h-full rounded-full bg-gradient-to-r from-[#f59e0b] to-[#fef08a]"
+                style={{ width: `${progressPct}%` }}
+              />
+            </span>
+          )}
+        </span>
+      )}
     </button>
   );
 }

@@ -11,18 +11,30 @@ interface OreGroundOverlayProps {
   discoveredItems: Set<string>;
   /** Found during this visit: plays the dig-up animation once. */
   justFound: Set<string>;
+  /** True briefly after the player fires a Sonar Ping, illuminating hidden ores. */
+  sonarActive?: boolean;
+  /** Increments on each Sonar Ping so the target ring animation replays cleanly. */
+  sonarPingId?: number;
   onOreClick: ItemClickHandler;
 }
 
-/** Space kept free for the layer labels (left) and the depth ruler (right). */
-const ORE_LEFT = 'max(220px, 40%)';
-const ORE_RIGHT = '72px';
+/** Space kept free for the layer labels (left) and the borehole depth shaft (right). */
+const ORE_LEFT = 'max(228px, 40%)';
+const ORE_RIGHT = '84px';
 
 /**
  * Minerals buried in the parent material and bedrock: dark shapes with a sparkle until found,
- * then dug up in colour. Each gets its own slice of the width so they never pile up or cover a label.
+ * then dug up in colour. Firing the Drill-Pod's Sonar Ping illuminates undiscovered minerals
+ * with a golden pulsing radar target halo!
  */
-const OreGroundOverlay = memo(function OreGroundOverlay({ minerals, discoveredItems, justFound, onOreClick }: OreGroundOverlayProps) {
+const OreGroundOverlay = memo(function OreGroundOverlay({
+  minerals,
+  discoveredItems,
+  justFound,
+  sonarActive = false,
+  sonarPingId = 0,
+  onOreClick,
+}: OreGroundOverlayProps) {
   const { t, i18n } = useTranslation('geology');
   const positions = useMemo(() => {
     return minerals.map((item, i) => {
@@ -49,6 +61,7 @@ const OreGroundOverlay = memo(function OreGroundOverlay({ minerals, discoveredIt
         const pos = positions[i];
         const key = itemKey(item) ?? '';
         const isDiscovered = discoveredItems.has(key);
+        const pingHighlight = sonarActive && !isDiscovered;
         const name = speciesText(item, i18n.language).name;
 
         return (
@@ -65,7 +78,12 @@ const OreGroundOverlay = memo(function OreGroundOverlay({ minerals, discoveredIt
           >
             {isDiscovered && <NameTag name={name} offset="-top-9" />}
 
-            <span className={`relative block ${justFound.has(key) ? 'geo-dig-up' : ''}`}>
+            {/* Golden expanding radar ring when Sonar Ping detects an undiscovered ore */}
+            {pingHighlight && (
+              <span key={`ring-${sonarPingId}`} aria-hidden="true" className="dp-ore-ping-halo" />
+            )}
+
+            <span className={`relative block ${justFound.has(key) ? 'geo-dig-up' : ''} ${pingHighlight ? 'dp-ore-pinged' : ''}`}>
               {item.species.iconUrl ? (
                 <PixelImg
                   src={item.species.iconUrl}
@@ -74,20 +92,26 @@ const OreGroundOverlay = memo(function OreGroundOverlay({ minerals, discoveredIt
                   className={`object-contain transition-[filter] duration-300 ${
                     isDiscovered
                       ? 'drop-shadow-[0_0_8px_rgba(52,211,153,0.8)]'
-                      : 'opacity-80 [filter:brightness(0.15)_saturate(0)] group-hover:[filter:brightness(0.35)_saturate(0)_drop-shadow(0_0_8px_rgba(251,191,36,0.8))]'
+                      : pingHighlight
+                        ? 'opacity-100 [filter:brightness(0.85)_saturate(0.9)_drop-shadow(0_0_12px_rgba(250,204,21,0.95))]'
+                        : 'opacity-80 [filter:brightness(0.15)_saturate(0)] group-hover:[filter:brightness(0.4)_saturate(0)_drop-shadow(0_0_10px_rgba(251,191,36,0.85))]'
                   }`}
                   draggable={false}
                 />
               ) : (
-                <span aria-hidden="true" className={`text-3xl ${isDiscovered ? '' : 'opacity-60 grayscale'}`}>
+                <span aria-hidden="true" className={`text-3xl ${isDiscovered || pingHighlight ? '' : 'opacity-60 grayscale'}`}>
                   {FALLBACK_ICON.MINERAL}
                 </span>
               )}
               {isDiscovered ? (
                 <DiscoveredBadge size={20} />
               ) : (
-                // Something is buried here.
-                <span aria-hidden="true" className="geo-twinkle absolute -right-1 -top-2 text-lg leading-none text-[#fde68a] drop-shadow-[0_0_4px_rgba(253,230,138,0.9)]">
+                <span
+                  aria-hidden="true"
+                  className={`geo-twinkle absolute -right-1 -top-2 text-lg leading-none text-[#fde68a] drop-shadow-[0_0_5px_rgba(253,230,138,0.95)] ${
+                    pingHighlight ? 'scale-125' : ''
+                  }`}
+                >
                   ✦
                 </span>
               )}
@@ -98,6 +122,5 @@ const OreGroundOverlay = memo(function OreGroundOverlay({ minerals, discoveredIt
     </div>
   );
 });
-
 
 export default OreGroundOverlay;

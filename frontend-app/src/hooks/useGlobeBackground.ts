@@ -4,43 +4,40 @@ import { GLOBE_BACKGROUNDS } from '../config/globeBackgrounds';
 import type { BackgroundCode } from '../services/shopApi';
 import type { MapVariant } from '../components/HUD/StyleSwitcher';
 
-/** The sky drawn around the globe for each map style. */
+/** The cosmic sky base drawn around the globe for each map style (enhanced by SpaceBackdrop). */
 function styleBackground(mapVariant: MapVariant): CSSProperties {
   switch (mapVariant) {
     case 'satellite':
       return {
-        backgroundColor: '#000000',
-        backgroundImage: "url('/images/space-bg.jpg')",
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
+        background:
+          'radial-gradient(ellipse 52% 40% at 72% 24%, rgba(56, 189, 248, 0.2), transparent 68%), ' +
+          'radial-gradient(ellipse 48% 38% at 26% 74%, rgba(99, 102, 241, 0.2), transparent 68%), ' +
+          'radial-gradient(circle at 50% 50%, #0d1f47 0%, #050c24 58%, #020512 100%)',
         transition: 'background 0.6s ease',
       };
     case 'dark':
       return {
-        backgroundColor: '#050510',
+        background: 'radial-gradient(circle at 50% 50%, #0d1633 0%, #050918 62%, #02040c 100%)',
         transition: 'background 0.6s ease',
       };
     case 'cartoon':
       return {
-        // Bright storybook sky around the globe.
-        background: 'radial-gradient(circle at center, #f0fbff 0%, #8fdcff 45%, #3a8ee6 100%)',
+        // Luminous storybook twilight-to-daylight cosmos so Earth pops like a glowing jewel.
+        background:
+          'radial-gradient(ellipse 58% 44% at 24% 20%, rgba(56, 189, 248, 0.28), transparent 68%), ' +
+          'radial-gradient(ellipse 52% 40% at 78% 76%, rgba(129, 140, 248, 0.24), transparent 70%), ' +
+          'radial-gradient(circle at 50% 50%, #1c5db8 0%, #0d2b6b 48%, #061336 100%)',
         transition: 'background 0.6s ease',
       };
     case 'pixel':
       return {
-        // Night sky with chunky pixel stars.
-        backgroundColor: '#1d2260',
-        backgroundImage:
-          'linear-gradient(#fff 0 0), linear-gradient(#fde68a 0 0), linear-gradient(#fff 0 0), linear-gradient(#93c5fd 0 0)',
-        backgroundSize: '4px 4px, 4px 4px, 4px 4px, 4px 4px',
-        backgroundRepeat: 'no-repeat',
-        backgroundPosition: '12% 18%, 78% 12%, 64% 82%, 22% 70%',
-        imageRendering: 'pixelated',
-        transition: 'background-color 0.6s ease',
+        // Cozy retro arcade cosmos.
+        background: 'radial-gradient(circle at 50% 50%, #273282 0%, #151b4d 56%, #0b0e2e 100%)',
+        transition: 'background 0.6s ease',
       };
     default:
       return {
-        background: 'radial-gradient(circle at center, #c5e1eb 0%, #4a729c 40%, #243b55 100%)',
+        background: 'radial-gradient(circle at 50% 50%, #1e4b85 0%, #0e264d 54%, #061229 100%)',
         transition: 'background 0.6s ease',
       };
   }

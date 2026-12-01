@@ -174,5 +174,99 @@
   "learnLayers": "Lesson: Earth from the inside out",
   "waterTable": "Water table",
   "liveBadge": "Live",
-  "liveWeather": "{{sky}}, {{t}}°C right now"
+  "liveWeather": "{{sky}}, {{t}}°C right now",
+  "drillPod": {
+    "sonarBtn": "Sonar Ping",
+    "sonarScanning": "Scanning…",
+    "sonarFound": "Sonar detected {{count}} hidden spots!",
+    "sonarAllFound": "All specimens logged!",
+    "headlamp": "Headlamp",
+    "surfaceMode": "Surface",
+    "undergroundMode": "Underground",
+    "telemetryDeep": "{{depth}} · {{temp}}°C · {{atm}} atm",
+    "podTitle": "Drill-Pod",
+    "ascendBtn": "Ascend to surface",
+    "coreStripTitle": "Journey to Earth's centre",
+    "excavatePrompt": "Excavate!",
+    "relicBadge": "Hidden Fossil / Relic",
+    "relicSecretTitle": "Geologist's Field Note",
+    "relicCounterLabel": "Hidden fossils excavated: {{found}} of {{total}}",
+    "headlampHint": "Sweep the Headlamp over the soil to spot hidden fossils!",
+    "relics": {
+      "ammonite": {
+        "name": "Ammonite Fossil",
+        "age": "~150 million years old",
+        "desc": "A coiled shell left behind by an ancient sea creature related to modern squids and octopuses.",
+        "funFact": "Finding sea fossils inland proves ancient oceans once covered parts of today's land!"
+      },
+      "trilobite": {
+        "name": "Trilobite Fossil",
+        "age": "~450 million years old",
+        "desc": "An armored three-lobed ocean explorer that crawled across the seabed long before dinosaurs existed.",
+        "funFact": "Trilobites were among the very first animals on Earth to evolve crystal-lens compound eyes!"
+      },
+      "fern": {
+        "name": "Ancient Fern Imprint",
+        "age": "~300 million years old",
+        "desc": "Delicate fern fronds pressed into muddy silt that slowly hardened into layered shale rock.",
+        "funFact": "Giant prehistoric fern forests eventually turned into much of the coal buried underground today."
+      },
+      "dinotrack": {
+        "name": "Dinosaur Footprint",
+        "age": "~110 million years old",
+        "desc": "A three-toed track stamped into wet mud along an ancient riverbank and baked hard over millions of years.",
+        "funFact": "Footprints are called 'trace fossils'—they tell scientists how fast dinosaurs walked or ran!"
+      },
+      "amber": {
+        "name": "Prehistoric Amber",
+        "age": "~65 million years old",
+        "desc": "Golden tree resin that hardened into a jewel-like time capsule preserving a tiny prehistoric dragonfly.",
+        "funFact": "Amber is so light that it can actually float in salty ocean water!"
+      },
+      "geode": {
+        "name": "Amethyst Crystal Geode",
+        "age": "~40 million years old",
+        "desc": "A hollow volcanic rock pocket where mineral-rich water grew sparkling purple and turquoise quartz crystals.",
+        "funFact": "From the outside a geode looks like an ordinary rock—you only see the treasure when it cracks open!"
+      },
+      "bronze": {
+        "name": "Đông Sơn Bronze Shard",
+        "age": "~2,500 years old",
+        "desc": "A weathered piece of an ancient Vietnamese bronze sun-drum decorated with a radiant star emblem.",
+        "funFact": "Archaeologists study the topsoil layer to uncover tools and treasures from ancient human civilizations."
+      },
+      "petrified": {
+        "name": "Rainbow Petrified Wood",
+        "age": "~50 million years old",
+        "desc": "An ancient tree trunk whose wood cells were slowly replaced atom-by-atom by colorful quartz minerals.",
+        "funFact": "It still shows real tree rings even though it is now completely solid stone!"
+      }
+    },
+    "coreLayers": {
+      "crust": {
+        "name": "Crust",
+        "depth": "0–35 km",
+        "temp": "15–400°C",
+        "fact": "The thin rocky shell where all mountains, oceans, and soils sit—like an apple's skin!"
+      },
+      "mantle": {
+        "name": "Mantle",
+        "depth": "35–2,900 km",
+        "temp": "1,000–3,700°C",
+        "fact": "Slow-moving hot rock that carries Earth's tectonic plates and feeds volcanoes."
+      },
+      "outerCore": {
+        "name": "Outer Core",
+        "depth": "2,900–5,100 km",
+        "temp": "~4,500°C",
+        "fact": "Swirling liquid iron and nickel that creates Earth's protective magnetic field."
+      },
+      "innerCore": {
+        "name": "Inner Core",
+        "depth": "5,100–6,371 km",
+        "temp": "~5,500°C",
+        "fact": "As hot as the Sun's surface, yet squeezed into a solid metal ball by immense pressure!"
+      }
+    }
+  }
 }

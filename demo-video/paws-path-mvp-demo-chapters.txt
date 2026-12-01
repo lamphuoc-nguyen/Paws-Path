@@ -1,0 +1,46 @@
+0:02  Paws & Path: learn geography on an interactive 3D globe
+0:05  Landing page: features, pricing plans and FAQ
+0:18  Bilingual: switch between English and Vietnamese
+0:24  Sign up: parents and schools register their own accounts
+0:42  Log in as a Student
+0:50  Daily login reward: a 7-day streak of Paw Coins and items
+1:16  What's New: release notes for students
+1:44  Lobby: daily quests, streak shields and the companion pup
+2:00  Learn: 30+ short geography lessons with quick checks
+3:11  Paw Coins shop: helpers, badges, frames, hats and backgrounds
+4:21  Memory Quiz: spaced-repetition questions about what you discovered
+5:31  Memory Trip: drop a pin where you found each place
+5:52  Sticker album: collect facts and review them
+6:14  Personalise: avatars and earned titles
+6:57  Play: explore the world on a 3D globe
+7:29  Click a country to fly in and see landmarks, wonders and lesson places
+7:40  Landmark cards: photo, facts, passport stamp and a 3D view
+7:43  Provinces: discover local plants, animals and minerals
+8:32  Map styles: satellite, map, cartoon and pixel
+8:58  Passport: collect a stamp for every country visited
+9:13  Mastery tracks, advancements and the discovery book
+10:02  Settings: graphics quality, weather layers and sound
+10:12  Mai, the in-game guide, explains what to do next
+10:20  Log in as a Teacher
+10:29  Teacher dashboard: classes, assignments and quick links
+10:34  Classes: roster, attendance and feedback, plus live map sessions
+11:01  3D map slideshow for teaching in class
+11:19  Assignments: create, filter, search and export to CSV
+11:43  Student directory with search and feedback
+11:57  Teacher and school profiles
+12:07  Log in as a School administrator
+12:16  School dashboard: overview of students, classes and teachers
+12:19  Classes: create classes and see class details
+12:38  Teachers: invite and manage the teaching staff
+12:53  Students: add students manually or import a list
+13:08  Subscription: school plans with VNPay checkout
+13:13  School profile and billing details
+13:20  Log in as a Parent
+13:28  Parent dashboard: each child's progress and daily screen-time limit
+13:37  Reports: learning reports for each child
+13:42  Subscription: Premium monthly and yearly plans
+13:45  Profile: account details, linked children and notifications
+13:53  Log in as an Admin
+14:02  Admin: feature usage analytics across all roles
+14:26  Thanks for watching: Paws & Path
+14:31  

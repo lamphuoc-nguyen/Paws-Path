@@ -4,6 +4,7 @@ import { AuthProvider } from "./context/AuthContext";
 import { ToastProvider } from "./components/ui/Toast";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import LiveClassGate from "./components/auth/LiveClassGate";
+import { AppRouteLoader } from "./components/transitions/SceneTransitions";
 
 // Public pages
 import Landing from "./pages/Landing";
@@ -32,7 +33,7 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <ToastProvider>
-        <Suspense fallback={<div role="status" className="flex min-h-screen items-center justify-center text-lg font-semibold text-[#002DAC]">Loading…</div>}>
+        <Suspense fallback={<AppRouteLoader />}>
         <Routes>
           <Route path="/" element={<Landing />} />
 

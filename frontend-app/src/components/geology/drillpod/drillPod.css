@@ -1,0 +1,859 @@
+/*
+ * Brass Subterranean Drill-Pod Explorer styling & custom animations for GeologicalStratification.
+ *
+ * Harmonizes with the Airship Control Deck (midnight-navy & riveted brushed brass) and
+ * Explorer's Boarding Pass / Specimen Card parchment readouts:
+ *   - Top cockpit console bar with live depth/temperature/pressure telemetry & Sonar Ping trigger
+ *   - Calibrated Brass Borehole Shaft with custom AI-illustrated Brass Drill-Pod rider
+ *   - Interactive Underground Headlamp spotlight cone illuminating dark mineral layers
+ *   - Concentric golden Sonar Ping shockwaves & glowing ore target shimmer
+ *   - Bolted Brass Mantle Observation Hatch at the bottom of bedrock
+ *
+ * All motion loops obey `.dp-motion` (lessonMotion || !prefers-reduced-motion) and pause on `.dp-calm`.
+ */
+
+/* ─── Keyframes ───────────────────────────────────────────────────────────── */
+@keyframes dp-bar-shine {
+  0%, 80% { transform: translateX(-140px) skewX(-22deg); }
+  100% { transform: translateX(1360px) skewX(-22deg); }
+}
+
+@keyframes dp-radar-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes dp-sonar-ring {
+  0% {
+    transform: translate(-50%, -50%) scale(0.08);
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes dp-sonar-sweep {
+  0% { transform: translateY(-10vh); opacity: 0; }
+  12% { opacity: 0.9; }
+  88% { opacity: 0.75; }
+  100% { transform: translateY(105vh); opacity: 0; }
+}
+
+@keyframes dp-drill-hum {
+  0%, 100% { transform: translate(-1px, 0) rotate(-1.5deg); }
+  50% { transform: translate(1px, 1.5px) rotate(1.5deg); }
+}
+
+@keyframes dp-drill-spark {
+  0%, 100% { transform: translateX(-50%) scale(0.6); opacity: 0.35; }
+  50% { transform: translateX(-50%) scale(1.25); opacity: 1; }
+}
+
+@keyframes dp-live-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.8); }
+  55% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+}
+
+@keyframes dp-ore-ping {
+  0% { transform: scale(1); filter: brightness(0.95) drop-shadow(0 0 14px #fde047); }
+  45% { transform: scale(1.22); filter: brightness(1.35) drop-shadow(0 0 22px #facc15); }
+  100% { transform: scale(1); filter: brightness(0.95) drop-shadow(0 0 12px #fde047); }
+}
+
+@keyframes dp-ore-ring {
+  0% { transform: translate(-50%, -50%) scale(0.45); opacity: 0.95; }
+  100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; }
+}
+
+@keyframes dp-ember-rise {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  20% { opacity: 0.95; }
+  85% { opacity: 0.65; }
+  100% { transform: translateY(-170px) translateX(14px) scale(1.1); opacity: 0; }
+}
+
+@keyframes dp-card-in {
+  0% { opacity: 0; transform: translateY(14px) scale(0.95); }
+  70% { opacity: 1; transform: translateY(-2px) scale(1.01); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* ─── Top Cockpit Console Bar ─────────────────────────────────────────────── */
+.dp-hud-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 11px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+
+@media (min-width: 640px) {
+  .dp-hud-bar {
+    gap: 12px;
+    padding: 9px 18px 12px;
+  }
+}
+
+.dp-bar-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.dp-motion:not(.dp-calm) .dp-bar-shine {
+  animation: dp-bar-shine 8.5s ease-in-out infinite;
+}
+
+/* Brushed-brass return button */
+.dp-back-btn {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  min-height: 44px;
+  min-width: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 12px;
+  border: 2px solid #f7df8f;
+  background: linear-gradient(180deg, #fae296 0%, #d89626 62%, #b06e10 100%);
+  padding: 0 12px;
+  color: #361c04;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.3;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 3px 0 #663906,
+    0 6px 12px rgba(0, 0, 0, 0.42);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.dp-back-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.dp-back-btn:active {
+  transform: translateY(2px);
+}
+
+.dp-back-btn:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 2px;
+}
+
+/* Center Telemetry Cockpit Pill (switches live between Surface Weather & Underground °C / atm!) */
+.dp-telemetry-pill {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  min-height: 44px;
+  min-width: 0;
+  flex: 1;
+  max-width: 560px;
+  margin-inline: auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(248, 224, 148, 0.55);
+  background: linear-gradient(180deg, rgba(8, 17, 38, 0.92), rgba(14, 29, 62, 0.92));
+  padding: 5px 12px;
+  box-shadow:
+    inset 0 1px 6px rgba(0, 0, 0, 0.65),
+    0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.dp-telemetry-readout {
+  display: none;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9999px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(8, 20, 44, 0.9);
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #bae6fd;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .dp-telemetry-readout {
+    display: inline-flex;
+  }
+}
+
+.dp-telemetry-readout[data-deep='true'] {
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+}
+
+/* Specimen Counter Pill with mini emerald-gold progress bar */
+.dp-counter-pill {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  min-height: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(248, 224, 148, 0.52);
+  background: rgba(9, 19, 42, 0.88);
+  padding: 4px 11px;
+  color: #fef3c7;
+  font-size: 12px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+.dp-counter-pill.dp-counter-done {
+  border-color: #4ade80;
+  box-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
+}
+
+/* Sonar Ping Button */
+.dp-sonar-btn {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  min-height: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9999px;
+  border: 2px solid #fef08a;
+  background: linear-gradient(180deg, #fde047 0%, #eab308 55%, #b45309 100%);
+  padding: 0 13px;
+  color: #361b04;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.3;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 3px 0 #6b3406,
+    0 0 14px rgba(250, 204, 21, 0.35);
+  transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.2s ease;
+}
+
+.dp-sonar-btn:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 4px 0 #6b3406,
+    0 0 20px rgba(250, 204, 21, 0.55);
+}
+
+.dp-sonar-btn:active {
+  transform: translateY(2px);
+}
+
+.dp-sonar-btn:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 2px;
+}
+
+.dp-motion .dp-radar-spin {
+  animation: dp-radar-spin 0.8s linear infinite;
+}
+
+/* Headlamp Toggle Button */
+.dp-lamp-btn {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  min-height: 44px;
+  min-width: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(248, 224, 148, 0.5);
+  background: rgba(11, 23, 50, 0.9);
+  padding: 0 11px;
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 800;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.14s ease;
+}
+
+.dp-lamp-btn[aria-pressed='true'] {
+  border-color: #fde047;
+  background: rgba(234, 179, 8, 0.22);
+  color: #fef3c7;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.28);
+}
+
+.dp-lamp-btn:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 2px;
+}
+
+/* ─── Top-Left Cockpit Biome & Live Weather Plaques ───────────────────────── */
+.dp-corner-plaque {
+  border-radius: 12px;
+  border: 1.5px solid rgba(248, 224, 148, 0.58);
+  background: linear-gradient(180deg, rgba(11, 24, 52, 0.88), rgba(8, 16, 36, 0.92));
+  padding: 7px 11px;
+  color: #fdf6e3;
+  box-shadow:
+    inset 0 1px 0 rgba(254, 240, 138, 0.22),
+    0 6px 16px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(4px);
+}
+
+.dp-live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: #ef4444;
+}
+
+.dp-motion:not(.dp-calm) .dp-live-dot {
+  animation: dp-live-pulse 1.8s ease-in-out infinite;
+}
+
+/* ─── Soil Horizon Specimen Badges (Left Edge) ────────────────────────────── */
+.dp-layer-pill {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  max-width: min(64%, 17.5rem);
+  align-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(248, 224, 148, 0.58);
+  background: linear-gradient(180deg, rgba(13, 27, 58, 0.9), rgba(8, 17, 38, 0.94));
+  padding: 6px 10px 6px 7px;
+  text-align: left;
+  color: #fdf6e3;
+  box-shadow:
+    inset 0 1px 0 rgba(254, 240, 138, 0.2),
+    0 5px 14px rgba(0, 0, 0, 0.48);
+  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+@media (min-width: 640px) {
+  .dp-layer-pill {
+    left: 18px;
+  }
+}
+
+.dp-layer-btn:hover .dp-layer-pill,
+.dp-layer-btn:focus-visible .dp-layer-pill {
+  transform: translateY(-50%) translateX(4px);
+  border-color: #fde047;
+  box-shadow:
+    inset 0 1px 0 rgba(254, 240, 138, 0.35),
+    0 0 16px rgba(250, 204, 21, 0.35);
+}
+
+.dp-layer-pill.dp-layer-found {
+  border-color: #34d399;
+  box-shadow:
+    inset 0 1px 0 rgba(167, 243, 208, 0.25),
+    0 0 14px rgba(16, 185, 129, 0.38);
+}
+
+.dp-layer-pill.dp-layer-pinged {
+  border-color: #fde047;
+  box-shadow: 0 0 20px rgba(250, 204, 21, 0.72);
+}
+
+/* ─── Calibrated Brass Borehole Depth Shaft & Drill-Pod Rider ─────────────── */
+.dp-shaft-rail {
+  position: absolute;
+  bottom: 0;
+  right: 8px;
+  top: 0;
+  width: 8px;
+  overflow: hidden;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(248, 224, 148, 0.65);
+  background: rgba(8, 17, 38, 0.82);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+.dp-shaft-fill {
+  width: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #38bdf8 0%, #f59e0b 55%, #ef4444 100%);
+  transition: height 0.16s ease-out;
+}
+
+.dp-pod-rider {
+  position: absolute;
+  right: 12px;
+  transform: translate(50%, -50%);
+  transition: top 0.16s ease-out;
+}
+
+.dp-motion .dp-pod-rider.dp-pod-drilling .dp-pod-body {
+  animation: dp-drill-hum 0.16s linear infinite;
+}
+
+.dp-drill-spark {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fffbeb 0%, #fde047 38%, rgba(245, 158, 11, 0) 75%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dp-motion .dp-pod-drilling .dp-drill-spark {
+  animation: dp-drill-spark 0.25s ease-in-out infinite;
+}
+
+/* ─── Sonar Ping Waves & Ore Reveal Shimmer ───────────────────────────────── */
+.dp-sonar-ring {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: min(46vw, 340px);
+  height: min(46vw, 340px);
+  border-radius: 9999px;
+  border: 3px solid #fde047;
+  box-shadow:
+    0 0 24px rgba(250, 204, 21, 0.78),
+    inset 0 0 20px rgba(250, 204, 21, 0.35);
+}
+
+.dp-motion .dp-sonar-ring-1 {
+  animation: dp-sonar-ring 1.35s cubic-bezier(0.15, 0.75, 0.35, 1) forwards;
+}
+
+.dp-motion .dp-sonar-ring-2 {
+  border-color: #38bdf8;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.7);
+  animation: dp-sonar-ring 1.35s cubic-bezier(0.15, 0.75, 0.35, 1) 0.18s forwards;
+}
+
+.dp-sonar-sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, #fde047 30%, #fffbeb 50%, #fde047 70%, transparent);
+  box-shadow: 0 0 24px 6px rgba(250, 204, 21, 0.55);
+}
+
+.dp-motion .dp-sonar-sweep {
+  animation: dp-sonar-sweep 1.2s ease-in-out forwards;
+}
+
+/* Ore pinged glow state */
+.dp-ore-pinged {
+  animation: dp-ore-ping 0.75s ease-in-out 3;
+}
+
+.dp-ore-ping-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 64px;
+  height: 64px;
+  border-radius: 9999px;
+  border: 2.5px solid #fde047;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.85);
+  pointer-events: none;
+  animation: dp-ore-ring 1.05s ease-out 2 forwards;
+}
+
+/* ─── Interactive Underground Headlamp Spotlight Cone ─────────────────────── */
+.dp-headlamp-layer {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  transition: opacity 0.25s ease;
+}
+
+/* ─── Mantle Observation Hatch ("Deeper still…") ──────────────────────────── */
+.dp-mantle-portal {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 3px solid #d49b35;
+  background: #0c1428;
+  box-shadow:
+    inset 0 0 0 2px rgba(254, 240, 138, 0.32),
+    0 12px 28px rgba(0, 0, 0, 0.65);
+}
+
+.dp-mantle-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 62%;
+  opacity: 0.72;
+}
+
+.dp-mantle-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 60%, rgba(10, 16, 36, 0.42) 0%, rgba(7, 12, 26, 0.84) 100%);
+}
+
+.dp-ember {
+  position: absolute;
+  bottom: -8px;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fffbeb 0%, #f59e0b 65%, transparent 100%);
+  box-shadow: 0 0 8px #f59e0b;
+  opacity: 0;
+}
+
+.dp-motion:not(.dp-calm) .dp-ember {
+  animation: dp-ember-rise 3.4s ease-out infinite;
+}
+
+.dp-rivet {
+  position: absolute;
+  z-index: 3;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #fff7c2, #b47719 72%, #5c3409 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.dp-portal-cta {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 9999px;
+  border: 2px solid #fef08a;
+  background: linear-gradient(180deg, #fae296 0%, #d89626 60%, #a9630c 100%);
+  padding: 0 18px;
+  color: #361b04;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.3;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 3px 0 #633405,
+    0 8px 18px rgba(0, 0, 0, 0.5);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.dp-portal-cta:hover {
+  filter: brightness(1.07);
+  transform: translateY(-2px);
+}
+
+.dp-portal-cta:active {
+  transform: translateY(1px);
+}
+
+.dp-portal-cta:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 2px;
+}
+
+/* ─── Carved Basalt & Ancient Strata Root Backdrop ────────────────────────── */
+.dp-basalt-bg {
+  background-color: #0a1628;
+  background-image: url('/images/geology/drillpod/basalt-strata-bg.jpg');
+  background-size: 720px auto;
+  background-repeat: repeat;
+}
+
+/* ─── Full-Bleed Subterranean Basalt & Crystal Cavern Chamber ─────────────── */
+.dp-cavern-chamber {
+  position: relative;
+  width: 100%;
+  min-height: 460px;
+  overflow: hidden;
+  background-color: #091324;
+}
+
+.dp-cavern-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+.dp-cavern-blend {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #0a1628 0%, rgba(10, 22, 40, 0.55) 14%, rgba(10, 22, 40, 0.16) 44%, rgba(10, 16, 30, 0.35) 100%);
+  pointer-events: none;
+}
+
+@keyframes dp-crystal-twinkle {
+  0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.35; }
+  50% { transform: scale(1.3) rotate(18deg); opacity: 1; }
+}
+
+.dp-crystal-glint {
+  position: absolute;
+  font-size: 15px;
+  line-height: 1;
+  text-shadow: 0 0 10px currentColor;
+  opacity: 0.6;
+}
+
+.dp-motion:not(.dp-calm) .dp-crystal-glint {
+  animation: dp-crystal-twinkle 2.8s ease-in-out infinite;
+}
+
+/* Interactive 4-stage Earth-Core depth milestone deck */
+.dp-core-deck {
+  border-radius: 18px;
+  border: 1.5px solid rgba(248, 224, 148, 0.45);
+  background: linear-gradient(180deg, rgba(10, 20, 44, 0.84), rgba(12, 18, 36, 0.9));
+  padding: 14px 16px;
+  box-shadow:
+    inset 0 1px 0 rgba(254, 240, 138, 0.2),
+    0 10px 26px rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(5px);
+}
+
+.dp-core-node {
+  display: flex;
+  min-height: 44px;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(248, 224, 148, 0.28);
+  background: rgba(15, 29, 60, 0.72);
+  padding: 10px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.dp-core-node:hover {
+  transform: translateY(-2px);
+  border-color: rgba(253, 224, 71, 0.65);
+  background: rgba(24, 44, 86, 0.82);
+}
+
+.dp-core-node.dp-core-node-active {
+  border-color: #fde047;
+  background: linear-gradient(180deg, rgba(217, 119, 6, 0.28), rgba(15, 29, 60, 0.92));
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.28);
+}
+
+.dp-core-node:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 2px;
+}
+
+.dp-core-fact {
+  border-radius: 10px;
+  border: 1px dashed rgba(248, 224, 148, 0.35);
+  background: rgba(7, 14, 30, 0.65);
+  padding: 9px 14px;
+}
+
+.dp-ascend-btn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(248, 224, 148, 0.68);
+  background: linear-gradient(180deg, rgba(22, 41, 82, 0.92), rgba(10, 21, 46, 0.95));
+  padding: 0 18px;
+  color: #fef3c7;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+  box-shadow:
+    inset 0 1px 0 rgba(254, 240, 138, 0.28),
+    0 6px 16px rgba(0, 0, 0, 0.5);
+  transition: transform 0.16s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.dp-ascend-btn:hover {
+  transform: translateY(-2px);
+  border-color: #fde047;
+  background: linear-gradient(180deg, rgba(32, 58, 112, 0.95), rgba(15, 30, 64, 0.98));
+}
+
+.dp-ascend-btn:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 2px;
+}
+
+/* ─── Painterly Stratified Soil & Rock Layers (Organic Wavy Boundaries) ───── */
+.dp-soil-stack {
+  position: relative;
+  width: 100%;
+  /* Matches original cross-section height ratio so roots, ores, and depth ticks stay aligned */
+  aspect-ratio: 16 / 15;
+  min-height: 860px;
+  overflow: hidden;
+  background: #0a1628;
+}
+
+.dp-strata-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: repeat-x;
+}
+
+.dp-strata-topsoil {
+  top: 0;
+  height: 28%;
+  z-index: 1;
+  box-shadow: inset 0 18px 26px rgba(32, 12, 4, 0.55);
+}
+
+.dp-strata-subsoil {
+  top: 22.5%;
+  height: 30%;
+  z-index: 2;
+  clip-path: polygon(
+    0% 6%, 6% 3%, 14% 7%, 23% 4%, 32% 8%, 41% 3%, 51% 7%, 60% 4%, 69% 8%, 79% 3%, 88% 7%, 95% 4%, 100% 6%,
+    100% 100%, 0% 100%
+  );
+  box-shadow: inset 0 16px 24px rgba(24, 10, 4, 0.45);
+}
+
+.dp-strata-parent {
+  top: 47.5%;
+  height: 36.5%;
+  z-index: 3;
+  clip-path: polygon(
+    0% 5%, 8% 2%, 17% 6%, 27% 3%, 36% 7%, 46% 2%, 55% 6%, 65% 3%, 75% 7%, 84% 2%, 93% 6%, 100% 4%,
+    100% 100%, 0% 100%
+  );
+  box-shadow: inset 0 18px 28px rgba(14, 8, 6, 0.5);
+}
+
+.dp-strata-bedrock {
+  top: 79.5%;
+  height: 20.5%;
+  z-index: 4;
+  clip-path: polygon(
+    0% 8%, 7% 3%, 15% 10%, 24% 4%, 34% 9%, 44% 3%, 54% 11%, 63% 4%, 73% 9%, 83% 3%, 92% 10%, 100% 5%,
+    100% 100%, 0% 100%
+  );
+  box-shadow: inset 0 16px 28px rgba(6, 10, 22, 0.65);
+}
+
+/* ─── Headlamp-Revealed Hidden Fossils & Excavation Animations ────────────── */
+@keyframes dp-reticle-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes dp-crumb-fly {
+  0% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+  75% { opacity: 0.95; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.25); opacity: 0; }
+}
+
+@keyframes dp-echo-ping {
+  0% { transform: scale(0.7); opacity: 0.95; }
+  70% { transform: scale(1.2); opacity: 0.85; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+
+.dp-relic-reticle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 66px;
+  height: 66px;
+  border-radius: 9999px;
+  border: 2px dashed #fde047;
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.55), inset 0 0 14px rgba(254, 240, 138, 0.28);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.dp-motion .dp-relic-reticle {
+  animation: dp-reticle-spin 6.5s linear infinite;
+}
+
+.dp-dig-crumb {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 30;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  pointer-events: none;
+  box-shadow: 0 0 6px currentColor;
+  animation: dp-crumb-fly 0.65s cubic-bezier(0.16, 0.85, 0.3, 1) forwards;
+}
+
+.dp-relic-sonar-echo {
+  animation: dp-echo-ping 1.2s ease-out 2 forwards;
+}
+
+/* ─── Brass Drill-Pod Specimen Scanner Modal (ItemDetailCard & Complete) ──── */
+.dp-modal-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 2.5px solid #d49b35;
+  background-color: #0b1630;
+  background-image:
+    linear-gradient(180deg, rgba(19, 37, 76, 0.82) 0%, rgba(11, 22, 48, 0.92) 100%),
+    url('/images/geology/drillpod/basalt-strata-bg.jpg');
+  background-size: cover;
+  color: #fdf6e3;
+  box-shadow:
+    inset 0 1px 0 rgba(254, 240, 138, 0.35),
+    0 18px 42px rgba(0, 0, 0, 0.68);
+}
+
+.dp-motion .dp-modal-card {
+  animation: dp-card-in 0.28s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+
+.dp-parchment-well {
+  border-radius: 14px;
+  border: 1.5px solid #c49244;
+  background: linear-gradient(180deg, #fdf5df 0%, #f4e3be 100%);
+  color: #2f1f0e;
+  box-shadow: inset 0 1px 4px rgba(110, 68, 18, 0.16);
+}

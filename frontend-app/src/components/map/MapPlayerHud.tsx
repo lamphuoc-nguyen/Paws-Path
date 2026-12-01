@@ -24,12 +24,16 @@ type Props = {
   onRefreshWonders: () => void;
   onSparkleHint: () => void;
   onWonderWhisper: () => void;
+  /** Dark map style: the ticket switches to night paper. */
+  night: boolean;
+  /** Ambient HUD animation (off on the Low graphics tier). */
+  ambient: boolean;
 };
 
 /** The player HUD on the globe, with its book buttons (lessons, medals, advancements, discoveries, shop helpers). */
 export default function MapPlayerHud({
   books, shop, onOpenShop, avatarSrc, onAvatarClick, name, level, xp, maxXp, landmarkTotal,
-  onOpenLearn, onRefreshWonders, onSparkleHint, onWonderWhisper,
+  onOpenLearn, onRefreshWonders, onSparkleHint, onWonderWhisper, night, ambient,
 }: Props) {
   const { passport, mastery, advancements, titles } = books;
   const { t: tLearn } = useTranslation('learn');
@@ -53,6 +57,9 @@ export default function MapPlayerHud({
       maxXp={maxXp}
       title={titles.equipped}
       onTitleClick={books.openTitles}
+      night={night}
+      ambient={ambient}
+      stickers={passport.exploredIsos.length}
       passport={passport.loaded ? { count: passport.stampCount, total: landmarkTotal } : undefined}
       onPassportClick={() => {
         books.setPassportOpen(true);

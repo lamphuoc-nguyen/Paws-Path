@@ -34,7 +34,35 @@
     "explore": "Explore",
     "lookForward": "Look inside the province",
     "lookForwardHint": "See the layers of soil and rock underground",
-    "layers": "Organic · Topsoil · Subsoil · Bedrock"
+    "layers": "Organic · Topsoil · Subsoil · Bedrock",
+    "viewDiorama": "Living Art",
+    "viewPhoto": "Photos",
+    "dioramaTapHint": "Tap the scene for a surprise!",
+    "natureButton": "Nature ({{count}})",
+    "tabs": {
+      "label": "Province sections",
+      "profile": "Profile",
+      "strata": "Strata",
+      "nature": "Nature"
+    },
+    "mai": {
+      "greeting": "Mai's Field Note",
+      "tapHint": "Tap Mai for a surprise!",
+      "aboutTab": "Intro",
+      "factProgress": "{{current}}/{{total}}",
+      "nextFact": "Next fact",
+      "allRead": "All discovered!",
+      "emptyNote": "Let's explore the soil layers and nature of {{name}} together!"
+    },
+    "strata": {
+      "chamberTitle": "Core Sample · 4 Layers",
+      "peekOpen": "Preview 4 earth layers",
+      "peekClose": "Hide earth preview",
+      "organic": { "name": "Organic Layer", "depth": "0–0.5m", "note": "Fallen leaves, roots & living humus" },
+      "topsoil": { "name": "Topsoil", "depth": "0.5–2m", "note": "Rich soil where plants drink minerals" },
+      "subsoil": { "name": "Subsoil", "depth": "2–12m", "note": "Dense clay, sand & buried minerals" },
+      "bedrock": { "name": "Bedrock", "depth": "12m+", "note": "Ancient solid rock beneath the province" }
+    }
   },
   "map": {
     "clickToZoom": "Click to zoom in",

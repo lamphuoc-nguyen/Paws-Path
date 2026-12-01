@@ -2,9 +2,11 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { AudioLines, Volume2, VolumeX } from 'lucide-react';
 
 import type { MaiEmotion, TutorialStep } from '../../config/tutorial';
-import { playSfx } from '../../utils/uiSound';
+import { playSfx, playUiSound } from '../../utils/uiSound';
+import { speakAsMai, stopMaiVoice, useMaiSpeaking, useMaiVoiceEnabled } from '../../utils/maiVoice';
 
 /** Mai's chibi sprites: frames 1-3 talk, 4-7 are expressions (same as NPCDialogueBox). */
 const EMOTION_FRAME: Record<MaiEmotion, number> = { happy: 4, surprised: 5, thinking: 6, idle: 7 };
@@ -34,7 +36,7 @@ function sameRect(a: Rect | null, b: Rect | null) {
 }
 
 /** Types Mai's line out (instantly with reduced motion); `complete` shows the rest at once. */
-function useTypewriter(text: string) {
+function useTypewriter(text: string, suppressBlip: boolean) {
   const [shown, setShown] = useState(0);
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -45,11 +47,11 @@ function useTypewriter(text: string) {
     const id = window.setInterval(() => {
       i += 1;
       setShown(i);
-      if (i % 3 === 0 && text[i - 1] !== ' ') playSfx('talk', 0.12);
+      if (!suppressBlip && i % 3 === 0 && text[i - 1] !== ' ') playSfx('talk', 0.12);
       if (i >= text.length) window.clearInterval(id);
     }, 28);
     return () => window.clearInterval(id);
-  }, [text]);
+  }, [text, suppressBlip]);
   return { typed: text.slice(0, shown), done: shown >= text.length, complete: () => setShown(text.length) };
 }
 
@@ -70,15 +72,34 @@ type Props = {
  * step can be skipped, after one confirmation.
  */
 export default function TutorialOverlay({ step, number, total, onNext, onSkip, onFinish }: Props) {
-  const { t } = useTranslation('tutorial');
+  const { t, i18n } = useTranslation('tutorial');
+  const { t: tNpc } = useTranslation('npc');
   const titleId = useId();
   const textId = useId();
   const text = t(`steps.${step.id}`);
-  const { typed, done, complete } = useTypewriter(text);
+  const [voiceOn, setVoiceOn] = useMaiVoiceEnabled();
+  const speaking = useMaiSpeaking();
+  const isTutorialSpeaking = speaking.speaking && speaking.sourceId === 'tutorial';
+  const { typed, done, complete } = useTypewriter(text, voiceOn);
+  const [talkTick, setTalkTick] = useState(1);
   const [rect, setRect] = useState<Rect | null>(null);
   const [confirmSkip, setConfirmSkip] = useState(false);
   const primaryRef = useRef<HTMLButtonElement>(null);
   const last = number === total;
+
+  useEffect(() => {
+    speakAsMai(text, { emotion: step.emotion, langHint: i18n.language, sourceId: 'tutorial' });
+    return () => stopMaiVoice();
+  }, [text, step.emotion, i18n.language]);
+
+  useEffect(() => {
+    if (!isTutorialSpeaking) return;
+    const id = window.setInterval(() => setTalkTick((n) => (n === 3 ? 1 : n + 1)), 150);
+    return () => {
+      window.clearInterval(id);
+      setTalkTick(1);
+    };
+  }, [isTutorialSpeaking]);
 
   // Follow the target as the layout moves (scrolling, resizing, panels opening).
   useLayoutEffect(() => {
@@ -207,7 +228,7 @@ export default function TutorialOverlay({ step, number, total, onNext, onSkip, o
         <h2 id={titleId} className="sr-only">{t('title', { n: number, total })}</h2>
         <div className="flex items-end gap-1">
           <img
-            src={sprite(done ? EMOTION_FRAME[step.emotion] : 1 + (typed.length >> 2) % 3)}
+            src={sprite(!done ? 1 + ((typed.length >> 2) % 3) : isTutorialSpeaking ? talkTick : EMOTION_FRAME[step.emotion])}
             alt=""
             aria-hidden="true"
             draggable={false}
@@ -217,6 +238,34 @@ export default function TutorialOverlay({ step, number, total, onNext, onSkip, o
             <span className="dlg-pill absolute -top-1 left-4 z-10 flex min-h-[30px] items-center px-4 text-sm font-black tracking-wide text-white">
               {t('speaker')}
             </span>
+            <div className="absolute -top-1 right-3 z-10 flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  if (isTutorialSpeaking) stopMaiVoice();
+                  else speakAsMai(text, { emotion: step.emotion, langHint: i18n.language, sourceId: 'tutorial', force: true });
+                }}
+                aria-pressed={isTutorialSpeaking}
+                aria-label={isTutorialSpeaking ? tNpc('stopVoice') : tNpc('replayVoice')}
+                title={isTutorialSpeaking ? tNpc('stopVoice') : tNpc('replayVoice')}
+                className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#2b2f45] bg-[#fffbeb] text-[#2b2f45] shadow transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+              >
+                <AudioLines className={`h-4 w-4 ${isTutorialSpeaking ? 'animate-pulse text-amber-600' : ''}`} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playUiSound('switch');
+                  setVoiceOn(!voiceOn);
+                }}
+                aria-pressed={voiceOn}
+                aria-label={voiceOn ? tNpc('voiceMute') : tNpc('voiceUnmute')}
+                title={voiceOn ? tNpc('voiceMute') : tNpc('voiceUnmute')}
+                className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#2b2f45] bg-[#fffbeb] text-[#2b2f45] shadow transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+              >
+                {voiceOn ? <Volume2 className="h-4 w-4" aria-hidden="true" /> : <VolumeX className="h-4 w-4 opacity-60" aria-hidden="true" />}
+              </button>
+            </div>
             <button
               type="button"
               onClick={complete}

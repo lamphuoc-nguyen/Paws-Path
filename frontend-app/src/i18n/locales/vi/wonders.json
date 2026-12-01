@@ -15,8 +15,26 @@
     "view3d": "Xem 3D",
     "exit3d": "Thoát chế độ 3D",
     "orbit": "Bay quanh kỳ quan",
+    "orbitingShort": "Đang bay 360°",
     "photoCredit": "Ảnh: {{artist}} · {{license}} · Wikimedia Commons",
-    "photoCreditNoArtist": "Ảnh: {{license}} · Wikimedia Commons"
+    "photoCreditNoArtist": "Ảnh: {{license}} · Wikimedia Commons",
+    "tabs": {
+      "label": "Chi tiết kỳ quan",
+      "discovery": "Khám phá",
+      "riddle": "Câu đố",
+      "info": "Thông tin"
+    },
+    "lanternOn": "Tắt đèn pin",
+    "lanternOff": "Đèn pin",
+    "lanternHint": "Bật đèn pin thám hiểm để soi rọi kỳ quan!",
+    "crystalHint": "Chạm vào viên pha lê để nạp năng lượng!",
+    "photoTapHint": "Chạm vào kỳ quan để tạo tia sáng pha lê!",
+    "maiTapHint": "Chạm vào Mai nhé!",
+    "nextPage": "Tiếp theo",
+    "riddleSolved": "Đã giải!",
+    "expandCard": "Mở rộng thẻ",
+    "collapseToDock": "Thu gọn",
+    "coordinates": "Tọa độ"
   },
   "radar": {
     "aria": "Radar kỳ quan",

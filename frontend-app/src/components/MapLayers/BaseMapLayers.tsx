@@ -1,7 +1,9 @@
 import { Source, Layer, type LayerProps } from 'react-map-gl/maplibre';
 import {
+  countryBorderCasingLayer,
   countryBorderLayer,
   hoverFillLayer,
+  hoverBorderGlowLayer,
   hoverBorderLayer,
   cityWeatherLabelLayer,
   weatherArrowLayer,
@@ -31,8 +33,10 @@ export default function BaseMapLayers({ weatherLayer, cityWeatherLabels, weather
         // ISO_A2_EH: Natural Earth leaves ISO_A2 as "-99" for France and Norway (and a few disputed areas).
         promoteId="ISO_A2_EH"
       >
+        <Layer {...countryBorderCasingLayer} />
         <Layer {...countryBorderLayer} />
         <Layer {...({ ...hoverFillLayer, layout: hoverLayout } as LayerProps)} />
+        <Layer {...({ ...hoverBorderGlowLayer, layout: hoverLayout } as LayerProps)} />
         <Layer {...({ ...hoverBorderLayer, layout: hoverLayout } as LayerProps)} />
       </Source>
 

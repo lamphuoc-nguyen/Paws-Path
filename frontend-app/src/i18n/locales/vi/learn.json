@@ -12,7 +12,17 @@
     "guest": "Đăng nhập để lưu tiến độ và nhận XP.",
     "done": "Đã xong",
     "best": "Cao nhất: {{score}}/{{total}}",
-    "loadError": "Chưa tải được tiến độ của em. Em vẫn có thể học bình thường."
+    "loadError": "Chưa tải được tiến độ của em. Em vẫn có thể học bình thường.",
+    "nextUp": "Thí nghiệm tiếp theo",
+    "startNow": "Vào bài ngay",
+    "reviewNow": "Ôn lại bài",
+    "allGrades": "Tất cả",
+    "coreTapHint": "Chạm vào lõi Trái Đất để kích hoạt năng lượng!",
+    "maiTapHint": "Chạm vào Mai để cổ vũ nhé!",
+    "chaptersLabel": "Các chương thí nghiệm",
+    "trailLabel": "Hành trình bài học",
+    "allDone": "Em đã chinh phục hết các bài học!",
+    "totalXp": "Đã nhận {{xp}} XP"
   },
   "modules": {
     "earth-basics": "Trái Đất cơ bản",
@@ -116,6 +126,20 @@
     "groupLabel": "{{count}} địa điểm bài học ở gần nhau. Chạm để xem.",
     "groupTitle": "{{count}} địa điểm bài học ở đây"
   },
+  "quest": {
+    "maiSpeaker": "Bé Mai",
+    "tapStageHint": "Chạm vào khung cảnh để bắn tia sáng khám phá!",
+    "goalsCollected": "{{count}}/{{total}} ngôi sao",
+    "cardProgress": "Thẻ {{n}}/{{total}}",
+    "discoveryLabel": "Khám phá {{n}}",
+    "prevCard": "Thẻ trước",
+    "nextCard": "Thẻ tiếp theo",
+    "allCardsRead": "Đã đọc hết thẻ!",
+    "labStageTitle": "Thí nghiệm tương tác",
+    "labStageHint": "Chạm, kéo và thử nghiệm mô hình bên dưới để khám phá Trái Đất nhé!",
+    "openChest": "Mở rương kho báu!",
+    "rewardCheer": "Xuất sắc quá! Em đã chinh phục bài \"{{title}}\"!"
+  },
   "check": {
     "lead": "Trả lời hết các câu hỏi. Nếu sai, hãy đọc gợi ý và thử lại.",
     "challenge": "Thử thách",
@@ -130,7 +154,12 @@
     "moveUp": "Đưa \"{{step}}\" lên trên",
     "moveDown": "Đưa \"{{step}}\" xuống dưới",
     "remaining": "Còn {{count}} câu chưa trả lời",
-    "finish": "Hoàn thành bài học"
+    "finish": "Hoàn thành bài học",
+    "nextQuestion": "Câu tiếp theo",
+    "chestReady": "Rương kho báu đã mở khóa!",
+    "chestStars": "Rương sao: {{earned}}/{{total}} ngôi sao",
+    "streak": "Chuỗi {{count}}!",
+    "questionOf": "Câu {{n}}/{{total}}"
   },
   "reward": {
     "title": "Hoàn thành bài học!",
@@ -1060,6 +1089,8 @@
     "around": {
       "title": "Địa chất ở quanh em",
       "lead": "Chạm vào từng thẻ để xem nó liên quan đến địa chất thế nào.",
+      "scanned": "Đã quét {{count}}/{{total}}",
+      "tapReveal": "Chạm để quét",
       "items": {
         "phone": {
           "name": "Điện thoại",
@@ -1099,6 +1130,9 @@
       "title": "Bóc từng lớp Trái Đất",
       "lead": "Đào từ bề mặt xuống tâm Trái Đất. Chạm vào một lớp hoặc dùng thanh trượt.",
       "dig": "Đào tới",
+      "autoDrill": "Tự động khoan",
+      "stopDrill": "Dừng khoan",
+      "heatMeter": "Nhiệt độ lòng đất",
       "notToScale": "Vỏ Trái Đất được vẽ dày hơn thực tế, nếu không em sẽ không nhìn thấy.",
       "depth": "Độ sâu",
       "temp": "Nhiệt độ",

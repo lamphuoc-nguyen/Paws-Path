@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react';
-import type { MapRef, MapLayerMouseEvent } from 'react-map-gl/maplibre';
+import type { MapRef, MapLayerMouseEvent, MapEvent } from 'react-map-gl/maplibre';
 import type { ViewMode } from '../types';
 
 import GeologicalStratification from './GeologicalStratification';
@@ -28,6 +28,12 @@ import { useTeacherMonitoring } from '../hooks/useTeacherMonitoring';
 import { usePresentationPublisher } from '../hooks/usePresentationPublisher';
 import { useFollowTeacherMap } from '../hooks/useFollowTeacherMap';
 import { LANDMARK_LAYER_ID } from './MapLayers/LandmarksLayer';
+import { WONDER_LAYER_ID } from './MapLayers/WondersLayer';
+import {
+  LESSON_CLUSTER_LAYER_ID,
+  LESSON_PIN_LAYER_ID,
+  type LessonPinClickHandler,
+} from './learn/globe/LessonPinsLayer';
 import { useLandmarks, useLandmark3DView } from '../hooks/useLandmarks';
 import type { LandmarkSummary } from '../services/landmarkApi';
 import { playSfx } from '../utils/uiSound';
@@ -60,10 +66,21 @@ import { useLandmarkStamp } from '../hooks/useLandmarkStamp';
 import { useWonderHunt } from '../hooks/useWonderHunt';
 import { useAuth } from '../context/AuthContext';
 import GlobeMap from './map/GlobeMap';
+import SpaceBackdrop from './map/SpaceBackdrop';
 import GlobeCards from './map/GlobeCards';
 import LessonOverlays from './map/LessonOverlays';
 import MapPlayerHud from './map/MapPlayerHud';
 import ProgressBooks from './map/ProgressBooks';
+import GlobeIntro from './map/GlobeIntro';
+import PlayFlightTransition, { type FlightPhase } from './map/PlayFlightTransition';
+import {
+  AtlasBookUnfoldTransition,
+  CompassIrisTransition,
+  DrillDiveTransition,
+  LensShutterTransition,
+  type AtlasBookMode,
+  type DrillTransitionMode,
+} from './transitions/SceneTransitions';
 
 // ─── MapContainer ──────────────────────────────────────────────────────────────
 
@@ -75,6 +92,26 @@ export default function MapContainer() {
   // ── High-level state ────────────────────────────────────────────────────────
   const { user } = useAuth();
   const [viewMode, setViewMode] = useState<ViewMode>(classId ? 'GLOBE' : 'LOBBY');
+  const [flightPhase, setFlightPhase] = useState<FlightPhase>('idle');
+  const [drillMode, setDrillMode] = useState<DrillTransitionMode>('idle');
+  const [lobbyIrisActive, setLobbyIrisActive] = useState(false);
+  const [lobbyEntering, setLobbyEntering] = useState(false);
+  const [atlasBook, setAtlasBook] = useState<{ mode: AtlasBookMode; runId: number } | null>(null);
+  const [lensRipple, setLensRipple] = useState<{ variant: MapVariant; runId: number } | null>(null);
+  const flightTimersRef = useRef<number[]>([]);
+  const sceneTimersRef = useRef<number[]>([]);
+  const clearFlightTimers = useCallback(() => {
+    for (const id of flightTimersRef.current) window.clearTimeout(id);
+    flightTimersRef.current = [];
+  }, []);
+  const clearSceneTimers = useCallback(() => {
+    for (const id of sceneTimersRef.current) window.clearTimeout(id);
+    sceneTimersRef.current = [];
+  }, []);
+  useEffect(() => () => {
+    clearFlightTimers();
+    clearSceneTimers();
+  }, [clearFlightTimers, clearSceneTimers]);
   const [isTransitioning, setIsTransitioning] = useState(false);
   // The player's last picked style is remembered per device.
   const [chosenVariant, setChosenVariant] = useState<MapVariant>(getSavedMapVariant);
@@ -160,6 +197,15 @@ export default function MapContainer() {
   // Graphics tier, projection and the raw map the weather layers draw on.
   const { graphicsTier, handleGraphicsChange, sdkMapRef, sdkMapForMarks, handleMapLoad } =
     useGlobeMapSetup(mapRef, mapVariant, customMapStyle);
+
+  // Opening intro: tracks the map's load and its first fully drawn frame.
+  const [mapLoaded, setMapLoaded] = useState(false);
+  const [tilesReady, setTilesReady] = useState(false);
+  const onMapLoad = (evt: MapEvent) => {
+    handleMapLoad(evt);
+    setMapLoaded(true);
+    evt.target.once('idle', () => setTilesReady(true));
+  };
 
   // ── Map Interactions Hook ───────────────────────────────────────────────────
   const {
@@ -341,6 +387,8 @@ export default function MapContainer() {
 
   // ── Lessons on the globe: leave whatever card is open and show the globe (with a weather layer if any) ──
   const showGlobeForLesson = useCallback((weather?: MapTarget['weather']) => {
+    clearFlightTimers();
+    setFlightPhase('idle');
     leaveLandmark();
     closeWonder(false);
     setSelectedCountry(null);
@@ -349,19 +397,39 @@ export default function MapContainer() {
     setViewMode('GLOBE');
     // Weather lessons switch on the matching globe layer (wind, rain or temperature).
     changeWeatherLayer(weather ?? 'none');
-  }, [leaveLandmark, closeWonder, setSelectedCountry, setSelectedProvince, setIsTransitioning, changeWeatherLayer]);
+  }, [clearFlightTimers, leaveLandmark, closeWonder, setSelectedCountry, setSelectedProvince, setIsTransitioning, changeWeatherLayer]);
 
   const { askState, answerTap, exploreFromLesson, startLessonTour, goToTourStop, askOnGlobe, globeLayer: lessonGlobeLayer } =
     useLessonGlobe(learn, mapRef, showGlobeForLesson);
 
+  const lessonPinClickRef = useRef<LessonPinClickHandler | null>(null);
+
   const onGlobalMapClick = useCallback((evt: MapLayerMouseEvent) => {
     // Answering a lesson question: a tap is the answer, nothing else opens.
     if (answerTap(evt.lngLat.lng, evt.lngLat.lat)) return;
+    // Prioritized WebGL symbol clicks: Wonders -> Landmarks -> Lesson Clusters / Pins.
+    const wonderFeat = evt.features?.find((f) => f.layer?.id === WONDER_LAYER_ID);
+    if (wonderFeat) {
+      const code = wonderFeat.properties?.code as string | undefined;
+      const w = code ? wonders.wonders.find((x) => x.code === code) : undefined;
+      if (w) {
+        playSfx('select', 0.4);
+        showWonder(w, false);
+        return;
+      }
+    }
     const landmark = evt.features?.find((f) => f.layer?.id === LANDMARK_LAYER_ID);
     if (landmark) {
       const id = landmark.properties?.id as string | undefined;
       const [lng, lat] = (landmark.geometry as GeoJSON.Point).coordinates;
       if (id) openLandmarkAt(id, lng, lat);
+      return;
+    }
+    const lessonFeat = evt.features?.find(
+      (f) => f.layer?.id === LESSON_CLUSTER_LAYER_ID || f.layer?.id === LESSON_PIN_LAYER_ID,
+    );
+    if (lessonFeat) {
+      lessonPinClickRef.current?.(lessonFeat);
       return;
     }
     // Weather on: a tap shows the weather at that spot instead of zooming into the country.
@@ -374,13 +442,21 @@ export default function MapContainer() {
     }
     handleMapClick(evt);
     handleLayerClick(evt);
-  }, [answerTap, handleMapClick, handleLayerClick, openLandmarkAt, openWonder, closeWonder, weatherLayer, viewMode, landmarkState.selectedId, closeLandmark, probeWeather]);
+  }, [answerTap, handleMapClick, handleLayerClick, openLandmarkAt, openWonder, closeWonder, showWonder, wonders.wonders, weatherLayer, viewMode, landmarkState.selectedId, closeLandmark, probeWeather]);
 
   const onGlobalMouseMove = useCallback((evt: MapLayerMouseEvent) => {
     handleMouseMove(evt);
     const canvas = mapRef.current?.getMap().getCanvas();
     if (!canvas) return;
-    if (evt.features?.some((f) => f.layer?.id === LANDMARK_LAYER_ID)) {
+    if (
+      evt.features?.some(
+        (f) =>
+          f.layer?.id === WONDER_LAYER_ID ||
+          f.layer?.id === LANDMARK_LAYER_ID ||
+          f.layer?.id === LESSON_CLUSTER_LAYER_ID ||
+          f.layer?.id === LESSON_PIN_LAYER_ID,
+      )
+    ) {
       canvas.style.cursor = 'pointer';
     } else if (weatherLayer !== 'none' && viewMode === 'GLOBE') {
       // Taps probe the weather, not the country: drop the country "pointer" for the game crosshair.
@@ -454,30 +530,157 @@ export default function MapContainer() {
     }
   }, [viewMode, setSelectedCountry, setIsTransitioning]);
 
-  // ── Auto-rotate the globe in LOBBY mode (paused while Memory Trip / Quiz or a lesson cover it) ──
-  useGlobeAutoRotate(mapRef, viewMode === 'LOBBY' && !reviewGames.anyOpen && !learn.open);
+  // ── Auto-rotate the globe in LOBBY mode (paused while taking off or when Memory Trip / Quiz / Lesson cover it) ──
+  useGlobeAutoRotate(mapRef, viewMode === 'LOBBY' && flightPhase === 'idle' && !reviewGames.anyOpen && !learn.open);
 
-  // ── Play Now from Lobby ──────────────────────────────────────────────────────
+  // ── Play Now from Lobby (Explorer Biplane fly-across → staggered Globe HUD reveal) ──
+  // Intentionally runs as an essential one-shot transition on explicit click (matching MapLibre's
+  // `flyTo({ essential: true })`), so Windows `MinAnimate=0` users still see the plane sweep.
   const handlePlayNow = useCallback(() => {
-    setViewMode('GLOBE');
-    mapRef.current?.flyTo({
-      center: [GLOBE_VIEW.longitude, GLOBE_VIEW.latitude],
-      zoom: GLOBE_VIEW.zoom,
-      pitch: GLOBE_VIEW.pitch,
-      bearing: GLOBE_VIEW.bearing,
-      duration: 2000,
-      essential: true
-    });
-  }, []);
+    if (flightPhase !== 'idle') return;
 
-  // ── Look Forward into Province (province-level stratification) ───────────────
+    const flyGlobe = () => {
+      mapRef.current?.flyTo({
+        center: [GLOBE_VIEW.longitude, GLOBE_VIEW.latitude],
+        zoom: GLOBE_VIEW.zoom,
+        pitch: GLOBE_VIEW.pitch,
+        bearing: GLOBE_VIEW.bearing,
+        duration: 2000,
+        essential: true,
+      });
+    };
+
+    if (viewMode !== 'LOBBY') {
+      setViewMode('GLOBE');
+      flyGlobe();
+      return;
+    }
+
+    clearFlightTimers();
+    setFlightPhase('flying');
+    playSfx('whoosh', 0.55);
+    flyGlobe();
+
+    // Mid-flight: swap Lobby out for the zooming Globe behind the plane & cloud bank.
+    const tSwap = window.setTimeout(() => {
+      setViewMode('GLOBE');
+      playSfx('mapOpen', 0.4);
+    }, 480);
+
+    // Plane clears center: mount and reveal all Globe HUD features with staggered motion.
+    const tReveal = window.setTimeout(() => {
+      setFlightPhase('revealing');
+    }, 960);
+
+    // Plane exits off top-right & HUD finishes settling: unmount transition cleanly.
+    const tDone = window.setTimeout(() => {
+      setFlightPhase('idle');
+      flightTimersRef.current = [];
+    }, 1620);
+
+    flightTimersRef.current = [tSwap, tReveal, tDone];
+  }, [clearFlightTimers, flightPhase, viewMode]);
+
+  const showGlobeHud = viewMode === 'GLOBE' && flightPhase !== 'flying';
+  const revealHud = flightPhase === 'revealing';
+
+  // ── Look Forward into Province (Vertical Drill-Pod Borehole Plunge) ──────────
   const handleLookForward = useCallback(() => {
-    setViewMode('PROVINCE_STRATIGRAPHY');
+    if (drillMode !== 'idle') return;
+    clearSceneTimers();
+    setDrillMode('dive');
+    playSfx('whoosh', 0.52);
+    const tSwap = window.setTimeout(() => {
+      setViewMode('PROVINCE_STRATIGRAPHY');
+      playSfx('stamp', 0.42);
+    }, 430);
+    const tDone = window.setTimeout(() => {
+      setDrillMode('idle');
+    }, 1120);
+    sceneTimersRef.current = [tSwap, tDone];
+  }, [clearSceneTimers, drillMode]);
+
+  // ── Back from province stratification (Vertical Sky-Shaft Ascent) ────────────
+  const handleBackFromStratigraphy = useCallback(() => {
+    if (drillMode !== 'idle') return;
+    clearSceneTimers();
+    setDrillMode('ascend');
+    playSfx('whoosh', 0.48);
+    const tSwap = window.setTimeout(() => {
+      setViewMode('GLOBE');
+    }, 420);
+    const tDone = window.setTimeout(() => {
+      setDrillMode('idle');
+    }, 1060);
+    sceneTimersRef.current = [tSwap, tDone];
+  }, [clearSceneTimers, drillMode]);
+
+  // ── Return to Lobby (Radial Brass Compass Rose Aperture) ─────────────────────
+  const handleReturnToLobby = useCallback((afterSwitch?: () => void) => {
+    clearFlightTimers();
+    clearSceneTimers();
+    setFlightPhase('idle');
+    setDrillMode('idle');
+    setLobbyIrisActive(true);
+    playSfx('mapOpen', 0.45);
+    const tSwap = window.setTimeout(() => {
+      afterSwitch?.();
+      setViewMode('LOBBY');
+      setLobbyEntering(true);
+    }, 380);
+    const tIrisDone = window.setTimeout(() => {
+      setLobbyIrisActive(false);
+    }, 940);
+    const tLobbyDone = window.setTimeout(() => {
+      setLobbyEntering(false);
+    }, 1120);
+    sceneTimersRef.current = [tSwap, tIrisDone, tLobbyDone];
+  }, [clearFlightTimers, clearSceneTimers]);
+
+  // ── 3D Hardcover Atlas Book Unfold (Learn, Memory Trip, Memory Quiz) ─────────
+  const atlasTimerRef = useRef<number | null>(null);
+  const triggerAtlasBook = useCallback((mode: AtlasBookMode) => {
+    if (atlasTimerRef.current !== null) window.clearTimeout(atlasTimerRef.current);
+    setAtlasBook((prev) => ({ mode, runId: (prev?.runId ?? 0) + 1 }));
+    atlasTimerRef.current = window.setTimeout(() => {
+      atlasTimerRef.current = null;
+      setAtlasBook(null);
+    }, 760);
   }, []);
 
-  // ── Back from province stratification ────────────────────────────────────────
-  const handleBackFromStratigraphy = useCallback(() => {
-    setViewMode('GLOBE');
+  const openLearnHomeWithBook = useCallback(() => {
+    triggerAtlasBook('learn');
+    learn.openHome();
+  }, [learn, triggerAtlasBook]);
+
+  const openLearnLessonWithBook = useCallback((lessonId: string) => {
+    triggerAtlasBook('learn');
+    learn.openLesson(lessonId);
+  }, [learn, triggerAtlasBook]);
+
+  const openReviewTripWithBook = useCallback(() => {
+    triggerAtlasBook('review');
+    reviewGames.openTrip();
+  }, [reviewGames, triggerAtlasBook]);
+
+  const openReviewQuizWithBook = useCallback(() => {
+    triggerAtlasBook('quiz');
+    reviewGames.openQuiz();
+  }, [reviewGames, triggerAtlasBook]);
+
+  const lensTimerRef = useRef<number | null>(null);
+  const triggerLensRipple = useCallback((variant: MapVariant) => {
+    if (lensTimerRef.current !== null) window.clearTimeout(lensTimerRef.current);
+    setLensRipple((prev) => ({ variant, runId: (prev?.runId ?? 0) + 1 }));
+    lensTimerRef.current = window.setTimeout(() => {
+      lensTimerRef.current = null;
+      setLensRipple(null);
+    }, 560);
+  }, []);
+
+  useEffect(() => () => {
+    if (atlasTimerRef.current !== null) window.clearTimeout(atlasTimerRef.current);
+    if (lensTimerRef.current !== null) window.clearTimeout(lensTimerRef.current);
   }, []);
 
   // ── Derived UI state ─────────────────────────────────────────────────────────
@@ -494,10 +697,10 @@ export default function MapContainer() {
   const handleVariantChange = useCallback((variant: MapVariant) => {
     // Lock the manual style switcher while weather layers are active
     if (weatherNeedsDark) return;
-
+    if (variant !== chosenVariant) triggerLensRipple(variant);
     saveMapVariant(variant);
     setChosenVariant(variant);
-  }, [weatherNeedsDark]);
+  }, [weatherNeedsDark, chosenVariant, triggerLensRipple]);
 
   const handleCloseProvinceDetails = useCallback(() => {
     setSelectedProvince(null);
@@ -524,6 +727,14 @@ export default function MapContainer() {
   return (
     <div className={`game-map w-screen h-screen relative overflow-clip ${mapVariant === 'pixel' ? 'pixel-globe' : ''}`} style={globeBackground}>
 
+      {/* ── Living Cosmic Space Backdrop ── */}
+      <SpaceBackdrop
+        mapVariant={mapVariant}
+        equippedBackground={shop.state?.equippedBackground}
+        ambient={graphicsTier !== 'low'}
+        hidden={viewMode === 'PROVINCE_STRATIGRAPHY'}
+      />
+
       {/* ── MapLibre Globe ── */}
       <GlobeMap
         mapRef={mapRef}
@@ -531,7 +742,7 @@ export default function MapContainer() {
         mapVariant={mapVariant}
         viewMode={viewMode}
         hidden={viewMode === 'PROVINCE_STRATIGRAPHY'}
-        onLoad={handleMapLoad}
+        onLoad={onMapLoad}
         onClick={onGlobalMapClick}
         onMouseMove={onGlobalMouseMove}
         onMouseLeave={handleMouseLeave}
@@ -559,35 +770,42 @@ export default function MapContainer() {
         onLandmarkSparkle={handleLandmarkSparkle}
         wonders={wonders.wonders}
         onWonderDiscover={handleWonderSparkle}
-        onWonderOpen={(w) => showWonder(w, false)}
+        ambient={graphicsTier !== 'low'}
         learnOpen={learn.open}
         onOpenLesson={learn.openLesson}
         onStartTour={startLessonTour}
+        lessonPinClickRef={lessonPinClickRef}
         lessonGlobeLayer={lessonGlobeLayer}
         mapAsk={learn.mapAsk}
         askState={askState}
         xpPopups={gamePrefs.xpPopups ? xpPopups : []}
       />
 
-      {/* Render the details panel conditionally */}
+      {/* Render the details panel conditionally (side-slide field folio entrance) */}
       {viewMode === 'GLOBE' && selectedProvince && (
-        <ProvinceDetailsPanel
-          provinceSlug={selectedProvince}
-          provinceName={provinceDisplayName(selectedProvince, provincesGeoJson)}
-          countrySlug={selectedCountry ? INTERACTIVE_COUNTRIES[selectedCountry]?.slug : null}
-          onClose={handleCloseProvinceDetails}
-          onLookForward={handleLookForward}
-          onPopulationClick={handleFetchPopulationDensity}
-          onClearDensity={() => setDensityGeoJson(null)}
-          isFetchingDensity={isFetchingDensity}
-          densityLoaded={densityGeoJson !== null}
-        />
+        <div key={selectedProvince} className="contents pft-essential tr-card-folio">
+          <ProvinceDetailsPanel
+            provinceSlug={selectedProvince}
+            provinceName={provinceDisplayName(selectedProvince, provincesGeoJson)}
+            countrySlug={selectedCountry ? INTERACTIVE_COUNTRIES[selectedCountry]?.slug : null}
+            graphicsTier={graphicsTier}
+            night={mapVariant === 'dark'}
+            onClose={handleCloseProvinceDetails}
+            onLookForward={handleLookForward}
+            onPopulationClick={handleFetchPopulationDensity}
+            onClearDensity={() => setDensityGeoJson(null)}
+            isFetchingDensity={isFetchingDensity}
+            densityLoaded={densityGeoJson !== null}
+          />
+        </div>
       )}
 
       {/* ── Game Lobby Overlay ── */}
       {viewMode === 'LOBBY' && !classId && (
         <GameLobbyOverlay
           onPlayNow={handlePlayNow}
+          exiting={flightPhase !== 'idle'}
+          entering={lobbyEntering}
           username={user?.username || user?.fullName}
           avatarSrc={avatar.src}
           onAvatarClick={user?.id ? avatar.openPicker : undefined}
@@ -601,9 +819,9 @@ export default function MapContainer() {
           level={level}
           title={books.titles.equipped}
           onOpenTitles={books.openTitles}
-          onOpenReview={user?.id ? reviewGames.openTrip : undefined}
-          onOpenQuiz={user?.id ? reviewGames.openQuiz : undefined}
-          onOpenLearn={learn.openHome}
+          onOpenReview={user?.id ? openReviewTripWithBook : undefined}
+          onOpenQuiz={user?.id ? openReviewQuizWithBook : undefined}
+          onOpenLearn={openLearnHomeWithBook}
           reviewRefreshKey={reviewGames.refreshKey}
           promptsPaused={tutorial.active || tutorial.pending}
           eventsEnabled={!!user?.id}
@@ -621,9 +839,10 @@ export default function MapContainer() {
           userId={user?.id}
           active={viewMode === 'GLOBE' || reviewGames.anyOpen || learn.open}
           onBreak={() => {
-            reviewGames.close();
-            learn.close();
-            setViewMode('LOBBY');
+            handleReturnToLobby(() => {
+              reviewGames.close();
+              learn.close();
+            });
           }}
         />
       )}
@@ -652,7 +871,7 @@ export default function MapContainer() {
           countryFlag={activeFlag}
           region={provinceRegion(selectedProvince, provincesGeoJson)}
           onBack={handleBackFromStratigraphy}
-          onLearnLayers={() => learn.openLesson('earth-layers')}
+          onLearnLayers={() => openLearnLessonWithBook('earth-layers')}
           onInteract={async (itemId) => {
             if (user?.id) {
               try {
@@ -674,12 +893,15 @@ export default function MapContainer() {
       )}
 
       {/* ── HUD: Top-centre Branding + Style Switcher ── */}
-      {viewMode === 'GLOBE' && (
-        <StyleSwitcher
-          mapVariant={mapVariant}
-          onVariantChange={handleVariantChange}
-          regions={presentRegions.length > 0 ? { on: showRegions, onToggle: toggleRegions, present: presentRegions } : undefined}
-        />
+      {showGlobeHud && (
+        <div className={revealHud ? 'contents pft-essential pft-hud-top' : 'contents'}>
+          <StyleSwitcher
+            mapVariant={mapVariant}
+            onVariantChange={handleVariantChange}
+            regions={presentRegions.length > 0 ? { on: showRegions, onToggle: toggleRegions, present: presentRegions } : undefined}
+            graphicsTier={graphicsTier}
+          />
+        </div>
       )}
 
       {/* ── HUD: Teacher Monitoring Mode (Top Left) ── */}
@@ -694,30 +916,34 @@ export default function MapContainer() {
       )}
 
       {/* ── HUD: Student in a live class, lobby (under the top bar) ── */}
-      {viewMode === 'LOBBY' && followBanner}
+      {viewMode === 'LOBBY' && flightPhase === 'idle' && followBanner}
 
       {/* ── HUD: Bottom overlays (tooltips, hints, drill button) ── */}
-      {viewMode !== 'LOBBY' && (
-        <MapOverlays
-          viewMode={viewMode}
-          hoveredCountry={hoveredCountry}
-          selectedCountry={selectedCountry}
-          isTransitioning={isTransitioning}
-          isInteractiveHover={isInteractiveHover}
-          interactiveCountries={INTERACTIVE_COUNTRIES}
-          weatherMode={weatherLayer !== 'none'}
-          // With a weather layer on, the weather panel shows the "tap the map" hint.
-          hideIdleHint={!!weatherProbe.point || weatherLayer !== 'none'}
-        />
+      {viewMode !== 'LOBBY' && flightPhase !== 'flying' && (
+        <div className={revealHud ? 'contents pft-essential pft-hud-bottom' : 'contents'}>
+          <MapOverlays
+            viewMode={viewMode}
+            hoveredCountry={hoveredCountry}
+            selectedCountry={selectedCountry}
+            isTransitioning={isTransitioning}
+            isInteractiveHover={isInteractiveHover}
+            interactiveCountries={INTERACTIVE_COUNTRIES}
+            weatherMode={weatherLayer !== 'none'}
+            // With a weather layer on, the weather panel shows the "tap the map" hint.
+            hideIdleHint={!!weatherProbe.point || weatherLayer !== 'none'}
+            night={mapVariant === 'dark'}
+            ambient={graphicsTier !== 'low'}
+          />
+        </div>
       )}
 
       {/* ── HUD: Right-side panel (Graphics + Weather) ── */}
-      <div className="absolute right-3 top-[294px] z-[60] flex flex-col items-end gap-2 sm:right-16 sm:top-4">
+      <div className={`absolute right-3 top-[144px] z-[60] flex flex-col items-end gap-2 sm:right-16 sm:top-4 ${revealHud ? 'pft-essential pft-hud-right' : ''}`}>
 
         {/* Student in a live class, globe: top right on wide screens, under the player HUD on phones */}
-        {viewMode === 'GLOBE' && followBanner}
+        {showGlobeHud && followBanner}
 
-        {viewMode === 'GLOBE' && (
+        {showGlobeHud && (
           <SettingsDropdown
             graphicsTier={graphicsTier}
             onGraphicsChange={handleGraphicsChange}
@@ -726,12 +952,11 @@ export default function MapContainer() {
             weatherStatus={weatherStatus}
             showWindOverlay={showWindOverlay}
             setShowWindOverlay={setShowWindOverlay}
-            onReturnToLobby={() => setViewMode('LOBBY')}
+            onReturnToLobby={() => handleReturnToLobby()}
             fogEnabled={passport.fogEnabled}
             onFogChange={passport.setFog}
             onReplayTutorial={user?.role === 'STUDENT' && !classId ? () => {
-              tutorial.replay();
-              setViewMode('LOBBY');
+              handleReturnToLobby(() => tutorial.replay());
             } : undefined}
           />
         )}
@@ -748,7 +973,7 @@ export default function MapContainer() {
       </p>
 
       {/* Mai's tutorial; her chat box waits until it's over (then opens to take questions). */}
-      {tutorial.visible && tutorial.step && (
+      {tutorial.visible && tutorial.step && flightPhase !== 'flying' && (
         <TutorialOverlay
           step={tutorial.step}
           number={tutorial.number}
@@ -759,32 +984,41 @@ export default function MapContainer() {
         />
       )}
 
-      {viewMode !== 'LOBBY' && (
+      {viewMode !== 'LOBBY' && flightPhase !== 'flying' && (
         <>
           {!tutorial.active && (
-            <NPCDialogueBox
-              selectedMapItem={selectedMapItem}
-              onQuizAnswered={handleQuizAnswered}
-              onReward={handleMaiReward}
-            />
+            <div className={revealHud ? 'contents pft-essential pft-hud-bottom' : 'contents'}>
+              <NPCDialogueBox
+                selectedMapItem={selectedMapItem}
+                selectedCountry={selectedCountry}
+                night={mapVariant === 'dark'}
+                ambient={graphicsTier !== 'low'}
+                onQuizAnswered={handleQuizAnswered}
+                onReward={handleMaiReward}
+              />
+            </div>
           )}
           {!classId && viewMode !== 'PROVINCE_STRATIGRAPHY' && (
-            <MapPlayerHud
-              books={books}
-              shop={shop}
-              onOpenShop={openShop}
-              avatarSrc={avatar.src}
-              onAvatarClick={user?.id ? avatar.openPicker : undefined}
-              name={user?.fullName || user?.username || 'Nguyễn Trần Gia Bảo'}
-              level={level}
-              xp={xp}
-              maxXp={maxXp}
-              landmarkTotal={landmarkState.landmarks.length}
-              onOpenLearn={learn.openHome}
-              onRefreshWonders={() => void wonders.refresh()}
-              onSparkleHint={() => void handleSparkleHint()}
-              onWonderWhisper={() => void handleWonderWhisper()}
-            />
+            <div className={revealHud ? 'contents pft-essential pft-hud-left' : 'contents'}>
+              <MapPlayerHud
+                books={books}
+                shop={shop}
+                onOpenShop={openShop}
+                avatarSrc={avatar.src}
+                onAvatarClick={user?.id ? avatar.openPicker : undefined}
+                name={user?.fullName || user?.username || 'Nguyễn Trần Gia Bảo'}
+                level={level}
+                xp={xp}
+                maxXp={maxXp}
+                landmarkTotal={landmarkState.landmarks.length}
+                onOpenLearn={openLearnHomeWithBook}
+                onRefreshWonders={() => void wonders.refresh()}
+                onSparkleHint={() => void handleSparkleHint()}
+                onWonderWhisper={() => void handleWonderWhisper()}
+                night={mapVariant === 'dark'}
+                ambient={graphicsTier !== 'low'}
+              />
+            </div>
           )}
         </>
       )}
@@ -805,7 +1039,9 @@ export default function MapContainer() {
           weatherLayer={weatherLayer}
           weatherProbe={weatherProbe}
           weatherTimeline={weatherTimeline}
-          onOpenLesson={learn.openLesson}
+          graphicsTier={graphicsTier}
+          night={mapVariant === 'dark'}
+          onOpenLesson={openLearnLessonWithBook}
         />
       )}
       <ShopPanel
@@ -827,7 +1063,7 @@ export default function MapContainer() {
           onClose={avatar.closePicker}
         />
       )}
-      {viewMode === 'GLOBE' && wonders.tracked && (
+      {showGlobeHud && wonders.tracked && (
         <WonderRadar wonder={wonders.tracked} mapRef={mapRef} onStop={() => wonders.setTracked(null)} />
       )}
 
@@ -845,6 +1081,30 @@ export default function MapContainer() {
         showToasts={!classId}
         toastsMuted={!gamePrefs.achievementPopups}
       />
+
+      <LensShutterTransition
+        variant={lensRipple?.variant ?? null}
+        runId={lensRipple?.runId ?? 0}
+        lowGraphics={graphicsTier === 'low'}
+      />
+
+      <PlayFlightTransition phase={flightPhase} lowGraphics={graphicsTier === 'low'} />
+
+      <DrillDiveTransition
+        mode={drillMode}
+        provinceName={selectedProvince ? provinceDisplayName(selectedProvince, provincesGeoJson) : undefined}
+        lowGraphics={graphicsTier === 'low'}
+      />
+
+      <CompassIrisTransition active={lobbyIrisActive} lowGraphics={graphicsTier === 'low'} />
+
+      <AtlasBookUnfoldTransition
+        mode={atlasBook?.mode ?? null}
+        runId={atlasBook?.runId ?? 0}
+        lowGraphics={graphicsTier === 'low'}
+      />
+
+      <GlobeIntro styleReady={!!customMapStyle} mapLoaded={mapLoaded} tilesReady={tilesReady} />
     </div>
   );
 }

@@ -18,7 +18,26 @@
     "textCredit": "Văn bản: Wikipedia (CC BY-SA 4.0)",
     "loading": "Đang tải danh thắng…",
     "error": "Không thể tải danh thắng này.",
-    "orbit": "Xoay quanh danh thắng"
+    "orbit": "Xoay quanh danh thắng",
+    "orbitingShort": "Đang xoay 360°",
+    "storyTab": "Bạn có biết?",
+    "creditsTab": "Nguồn",
+    "expandCard": "Mở rộng thẻ",
+    "collapseToDock": "Thu gọn",
+    "maiTapHint": "Chạm vào Mai nhé!",
+    "nextPage": "Tiếp theo",
+    "allRead": "Đã đọc hết!",
+    "coordsCopied": "Đã chép!",
+    "compassTapHint": "Chạm để xoay la bàn & chép tọa độ",
+    "stampTapHint": "Chạm để đóng dấu lại!",
+    "windGearHint": "Chạm để lên dây cót đồng hồ!",
+    "photoTapHint": "Chạm vào danh thắng để tạo phép màu!",
+    "lensLabel": "Đổi ánh sáng kính vạn hoa",
+    "lens": {
+      "day": "Ban ngày",
+      "sunset": "Hoàng hôn",
+      "mystic": "Huyền ảo"
+    }
   },
   "sparkle": "Có gì đó lấp lánh ở đây! Mở địa danh ẩn"
 }

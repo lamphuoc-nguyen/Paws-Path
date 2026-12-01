@@ -5,32 +5,61 @@ import { useTranslation } from 'react-i18next';
 
 import { localized } from '../../services/landmarkApi';
 import type { LandmarkDetail, LandmarkSummary } from '../../services/landmarkApi';
+import './mapMarkers.css';
 
 export const LANDMARK_LAYER_ID = 'landmarks-icons';
 const LANDMARK_SOURCE_ID = 'landmarks';
-const ICON_ID = 'landmark-monument';
+const ICON_ID = 'landmark-monument-crest-v2';
 
 /** Landmarks not stamped yet stay hidden; they only sparkle when zoomed in this close (a country fills the screen). */
 export const LANDMARK_SPARKLE_MIN_ZOOM = 5;
 const SPARKLE_SRC = '/vfx/landmark-sparkle.svg';
 
-/** Gold monument badge (classical temple glyph), drawn at 2x for crisp rendering. */
-const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="72" viewBox="0 0 64 72">
-  <path d="M32 70 L22 54 H42 Z" fill="#7c4a03"/>
-  <circle cx="32" cy="30" r="27" fill="#7c4a03"/>
-  <circle cx="32" cy="29" r="24" fill="#f5b301"/>
-  <circle cx="32" cy="27" r="20" fill="#ffd54a"/>
-  <path d="M18 23 L32 13 L46 23 Z" fill="#fffbea" stroke="#7c4a03" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="20" y="24" width="24" height="3" fill="#fffbea" stroke="#7c4a03" stroke-width="1.5"/>
-  <rect x="22" y="28" width="4" height="11" fill="#fffbea" stroke="#7c4a03" stroke-width="1.5"/>
-  <rect x="30" y="28" width="4" height="11" fill="#fffbea" stroke="#7c4a03" stroke-width="1.5"/>
-  <rect x="38" y="28" width="4" height="11" fill="#fffbea" stroke="#7c4a03" stroke-width="1.5"/>
-  <rect x="18" y="39" width="28" height="4" rx="1" fill="#fffbea" stroke="#7c4a03" stroke-width="1.5"/>
+/**
+ * Heirloom Royal Wax-Crimson & Riveted Brass Monument Crest (drawn at 2x for sharp retina WebGL rendering).
+ * Distinct silhouette from Lesson Pins (round compass medallions) and Wonders (sunburst relics).
+ */
+const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="84" viewBox="0 0 72 84">
+  <defs>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff7c8"/>
+      <stop offset="48%" stop-color="#e5a630"/>
+      <stop offset="100%" stop-color="#7c490b"/>
+    </linearGradient>
+    <radialGradient id="crimson" cx=".38" cy=".32" r=".75">
+      <stop offset="0%" stop-color="#e64852"/>
+      <stop offset="58%" stop-color="#b51e2a"/>
+      <stop offset="100%" stop-color="#6b0d16"/>
+    </radialGradient>
+  </defs>
+  <!-- Sculpted brass pointer spike -->
+  <path d="M36 81 L24 61 H48 Z" fill="url(#brass)" stroke="#442205" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Outer riveted brass crest ring -->
+  <circle cx="36" cy="36" r="29" fill="url(#brass)" stroke="#442205" stroke-width="2.6"/>
+  <!-- 4 cardinal tiny rivets -->
+  <circle cx="36" cy="10.2" r="2" fill="#fff9db" stroke="#5b3206" stroke-width="1"/>
+  <circle cx="61.8" cy="36" r="2" fill="#fff9db" stroke="#5b3206" stroke-width="1"/>
+  <circle cx="36" cy="61.8" r="2" fill="#fff9db" stroke="#5b3206" stroke-width="1"/>
+  <circle cx="10.2" cy="36" r="2" fill="#fff9db" stroke="#5b3206" stroke-width="1"/>
+  <!-- Deep crimson-enamel inner disc -->
+  <circle cx="36" cy="36" r="22.5" fill="url(#crimson)" stroke="#5b3206" stroke-width="2"/>
+  <circle cx="36" cy="36" r="19.5" fill="none" stroke="#fbd985" stroke-width="1" stroke-dasharray="2.5 3.5" opacity=".7"/>
+  <!-- Sculpted ivory & gold classical monument temple -->
+  <path d="M21 31 L36 20 L51 31 Z" fill="#fff9e8" stroke="#5c2808" stroke-width="1.8" stroke-linejoin="round"/>
+  <rect x="23" y="31.5" width="26" height="3.2" fill="#fde08d" stroke="#5c2808" stroke-width="1.3"/>
+  <rect x="25" y="35.5" width="4.2" height="11" rx=".8" fill="#fff9e8" stroke="#5c2808" stroke-width="1.3"/>
+  <rect x="33.9" y="35.5" width="4.2" height="11" rx=".8" fill="#fff9e8" stroke="#5c2808" stroke-width="1.3"/>
+  <rect x="42.8" y="35.5" width="4.2" height="11" rx=".8" fill="#fff9e8" stroke="#5c2808" stroke-width="1.3"/>
+  <rect x="21" y="46.5" width="30" height="4.2" rx="1.4" fill="#fde08d" stroke="#5c2808" stroke-width="1.4"/>
+  <!-- Curved glass glare -->
+  <ellipse cx="28" cy="24" rx="10" ry="4.8" fill="#ffffff" opacity=".26" transform="rotate(-24 28 24)"/>
+  <!-- Tiny crown star at apex -->
+  <polygon points="36,1.5 37.8,5.8 42.4,6.2 38.9,9.2 40,13.6 36,11.2 32,13.6 33.1,9.2 29.6,6.2 34.2,5.8" fill="#fde047" stroke="#5c3306" stroke-width="1.3" stroke-linejoin="round"/>
 </svg>`;
 
 function loadIcon(): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
-        const img = new Image(64, 72);
+        const img = new Image(72, 84);
         img.onload = () => resolve(img);
         img.onerror = reject;
         img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(ICON_SVG)}`;
@@ -39,7 +68,7 @@ function loadIcon(): Promise<HTMLImageElement> {
 
 type Props = {
     landmarks: LandmarkSummary[];
-    /** Landmarks already in the passport: they keep a gold pin at every zoom. */
+    /** Landmarks already in the passport: they keep a brass-crimson crest pin at every zoom. */
     stampedIds: ReadonlySet<string>;
     zoom: number;
     selectedId: string | null;
@@ -54,10 +83,8 @@ type Props = {
 
 /**
  * World landmarks are a hunt: ones the player hasn't stamped are invisible on the zoomed-out globe
- * and only sparkle once the player zooms in near them (only on-screen sparkles are rendered, so
- * they can't be found by tabbing through the page). Stamped landmarks keep a gold pin (WebGL
- * symbol layer, occluded on the far side of the globe). The selected landmark gets a "3D"
- * highlight — an upright photo pin facing the viewer and a pulsing ground ring lying on the map.
+ * and only sparkle once the player zooms in near them. Stamped landmarks keep a royal brass &
+ * crimson monument crest pin (WebGL symbol layer, occluded on the far side of the globe).
  */
 export default function LandmarksLayer({ landmarks, stampedIds, zoom, selectedId, selected, onSparkleClick, showNames = true, selectedModelShown = false }: Props) {
     const { current: mapRef } = useMap();
@@ -65,8 +92,10 @@ export default function LandmarksLayer({ landmarks, stampedIds, zoom, selectedId
     const lang = i18n.language;
     const [, setViewVersion] = useState(0);
 
-    // Re-check which sparkles are on screen after each pan/zoom.
+    const sparklesActive = zoom >= LANDMARK_SPARKLE_MIN_ZOOM;
+
     useEffect(() => {
+        if (!sparklesActive) return;
         const map = mapRef?.getMap();
         if (!map) return;
         const onMoveEnd = () => setViewVersion((v) => v + 1);
@@ -74,7 +103,7 @@ export default function LandmarksLayer({ landmarks, stampedIds, zoom, selectedId
         return () => {
             map.off('moveend', onMoveEnd);
         };
-    }, [mapRef]);
+    }, [mapRef, sparklesActive]);
 
     // Register the icon, and re-register whenever a style change drops it.
     useEffect(() => {
@@ -127,22 +156,23 @@ export default function LandmarksLayer({ landmarks, stampedIds, zoom, selectedId
                     layout={{
                         'icon-image': ICON_ID,
                         'icon-anchor': 'bottom',
-                        'icon-size': ['interpolate', ['linear'], ['zoom'], 1.6, 0.7, 5, 0.9, 10, 1.1],
-                        'icon-allow-overlap': true,
-                        'icon-ignore-placement': true,
-                        // No text below zoom 3 (it is faded out there but would still block labels).
+                        'icon-size': ['interpolate', ['linear'], ['zoom'], 1.6, 0.72, 5, 0.92, 10, 1.12],
+                        'icon-allow-overlap': false,
+                        'icon-ignore-placement': false,
+                        'icon-padding': 4,
                         'text-field': showNames ? ['step', ['zoom'], '', 3, ['get', 'name']] : '',
                         'text-font': ['Noto Sans Regular', 'Arial Unicode MS Regular'],
-                        'text-size': ['interpolate', ['linear'], ['zoom'], 2, 11, 8, 14],
+                        'text-size': ['interpolate', ['linear'], ['zoom'], 2, 11.5, 8, 14],
                         'text-anchor': 'top',
-                        'text-offset': [0, 0.2],
+                        'text-offset': [0, 0.25],
                         'text-max-width': 9,
                         'text-optional': true,
+                        'text-padding': 4,
                     }}
                     paint={{
-                        'text-color': '#ffffff',
-                        'text-halo-color': '#2b2f45',
-                        'text-halo-width': 1.6,
+                        'text-color': '#fef3c7',
+                        'text-halo-color': '#351a06',
+                        'text-halo-width': 1.9,
                         'icon-opacity': ['interpolate', ['linear'], ['zoom'], 1.6, 0, 2, 1],
                         'text-opacity': ['interpolate', ['linear'], ['zoom'], 2.5, 0, 3, 1],
                     }}
@@ -159,9 +189,8 @@ export default function LandmarksLayer({ landmarks, stampedIds, zoom, selectedId
                         }}
                         aria-label={t('sparkle')}
                         title={t('sparkle')}
-                        className="relative block h-12 w-12 rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-300"
+                        className="relative block h-12 w-12 rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
                     >
-                        {/* The artwork only fills the middle of its canvas: draw it larger than the click target. */}
                         <img
                             src={SPARKLE_SRC}
                             alt=""
@@ -184,12 +213,12 @@ export default function LandmarksLayer({ landmarks, stampedIds, zoom, selectedId
                         rotationAlignment="map"
                     >
                         <span aria-hidden="true" className="relative block h-24 w-24">
-                            <span className="absolute inset-0 rounded-full border-4 border-[#ffd54a] opacity-80 motion-safe:animate-ping" />
-                            <span className="absolute inset-4 rounded-full border-4 border-[#f5b301] bg-[#ffd54a]/25" />
+                            <span className="absolute inset-0 rounded-full border-4 border-[#fde047] opacity-80 motion-safe:animate-ping" />
+                            <span className="absolute inset-4 rounded-full border-4 border-[#d99926] bg-[#fde047]/25" />
                         </span>
                     </Marker>
 
-                    {/* Upright photo pin: always faces the viewer. */}
+                    {/* Upright brass porthole photo pin: always faces the viewer. */}
                     <Marker
                         longitude={selected.longitude}
                         latitude={selected.latitude}
@@ -197,16 +226,16 @@ export default function LandmarksLayer({ landmarks, stampedIds, zoom, selectedId
                         pitchAlignment="viewport"
                         rotationAlignment="viewport"
                     >
-                        <span aria-hidden="true" className="flex flex-col items-center drop-shadow-[0_8px_10px_rgba(0,0,0,0.45)]">
-                            <span className="block h-20 w-20 overflow-hidden rounded-full border-4 border-[#f5b301] bg-[#2b2f45] ring-4 ring-[#7c4a03]">
-                                {selected.imageUrl && (
-                                    <img src={selected.imageUrl} alt="" className="h-full w-full object-cover" draggable={false} />
-                                )}
+                        <span aria-hidden="true" className="flex flex-col items-center">
+                            <span className="lm-photo-bezel">
+                                <span className="block h-full w-full overflow-hidden rounded-full border border-[#472505] bg-[#162246]">
+                                    {selected.imageUrl && (
+                                        <img src={selected.imageUrl} alt="" className="h-full w-full object-cover" draggable={false} />
+                                    )}
+                                </span>
                             </span>
-                            <span className="-mt-1 max-w-[180px] truncate rounded-md bg-[#2b2f45] px-2 py-0.5 text-xs font-extrabold text-white">
-                                {selectedName}
-                            </span>
-                            <span className="h-10 w-1.5 rounded-b bg-gradient-to-b from-[#f5b301] to-[#7c4a03]" />
+                            <span className="lm-photo-label">{selectedName}</span>
+                            <span className="h-9 w-1.5 rounded-b bg-gradient-to-b from-[#f5cb69] to-[#7c490b] shadow" />
                         </span>
                     </Marker>
                 </>

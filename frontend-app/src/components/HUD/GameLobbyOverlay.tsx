@@ -66,6 +66,10 @@ interface GameLobbyOverlayProps {
   onShopChanged?: () => void;
   /** Hold the popups that open by themselves (daily login, What's New), e.g. during the tutorial. */
   promptsPaused?: boolean;
+  /** True while the Play Now biplane takeoff transition is fading the lobby out. */
+  exiting?: boolean;
+  /** True right as the Compass Iris reveals the lobby on return from the globe. */
+  entering?: boolean;
 }
 
 /** Places/facts needed before the review games unlock (ReviewTripService/QuizService MIN). */
@@ -86,7 +90,7 @@ function DueBadge({ count, label }: { count: number; label: string }) {
 
 const LOGIN_PROMPT_KEY = 'pawpaths_daily_login_prompt';
 
-export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAvatarClick, coins, onOpenShop, avatarFrame, avatarHat, petAccessory, wornBadge, dailyRefreshKey = 0, level, onProgress, title, onOpenTitles, onOpenReview, onOpenQuiz, onOpenLearn, reviewRefreshKey = 0, eventsEnabled = false, onShopChanged, promptsPaused = false }: GameLobbyOverlayProps) {
+export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAvatarClick, coins, onOpenShop, avatarFrame, avatarHat, petAccessory, wornBadge, dailyRefreshKey = 0, level, onProgress, title, onOpenTitles, onOpenReview, onOpenQuiz, onOpenLearn, reviewRefreshKey = 0, eventsEnabled = false, onShopChanged, promptsPaused = false, exiting = false, entering = false }: GameLobbyOverlayProps) {
   const { t: tTitles } = useTranslation('titles');
   const { t } = useTranslation('game');
   const { t: tAvatar } = useTranslation('avatar');
@@ -246,7 +250,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
   const promo = t('lobby.promo', { returnObjects: true }) as string[];
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-40 flex select-none flex-col font-sans">
+    <div className={`pointer-events-none fixed inset-0 z-40 flex select-none flex-col font-sans ${exiting ? 'pft-essential pft-lobby-exit' : entering ? 'pft-essential tr-lobby-enter' : ''}`}>
 
       {/* ── TOP BAR: pack header strip ── */}
       <SkinFrame
@@ -369,21 +373,23 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
       </SkinFrame>
 
       {/* ── MAIN GRID ── */}
-      <div className="grid w-full flex-1 grid-cols-12 items-center gap-6 p-4 max-lg:pointer-events-auto max-lg:overflow-y-auto max-lg:overscroll-contain lg:p-8">
+      {/* Phones: one column with the globe showing through the middle and Play at the bottom. */}
+      <div className="grid w-full flex-1 grid-cols-12 items-center gap-6 p-4 max-lg:pointer-events-auto max-lg:overflow-y-auto max-lg:overscroll-contain max-md:flex max-md:flex-col max-md:items-stretch max-md:gap-3 max-md:p-3 lg:p-8">
 
         {/* Left: the current event, then the subscription promo */}
-        <div className="scroll-slim pointer-events-auto col-span-12 flex flex-col gap-4 self-center lg:col-span-3 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
-        {event && <EventCard event={event} onOpen={openEvent} />}
+        <div className="scroll-slim pointer-events-auto col-span-12 flex flex-col gap-4 self-center max-md:self-stretch lg:col-span-3 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
+        {/* Phones reach the event from the top bar. */}
+        {event && <div className="max-md:hidden"><EventCard event={event} onOpen={openEvent} /></div>}
         <GamePanel
           as="aside"
           title={t('lobby.promoTitle')}
           headerColor="yellow"
           bodyClassName="flex flex-col gap-3"
         >
-          <SkinFrame skin="portrait" className="h-36 w-full overflow-hidden bg-[#2b2f45] [@media(max-height:760px)]:hidden">
+          <SkinFrame skin="portrait" className="h-36 w-full overflow-hidden bg-[#2b2f45] max-md:hidden [@media(max-height:760px)]:hidden">
             <img src="/images/lobby/lobby1.gif" alt="" className="h-full w-full object-cover" />
           </SkinFrame>
-          <ul className="flex flex-col gap-1.5 text-sm font-semibold">
+          <ul className="flex flex-col gap-1.5 text-sm font-semibold max-md:hidden">
             {promo.map((line) => (
               <li key={line} className="flex items-center gap-2">
                 <GameIcon name="checked" size={22} />
@@ -398,7 +404,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
         </div>
 
         {/* Centre: globe space + hint */}
-        <div className="col-span-12 flex h-full flex-col items-center justify-end gap-3 pb-6 lg:col-span-6">
+        <div className="col-span-12 flex h-full flex-col items-center justify-end gap-3 pb-6 max-md:mt-auto max-md:h-auto max-md:pb-0 lg:col-span-6">
           {(onOpenReview || onOpenQuiz || onOpenLearn) && (
             // The top nav only fits on wide screens: offer the review games and lessons here too.
             <div className="pointer-events-auto flex flex-wrap justify-center gap-2 xl:hidden" data-tour="review">
@@ -430,7 +436,7 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
               type="button"
               onClick={placesDue >= thingsDue ? onOpenReview : onOpenQuiz}
               data-track="lobby.review_nudge"
-              className="pointer-events-auto rounded-xl transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
+              className="pointer-events-auto rounded-xl transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300 max-md:hidden"
             >
               <GameWell className="flex items-center gap-2 px-3 py-2 text-left text-sm font-bold motion-safe:animate-pop-in">
                 <GameIcon name="book" size={26} />
@@ -440,7 +446,8 @@ export default function GameLobbyOverlay({ onPlayNow, username, avatarSrc, onAva
               </GameWell>
             </button>
           )}
-          <GameWell className="pointer-events-auto px-3 py-1 text-xs font-bold">{t('lobby.hint')}</GameWell>
+          {/* Phones: the badges on Memory Trip / Quiz carry the review nudge, and Play needs no hint. */}
+          <GameWell className="pointer-events-auto px-3 py-1 text-xs font-bold max-md:hidden">{t('lobby.hint')}</GameWell>
         </div>
 
         {/* Right: daily login, daily quests & play */}

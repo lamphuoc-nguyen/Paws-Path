@@ -19,5 +19,24 @@
   "skip": "Hiện hết tin nhắn",
   "history": "Xem các tin nhắn trước",
   "historyLabel": "Cuộc trò chuyện với Mai",
-  "you": "Em"
+  "you": "Em",
+  "outfitTapHint": "Bấm để hỏi Mai về bộ {{outfit}} nhé",
+  "askAboutOutfit": "Mai ơi, kể cho em nghe điều thú vị về bộ {{outfit}} Mai đang mặc đi!",
+  "replayVoice": "Nghe Mai đọc lại",
+  "stopVoice": "Dừng giọng Mai",
+  "voiceMute": "Tắt giọng nói của Mai",
+  "voiceUnmute": "Bật giọng nói của Mai",
+  "listenFact": "Nghe Mai đọc mục này",
+  "outfits": {
+    "aodai": "Áo dài",
+    "kimono": "Kimono hoa anh đào",
+    "hanbok": "Hanbok",
+    "hanfu": "Hán phục",
+    "chutthai": "Chut Thai",
+    "kebaya": "Kebaya & Batik",
+    "sari": "Sari lụa",
+    "silkroad": "Áo choàng Tơ lụa",
+    "paris": "Mũ nồi Beret",
+    "nordic": "Váy dân gian"
+  }
 }

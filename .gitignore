@@ -119,3 +119,6 @@ postgres/z_import_geo.sh
 
 # WorldPop raster for scripts/ingest_worldpop.py (72 MB, public dataset: download it, do not commit)
 /scripts/data/
+
+# graphify knowledge graph output (rebuild with /graphify .)
+graphify-out/

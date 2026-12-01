@@ -1,0 +1,711 @@
+/*
+ * Cartographer's Mahogany & Brass Field Folio (ProvinceDetailsPanel).
+ *
+ * Handcrafted to stand seamlessly alongside PlayerHud's boarding pass (HUD/ticket),
+ * SettingsDropdown's Airship Captain's Control Deck (HUD/airship), and StyleSwitcher's
+ * 3D Diorama Specimen Case (HUD/diorama):
+ *   - Bevelled mahogany wood grain, 4 riveted brass corner brackets, recessed parchment mat (day)
+ *     or starry midnight-velvet atlas mat (night / dark map style)
+ *   - 3D pointer-tracking brass stereoscope viewport with curved optical glass glare
+ *   - Custom animated SVG living biome dioramas + radial ink/gold splash bursts on tap
+ *   - Vintage brass odometer readout & spinning 360° copper Thermal Radar Dial
+ *   - Taped ruled parchment field journal note with brass-locket Mai & slamming wax seal
+ *   - Riveted brass Geological Core-Sample Chamber with sliding depth gauge & sonar beam
+ *   - Mechanical emerald-and-brass Clockwork Drill Hatch CTA with meshing gears
+ *
+ * Motion obeys `.pv-motion` (`lessonMotion || !prefers-reduced-motion`) and continuous
+ * ambient loops pause on `.pv-calm` (`graphicsTier === 'low'`).
+ */
+
+/* ─── Day / Night Storybook Cartographer Palette ──────────────────────────── */
+.pv-root {
+  --pv-wood-hi: #b56f36;
+  --pv-wood-mid: #85461b;
+  --pv-wood-lo: #52260a;
+  --pv-mat: #f9ebc9;
+  --pv-mat-trim: #d9b06e;
+  --pv-rule: #b58747;
+  --pv-grain: 0.22;
+  --pv-age: 0.3;
+  --pv-ink: #341e09;
+  --pv-ink-muted: #694116;
+  --pv-bay-bg: linear-gradient(180deg, rgba(255, 250, 238, 0.94), rgba(244, 229, 195, 0.96));
+  --pv-bay-border: rgba(154, 102, 36, 0.55);
+  --pv-note-bg: #fffbf0;
+  --pv-note-line: rgba(181, 135, 71, 0.24);
+  --pv-accent: #0b6e8a;
+  --pv-accent-glow: rgba(14, 165, 233, 0.45);
+  --pv-splash: #38bdf8;
+}
+
+.pv-root[data-biome='coastal'] {
+  --pv-accent: #0b6e8a;
+  --pv-accent-glow: rgba(14, 165, 233, 0.48);
+  --pv-splash: #38bdf8;
+}
+.pv-root[data-biome='mountain'] {
+  --pv-accent: #166534;
+  --pv-accent-glow: rgba(34, 197, 94, 0.45);
+  --pv-splash: #4ade80;
+}
+.pv-root[data-biome='delta'] {
+  --pv-accent: #0f766e;
+  --pv-accent-glow: rgba(20, 184, 166, 0.45);
+  --pv-splash: #f472b6;
+}
+.pv-root[data-biome='heritage'] {
+  --pv-accent: #6d28d9;
+  --pv-accent-glow: rgba(168, 85, 247, 0.45);
+  --pv-splash: #fbbf24;
+}
+
+.pv-root.pv-night {
+  --pv-wood-hi: #56456b;
+  --pv-wood-mid: #382c4d;
+  --pv-wood-lo: #201633;
+  --pv-mat: #152142;
+  --pv-mat-trim: #cfa968;
+  --pv-rule: #b8975a;
+  --pv-grain: 0.1;
+  --pv-age: 0.46;
+  --pv-ink: #fbf2da;
+  --pv-ink-muted: #dfca9b;
+  --pv-bay-bg: linear-gradient(180deg, rgba(25, 38, 76, 0.94), rgba(16, 25, 52, 0.97));
+  --pv-bay-border: rgba(217, 174, 96, 0.48);
+  --pv-note-bg: #1c2a54;
+  --pv-note-line: rgba(217, 174, 96, 0.16);
+  --pv-accent: #7dd3fc;
+}
+
+/* ─── Keyframes ───────────────────────────────────────────────────────────── */
+@keyframes pv-folio-in {
+  0% { opacity: 0; transform: translateY(18px) scale(0.92) rotate(1.2deg); }
+  68% { opacity: 1; transform: translateY(-3px) scale(1.015) rotate(-0.3deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes pv-mat-shine {
+  0%, 82% { transform: translateX(-110px) skewX(-22deg); }
+  100% { transform: translateX(480px) skewX(-22deg); }
+}
+
+@keyframes pv-foil-sweep {
+  0%, 72% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+  82% { opacity: 0.58; }
+  100% { transform: translateX(260%) skewX(-24deg); opacity: 0; }
+}
+
+@keyframes pv-wax-slam {
+  0% { opacity: 0; transform: scale(2.4) rotate(-26deg); }
+  60% { opacity: 1; transform: scale(0.88) rotate(-5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-9deg); }
+}
+
+@keyframes pv-splash {
+  from { transform: translate(0, 0) scale(1); opacity: 0.95; }
+  to { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+}
+
+@keyframes pv-burst-glyph {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(-12deg); }
+  30% { opacity: 1; transform: translate(-50%, -85%) scale(1.18) rotate(8deg); }
+  100% { opacity: 0; transform: translate(-50%, -145%) scale(0.95) rotate(-6deg); }
+}
+
+@keyframes pv-radar-sweep {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pv-radar-ring {
+  0% { transform: scale(0.45); opacity: 0.9; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+
+@keyframes pv-gear-cw {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pv-gear-ccw {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes pv-compass-tick {
+  0%, 100% { transform: rotate(-12deg); }
+  45% { transform: rotate(16deg); }
+  75% { transform: rotate(6deg); }
+}
+
+@keyframes pv-wave-a {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes pv-wave-b {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes pv-cloud-drift {
+  0%, 100% { transform: translateX(-16px); }
+  50% { transform: translateX(20px); }
+}
+
+@keyframes pv-bird-soar {
+  0%, 100% { transform: translate(0, 0) scale(0.95); }
+  50% { transform: translate(20px, -8px) scale(1.05); }
+}
+
+@keyframes pv-float-bob {
+  0%, 100% { transform: translateY(0) rotate(-1.2deg); }
+  50% { transform: translateY(-5px) rotate(1.6deg); }
+}
+
+@keyframes pv-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3.5deg); }
+}
+
+@keyframes pv-sun-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.82; }
+  50% { transform: scale(1.14); opacity: 1; }
+}
+
+@keyframes pv-firefly {
+  0%, 100% { opacity: 0.25; transform: translate(0, 0) scale(0.75); }
+  50% { opacity: 1; transform: translate(6px, -8px) scale(1.3); }
+}
+
+@keyframes pv-mai-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  45% { transform: translateY(-4px) rotate(-2deg); }
+  75% { transform: translateY(-1.5px) rotate(2deg); }
+}
+
+@keyframes pv-mai-jump {
+  0% { transform: translateY(0) scale(1); }
+  32% { transform: translateY(-9px) scale(1.1, 0.92); }
+  62% { transform: translateY(0) scale(0.93, 1.07); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes pv-strata-scan {
+  0%, 100% { top: 6%; opacity: 0.92; }
+  50% { top: 88%; opacity: 0.3; }
+}
+
+@keyframes pv-crystal-twinkle {
+  0%, 100% { opacity: 0.55; filter: brightness(1); }
+  50% { opacity: 1; filter: brightness(1.45) drop-shadow(0 0 4px #67e8f9); }
+}
+
+@keyframes pv-vein-glow {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.98; }
+}
+
+@keyframes pv-card-flip {
+  0% { opacity: 0; transform: translateX(10px) rotate(0.8deg) scale(0.98); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* ─── Outer Mahogany & Brass Folio Container ──────────────────────────────── */
+.pv-folio {
+  position: relative;
+  border-radius: 18px;
+  padding: 13px 13px 12px;
+  color: var(--pv-ink);
+  filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.55));
+}
+
+.pv-motion .pv-folio-enter {
+  animation: pv-folio-in 0.44s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+
+.pv-frame-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pv-motion:not(.pv-calm) .pv-mat-shine {
+  animation: pv-mat-shine 11s ease-in-out infinite;
+}
+
+/* ─── Brass Nameplate Header & Mechanical Studs ───────────────────────────── */
+.pv-nameplate {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 11px 4px 5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fce5a2 0%, #dca036 60%, #b07318 100%);
+  border: 1.5px solid #5c3406;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 2px 5px rgba(0, 0, 0, 0.32);
+  color: #341b04;
+}
+
+.pv-stud-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.16s ease;
+}
+.pv-stud-btn:hover { transform: translateY(-1px) scale(1.07); filter: brightness(1.08); }
+.pv-stud-btn:active { transform: translateY(1px) scale(0.94); }
+.pv-stud-btn:focus-visible { outline: 2.5px solid #fde047; outline-offset: 2px; }
+
+.pv-motion:not(.pv-calm) .pv-compass-needle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pv-compass-tick 5.5s ease-in-out infinite;
+}
+
+/* ─── 3D Pointer-Tracking Brass Stereoscope Viewport ──────────────────────── */
+.pv-viewport-stage {
+  perspective: 720px;
+}
+
+.pv-viewport {
+  position: relative;
+  height: 146px;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2.5px solid #6b3f0e;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 236, 179, 0.65),
+    0 4px 0 #4d260a,
+    0 8px 16px rgba(0, 0, 0, 0.34);
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.18s ease-out, box-shadow 0.2s ease;
+}
+
+.pv-viewport-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  background: radial-gradient(
+    circle at var(--gx, 28%) var(--gy, 22%),
+    rgba(255, 252, 235, 0.26) 0%,
+    rgba(255, 252, 235, 0.06) 36%,
+    transparent 64%
+  );
+  mix-blend-mode: screen;
+}
+
+.pv-lever-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff5d4 0%, #e6b856 62%, #bd8622 100%);
+  border: 1.5px solid #593207;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 2px 5px rgba(0, 0, 0, 0.38);
+  color: #381d04;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
+}
+.pv-lever-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.pv-lever-btn:active { transform: translateY(1px) scale(0.96); }
+.pv-lever-btn:focus-visible { outline: 2.5px solid #fde047; outline-offset: 2px; }
+
+/* Foil Highlight Ribbon */
+.pv-highlight-ribbon {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fef08a 0%, #facc15 60%, #d97706 100%);
+  border: 1.5px solid #5c3105;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 4px rgba(0, 0, 0, 0.38);
+  color: #3b1c03;
+}
+.pv-motion:not(.pv-calm) .pv-ribbon-sheen {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 34px;
+  background: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+  animation: pv-foil-sweep 4.6s ease-in-out infinite;
+}
+
+/* Wax Seal Slam */
+.pv-motion .pv-wax-slam {
+  animation: pv-wax-slam 0.52s cubic-bezier(0.22, 1.35, 0.36, 1) both;
+}
+
+/* Radial Splash Droplets + Biome Burst */
+.pv-splash-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pv-splash);
+  box-shadow: 0 0 6px var(--pv-accent-glow);
+  pointer-events: none;
+  z-index: 25;
+  animation: pv-splash 0.56s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+}
+
+.pv-burst-glyph {
+  position: absolute;
+  pointer-events: none;
+  z-index: 26;
+  font-size: 18px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.38));
+  animation: pv-burst-glyph 0.74s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ─── Brass Instrument Bays & Mechanical Switches ─────────────────────────── */
+.pv-bay {
+  position: relative;
+  border-radius: 14px;
+  background: var(--pv-bay-bg);
+  border: 1.5px solid var(--pv-bay-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+/* High-contrast riveted brass census odometer plaque (WCAG AAA > 14:1 contrast) */
+.pv-odometer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 5px 10px 5px 8px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #2b180b 0%, #190d05 100%);
+  border: 2px solid #c9912c;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.65),
+    inset 0 0 0 1px rgba(255, 232, 168, 0.22),
+    0 2px 0 #4d260a;
+  color: #fffbeb;
+}
+
+.pv-root.pv-night .pv-odometer {
+  background: linear-gradient(180deg, #101936 0%, #090f24 100%);
+  border-color: #cfa968;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.72),
+    inset 0 0 0 1px rgba(255, 240, 195, 0.2),
+    0 2px 0 #070b1a;
+}
+
+.pv-odometer-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #fff3b8 0%, #dda032 60%, #8f5b10 100%);
+  border: 1.5px solid #4a2606;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  color: #361b04;
+}
+
+/* ─── Brass Ledger Index Tabs (Profile · Strata · Nature) ─────────────────── */
+.pv-tabs {
+  display: grid;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 13px;
+  background: rgba(92, 52, 6, 0.16);
+  border: 1.5px solid var(--pv-bay-border);
+  box-shadow: inset 0 1px 3px rgba(45, 20, 4, 0.18);
+}
+
+.pv-root.pv-night .pv-tabs {
+  background: rgba(8, 13, 30, 0.55);
+}
+
+.pv-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 4px 6px;
+  border-radius: 9px;
+  border: 1.5px solid transparent;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--pv-ink-muted);
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pv-tab:hover:not([aria-selected='true']) {
+  background: rgba(255, 250, 236, 0.55);
+  color: var(--pv-ink);
+}
+
+.pv-root.pv-night .pv-tab:hover:not([aria-selected='true']) {
+  background: rgba(255, 240, 200, 0.1);
+}
+
+.pv-tab[aria-selected='true'] {
+  background: linear-gradient(180deg, #fff4c4 0%, #e5ad3c 62%, #bd801b 100%);
+  border-color: #5c3406;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 2px 0 #5c3406;
+  color: #341b04;
+}
+
+.pv-tab:focus-visible {
+  outline: 2.5px solid #fde047;
+  outline-offset: 1px;
+}
+
+.pv-instrument-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 46px;
+  width: 100%;
+  padding: 5px 10px 5px 7px;
+  border-radius: 13px;
+  border: 2px solid #5c3406;
+  background: linear-gradient(180deg, #fff6dc 0%, #ebd29b 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.78), 0 3px 0 #5c3406;
+  color: #341b04;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.14s ease;
+}
+.pv-instrument-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.85), 0 4px 0 #5c3406;
+}
+.pv-instrument-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 0 #5c3406;
+}
+.pv-instrument-btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+.pv-instrument-btn:focus-visible {
+  outline: 2.5px solid #fde047;
+  outline-offset: 2px;
+}
+
+.pv-instrument-btn[data-active='true'] {
+  background: linear-gradient(180deg, #fecdd3 0%, #fb7185 55%, #e11d48 100%);
+  border-color: #6b0f22;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.55), 0 3px 0 #6b0f22;
+  color: #24040b;
+}
+
+.pv-root.pv-night .pv-instrument-btn:not([data-active='true']) {
+  background: linear-gradient(180deg, #273766 0%, #18254a 100%);
+  border-color: #cfa968;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.22), 0 3px 0 #0a1024;
+  color: #fbf2da;
+}
+
+/* Radar Sweep & Ping */
+.pv-motion .pv-radar-arm {
+  transform-origin: 18px 18px;
+  animation: pv-radar-sweep 2.1s linear infinite;
+}
+.pv-motion .pv-radar-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pv-radar-ring 1.7s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* ─── Taped Ruled Parchment Field Note (Mai Guide) ────────────────────────── */
+.pv-journal-card {
+  position: relative;
+  border-radius: 14px;
+  padding: 11px 11px 10px;
+  background-color: var(--pv-note-bg);
+  background-image:
+    linear-gradient(90deg, transparent 22px, rgba(212, 85, 74, 0.22) 22px, rgba(212, 85, 74, 0.22) 23.5px, transparent 23.5px),
+    repeating-linear-gradient(180deg, transparent 0 21px, var(--pv-note-line) 21px 22px);
+  border: 1.5px solid var(--pv-bay-border);
+  box-shadow: 0 3px 8px rgba(45, 22, 5, 0.16);
+}
+
+.pv-tape-strip {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 56px;
+  height: 13px;
+  transform: translateX(-50%) rotate(-1.5deg);
+  border-radius: 2px;
+  background: rgba(253, 230, 138, 0.78);
+  border: 1px solid rgba(180, 120, 30, 0.35);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+  pointer-events: none;
+}
+
+.pv-mai-locket {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 3px solid #7c4a0d;
+  box-shadow:
+    inset 0 0 0 2px #fff2b8,
+    0 4px 10px rgba(0, 0, 0, 0.26);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pv-mai-locket:hover { transform: scale(1.06); }
+.pv-mai-locket:active { transform: scale(0.95); }
+.pv-mai-locket:focus-visible { outline: 2.5px solid #fde047; outline-offset: 2px; }
+
+.pv-motion:not(.pv-calm) .pv-mai-bob { animation: pv-mai-bob 3.2s ease-in-out infinite; }
+.pv-motion .pv-mai-jump { animation: pv-mai-jump 0.44s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.pv-motion .pv-card-flip { animation: pv-card-flip 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* ─── Riveted Brass Core-Sample Strata Chamber ────────────────────────────── */
+.pv-strata-chamber {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 2px solid #5c3406;
+  background: linear-gradient(180deg, #161d3a 0%, #0d1228 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 232, 175, 0.28), 0 4px 10px rgba(0, 0, 0, 0.28);
+  color: #f8fafc;
+}
+
+.pv-strata-header {
+  display: flex;
+  width: 100%;
+  min-height: 38px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 11px;
+  background: linear-gradient(180deg, #7c4518 0%, #572d0d 100%);
+  border-bottom: 1.5px solid #b8832c;
+  color: #fef3c7;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+.pv-strata-header:hover { filter: brightness(1.09); }
+.pv-strata-header:focus-visible { outline: 2.5px solid #fde047; outline-offset: -2px; }
+
+.pv-motion:not(.pv-calm) .pv-strata-scan {
+  animation: pv-strata-scan 3.4s ease-in-out infinite;
+}
+.pv-motion:not(.pv-calm) .pv-crystal-twinkle {
+  animation: pv-crystal-twinkle 2.4s ease-in-out infinite;
+}
+.pv-motion:not(.pv-calm) .pv-vein-glow {
+  animation: pv-vein-glow 3s ease-in-out infinite;
+}
+
+/* ─── Mechanical Emerald & Brass Drill Hatch CTA ──────────────────────────── */
+.pv-drill-cta {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  width: 100%;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #4ade80 0%, #22c55e 52%, #15803d 100%);
+  border: 2.5px solid #052e16;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.52),
+    inset 0 0 0 2px rgba(250, 204, 21, 0.35),
+    0 4px 0 #052e16,
+    0 8px 16px rgba(0, 0, 0, 0.32);
+  color: #052e16;
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, filter 0.15s ease;
+}
+.pv-drill-cta:hover {
+  transform: translateY(-1.5px);
+  filter: brightness(1.05);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.62),
+    inset 0 0 0 2px rgba(253, 224, 71, 0.65),
+    0 5.5px 0 #052e16,
+    0 10px 20px rgba(0, 0, 0, 0.36);
+}
+.pv-drill-cta:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 1px 0 #052e16;
+}
+.pv-drill-cta:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 2px;
+}
+
+.pv-drill-gear-a {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pv-drill-gear-b {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pv-drill-cta:hover .pv-drill-gear-a { transform: rotate(95deg); }
+.pv-drill-cta:hover .pv-drill-gear-b { transform: rotate(-130deg); }
+
+.pv-motion:not(.pv-calm) .pv-drill-gear-idle-a {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pv-gear-cw 14s linear infinite;
+}
+.pv-motion:not(.pv-calm) .pv-drill-gear-idle-b {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pv-gear-ccw 10s linear infinite;
+}
+
+/* ─── Biome Diorama Ambient Loops ─────────────────────────────────────────── */
+.pv-motion:not(.pv-calm) .pv-wave-a { animation: pv-wave-a 9s linear infinite; }
+.pv-motion:not(.pv-calm) .pv-wave-b { animation: pv-wave-b 13s linear infinite; }
+.pv-motion:not(.pv-calm) .pv-cloud-drift { animation: pv-cloud-drift 15s ease-in-out infinite; }
+.pv-motion:not(.pv-calm) .pv-bird-soar { animation: pv-bird-soar 5.4s ease-in-out infinite; }
+.pv-motion:not(.pv-calm) .pv-float-bob { animation: pv-float-bob 3.4s ease-in-out infinite; }
+.pv-motion:not(.pv-calm) .pv-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: pv-sway 4.2s ease-in-out infinite;
+}
+.pv-motion:not(.pv-calm) .pv-sun-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pv-sun-pulse 4.4s ease-in-out infinite;
+}
+.pv-motion:not(.pv-calm) .pv-firefly { animation: pv-firefly 3.2s ease-in-out infinite; }

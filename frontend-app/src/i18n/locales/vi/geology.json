@@ -174,5 +174,99 @@
   "learnLayers": "Bài học: Trái Đất từ trong ra ngoài",
   "waterTable": "Mực nước ngầm",
   "liveBadge": "Trực tiếp",
-  "liveWeather": "{{sky}}, {{t}}°C lúc này"
+  "liveWeather": "{{sky}}, {{t}}°C lúc này",
+  "drillPod": {
+    "sonarBtn": "Quét Sonar",
+    "sonarScanning": "Đang quét…",
+    "sonarFound": "Sonar phát hiện {{count}} điểm ẩn!",
+    "sonarAllFound": "Đã khám phá toàn bộ mẫu vật!",
+    "headlamp": "Đèn soi",
+    "surfaceMode": "Mặt đất",
+    "undergroundMode": "Lòng đất",
+    "telemetryDeep": "{{depth}} · {{temp}}°C · {{atm}} atm",
+    "podTitle": "Tàu khoan",
+    "ascendBtn": "Trở lên mặt đất",
+    "coreStripTitle": "Hành trình vào tâm Trái Đất",
+    "excavatePrompt": "Khai quật!",
+    "relicBadge": "Hóa thạch / Cổ vật ẩn",
+    "relicSecretTitle": "Ghi chép nhà địa chất",
+    "relicCounterLabel": "Hóa thạch ẩn đã khai quật: {{found}}/{{total}}",
+    "headlampHint": "Rê Đèn soi qua các tầng đất để phát hiện hóa thạch ẩn!",
+    "relics": {
+      "ammonite": {
+        "name": "Hóa thạch Cúc đá",
+        "age": "Khoảng 150 triệu năm tuổi",
+        "desc": "Lớp vỏ xoắn ốc do loài động vật biển cổ đại (họ hàng xa của mực và bạch tuộc ngày nay) để lại.",
+        "funFact": "Tìm thấy hóa thạch biển trong đất liền chứng minh đại dương cổ xưa từng bao phủ vùng đất này!"
+      },
+      "trilobite": {
+        "name": "Hóa thạch Bọ ba thùy",
+        "age": "Khoảng 450 triệu năm tuổi",
+        "desc": "Sinh vật biển cổ mặc áo giáp ba thùy từng bò dưới đáy đại dương rất lâu trước thời khủng long.",
+        "funFact": "Bọ ba thùy là một trong những loài đầu tiên trên Trái Đất có mắt kép làm từ tinh thể khoáng chất!"
+      },
+      "fern": {
+        "name": "Hóa thạch Dương xỉ cổ",
+        "age": "Khoảng 300 triệu năm tuổi",
+        "desc": "Dấu lá dương xỉ in hằn trong lớp bùn mịn rồi dần hóa thành đá phiến theo hàng triệu năm.",
+        "funFact": "Những khu rừng dương xỉ khổng lồ thời tiền sử chính là nguồn gốc tạo nên nhiều mỏ than đá ngày nay."
+      },
+      "dinotrack": {
+        "name": "Dấu chân Khủng long",
+        "age": "Khoảng 110 triệu năm tuổi",
+        "desc": "Dấu chân ba ngón in sâu trên bãi bùn ven sông cổ đại rồi đông cứng thành đá sa thạch.",
+        "funFact": "Dấu chân gọi là 'hóa thạch dấu vết' — giúp các nhà khoa học biết khủng long đi bộ hay chạy nhanh thế nào!"
+      },
+      "amber": {
+        "name": "Hổ phách cổ đại",
+        "age": "Khoảng 65 triệu năm tuổi",
+        "desc": "Giọt nhựa cây cổ đại hóa đá óng ánh như mật ong, lưu giữ nguyên vẹn một chú chuồn chuồn tiền sử.",
+        "funFact": "Hổ phách nhẹ đến mức nó có thể nổi được trên mặt nước biển mặn đấy!"
+      },
+      "geode": {
+        "name": "Hốc tinh thể Thạch anh",
+        "age": "Khoảng 40 triệu năm tuổi",
+        "desc": "Một hốc đá núi lửa rỗng nơi dòng nước giàu khoáng chất kết tinh thành những mũi thạch anh tím và xanh ngọc.",
+        "funFact": "Nhìn bề ngoài hốc tinh thể chỉ như viên đá thường — kho báu lung linh chỉ lộ ra khi tách đôi!"
+      },
+      "bronze": {
+        "name": "Mảnh Trống đồng Đông Sơn",
+        "age": "Khoảng 2.500 năm tuổi",
+        "desc": "Mảnh đồng cổ mang hoa văn ngôi sao mặt trời rực rỡ của nền văn minh Đông Sơn nước Việt xưa.",
+        "funFact": "Các nhà khảo cổ học thường khai quật tầng đất mặt để tìm dấu tích và cổ vật của người xưa."
+      },
+      "petrified": {
+        "name": "Gỗ hóa thạch cầu vồng",
+        "age": "Khoảng 50 triệu năm tuổi",
+        "desc": "Thân cây cổ đại được các khoáng chất thạch anh rực rỡ thay thế từng thớ gỗ qua hàng triệu năm.",
+        "funFact": "Dù đã cứng như đá quý, ta vẫn có thể đếm được từng vòng tuổi thật của thân cây xưa!"
+      }
+    },
+    "coreLayers": {
+      "crust": {
+        "name": "Vỏ Trái Đất",
+        "depth": "0–35 km",
+        "temp": "15–400°C",
+        "fact": "Lớp vỏ đá mỏng nâng đỡ mọi ngọn núi, đại dương và tầng đất — mỏng như vỏ quả táo!"
+      },
+      "mantle": {
+        "name": "Lớp Man-ti",
+        "depth": "35–2.900 km",
+        "temp": "1.000–3.700°C",
+        "fact": "Lớp đá nóng chảy chuyển động chậm làm dịch chuyển các mảng kiến tạo và nuôi núi lửa."
+      },
+      "outerCore": {
+        "name": "Nhân ngoài",
+        "depth": "2.900–5.100 km",
+        "temp": "~4.500°C",
+        "fact": "Sắt và niken nóng chảy cuộn xoáy tạo nên từ trường bảo vệ Trái Đất."
+      },
+      "innerCore": {
+        "name": "Nhân trong",
+        "depth": "5.100–6.371 km",
+        "temp": "~5.500°C",
+        "fact": "Nóng ngang bề mặt Mặt Trời, nhưng bị áp suất khổng lồ nén thành quả cầu kim loại rắn!"
+      }
+    }
+  }
 }

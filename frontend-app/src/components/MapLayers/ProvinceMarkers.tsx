@@ -35,19 +35,19 @@ interface ProvincesGeoJson {
 function useDeclusteredMarkers(
   features: ProvinceFeature[],
   mapRef: React.RefObject<MapRef | null>,
-  minDistance = 70
+  enabled: boolean,
+  minDistance = 86
 ) {
-  const [visibleFeatures, setVisibleFeatures] = useState(features);
+  const [visibleFeatures, setVisibleFeatures] = useState<ProvinceFeature[]>([]);
   const throttleRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    if (!enabled || !features?.length) return;
     const map = mapRef.current?.getMap();
-    if (!map || !features?.length) {
-      setVisibleFeatures(features);
-      return;
-    }
+    if (!map) return;
 
     const recompute = () => {
+      const bounds = map.getBounds();
       const placed: { x: number; y: number }[] = [];
       const kept: ProvinceFeature[] = [];
 
@@ -56,6 +56,7 @@ function useDeclusteredMarkers(
         const lng = props?.centerLng ?? props?.center_lng;
         const lat = props?.centerLat ?? props?.center_lat;
         if (lng == null || lat == null) continue;
+        if (!bounds.contains([lng, lat])) continue;
 
         const point = map.project([lng, lat]);
         const tooClose = placed.some(
@@ -73,28 +74,24 @@ function useDeclusteredMarkers(
 
     const throttledRecompute = () => {
       if (throttleRef.current) return;
-      throttleRecompute();
+      recompute();
       throttleRef.current = setTimeout(() => {
         throttleRef.current = null;
-      }, 100);
+      }, 120);
     };
-
-    function throttleRecompute() {
-      recompute();
-    }
 
     recompute(); // initial pass, unthrottled
     map.on('move', throttledRecompute);
-    map.on('zoom', throttledRecompute);
+    map.on('moveend', recompute);
 
     return () => {
       map.off('move', throttledRecompute);
-      map.off('zoom', throttledRecompute);
+      map.off('moveend', recompute);
       if (throttleRef.current) clearTimeout(throttleRef.current);
     };
-  }, [features, mapRef, minDistance]);
+  }, [features, mapRef, enabled, minDistance]);
 
-  return visibleFeatures;
+  return enabled ? visibleFeatures : [];
 }
 
 interface ProvinceMarkersProps {
@@ -103,6 +100,8 @@ interface ProvinceMarkersProps {
   provincesGeoJson: ProvincesGeoJson | null | undefined;
   setSelectedProvince: (slug: string) => void;
   mapRef: React.RefObject<MapRef | null>;
+  /** Optional shared progress list lifted into GlobeMap so borders & labels stay in sync. */
+  provincesProgress?: readonly ProvinceProgress[];
 }
 
 export default function ProvinceMarkers({
@@ -110,18 +109,19 @@ export default function ProvinceMarkers({
   currentZoom,
   provincesGeoJson,
   setSelectedProvince,
-  mapRef
+  mapRef,
+  provincesProgress: externalProgress,
 }: ProvinceMarkersProps) {
   const { t } = useTranslation('geology');
   const { user } = useAuth();
-  const [provincesProgress, setProvincesProgress] = useState<ProvinceProgress[]>([]);
+  const [localProgress, setLocalProgress] = useState<ProvinceProgress[]>([]);
 
   useEffect(() => {
+    if (externalProgress !== undefined) return;
     if (user?.id && selectedCountry) {
       const loadProgress = () => {
-        console.log("Event received! Re-fetching map markers...");
         fetchAllProvincesProgress(user.id)
-          .then(data => setProvincesProgress([...data]))
+          .then(data => setLocalProgress([...data]))
           .catch(err => console.error("Failed to load province progress for markers", err));
       };
 
@@ -130,7 +130,9 @@ export default function ProvinceMarkers({
       window.addEventListener('map-discovery', loadProgress);
       return () => window.removeEventListener('map-discovery', loadProgress);
     }
-  }, [user?.id, selectedCountry]);
+  }, [user?.id, selectedCountry, externalProgress]);
+
+  const provincesProgress = externalProgress ?? localProgress;
   const adjustedFeatures = useMemo(() => {
     const features: ProvinceFeature[] = provincesGeoJson?.features ?? [];
     return features.map((feature) => {
@@ -152,12 +154,17 @@ export default function ProvinceMarkers({
     });
   }, [provincesGeoJson]);
 
-  const declusteredFeatures = useDeclusteredMarkers(
-    adjustedFeatures,
-    mapRef
+  const markersActive = Boolean(
+    selectedCountry && currentZoom >= MARKER_MIN_ZOOM && adjustedFeatures.length > 0
   );
 
-  if (!selectedCountry || currentZoom < MARKER_MIN_ZOOM || !provincesGeoJson?.features) {
+  const declusteredFeatures = useDeclusteredMarkers(
+    adjustedFeatures,
+    mapRef,
+    markersActive
+  );
+
+  if (!markersActive) {
     return null;
   }
 

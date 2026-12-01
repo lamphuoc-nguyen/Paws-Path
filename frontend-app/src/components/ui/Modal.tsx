@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import GameIconButton from "../HUD/skin/GameIconButton";
 import { skinStyle } from "../HUD/skin/SkinFrame";
+import "../transitions/sceneTransitions.css";
 
 type ModalProps = {
     open: boolean;
@@ -25,7 +26,9 @@ const SIZES = { sm: "max-w-md", md: "max-w-xl", lg: "max-w-3xl", xl: "max-w-5xl"
 const FOCUSABLE =
     'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
-/** Accessible dialog: role=dialog, labelled, Esc/backdrop close, focus trap + restore. */
+const EXIT_MS = 165;
+
+/** Accessible dialog: role=dialog, labelled, Esc/backdrop close, focus trap + restore, enter/exit motion. */
 export default function Modal({ open, title, onClose, children, footer, size = "md", tone = "light" }: ModalProps) {
     const dark = tone === "dark";
     const game = tone === "game";
@@ -36,6 +39,18 @@ export default function Modal({ open, title, onClose, children, footer, size = "
     useEffect(() => {
         onCloseRef.current = onClose;
     });
+
+    // Keep the dialog mounted briefly on close so the backdrop & card animate out cleanly.
+    const [rendered, setRendered] = useState(open);
+    useEffect(() => {
+        if (open) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
+            setRendered(true);
+            return;
+        }
+        const id = window.setTimeout(() => setRendered(false), EXIT_MS);
+        return () => window.clearTimeout(id);
+    }, [open]);
 
     useEffect(() => {
         if (!open) return;
@@ -73,14 +88,17 @@ export default function Modal({ open, title, onClose, children, footer, size = "
         };
     }, [open]);
 
-    if (!open) return null;
+    if (!rendered) return null;
+
+    const bgAnim = open ? "tr-modal-bg-in" : "tr-modal-bg-out pointer-events-none";
+    const cardAnim = open ? "tr-modal-card-in" : "tr-modal-card-out";
 
     if (tone === "bare") {
         return createPortal(
             <div
-                className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/60 p-2 backdrop-blur-sm sm:p-4"
+                className={`pft-essential fixed inset-0 z-[100] flex items-center justify-center bg-ink/60 p-2 backdrop-blur-sm sm:p-4 ${bgAnim}`}
                 onMouseDown={(event) => {
-                    if (event.target === event.currentTarget) onClose();
+                    if (open && event.target === event.currentTarget) onClose();
                 }}
             >
                 <div
@@ -89,7 +107,7 @@ export default function Modal({ open, title, onClose, children, footer, size = "
                     aria-modal="true"
                     aria-labelledby={titleId}
                     tabIndex={-1}
-                    className={`relative flex max-h-[94dvh] w-full flex-col outline-none ${SIZES[size]}`}
+                    className={`relative flex max-h-[94dvh] w-full flex-col outline-none ${SIZES[size]} ${cardAnim}`}
                 >
                     <h2 id={titleId} className="sr-only">
                         {title}
@@ -106,9 +124,9 @@ export default function Modal({ open, title, onClose, children, footer, size = "
     if (game) {
         return createPortal(
             <div
-                className="fixed inset-0 z-[100] flex items-end justify-center bg-ink/60 p-2 backdrop-blur-sm sm:items-center sm:p-4"
+                className={`pft-essential fixed inset-0 z-[100] flex items-end justify-center bg-ink/60 p-2 backdrop-blur-sm sm:items-center sm:p-4 ${bgAnim}`}
                 onMouseDown={(event) => {
-                    if (event.target === event.currentTarget) onClose();
+                    if (open && event.target === event.currentTarget) onClose();
                 }}
             >
                 <div
@@ -117,7 +135,7 @@ export default function Modal({ open, title, onClose, children, footer, size = "
                     aria-modal="true"
                     aria-labelledby={titleId}
                     tabIndex={-1}
-                    className={`relative flex max-h-[92dvh] w-full flex-col text-[#2b2f45] outline-none drop-shadow-[0_10px_24px_rgba(0,0,0,0.45)] ${SIZES[size]}`}
+                    className={`relative flex max-h-[92dvh] w-full flex-col text-[#2b2f45] outline-none drop-shadow-[0_10px_24px_rgba(0,0,0,0.45)] ${SIZES[size]} ${cardAnim}`}
                     style={skinStyle("panel")}
                 >
                     <div className="mb-1 flex min-h-[44px] items-center px-3" style={skinStyle("header")}>
@@ -141,9 +159,9 @@ export default function Modal({ open, title, onClose, children, footer, size = "
 
     return createPortal(
         <div
-            className="fixed inset-0 z-[100] flex items-end justify-center bg-ink/60 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+            className={`pft-essential fixed inset-0 z-[100] flex items-end justify-center bg-ink/60 p-0 backdrop-blur-sm sm:items-center sm:p-4 ${bgAnim}`}
             onMouseDown={(event) => {
-                if (event.target === event.currentTarget) onClose();
+                if (open && event.target === event.currentTarget) onClose();
             }}
         >
             <div
@@ -152,7 +170,7 @@ export default function Modal({ open, title, onClose, children, footer, size = "
                 aria-modal="true"
                 aria-labelledby={titleId}
                 tabIndex={-1}
-                className={`flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl shadow-2xl outline-none sm:rounded-3xl ${SIZES[size]} ${
+                className={`flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl shadow-2xl outline-none sm:rounded-3xl ${SIZES[size]} ${cardAnim} ${
                     dark ? "border border-white/10 bg-slate-900 text-white" : "bg-white"
                 }`}
             >

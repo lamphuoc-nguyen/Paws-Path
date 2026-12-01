@@ -1,6 +1,7 @@
 import type { RequestParameters, ResourceType, StyleSpecification } from 'maplibre-gl';
 
 import type { MapVariant } from '../components/HUD/StyleSwitcher';
+import { makeKidStyle, type KidStyleOptions } from './kidStyles';
 
 /**
  * Free, key-less basemaps used when MapTiler stops serving tiles (utils/mapTilerHealth.ts):
@@ -42,16 +43,23 @@ const SATELLITE: StyleSpecification = {
 const cache = new Map<string, Promise<StyleSpecification>>();
 
 /** Fallback style for a variant. Vector styles drop their own 3D buildings (the landmark view adds its own). */
-export function loadFallbackStyle(variant: MapVariant): Promise<StyleSpecification> {
+export function loadFallbackStyle(variant: MapVariant, kidOptions: KidStyleOptions = {}): Promise<StyleSpecification> {
     if (variant === 'satellite') return Promise.resolve(SATELLITE);
     const url = OFM_STYLE[variant];
-    let style = cache.get(url);
+    const cacheKey = `${variant}:${kidOptions.textured ? 'tex' : 'flat'}`;
+    let style = cache.get(cacheKey);
     if (!style) {
         style = fetch(url)
             .then((r) => r.json() as Promise<StyleSpecification>)
-            .then((s) => ({ ...s, layers: s.layers.filter((l) => l.type !== 'fill-extrusion') }));
-        style.catch(() => cache.delete(url));
-        cache.set(url, style);
+            .then((s) => {
+                const cleaned = { ...s, layers: s.layers.filter((l) => l.type !== 'fill-extrusion') };
+                if (variant === 'cartoon' || variant === 'pixel') {
+                    return makeKidStyle(cleaned, variant, kidOptions);
+                }
+                return cleaned;
+            });
+        style.catch(() => cache.delete(cacheKey));
+        cache.set(cacheKey, style);
     }
     return style;
 }

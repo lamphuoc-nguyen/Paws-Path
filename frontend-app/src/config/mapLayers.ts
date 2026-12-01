@@ -1,6 +1,8 @@
 import { type LayerProps } from 'react-map-gl/maplibre';
 import { INTERACTIVE_COUNTRIES } from './mapConfig';
 
+const INTERACTIVE_ISOS = Object.keys(INTERACTIVE_COUNTRIES);
+
 export const hoverFillLayer: LayerProps = {
   id: 'countries-hover-fill',
   type: 'fill',
@@ -8,14 +10,42 @@ export const hoverFillLayer: LayerProps = {
   paint: {
     'fill-color': [
       'case',
-      ['in', ['get', 'ISO_A2_EH'], ['literal', Object.keys(INTERACTIVE_COUNTRIES)]],
-      'rgba(52, 211, 153, 0.25)',
-      'rgba(100, 160, 255, 0.12)',
+      ['in', ['get', 'ISO_A2_EH'], ['literal', INTERACTIVE_ISOS]],
+      'rgba(245, 200, 96, 0.24)',
+      'rgba(125, 211, 252, 0.14)',
     ],
     'fill-opacity': [
       'case',
       ['boolean', ['feature-state', 'hovered'], false],
       1,
+      0,
+    ],
+  },
+};
+
+/** Soft luminous golden halo beneath the hovered country border. */
+export const hoverBorderGlowLayer: LayerProps = {
+  id: 'countries-hover-border-glow',
+  type: 'line',
+  source: 'natural-earth',
+  paint: {
+    'line-color': [
+      'case',
+      ['in', ['get', 'ISO_A2_EH'], ['literal', INTERACTIVE_ISOS]],
+      '#f59e0b',
+      '#38bdf8',
+    ],
+    'line-width': [
+      'case',
+      ['in', ['get', 'ISO_A2_EH'], ['literal', INTERACTIVE_ISOS]],
+      7,
+      4.5,
+    ],
+    'line-blur': 4,
+    'line-opacity': [
+      'case',
+      ['boolean', ['feature-state', 'hovered'], false],
+      0.62,
       0,
     ],
   },
@@ -28,15 +58,15 @@ export const hoverBorderLayer: LayerProps = {
   paint: {
     'line-color': [
       'case',
-      ['in', ['get', 'ISO_A2_EH'], ['literal', Object.keys(INTERACTIVE_COUNTRIES)]],
-      '#34d399',
-      '#60a5fa',
+      ['in', ['get', 'ISO_A2_EH'], ['literal', INTERACTIVE_ISOS]],
+      '#fef08a',
+      '#bae6fd',
     ],
     'line-width': [
       'case',
-      ['in', ['get', 'ISO_A2_EH'], ['literal', Object.keys(INTERACTIVE_COUNTRIES)]],
-      2.5,
-      1.5,
+      ['in', ['get', 'ISO_A2_EH'], ['literal', INTERACTIVE_ISOS]],
+      2.6,
+      1.6,
     ],
     'line-opacity': [
       'case',
@@ -47,13 +77,52 @@ export const hoverBorderLayer: LayerProps = {
   },
 };
 
+/** Warm sepia shadow casing under gilded country borders so they stay sharp on every basemap. */
+export const countryBorderCasingLayer: LayerProps = {
+  id: 'countries-border-casing',
+  type: 'line',
+  source: 'natural-earth',
+  paint: {
+    'line-color': 'rgba(28, 13, 3, 0.58)',
+    'line-width': [
+      'case',
+      ['in', ['get', 'ISO_A2_EH'], ['literal', INTERACTIVE_ISOS]],
+      3.4,
+      1.2,
+    ],
+    'line-opacity': [
+      'case',
+      ['in', ['get', 'ISO_A2_EH'], ['literal', INTERACTIVE_ISOS]],
+      0.75,
+      0.3,
+    ],
+  },
+};
+
+/** Gilded antique-gold borders for explorable countries; soft parchment hairlines for the rest. */
 export const countryBorderLayer: LayerProps = {
   id: 'countries-border',
   type: 'line',
   source: 'natural-earth',
   paint: {
-    'line-color': 'rgba(255,255,255,0.08)',
-    'line-width': 0.5,
+    'line-color': [
+      'case',
+      ['in', ['get', 'ISO_A2_EH'], ['literal', INTERACTIVE_ISOS]],
+      '#f4ca68',
+      'rgba(255, 244, 214, 0.28)',
+    ],
+    'line-width': [
+      'case',
+      ['in', ['get', 'ISO_A2_EH'], ['literal', INTERACTIVE_ISOS]],
+      1.45,
+      0.6,
+    ],
+    'line-opacity': [
+      'case',
+      ['in', ['get', 'ISO_A2_EH'], ['literal', INTERACTIVE_ISOS]],
+      0.86,
+      0.45,
+    ],
   },
 };
 

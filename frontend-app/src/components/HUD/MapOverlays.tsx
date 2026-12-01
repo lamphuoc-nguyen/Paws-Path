@@ -1,9 +1,15 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ViewMode } from '../../types';
-import SkinFrame from './skin/SkinFrame';
-import { GameWell } from './skin/GamePanel';
-import { buttonPiece, ON_COLOR } from './skin/uiSkin';
+import { useGamePrefs } from '../../utils/gamePrefs';
+import {
+  AirshipFlightBadge,
+  BeaconMedallion,
+  CompassRoseIcon,
+  DiveChevronIcon,
+  ParchmentTagBackdrop,
+} from './navigator/NavigatorOverlayArt';
+import './navigator/navigatorOverlay.css';
 
 interface HoveredCountry {
   featureId: number | string | undefined;
@@ -23,19 +29,25 @@ interface MapOverlaysProps {
   weatherMode?: boolean;
   /** Hide the bottom idle hint (e.g. while a card that would overlap it is open). */
   hideIdleHint?: boolean;
+  /** Midnight-velvet palette when weather locks the dark map style. */
+  night?: boolean;
+  /** Ambient motion loops (paused on Low graphics tier). */
+  ambient?: boolean;
 }
 
 /** Full-width, click-through row that centres a pill and keeps it inside a 360px screen. */
 const ROW = 'pointer-events-none absolute inset-x-3 z-10 flex justify-center';
-const DROP = 'drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]';
+
+const reducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * MapOverlays
  *
- * Renders all contextual bottom-of-screen HUD overlays (all click-through):
- *  - Hover tooltip (country name + "click to zoom in" hint for interactive countries)
- *  - Bottom idle hint ("Hover a country · Click to zoom in", or the tap-for-weather hint)
- *  - In-flight "Flying to …" status pill
+ * Handcrafted Navigator's Parchment & Brass Compass HUD overlays (all click-through):
+ *  - Hover tooltip: notched vintage Destination Boarding Tag + emerald zoom stamp
+ *  - Bottom idle hint: mahogany & brushed-brass compass scroll bar
+ *  - In-flight status: gilded Airship Flight Ribbon with animated explorer plane trail
  */
 const MapOverlays = React.memo(function MapOverlays({
   viewMode,
@@ -46,72 +58,80 @@ const MapOverlays = React.memo(function MapOverlays({
   interactiveCountries,
   weatherMode = false,
   hideIdleHint = false,
+  night = false,
+  ambient = true,
 }: MapOverlaysProps) {
   const { t } = useTranslation('province');
   const { t: tWeather } = useTranslation('weather');
+  const { lessonMotion } = useGamePrefs();
 
   if (viewMode !== 'GLOBE') return null;
 
+  const motion = lessonMotion || !reducedMotion();
+  const rootClasses = [
+    'nav-root',
+    motion ? 'nav-motion' : '',
+    night ? 'nav-night' : '',
+    ambient ? '' : 'nav-calm',
+  ].join(' ');
+
   return (
-    <>
-      {/* ── Hover tooltip ── */}
+    <div className={rootClasses}>
+      {/* ── Country Hover Destination Boarding Tag ── */}
       {hoveredCountry && !isTransitioning && (
         <div className={`${ROW} bottom-16`}>
-          <GameWell className={`flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 px-2 py-1 ${DROP}`}>
-            <span
-              className={[
-                'h-2.5 w-2.5 shrink-0 rounded-full border border-[#2b2f45]/40',
-                isInteractiveHover ? 'bg-[#1f9d55] motion-safe:animate-pulse' : 'bg-[#1c9fd7]',
-              ].join(' ')}
-              aria-hidden="true"
-            />
-            <span className="min-w-0 text-sm font-extrabold text-[#2b2f45]">{hoveredCountry.name}</span>
-            {isInteractiveHover && !weatherMode && (
-              <SkinFrame
-                skin={buttonPiece('green', 'rectangle', 'flat', 0.25)}
-                className="px-2 py-0.5 text-xs font-bold"
-                style={{ color: ON_COLOR.green }}
-              >
-                {t('map.clickToZoom')} ↓
-              </SkinFrame>
-            )}
-          </GameWell>
+          <div className="nav-hover-tag">
+            <ParchmentTagBackdrop />
+            <span className="relative z-[1] inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+              <BeaconMedallion interactive={isInteractiveHover} />
+              <span className="min-w-0 font-display text-sm font-extrabold leading-normal tracking-wide">
+                {hoveredCountry.name}
+              </span>
+              {hoveredCountry.iso && hoveredCountry.iso.length <= 3 && (
+                <span className="nav-iso-stamp" aria-hidden="true">
+                  {hoveredCountry.iso.toUpperCase()}
+                </span>
+              )}
+              {isInteractiveHover && !weatherMode && (
+                <span className="nav-zoom-stamp">
+                  <span>{t('map.clickToZoom')}</span>
+                  <DiveChevronIcon />
+                </span>
+              )}
+            </span>
+          </div>
         </div>
       )}
 
-      {/* ── Bottom idle hint ── */}
+      {/* ── Bottom Idle Navigator Compass Scroll Bar ── */}
       {!isTransitioning && !hoveredCountry && !selectedCountry && !hideIdleHint && (
         // Hover hint is meaningless on touch and collides with the bottom controls on phones.
         <div className={`${ROW} bottom-6 max-sm:hidden`}>
-          <SkinFrame
-            skin={buttonPiece('grey', 'rectangle', 'depth_flat')}
-            className={`flex max-w-full items-center gap-2 px-3 py-1 ${DROP}`}
-            style={{ color: ON_COLOR.grey }}
-          >
-            <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-[#2b2f45]/40 bg-[#1f9d55] motion-safe:animate-pulse" aria-hidden="true" />
-            <span className="text-center text-xs font-bold">{weatherMode ? tWeather('hint') : t('map.idleHint')}</span>
-          </SkinFrame>
+          <div className="nav-idle-bar">
+            <CompassRoseIcon size={24} />
+            <span className="text-center text-xs font-bold leading-normal tracking-wide">
+              {weatherMode ? tWeather('hint') : t('map.idleHint')}
+            </span>
+            <span className="nav-rivet" aria-hidden="true" />
+          </div>
         </div>
       )}
 
-      {/* ── In-flight status ── */}
+      {/* ── Golden Airship In-Flight Status Ribbon ── */}
       {isTransitioning && selectedCountry && (
         <div className={`${ROW} bottom-6`} role="status" aria-live="polite">
-          <SkinFrame
-            skin={buttonPiece('yellow', 'rectangle', 'depth_flat')}
-            className={`flex max-w-full items-center gap-2 px-3 py-1 motion-safe:animate-pulse ${DROP}`}
-            style={{ color: ON_COLOR.yellow }}
-          >
-            <span className="h-2.5 w-2.5 shrink-0 rounded-full border border-[#4a2c00]/50 bg-white" aria-hidden="true" />
-            <span className="text-center text-xs font-bold">
+          <div className="nav-flight-ribbon">
+            <AirshipFlightBadge />
+            <span className="text-center text-xs font-extrabold leading-normal tracking-wide">
               {t('map.flyingTo', {
                 name: interactiveCountries[selectedCountry]?.name ?? t('map.countryFallback'),
               })}
             </span>
-          </SkinFrame>
+            <span className="nav-rivet" aria-hidden="true" />
+          </div>
         </div>
       )}
-    </>
+    </div>
   );
 });
 

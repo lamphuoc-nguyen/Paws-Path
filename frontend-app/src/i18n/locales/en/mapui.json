@@ -9,6 +9,7 @@
       "achievementPopups": "Achievement pop-ups",
       "xpPopups": "XP pop-ups on the map",
       "titleEffects": "Title effects",
+      "maiVoice": "Mai's voice narration",
       "note": "These only change what you see. Your XP, rewards and progress stay the same.",
       "lessonMotion": "Always animate lessons and scenes"
     }
@@ -40,10 +41,60 @@
       "animating": "Layer is animating",
       "loaded": "Layer loaded",
       "error": "Couldn't load this layer"
+    },
+    "station": {
+      "title": "Sky Log",
+      "tapHint": "Tap barometer for another sky fact",
+      "facts": {
+        "none": [
+          "Clear skies! Pick any weather layer to scan Earth's atmosphere.",
+          "Our airship's brass barometer measures the weight of the sky above."
+        ],
+        "clouds": [
+          "Clouds are made of billions of tiny water droplets floating high up.",
+          "White fluffy cumulus clouds usually mean fair, sunny weather!"
+        ],
+        "precipitation": [
+          "Monsoon winds carry warm ocean rain that feeds Vietnam's green forests.",
+          "Raindrops fall when cloud droplets bump together and grow heavy."
+        ],
+        "temp": [
+          "Near the equator, direct sunlight keeps the air warm all year round.",
+          "Air gets cooler as you climb higher up mountains—about 6°C per km!"
+        ],
+        "wind": [
+          "Wind is moving air rushing from high-pressure zones to low-pressure ones.",
+          "Trade winds helped ancient sailors cross entire oceans!"
+        ],
+        "pressure": [
+          "A sudden drop in air pressure often warns of rain or a storm coming.",
+          "High air pressure pushes clouds away and brings bright, calm skies."
+        ]
+      }
     }
   },
   "lobby": {
     "return": "Back to lobby"
+  },
+  "intro": {
+    "label": "Loading the globe",
+    "style": "Unrolling the map…",
+    "globe": "Spinning up the globe…",
+    "art": "Packing your explorer kit…",
+    "tiles": "Painting the oceans and mountains…",
+    "ready": "Ready to explore!"
+  },
+  "flight": {
+    "takingOff": "Taking off to explore!"
+  },
+  "transitions": {
+    "drillDive": "Drilling into the Earth…",
+    "drillDiveNamed": "Drilling beneath {{name}}…",
+    "drillAscend": "Ascending to the surface…",
+    "returnLobby": "Returning to Explorer Lobby…",
+    "openLearn": "Explorer's Geology Atlas",
+    "openReview": "Memory Trip Journal",
+    "openQuiz": "Explorer's Quiz Book"
   },
   "mapStyle": {
     "group": "Map style",
@@ -51,7 +102,8 @@
     "streets": "Map",
     "locked": "Locked while a weather layer is on",
     "cartoon": "Cartoon",
-    "pixel": "Pixel"
+    "pixel": "Pixel",
+    "weather": "Weather"
   },
   "monitor": {
     "title": "Live monitoring",

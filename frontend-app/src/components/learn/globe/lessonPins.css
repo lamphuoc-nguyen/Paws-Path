@@ -1,0 +1,359 @@
+/*
+ * Explorer's Brass Compass Medallion pins & Field Specimen Cards (LessonPinsLayer).
+ *
+ * Harmonized with PlayerHud's boarding pass, StyleSwitcher's mahogany/brass diorama,
+ * and Mai's Cultural Postcard:
+ *   - Sculpted brass-bezel compass medallions with module-specific SVG emblems & geological textures
+ *   - Hover golden radar pulse ring + crimson-wax cluster counter seal
+ *   - Aged-parchment Field Specimen Card with module-textured banner & tactile 3D buttons
+ */
+
+@keyframes lp-radar {
+  0% { transform: scale(0.82); opacity: 0.82; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
+@keyframes lp-card-pop {
+  0% { opacity: 0; transform: translateY(8px) scale(0.92); }
+  70% { opacity: 1; transform: translateY(-1px) scale(1.015); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* ─── Brass Compass Medallion Pin ─────────────────────────────────────────── */
+.lp-pin-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.lp-pin-btn:focus-visible {
+  outline: 3px solid #fcd34d;
+  outline-offset: 4px;
+  border-radius: 9999px;
+}
+
+.lp-radar {
+  position: absolute;
+  top: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid #fde047;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lp-pin-btn:hover .lp-radar,
+.lp-pin-btn:focus-visible .lp-radar {
+  animation: lp-radar 0.95s ease-out infinite;
+}
+
+/* Sculpted conic-brass bezel holding the module texture & emblem */
+.lp-medallion {
+  position: relative;
+  display: flex;
+  width: 38px;
+  height: 38px;
+  padding: 3px;
+  border-radius: 50%;
+  background: conic-gradient(from 30deg, #fff5bf, #d99926, #fae296, #7a4a0b, #fff5bf);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.8),
+    0 3px 8px rgba(0, 0, 0, 0.58),
+    0 0 0 1px rgba(68, 36, 6, 0.85);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+}
+
+.lp-pin-btn:hover .lp-medallion,
+.lp-pin-btn:focus-visible .lp-medallion {
+  transform: translateY(-3px) scale(1.13);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    0 6px 14px rgba(0, 0, 0, 0.52),
+    0 0 14px var(--lp-glow, rgba(251, 191, 36, 0.7)),
+    0 0 0 1.5px #fde047;
+}
+
+.lp-medallion-inner {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1.5px solid rgba(54, 28, 6, 0.72);
+  background-color: #132145;
+}
+
+/* Soft dark scrim + glossy dome highlight so emblems pop over any texture */
+.lp-medallion-inner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.34) 0%, rgba(12, 20, 42, 0.28) 60%, rgba(8, 14, 30, 0.52) 100%);
+  pointer-events: none;
+}
+
+.lp-medallion-inner > * {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+}
+
+/* Stacked brass ring peeking behind a cluster pin */
+.lp-stack-ring {
+  position: absolute;
+  top: 2px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2.5px solid #e6b249;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  transition: transform 0.22s ease;
+}
+
+.lp-pin-btn:hover .lp-stack-ring {
+  transform: translateX(calc(var(--stack-x, 7px) + 3px)) scale(0.92) !important;
+}
+
+/* Brass pointer spike anchoring the medallion to the map coordinate */
+.lp-spike {
+  margin-top: -2px;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 7px solid #d99926;
+  filter: drop-shadow(0 1.5px 1px rgba(0, 0, 0, 0.55));
+}
+
+/* Stamped crimson wax counter seal on clusters */
+.lp-wax-count {
+  position: absolute;
+  right: -7px;
+  top: -7px;
+  z-index: 3;
+  display: flex;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #f87166, #c82333 58%, #7c0e18 100%);
+  border: 2px solid #f7d98c;
+  color: #fff8ed;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+}
+
+/* Warm antique-brass map label pill (12px min, crisp Vietnamese diacritics) */
+.lp-map-label {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin-top: 3px;
+  max-width: 152px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 9999px;
+  padding: 1px 8px;
+  background: rgba(34, 19, 8, 0.9);
+  color: #fef3c7;
+  border: 1px solid rgba(244, 202, 104, 0.65);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.48);
+}
+
+/* ─── MapLibre Popup Override & Parchment Field Specimen Card ─────────────── */
+.lp-popup .maplibregl-popup-content {
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 16px !important;
+}
+
+.lp-popup .maplibregl-popup-tip {
+  border-top-color: #9c6218 !important;
+  border-bottom-color: #9c6218 !important;
+}
+
+.lp-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 2.5px solid #9c6218;
+  color: #2f1f0e;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 224, 0.75),
+    0 14px 28px rgba(0, 0, 0, 0.56);
+  animation: lp-card-pop 0.26s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+.lp-paper-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.lp-card-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  color: #ffffff;
+  border-bottom: 2px solid #9c6218;
+}
+
+/* Subtle texture tint over the module banner gradient */
+.lp-card-header-tex {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+/* Crimson wax close stud matching StyleSwitcher & Airship Console */
+.lp-close-btn {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  margin: -4px -4px -4px 0;
+  border-radius: 50%;
+}
+
+.lp-close-btn:focus-visible {
+  outline: 3px solid #fcd34d;
+  outline-offset: 2px;
+}
+
+.lp-close-stud {
+  display: flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #f87166, #c82333 56%, #7c0e18 100%);
+  border: 2px solid #f5d484;
+  box-shadow: 0 2px 0 #5c1015, 0 3px 6px rgba(0, 0, 0, 0.4);
+  transition: transform 0.16s ease;
+}
+
+.lp-close-btn:hover .lp-close-stud {
+  transform: scale(1.1) rotate(12deg);
+}
+
+/* Tactile 3D Explorer Action Buttons inside Field Card */
+.lp-btn-lesson {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #1d8cd8, #0e66a8 70%, #094b7d);
+  color: #ffffff;
+  border: 1.5px solid #93c5fd;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3.5px 0 #08395e;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.25;
+  text-align: center;
+  transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lp-btn-lesson:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+.lp-btn-lesson:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #08395e;
+}
+
+.lp-btn-lesson:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+.lp-btn-tour {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffe784, #f2b01c 68%, #c78306);
+  color: #381e04;
+  border: 1.5px solid #7c4a08;
+  box-shadow: inset 0 1px 0 rgba(255, 252, 224, 0.78), 0 3.5px 0 #7c4a08;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.25;
+  text-align: center;
+  transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lp-btn-tour:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.lp-btn-tour:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #7c4a08;
+}
+
+.lp-btn-tour:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+/* Cluster list item rows */
+.lp-list-item {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  text-align: left;
+  color: #2f1f0e;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.lp-list-item:hover {
+  background: rgba(156, 98, 24, 0.14);
+  transform: translateX(2px);
+}
+
+.lp-list-item:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 1px;
+}

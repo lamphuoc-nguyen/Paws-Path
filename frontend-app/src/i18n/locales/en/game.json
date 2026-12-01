@@ -1,6 +1,8 @@
 {
   "daily": {
     "title": "Daily Quests",
+    "showQuests": "Show quests ({{done}}/{{total}} done)",
+    "hideQuests": "Hide quests",
     "streak_one": "{{count}} day streak",
     "streak_other": "{{count}} day streak",
     "noStreak": "Start your streak",
@@ -74,8 +76,20 @@
     "aria": "Player {{name}}, level {{level}}",
     "lv": "LV",
     "xp": "{{current}} / {{target}} XP",
-    "max": "MAX",
     "xpLabel": "Experience"
+  },
+  "ticket": {
+    "boardingPass": "Boarding pass",
+    "pawCoins": "Paw Coins",
+    "explorer": "EXPLORER",
+    "levelUp": "Level up!",
+    "stamps": "My stamps",
+    "postmark": "HÀ NỘI",
+    "rank": {
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold"
+    }
   },
   "lobby": {
     "nav": {
