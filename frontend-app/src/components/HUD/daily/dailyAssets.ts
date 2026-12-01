@@ -1,7 +1,15 @@
 import type { DailyQuestCode } from "../../../services/dailyApi";
 
+/** Custom Lantern Sky Almanac AI-generated illustrations (stored in /public/images/daily-lantern/). */
+export const LANTERN_ASSETS = {
+    hero: "/images/daily-lantern/lantern-hero.jpg",
+    amulet: "/images/daily-lantern/jade-amulet.jpg",
+    chest: "/images/daily-lantern/lacquer-chest.jpg",
+    questTea: "/images/daily-lantern/quest-tea.jpg",
+} as const;
+
 export const QUEST_ICONS: Record<DailyQuestCode, string> = {
-    LOGIN: "/images/crops/tea-leaves.png",
+    LOGIN: LANTERN_ASSETS.questTea,
     DISCOVER: "/images/crops/dragonfruit.png",
     PROVINCES: "/images/animals/swiftlet.png",
 };

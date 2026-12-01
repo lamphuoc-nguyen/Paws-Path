@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback } from 'react';
-import type { MapRef, MapLayerMouseEvent, ViewStateChangeEvent } from 'react-map-gl/maplibre';
 import type { MapGeoJSONFeature } from 'maplibre-gl';
+import type { MapRef, MapLayerMouseEvent, ViewStateChangeEvent } from 'react-map-gl/maplibre';
 import type { ViewMode } from '../types';
 import { CROSS_SECTION_ZOOM_THRESHOLD, ZOOMED_IN_ZOOM, FLY_DURATION, INTERACTIVE_COUNTRIES } from '../config/mapConfig';
 import { trackFeature } from '../services/featureAnalytics';

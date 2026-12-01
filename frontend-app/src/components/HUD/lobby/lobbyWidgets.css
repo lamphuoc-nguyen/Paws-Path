@@ -1,0 +1,256 @@
+/* ============================================================================
+ * Lobby Creative Widgets:
+ *   1. Golden Explorer's Pass (Emerald-Velvet & Brushed Gold-Foil Notched Ticket)
+ *   2. Companion Meadow Perch + Stitched Hardcover Sticker Scrapbook + Compass Whisper
+ * Distinct visual languages — zero bolts, zero lanterns, full reduced-motion safety.
+ * ============================================================================ */
+
+/* ── 1. GOLDEN EXPLORER PASS (NOTCHED VELVET & FOIL TICKET) ─────────────── */
+.gp-ticket {
+  position: relative;
+  filter: drop-shadow(0 14px 26px rgba(4, 24, 18, 0.45));
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.gp-ticket:hover {
+  transform: translateY(-2px);
+}
+
+.gp-ticket-card {
+  background: linear-gradient(180deg, #fffdf6 0%, #f5e7c4 100%);
+  border: 2.5px solid #d99a26;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 247, 214, 0.75),
+    0 1px 0 rgba(254, 240, 138, 0.6);
+}
+
+.gp-velvet-crown {
+  background: linear-gradient(135deg, #064e3b 0%, #0b5d47 55%, #043326 100%);
+  border-bottom: 2.5px solid #e2a838;
+  box-shadow: 0 3px 0 -1px rgba(212, 160, 72, 0.45);
+}
+
+.gp-tear-line {
+  height: 16px;
+}
+
+.gp-notch {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #0b234d;
+  border: 2px solid #d99a26;
+  transform: translateY(-50%);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+.gp-notch-left {
+  left: -11px;
+}
+
+.gp-notch-right {
+  right: -11px;
+}
+
+.gp-bg-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.gp-cta-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fff5c4 0%, #f5be32 54%, #cc8210 100%);
+  border: 2px solid #5e3405;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    0 3.5px 0 #4d2904,
+    0 6px 16px rgba(180, 108, 12, 0.35);
+  color: #2b1502;
+  transition:
+    transform 150ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 150ms ease,
+    filter 150ms ease;
+}
+
+.gp-cta-btn:hover {
+  transform: translateY(-1.5px);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+    0 5px 0 #4d2904,
+    0 10px 22px rgba(245, 179, 36, 0.5);
+  filter: brightness(1.04);
+}
+
+.gp-cta-btn:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 1px 0 #4d2904;
+}
+
+.gp-cta-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  transform: translateX(-160%) skewX(-22deg);
+  transition: transform 650ms ease;
+}
+
+.gp-cta-btn:hover::after {
+  transform: translateX(280%) skewX(-22deg);
+}
+
+@keyframes gp-foil-sweep {
+  0%, 80% { transform: translateX(-140px) skewX(-22deg); }
+  100% { transform: translateX(460px) skewX(-22deg); }
+}
+
+@keyframes gp-seal-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes gp-gem-glint {
+  0%, 100% { opacity: 0.35; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+.gp-motion .gp-foil-shine {
+  animation: gp-foil-sweep 8.5s ease-in-out infinite;
+}
+
+.gp-motion .gp-seal-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gp-seal-spin 22s linear infinite;
+}
+
+.gp-motion .gp-glint {
+  animation: gp-gem-glint 2.6s ease-in-out infinite;
+}
+
+/* ── 2. STITCHED HARDCOVER STICKER SCRAPBOOK ────────────────────────────── */
+.sb-book {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px 9px 22px;
+  border-radius: 6px 14px 14px 6px;
+  background: linear-gradient(180deg, #fffdf5 0%, #f8ebd0 100%);
+  border: 2px solid #b45309;
+  box-shadow:
+    /* Fanned layered paper pages peeking on the right & bottom */
+    4px 0 0 -1px #fffbeb,
+    5px 0 0 0px #c99b52,
+    8px 0 0 -2px #fef3c7,
+    9px 0 0 -1px #b4781e,
+    0 5px 0 #7c2d12,
+    0 12px 22px rgba(15, 23, 42, 0.38);
+  color: #3b1c08;
+  transform: rotate(-1.5deg);
+  transition:
+    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 200ms ease;
+}
+
+/* Coral-terracotta stitched book spine */
+.sb-book::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  border-radius: 4px 0 0 4px;
+  background: linear-gradient(180deg, #ef4444 0%, #c2410c 100%);
+  border-right: 1.5px dashed #fde68a;
+}
+
+.sb-book:hover {
+  transform: translateY(-4px) rotate(0.5deg) scale(1.03);
+  box-shadow:
+    5px 0 0 -1px #fffbeb,
+    6px 0 0 0px #c99b52,
+    10px 0 0 -2px #fef3c7,
+    11px 0 0 -1px #b4781e,
+    0 7px 0 #7c2d12,
+    0 16px 28px rgba(15, 23, 42, 0.45);
+}
+
+.sb-book:active {
+  transform: translateY(1px) rotate(-0.5deg) scale(0.99);
+}
+
+/* Peeking die-cut sticker tabs sticking out of the scrapbook top edge */
+.sb-peek-sticker {
+  transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.sb-book:hover .sb-peek-sticker-1 {
+  transform: translateY(-6px) rotate(-14deg) scale(1.12);
+}
+
+.sb-book:hover .sb-peek-sticker-2 {
+  transform: translateY(-8px) rotate(12deg) scale(1.12);
+}
+
+/* ── 3. MEADOW CLOUD PERCH & SKY-COMPASS WHISPER RIBBON ─────────────────── */
+.cm-whisper {
+  background: linear-gradient(90deg, rgba(10, 26, 56, 0.72) 0%, rgba(13, 38, 76, 0.82) 50%, rgba(10, 26, 56, 0.72) 100%);
+  border: 1.5px solid rgba(253, 230, 138, 0.45);
+  box-shadow:
+    0 6px 18px rgba(5, 14, 38, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+}
+
+@keyframes cm-flower-sway {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+
+@keyframes cm-butterfly {
+  0%, 100% { transform: translate(0px, 0px) rotate(-8deg); }
+  35% { transform: translate(8px, -7px) rotate(6deg); }
+  70% { transform: translate(-4px, -11px) rotate(-4deg); }
+}
+
+@keyframes cm-compass-spin {
+  0%, 100% { transform: rotate(-14deg); }
+  50% { transform: rotate(16deg); }
+}
+
+.gp-motion .cm-flower {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: cm-flower-sway 3.4s ease-in-out infinite;
+}
+
+.gp-motion .cm-butterfly {
+  animation: cm-butterfly 4.8s ease-in-out infinite;
+}
+
+.gp-motion .cm-compass {
+  transform-origin: center;
+  animation: cm-compass-spin 4.2s ease-in-out infinite;
+}
+
+/* ── Reduced Motion Guarantee ───────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .gp-ticket,
+  .gp-ticket *,
+  .sb-book,
+  .sb-book *,
+  .cm-whisper,
+  .cm-whisper * {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
